@@ -845,7 +845,7 @@ describe('entry-point boundaries (adversarial pass, 30 ต.ค.)', () => {
     expect(h.slipStore.writeSlip).not.toHaveBeenCalled();
   });
 
-  it('maps a duplicate slip (provider 200501 → SLIP_DUPLICATE) to 422 with an "already confirmed" message', async () => {
+  it('maps a duplicate slip (provider 200501 → SLIP_DUPLICATE) to 422 without claiming THIS order is paid', async () => {
     h.slip2go.isSlip2GoEnabled.mockReturnValue(true);
     h.slip2go.verifySlip2Go.mockResolvedValueOnce({
       ok: false,
@@ -861,10 +861,14 @@ describe('entry-point boundaries (adversarial pass, 30 ต.ค.)', () => {
       slipStored?: boolean;
     };
     expect(body.error).toBe('SLIP_DUPLICATE');
-    // A payment that already succeeded must not read as a bad slip: the
-    // customer is told to open the order and see the code.
-    expect(body.message).toContain('ถูกใช้ยืนยันคำสั่งซื้อไปแล้ว');
-    expect(body.message).toContain('เปิดหน้าคำสั่งซื้อ');
+    // The provider's duplicate answer proves only that IT has seen the
+    // transfer. Our own record is not consulted, and a check that succeeded
+    // upstream but failed to be recorded here lands on this path too (audit
+    // 2026-11-25) — so the customer must not be sent to an order page that has
+    // no code, and must be told not to pay twice.
+    expect(body.message).toContain('เคยถูกตรวจไปแล้ว');
+    expect(body.message).toContain('ไม่ต้องโอนซ้ำ');
+    expect(body.message).not.toContain('เปิดหน้าคำสั่งซื้อ');
     expect(body.message).not.toContain('ไม่ถูกต้อง');
     // The slip stays in the admin queue, order still payable.
     expect(body.slipStored).toBe(true);
@@ -1136,10 +1140,11 @@ describe('confirmation transaction budget + retry (live P2028, 2026-11-01)', () 
     );
   });
 
-  it('tells the SAME story when the database rejects the slip as already used (422 SLIP_ALREADY_USED)', async () => {
-    // The provider duplicate (SLIP_DUPLICATE) and the unique `slipVerifiedRef`
-    // (SLIP_ALREADY_USED) are one customer situation, so they answer with one
-    // sentence — the codes differ only for logs and support.
+  it('proves it from OUR record when the database rejects the slip as already used (422 SLIP_ALREADY_USED)', async () => {
+    // A unique `slipVerifiedRef` violation means an order in THIS database
+    // holds that bank reference, so the confident sentence is earned here —
+    // and only here (audit 2026-11-25: the provider's duplicate answer is
+    // weaker evidence and answers with its own sentence).
     h.slip2go.isSlip2GoEnabled.mockReturnValue(true);
     h.slip2go.verifySlip2Go.mockResolvedValueOnce(slipOkSuccess);
     txFailures = [new Error('Unique constraint failed on the fields: (`slipVerifiedRef`)')];
@@ -1151,6 +1156,9 @@ describe('confirmation transaction budget + retry (live P2028, 2026-11-01)', () 
     expect(body.message).toContain('ถูกใช้ยืนยันคำสั่งซื้อไปแล้ว');
     expect(body.message).toContain('เปิดหน้าคำสั่งซื้อ');
     expect(body.message).not.toContain('ไม่ถูกต้อง');
+    // The two verdicts must never share a sentence again: this one is proven by
+    // our unique index, the provider-only one is not.
+    expect(body.message).not.toContain('ไม่ต้องโอนซ้ำ');
     expect(h.fulfil.fulfilOrder).not.toHaveBeenCalled();
   });
 

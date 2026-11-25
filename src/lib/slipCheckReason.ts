@@ -18,7 +18,10 @@ export const SLIP_CHECK_LABELS: Record<string, string> = {
   QUOTA_EXCEEDED: 'โควตาตรวจสลิปหมดแล้ว',
   RATE_LIMITED: 'ระบบตรวจสลิปไม่ตอบสนอง',
   SLIP_DELAYED: 'ธนาคารยังไม่พบสลิปนี้',
-  SLIP_DUPLICATE: 'สลิปนี้ถูกใช้ยืนยันแล้ว',
+  // The provider's duplicate answer means it has seen the transfer before, not
+  // that THIS order is paid (audit 2026-11-25) — the admin row must not assert
+  // a confirmation nobody has recorded.
+  SLIP_DUPLICATE: 'สลิปนี้เคยถูกตรวจแล้ว',
   INVALID_SLIP: 'อ่านสลิปไม่ผ่าน',
   AMOUNT_MISMATCH: 'ยอดในสลิปไม่ตรง',
   RECEIVER_MISMATCH: 'บัญชีผู้รับไม่ใช่บัญชีร้าน',

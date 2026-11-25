@@ -27,14 +27,30 @@ export const dynamic = 'force-dynamic';
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // SlipOK accepts up to ~10MB; we cap tighter
 
 /**
- * One sentence for "this slip has already confirmed a payment", whichever
- * layer noticed it: the provider's duplicate answer (Slip2Go 200501 / SlipOK
- * 1012 → SLIP_DUPLICATE) and the database's unique `slipVerifiedRef`
- * (SLIP_ALREADY_USED) are the same customer situation, so they must not read
- * as two different verdicts. Codes stay distinct for logs and support.
+ * "This slip has already confirmed a payment" — used ONLY where we can prove
+ * it: our own unique `slipVerifiedRef` refused the write, so some order in this
+ * database holds this exact bank reference.
  */
 const SLIP_ALREADY_USED_MESSAGE =
   'สลิปนี้ถูกใช้ยืนยันคำสั่งซื้อไปแล้ว — เปิดหน้าคำสั่งซื้อเพื่อดูโค้ดที่ได้รับ ถ้าไม่ใช่คำสั่งซื้อนี้ ติดต่อแอดมิน';
+
+/**
+ * The provider says it has seen this transfer, which is NOT the same as "this
+ * order is paid" (audit 2026-11-25).
+ *
+ * `SLIP_DUPLICATE` (Slip2Go 200501 / SlipOK 1012) only proves the provider has
+ * read that bank reference before. Usually that was our own successful check —
+ * but it can also be a check that SUCCEEDED at the provider and then failed to
+ * be recorded here (the attempt row could not be created, or the confirmation
+ * rolled back and parked for reconciliation). In that case the money is real,
+ * the order is unpaid, and the old sentence sent the customer to "เปิดหน้า
+ * คำสั่งซื้อเพื่อดูโค้ดที่ได้รับ" — to a page with no code, while encouraging a
+ * second transfer. Two different facts must not share one sentence: the
+ * database-proven case keeps the confident copy above, this one states what we
+ * know and hands it to a human.
+ */
+const SLIP_SEEN_BUT_UNCONFIRMED_MESSAGE =
+  'ผู้ให้บริการตรวจสลิปแจ้งว่าสลิปนี้เคยถูกตรวจไปแล้ว แต่ระบบยังไม่พบว่าคำสั่งซื้อนี้ได้รับการยืนยัน — ส่งเรื่องให้แอดมินตรวจสอบให้แล้ว ไม่ต้องโอนซ้ำ';
 
 
 /**
@@ -330,7 +346,9 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       // the re-check is not a promise, and the admin fallback still stands.
       SLIP_DELAYED:
         'ธนาคารยังไม่พบข้อมูลสลิปนี้ (บางธนาคารใช้เวลาส่งข้อมูล 2–3 นาที) — ระบบจะตรวจซ้ำให้อัตโนมัติ หรือรอแอดมินตรวจให้',
-      SLIP_DUPLICATE: SLIP_ALREADY_USED_MESSAGE,
+      // Provider-side duplicate only — never ask the customer to open an order
+      // we have not confirmed (see SLIP_SEEN_BUT_UNCONFIRMED_MESSAGE).
+      SLIP_DUPLICATE: SLIP_SEEN_BUT_UNCONFIRMED_MESSAGE,
     };
     // The slip is stored and queued for manual review — ping the admin now
     // instead of hoping they refresh จัดการคำสั่งซื้อ (fire-and-forget).
