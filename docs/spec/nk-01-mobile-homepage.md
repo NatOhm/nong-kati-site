@@ -126,6 +126,43 @@ light to the pixel.
 The step numbers in the strip now carry `tabular-nums` + `nowrap`: at 360 they used to break into
 "0" / "1" and read as a different step.
 
+**Why the full-page review renders were blank (2026-11-25, P0).** The two full-page screenshots showed
+~1000px of empty page between the category grid and the statistics. The cause is not missing content,
+lazy loading, skeletons, conditional catalogue rendering or a fixed height: every section below the
+first viewport is wrapped in `ScrollReveal`, which starts at `opacity-0 translate-y-6 scale-[0.99]`
+and only clears when an IntersectionObserver (or its scroll/resize fallback) fires. Playwright's
+`fullPage` screenshot does not scroll, so the observer never ran for the wrapped sections.
+Measured on build `586`, 390 × 844, document height **3168 in both states**:
+
+| Section | Box (unscrolled) | `opacity` unscrolled | `opacity` after scrolling |
+|---|---|---|---|
+| สินค้าแนะนำ (featured) | top 980, **849px tall** | **0** | 1 (top 952 — the transform clears too) |
+| คำถามที่พบบ่อย (FAQ) | top 1834, **184px tall** | **0** | 1 (top 1809) |
+| statistics | top 1995 | 1 (already visible) | 1 |
+
+The page height never changes, which is the proof that nothing is missing or lazily collapsed: the
+sections occupy their full layout and are merely painted transparent. Two consequences are recorded
+here because they affect every future review screenshot:
+
+1. A full-page capture must scroll the document once and let the reveals settle before the shot;
+   `tmp/design-review/capture.mjs` now does this for every `fullPage` render.
+2. A pre-scroll render is not just blank, it is **wrong**: `StatsCounter` starts at ~90% of each value,
+   so the unscrolled statistics read `33 / 333` where the settled page reads `37 / 370`.
+
+The reveal itself is unchanged — it is the approved motion, and it never withholds content from a
+visitor who scrolls.
+
+**The fold must be measured on the settled page (2026-11-25, retest).** Every section between the hero
+and the categories is also inside a `ScrollReveal`, so before its observer fires the wrapper still
+carries `translate-y-6`: the category heading reads **583 instead of 559**, and with the consent strip
+the first tile row reads **736 instead of 720** — a 24px error that looks exactly like a broken budget.
+WebKit fires IntersectionObserver later than Chromium, so a fixed `waitForTimeout` passed locally and
+failed on the `iphone-safari` project with these numbers. `e2e/responsive-a11y.spec.ts` now waits until
+the heading's ancestors report `opacity: 1` and no transform before it reads the fold; with that wait
+all three engine projects measure **559 / 596** (returning) and **683 / 720** (first visit) — identical
+to the table above, so the contract holds on real iOS metrics and the earlier failure was measurement,
+not layout.
+
 The two cuts are the how-to-buy collapse (−225px) and the headline (−37px). The hero's structure and
 mascot size do not change. The 720px limit exists because the fixed nav starts at 781 and a tile row
 needs its top ~60px legible above it; the model lands at 692, which leaves 28px of slack for a
@@ -338,6 +375,23 @@ the count pill collided. **Do not "improve" this to 3-up.**
 Bento expression on phones = the group pill + the panel + one optional 2-col feature tile for a
 group with exactly 1 child (spans both columns). No size variation beyond that; the phone is not
 where asymmetry earns its keep.
+
+### 7.3 Desktop column count follows the real category count (2026-11-25)
+
+The shipped tile grid used `md:grid-cols-3` unconditionally. The live catalogue has **four**
+renderable categories, so the fourth tile was stranded alone on a second row under a three-wide
+first row — a layout hole that reads as a missing fifth category. The grid now picks its desktop
+column count from `bentoTiles.length` (the post-filter count, so §7.1 still decides what exists):
+
+| Categories rendered | `md:` grid | Result |
+|---|---|---|
+| 2 | `grid-cols-2` | one balanced pair |
+| 4 | `grid-cols-4` | one full row — the live case |
+| any other (1, 3, 5+) | `grid-cols-3` | unchanged |
+
+Phones keep `grid-cols-2` and the featured tile's `col-span-2` / `md:col-span-1`. No tile is invented to
+fill a hole, no empty category is rendered, and the count shown on each tile is still the real
+`productCount`.
 
 ## 8. Featured products (shipped)
 

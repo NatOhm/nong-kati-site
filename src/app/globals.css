@@ -222,14 +222,14 @@
     --texture-dot-gap: 28px;
   }
 
+  /* A hand-rolled copy of shadow-clay is how the neumorphism drifted: this
+     block kept the old near-opaque inset after the token was softened once,
+     so stats cards stayed glossy while everything else calmed down. One owner
+     for the recipe — the token — and the radius stays local. */
   .clay-card {
     background: var(--warm-white, #fafaf9);
     border-radius: 28px;
-    box-shadow:
-      3px 6px 18px rgba(124, 45, 18, 0.12),
-      1px 2px 6px rgba(124, 45, 18, 0.08),
-      inset 3px 3px 6px rgba(255, 255, 255, 0.95),
-      inset -2px -2px 5px rgba(217, 119, 6, 0.1);
+    box-shadow: var(--shadow-clay-sm);
   }
 
   [data-theme='dark'] .clay-card {

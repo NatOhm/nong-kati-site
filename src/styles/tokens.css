@@ -157,16 +157,21 @@
   --shadow-lg: 0 8px 24px rgba(7, 11, 20, 0.7), 0 4px 8px rgba(7, 11, 20, 0.5);
   --shadow-xl: 0 16px 40px rgba(7, 11, 20, 0.8), 0 8px 16px rgba(7, 11, 20, 0.6);
 
-  /* Dual-volume clay: light inset top-left + soft dark drop bottom-right */
-  --shadow-clay-xs: 1px 1px 2px rgba(124, 45, 18, 0.08), inset 1px 1px 2px rgba(255, 255, 255, 0.9);
-  --shadow-clay-sm: 2px 3px 8px rgba(124, 45, 18, 0.1), inset 2px 2px 4px rgba(255, 255, 255, 0.95),
-    inset -1px -1px 2px rgba(217, 119, 6, 0.08);
-  --shadow-clay: 3px 6px 18px rgba(124, 45, 18, 0.12), 1px 2px 6px rgba(124, 45, 18, 0.08),
-    inset 3px 3px 6px rgba(255, 255, 255, 0.95), inset -2px -2px 5px rgba(217, 119, 6, 0.1);
-  --shadow-clay-lg: 4px 10px 28px rgba(124, 45, 18, 0.16), 2px 4px 10px rgba(124, 45, 18, 0.1),
-    inset 4px 4px 8px rgba(255, 255, 255, 1), inset -3px -3px 6px rgba(217, 119, 6, 0.12);
-  --shadow-clay-press: inset 3px 3px 8px rgba(124, 45, 18, 0.18),
-    inset -2px -2px 4px rgba(255, 255, 255, 0.5);
+  /* Dual-volume clay: light inset top-left + soft dark drop bottom-right.
+     2026-11-25 visual review: the top-left inset was near-opaque white (0.9–1.0)
+     on every raised surface, which read as a plastic gloss rather than clay.
+     The highlight is now 0.45–0.6 and the warm bottom-right inset a touch
+     stronger, so a card still has two light sources but stops looking wet.
+     Geometry, colour and elevation levels are unchanged. */
+  --shadow-clay-xs: 1px 1px 2px rgba(124, 45, 18, 0.07), inset 1px 1px 2px rgba(255, 255, 255, 0.45);
+  --shadow-clay-sm: 2px 3px 8px rgba(124, 45, 18, 0.09), inset 2px 2px 4px rgba(255, 255, 255, 0.5),
+    inset -1px -1px 2px rgba(217, 119, 6, 0.1);
+  --shadow-clay: 3px 6px 18px rgba(124, 45, 18, 0.1), 1px 2px 6px rgba(124, 45, 18, 0.07),
+    inset 3px 3px 6px rgba(255, 255, 255, 0.55), inset -2px -2px 5px rgba(217, 119, 6, 0.12);
+  --shadow-clay-lg: 4px 10px 28px rgba(124, 45, 18, 0.14), 2px 4px 10px rgba(124, 45, 18, 0.09),
+    inset 4px 4px 8px rgba(255, 255, 255, 0.6), inset -3px -3px 6px rgba(217, 119, 6, 0.14);
+  --shadow-clay-press: inset 3px 3px 8px rgba(124, 45, 18, 0.16),
+    inset -2px -2px 4px rgba(255, 255, 255, 0.3);
   --shadow-clay-brand: 2px 6px 20px rgba(249, 115, 22, 0.35), 1px 2px 6px rgba(124, 45, 18, 0.2),
     inset 2px 2px 4px rgba(255, 255, 255, 0.4), inset -2px -2px 4px rgba(124, 45, 18, 0.2);
 
@@ -310,7 +315,9 @@
      base/surface/nav no longer share one brown. Steps: base 3A2A18 →
      surface/nav 46321C → elevated 5C4426 (kept for AA text pairing). */
   --bg-base: #3a2a18;
-  --bg-surface: #46321c;
+  /* One visible step above the base, not a rumour of one: #46321c sat ~1.1:1
+     from the page and cards dissolved into the band behind them. */
+  --bg-surface: #4c3722;
   --bg-nav: #46321c;
   --bg-elevated: var(--clay-800);
   --bg-sunken: #2c1e12;
@@ -382,7 +389,7 @@
 
   /* Alpha-capable channels — dark counterparts (see the light block). */
   --bg-base-rgb: 58 42 24;
-  --bg-surface-rgb: 70 50 28;
+  --bg-surface-rgb: 76 55 34;
   --border-subtle-rgb: 107 79 46;
   --border-brand-rgb: 249 115 22;
   --fg-error-rgb: 243 163 168;

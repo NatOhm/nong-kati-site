@@ -19,18 +19,51 @@ const BADGE_ICONS: Record<
   TrustBadgeIconKey,
   { Icon: typeof Shield; iconClass: string; chipClass: string }
 > = {
-  shield: { Icon: Shield, iconClass: 'text-jade-500', chipClass: 'bg-jade-500/15 text-jade-700' },
-  zap: { Icon: Zap, iconClass: 'text-fg-brand', chipClass: 'bg-peach-100 text-fg-brand' },
+  // Every chip carries its own dark twin. The light chips are near-white
+  // surfaces (peach-50 / peach-100 / jade-500-15 / coral-100); on clay-950 they
+  // read as four small glowing pills — the "white edge glow" in dark mode. The
+  // dark variants are translucent tints of the same hue, so the row keeps its
+  // colour coding without four bright discs.
+  shield: {
+    Icon: Shield,
+    iconClass: 'text-jade-500',
+    chipClass: 'bg-jade-500/15 text-jade-700 dark:bg-jade-500/20 dark:text-jade-200',
+  },
+  zap: {
+    Icon: Zap,
+    iconClass: 'text-fg-brand',
+    chipClass: 'bg-peach-100 text-fg-brand dark:bg-peach-500/20',
+  },
   headphones: {
     Icon: Headphones,
     iconClass: 'text-coral-500',
-    chipClass: 'bg-coral-100 text-fg-error',
+    chipClass: 'bg-coral-100 text-fg-error dark:bg-coral-500/20 dark:text-coral-300',
   },
-  wallet: { Icon: Wallet, iconClass: 'text-fg-brand', chipClass: 'bg-peach-50 text-peach-800' },
-  truck: { Icon: Truck, iconClass: 'text-jade-500', chipClass: 'bg-jade-500/15 text-jade-700' },
-  lock: { Icon: Lock, iconClass: 'text-fg-brand', chipClass: 'bg-peach-100 text-fg-brand' },
-  clock: { Icon: Clock, iconClass: 'text-coral-500', chipClass: 'bg-coral-100 text-fg-error' },
-  gift: { Icon: Gift, iconClass: 'text-fg-brand', chipClass: 'bg-peach-50 text-peach-800' },
+  wallet: {
+    Icon: Wallet,
+    iconClass: 'text-fg-brand',
+    chipClass: 'bg-peach-50 text-peach-800 dark:bg-peach-500/15 dark:text-peach-200',
+  },
+  truck: {
+    Icon: Truck,
+    iconClass: 'text-jade-500',
+    chipClass: 'bg-jade-500/15 text-jade-700 dark:bg-jade-500/20 dark:text-jade-200',
+  },
+  lock: {
+    Icon: Lock,
+    iconClass: 'text-fg-brand',
+    chipClass: 'bg-peach-100 text-fg-brand dark:bg-peach-500/20',
+  },
+  clock: {
+    Icon: Clock,
+    iconClass: 'text-coral-500',
+    chipClass: 'bg-coral-100 text-fg-error dark:bg-coral-500/20 dark:text-coral-300',
+  },
+  gift: {
+    Icon: Gift,
+    iconClass: 'text-fg-brand',
+    chipClass: 'bg-peach-50 text-peach-800 dark:bg-peach-500/15 dark:text-peach-200',
+  },
 };
 
 /**

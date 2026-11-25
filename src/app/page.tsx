@@ -189,14 +189,18 @@ export default async function HomePage(): Promise<React.JSX.Element> {
             The mascot is a SIBLING of the copy, never its wrapper: a transformed
             ancestor would become the containing block for fixed descendants. */}
         <section className="relative overflow-hidden bg-peach-100 bg-gradient-to-b from-peach-200 via-peach-100 to-peach-50 px-4 pb-5 pt-4 md:px-8 md:pb-9 md:pt-8 dark:bg-clay-900 dark:from-clay-900 dark:via-clay-900 dark:to-surface">
-          <PolkaBackdrop className="opacity-90" />
+          {/* Texture is seasoning, not a pattern: at full strength the dots
+              competed with the headline and the mascot's own halo (which is
+              the same `.polka-sm` texture). 50% keeps the client's motif
+              visible while the copy stays the loudest thing in the band. */}
+          <PolkaBackdrop className="opacity-50" />
           {/* Ambient light behind the mascot — static gradient, no animation */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-10 top-0 h-56 w-56 rounded-full bg-blush-200/50 blur-2xl md:h-80 md:w-80 dark:bg-peach-900/30"
           />
 
-          <div className="relative mx-auto grid max-w-5xl grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] items-center gap-2 md:gap-8">
+          <div className="relative mx-auto grid max-w-6xl grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] items-center gap-2 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:gap-6">
             <div className="relative z-10 min-w-0 text-left">
               <span className="inline-flex items-center gap-1 rounded-full bg-surface/85 px-2.5 py-1 text-[11px] font-semibold text-fg-brand-strong shadow-clay-xs">
                 <Sparkles size={12} aria-hidden="true" />
@@ -234,7 +238,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
 
             {/* Mascot cluster — halo, crown and the floating app marks are all
                 decoration; the mascot itself is aria-hidden inside SiteMascot. */}
-            <div className="relative mx-auto flex w-full max-w-[132px] items-center justify-center sm:max-w-[210px] md:max-w-[260px]">
+            <div className="relative mx-auto flex w-full max-w-[132px] items-center justify-center sm:max-w-[210px] md:max-w-[320px]">
               <MascotHalo className="inset-x-0 top-1/2 h-[92%] -translate-y-1/2 rounded-full bg-peach-200/70 dark:bg-peach-900/40" />
               <Crown
                 size={22}
@@ -393,7 +397,20 @@ export default async function HomePage(): Promise<React.JSX.Element> {
             <section className="px-4 pb-5 pt-4 md:px-8 md:py-7">
               <div className="mx-auto max-w-5xl">
                 <SectionHeading title="หมวดหมู่สินค้า" href="/search" />
-                <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+                <div
+                  className={cn(
+                    'grid grid-cols-2 gap-3 md:gap-4',
+                    // Four categories is the common case and the one that used
+                    // to strand the fourth tile alone on a second row: 3 columns
+                    // cannot hold 4 items without a hole. Two gets a matching
+                    // pair, four gets one full row, everything else keeps 3.
+                    bentoTiles.length === 2
+                      ? 'md:grid-cols-2'
+                      : bentoTiles.length === 4
+                        ? 'md:grid-cols-4'
+                        : 'md:grid-cols-3',
+                  )}
+                >
                   {bentoTiles.map((group, i) => {
                     const featured = group.id === featureId;
                     return (
