@@ -47,12 +47,12 @@ const ONED_BLOCK = [
 const HBO_TWO_BLOCKS = [
   '🔴 ➤ HBO MAX 4K  7 days 💜',
   '',
-  '✅ Mail : mansdevt@gmail.com',
-  '✅ pass : baby123456hii',
+  '✅ Mail : example@email.com',
+  '✅ pass : demo-pass-123',
   '',
   '',
-  '✅ Mail : บัญชีถัดไป@gmail.com',
-  '✅ pass : xxxxxxxx',
+  '✅ Mail : another-example@email.com',
+  '✅ pass : demo-pass-456',
 ].join('\n');
 
 describe('countBulkRecords — mirrors the stock/bulk route split', () => {

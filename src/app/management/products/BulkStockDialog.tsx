@@ -335,7 +335,7 @@ export function BulkStockDialog({
                   placeholder={
                     format === 'short'
                       ? 'user1:pass1\nuser2:pass2\nuser3:pass3'
-                      : '🍎 ➤ HBO MAX 4K  7 days 💜\n\n✅ Mail : mansdevt@gmail.com\n✅ pass : baby123456hii\n\n\n✅ Mail : บัญชีถัดไป@gmail.com\n✅ pass : xxxxxxxx\n\n\n(บล็อกถัดไป คั่นด้วยบรรทัดว่าง 2 บรรทัดติดกัน)'
+                      : '🍎 ➤ HBO MAX 4K  7 days 💜\n\n✅ Mail : example@email.com\n✅ pass : demo-pass-123\n\n\n✅ Mail : another-example@email.com\n✅ pass : demo-pass-456\n\n\n(บล็อกถัดไป คั่นด้วยบรรทัดว่าง 2 บรรทัดติดกัน)'
                   }
                   className="min-h-[220px] w-full resize-y rounded-lg border border-line-subtle bg-surface-elevated p-3 font-mono text-sm text-fg placeholder:text-fg-placeholder focus:border-line-brand"
                 />

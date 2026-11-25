@@ -66,15 +66,17 @@ user03:pass3333
 
 เหมาะกับบัญชีที่มีข้อความยาวหรือมีอีโมจิ เช่น บล็อกข้อความ HBO ที่ต้องส่งให้ลูกค้าตามต้นฉบับ
 
+> ตัวอย่างสมมติทั้งหมด — ไม่ใช่บัญชีจริง และเอกสารนี้ไม่มีรหัสผ่านจริง
+
 ```
 🍎 ➤ HBO MAX 4K  7 days 💜
 
-✅ Mail : mansdevt@gmail.com
-✅ pass : baby123456hii
+✅ Mail : example@email.com
+✅ pass : demo-pass-123
 
 
-✅ Mail : nextaccount@gmail.com
-✅ pass : xxxxxxxx
+✅ Mail : another-example@email.com
+✅ pass : demo-pass-456
 ```
 
 กฎเดียวที่ต้องจำ:
