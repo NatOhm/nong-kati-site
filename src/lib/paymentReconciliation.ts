@@ -28,7 +28,19 @@ export type ReconciliationTrigger =
   | 'admin_resume_recovery_failed'
   | 'webhook_recovery_failed'
   /** The gateway settled a charge for an amount this order does not owe. */
-  | 'webhook_amount_mismatch';
+  | 'webhook_amount_mismatch'
+  /**
+   * A provider says it has seen this bank reference before, while THIS order
+   * records no confirmation of it. Only ever a manual-review request: the
+   * provider's duplicate answer is not proof that this order was paid (audit
+   * 2026-11-25), so the row exists to make sure a human looks.
+   */
+  | 'slip_seen_unconfirmed'
+  /**
+   * The bank verified the transfer but no payment attempt could be created to
+   * settle and record it — money proven, nothing written here.
+   */
+  | 'slip_verified_unrecorded';
 
 export interface PaymentReconciliationInput {
   trigger: ReconciliationTrigger;
@@ -44,7 +56,9 @@ export interface PaymentReconciliationInput {
  * Record that a verified payment needs manual reconciliation. Best-effort
  * by design (the caller cannot do better than try again) but never silent:
  * failures land in console.error. Resolves to the created entry id, or null
- * when the write itself failed.
+ * when the write itself failed — a caller that wants to make a customer-facing
+ * promise about a human reviewing the case MUST branch on that null, because
+ * this is the only durable evidence the promise rests on.
  */
 export async function recordPaymentReconciliation(
   input: PaymentReconciliationInput,

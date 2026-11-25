@@ -35,6 +35,8 @@ const h = vi.hoisted(() => {
     },
     paymentAttempt: {
       findFirst: vi.fn(async (_args: Row): Promise<Row | null> => null),
+      // Unique `slipVerifiedRef` lookup: WHICH order holds this bank ref?
+      findUnique: vi.fn(async (_args: Row): Promise<Row | null> => ({ orderId: 'ord-flow' })),
       create: vi.fn(async (_args: Row): Promise<Row> => ({ id: 'att-new' })),
       update: vi.fn(async (_args: Row): Promise<Row> => ({})),
     },
@@ -105,6 +107,10 @@ const h = vi.hoisted(() => {
     getClientIp: vi.fn(() => '203.0.113.9'),
     checkRateLimit: vi.fn(async () => ({ allowed: true })),
   };
+  /** Durable reconciliation rows: the proof a customer-facing promise rests on. */
+  const recon = {
+    recordPaymentReconciliation: vi.fn(async (_input: Row): Promise<string | null> => 'rec-1'),
+  };
   // Route reads the store receiving account via getManualTransferInfo —
   // mocked here because the real module pulls React.cache at import time,
   // which does not exist in the vitest environment.
@@ -124,7 +130,7 @@ const h = vi.hoisted(() => {
   const codes = {
     getDeliveredCodes: vi.fn(async (_orderId: string): Promise<Row[]> => []),
   };
-  return { prisma, orders, fulfil, notify, slipSec, slipStore, slipok, slip2go, rate, manualTransfer, codes };
+  return { prisma, orders, fulfil, notify, slipSec, slipStore, slipok, slip2go, rate, manualTransfer, codes, recon };
 });
 
 vi.mock('@/lib/db', () => ({ prisma: h.prisma }));
@@ -148,7 +154,8 @@ vi.mock('@/lib/data', () => ({
     (h.manualTransfer.getManualTransferInfo as (...a: unknown[]) => unknown)(...args),
 }));
 vi.mock('@/lib/paymentReconciliation', () => ({
-  recordPaymentReconciliation: vi.fn(async () => 'rec-1'),
+  recordPaymentReconciliation: (...args: unknown[]) =>
+    (h.recon.recordPaymentReconciliation as (...a: unknown[]) => unknown)(...args),
 }));
 
 const ORDER = {
@@ -199,6 +206,12 @@ beforeEach(() => {
   h.slip2go.isSlip2GoEnabled.mockReturnValue(false);
   h.slipok.isSlipVerificationEnabled.mockReturnValue(false);
   h.rate.checkRateLimit.mockResolvedValue({ allowed: true });
+  // Once-values must not leak between tests: a `null` reconciliation left over
+  // from one case would silently flip another case's wording.
+  h.recon.recordPaymentReconciliation.mockReset();
+  h.recon.recordPaymentReconciliation.mockResolvedValue('rec-1');
+  h.prisma.paymentAttempt.findUnique.mockReset();
+  h.prisma.paymentAttempt.findUnique.mockResolvedValue({ orderId: ORDER.id });
   h.slipSec.isValidSlipUploadToken.mockReturnValue(true);
   h.orders.getOrderById.mockResolvedValue({ ...ORDER });
   h.orders.claimOrderForConfirmation.mockResolvedValue({ id: ORDER.id });
@@ -1159,6 +1172,117 @@ describe('confirmation transaction budget + retry (live P2028, 2026-11-01)', () 
     // The two verdicts must never share a sentence again: this one is proven by
     // our unique index, the provider-only one is not.
     expect(body.message).not.toContain('ไม่ต้องโอนซ้ำ');
+    expect(h.fulfil.fulfilOrder).not.toHaveBeenCalled();
+  });
+
+  it('writes the manual-review record BEFORE telling the customer the admin has the case', async () => {
+    // Audit 2026-11-25 follow-up: the sentence promised a review while the only
+    // actions were a fire-and-forget Discord call (silent when no webhook is
+    // configured) and an attempt stamp inside a swallowing catch. The durable
+    // row is what makes the promise true, so it must exist first.
+    h.slip2go.isSlip2GoEnabled.mockReturnValue(true);
+    // Reset first: a `*Once` queue left by an earlier case would answer this
+    // call instead (clearAllMocks keeps once-queues), so the verdict is the
+    // default implementation, not an appended one.
+    h.slip2go.verifySlip2Go.mockReset();
+    h.slip2go.verifySlip2Go.mockResolvedValue({
+      ok: false,
+      code: 'SLIP_DUPLICATE',
+      detail: 'duplicate: รายการนี้ถูกบันทึกไปแล้ว',
+    });
+
+    const res = await callVerify();
+    expect(res.status).toBe(422);
+    const body = (await res.json()) as { error?: string; message?: string };
+
+    expect(h.recon.recordPaymentReconciliation).toHaveBeenCalledTimes(1);
+    const input = h.recon.recordPaymentReconciliation.mock.calls[0]?.[0] as unknown as Record<
+      string,
+      unknown
+    >;
+    expect(input['trigger']).toBe('slip_seen_unconfirmed');
+    expect(input['orderId']).toBe(ORDER.id);
+    expect(input['failureReason']).toBe('SLIP_DUPLICATE');
+    // Only now may the copy say the admin has it — and it still says do not pay
+    // a second time.
+    expect(body.message).toContain('บันทึกเรื่องให้แอดมินตรวจสอบแล้ว');
+    expect(body.message).toContain('ไม่ต้องโอนซ้ำ');
+    expect(body.message).not.toContain('เปิดหน้าคำสั่งซื้อ');
+    expect(h.fulfil.fulfilOrder).not.toHaveBeenCalled();
+  });
+
+  it('never claims an admin review it could not record', async () => {
+    h.slip2go.isSlip2GoEnabled.mockReturnValue(true);
+    h.slip2go.verifySlip2Go.mockReset();
+    h.slip2go.verifySlip2Go.mockResolvedValue({
+      ok: false,
+      code: 'SLIP_DUPLICATE',
+      detail: 'duplicate: รายการนี้ถูกบันทึกไปแล้ว',
+    });
+    // The reconciliation write itself fails (DB down): nothing durable exists.
+    h.recon.recordPaymentReconciliation.mockResolvedValueOnce(null);
+
+    const res = await callVerify();
+    expect(res.status).toBe(422);
+    const body = (await res.json()) as { message?: string };
+    // Honest copy: the state is unknown, nobody is confirmed to be on it, and
+    // the one instruction that always holds is "do not transfer again".
+    expect(body.message).toContain('บันทึกเรื่องให้แอดมินไม่สำเร็จ');
+    expect(body.message).not.toContain('ตรวจสอบแล้ว');
+    expect(body.message).toContain('ไม่ต้องโอนซ้ำ');
+    expect(h.fulfil.fulfilOrder).not.toHaveBeenCalled();
+  });
+
+  it('does not point at an order it cannot prove is the caller’s', async () => {
+    // `slipVerifiedRef` is unique table-wide, so the DB-proven duplicate may be
+    // somebody else's order. The old copy sent this customer to "the order page
+    // for the code you received" — a page that, for them, has no code.
+    h.slip2go.isSlip2GoEnabled.mockReturnValue(true);
+    h.slip2go.verifySlip2Go.mockReset();
+    h.slip2go.verifySlip2Go.mockResolvedValue(slipOkSuccess);
+    txFailures = [new Error('Unique constraint failed on the fields: (`slipVerifiedRef`)')];
+    h.prisma.paymentAttempt.findUnique.mockResolvedValue({ orderId: 'ord-someone-else' });
+
+    const res = await callVerify();
+    expect(res.status).toBe(422);
+    const raw = await res.text();
+    const body = JSON.parse(raw) as { error?: string; message?: string };
+    expect(body.error).toBe('SLIP_ALREADY_USED');
+    expect(body.message).toContain('คำสั่งซื้ออื่น');
+    expect(body.message).not.toContain('เปิดหน้าคำสั่งซื้อ');
+    // Nothing about the other order leaves this process — no id, no number, no
+    // buyer email, no ref echo beyond the one the caller already submitted.
+    expect(raw).not.toContain('ord-someone-else');
+    expect(raw).not.toContain('buyer@example.test');
+    expect(raw).not.toContain('NK-9001');
+    expect(h.fulfil.fulfilOrder).not.toHaveBeenCalled();
+  });
+
+  it('records a bank-verified-but-unrecorded payment before saying the admin was told', async () => {
+    h.slip2go.isSlip2GoEnabled.mockReturnValue(true);
+    h.slip2go.verifySlip2Go.mockReset();
+    h.slip2go.verifySlip2Go.mockResolvedValue(slipOkSuccess);
+    // The bank proved the money moved and no attempt could be created to settle
+    // it — the worst state in the flow.
+    h.prisma.paymentAttempt.findFirst.mockReset();
+    h.prisma.paymentAttempt.findFirst.mockRejectedValue(new Error('db down'));
+
+    const res = await callVerify();
+    expect(res.status).toBe(409);
+    const body = (await res.json()) as { error?: string; message?: string; slipRef?: string };
+    expect(body.error).toBe('NO_PENDING_ATTEMPT');
+    expect(h.recon.recordPaymentReconciliation).toHaveBeenCalledTimes(1);
+    const input = h.recon.recordPaymentReconciliation.mock.calls[0]?.[0] as unknown as Record<
+      string,
+      unknown
+    >;
+    expect(input['trigger']).toBe('slip_verified_unrecorded');
+    expect(input['paymentRef']).toBe('SLIP-REF-1');
+    expect(body.message).toContain('บันทึกเรื่องให้แอดมินยืนยันแล้ว');
+    expect(body.message).not.toContain('ส่งเรื่องให้แอดมินยืนยันให้แล้ว');
+    // The ref travels back so the customer can quote it — never the bank image
+    // path or any other order's data.
+    expect(body.slipRef).toBe('SLIP-REF-1');
     expect(h.fulfil.fulfilOrder).not.toHaveBeenCalled();
   });
 

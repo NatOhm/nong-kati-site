@@ -10,6 +10,7 @@ import {
 } from '@/lib/notify';
 import { scheduleOutboxDrain } from '@/lib/fulfilment';
 import { getDeliveredCodes } from '@/lib/delivery/customerCodes';
+import { recordPaymentReconciliation } from '@/lib/paymentReconciliation';
 import { getClientIp, checkRateLimit } from '@/lib/rateLimit';
 import { confirmVerifiedSlip } from '@/lib/payment/slipConfirmation';
 import { pendingAttemptFor } from '@/lib/payment/pendingAttempt';
@@ -50,7 +51,32 @@ const SLIP_ALREADY_USED_MESSAGE =
  * know and hands it to a human.
  */
 const SLIP_SEEN_BUT_UNCONFIRMED_MESSAGE =
-  'ผู้ให้บริการตรวจสลิปแจ้งว่าสลิปนี้เคยถูกตรวจไปแล้ว แต่ระบบยังไม่พบว่าคำสั่งซื้อนี้ได้รับการยืนยัน — ส่งเรื่องให้แอดมินตรวจสอบให้แล้ว ไม่ต้องโอนซ้ำ';
+  'ผู้ให้บริการตรวจสลิปแจ้งว่าสลิปนี้เคยถูกตรวจไปแล้ว แต่ระบบยังไม่พบว่าคำสั่งซื้อนี้ได้รับการยืนยัน — บันทึกเรื่องให้แอดมินตรวจสอบแล้ว ไม่ต้องโอนซ้ำ';
+
+/**
+ * The same fact, when the review record could NOT be written.
+ *
+ * The sentence above asserts the matter is already with the admin, so it may
+ * only be shown once that is true. The Discord ping is not proof:
+ * `notifyPaymentPending` is called fire-and-forget and `sendDiscordEmbed`
+ * returns silently when no webhook is configured and swallows every failure
+ * (`src/lib/notify.ts`). The durable record is the proof — without it the copy
+ * must not claim a review is under way.
+ */
+const SLIP_SEEN_BUT_UNCONFIRMED_UNRECORDED_MESSAGE =
+  'ผู้ให้บริการตรวจสลิปแจ้งว่าสลิปนี้เคยถูกตรวจไปแล้ว แต่ระบบยังยืนยันคำสั่งซื้อนี้ไม่ได้ และบันทึกเรื่องให้แอดมินไม่สำเร็จ — กรุณาติดต่อแอดมินพร้อมสลิปนี้ ไม่ต้องโอนซ้ำ';
+
+/**
+ * The unique `slipVerifiedRef` is held by a DIFFERENT order.
+ *
+ * Our own index still proves the bank reference is real and already recorded —
+ * but on someone else's order. The confident copy below tells the reader to
+ * open the order page for "the code you received"; on this order there is no
+ * code, so that sentence sends them looking for goods they do not own. Which
+ * order holds the ref is never returned: only "is it this one?".
+ */
+const SLIP_ALREADY_USED_ELSEWHERE_MESSAGE =
+  'สลิปนี้ถูกใช้ยืนยันคำสั่งซื้ออื่นไปแล้ว — ถ้าคุณโอนเพียงครั้งเดียว กรุณาติดต่อแอดมินพร้อมสลิปนี้';
 
 
 /**
@@ -291,6 +317,30 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     // The sweep (10-minute tick) covers anything this in-process timer loses
     // to a restart.
     if (result.code === 'SLIP_DELAYED' && attempt) scheduleSlipRecheck(attempt.id);
+    // ── A durable review record BEFORE the copy claims one ────────────────
+    // `SLIP_DUPLICATE` is the one verdict whose only next step is a human: the
+    // provider will answer the same way forever, so "try again" is useless and
+    // a second transfer is actively harmful. The old copy promised the admin
+    // had it while the only actions were a fire-and-forget Discord call and a
+    // best-effort attempt stamp inside a swallowing `catch` — so with Discord
+    // unconfigured, or the attempt missing, the customer was told about a
+    // review nobody had been asked to perform. Write the record first, then
+    // let the answer say what actually happened.
+    let duplicateReviewRecorded = false;
+    if (result.code === 'SLIP_DUPLICATE') {
+      duplicateReviewRecorded =
+        (await recordPaymentReconciliation({
+          trigger: 'slip_seen_unconfirmed',
+          orderId: order.id,
+          orderNumber: order.orderNumber,
+          paymentRef: null,
+          paymentAttemptId: attempt?.id ?? null,
+          failureReason: 'SLIP_DUPLICATE',
+          recoveryError: slipStored
+            ? 'provider reported the bank reference as seen before; this order recorded no confirmation'
+            : 'provider reported the bank reference as seen before and the slip evidence write failed',
+        })) !== null;
+    }
     // Mapped, honest errors — the customer can fix and retry. Every branch
     // leaves the order untouched (still payable, admin fallback intact).
     const statusByCode: Record<string, number> = {
@@ -347,8 +397,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       SLIP_DELAYED:
         'ธนาคารยังไม่พบข้อมูลสลิปนี้ (บางธนาคารใช้เวลาส่งข้อมูล 2–3 นาที) — ระบบจะตรวจซ้ำให้อัตโนมัติ หรือรอแอดมินตรวจให้',
       // Provider-side duplicate only — never ask the customer to open an order
-      // we have not confirmed (see SLIP_SEEN_BUT_UNCONFIRMED_MESSAGE).
-      SLIP_DUPLICATE: SLIP_SEEN_BUT_UNCONFIRMED_MESSAGE,
+      // we have not confirmed (see SLIP_SEEN_BUT_UNCONFIRMED_MESSAGE). The
+      // confident wording needs the durable record above; without it this says
+      // so instead of inventing a review.
+      SLIP_DUPLICATE: duplicateReviewRecorded
+        ? SLIP_SEEN_BUT_UNCONFIRMED_MESSAGE
+        : SLIP_SEEN_BUT_UNCONFIRMED_UNRECORDED_MESSAGE,
     };
     // The slip is stored and queued for manual review — ping the admin now
     // instead of hoping they refresh จัดการคำสั่งซื้อ (fire-and-forget).
@@ -384,11 +438,30 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       totalThb: expected,
       customerEmail: order.customerEmail,
     });
+    // The bank proved the money moved and this order recorded NOTHING — the
+    // most dangerous state in the flow, and one where the old copy still
+    // claimed "ส่งเรื่องให้แอดมินยืนยันให้แล้ว" on the strength of that same
+    // fire-and-forget ping. Same rule as the duplicate path: the record is the
+    // guarantee, so write it before promising a human has the case.
+    const unrecordedReview =
+      (await recordPaymentReconciliation({
+        trigger: 'slip_verified_unrecorded',
+        orderId: order.id,
+        orderNumber: order.orderNumber,
+        paymentRef: result.ref,
+        paymentAttemptId: null,
+        failureReason: 'NO_PENDING_ATTEMPT',
+        recoveryError: slipStored
+          ? 'bank verified the transfer; no payment attempt could be created to settle it'
+          : 'bank verified the transfer; no attempt could be created and the slip evidence write failed',
+      })) !== null;
     return NextResponse.json(
       {
         error: 'NO_PENDING_ATTEMPT',
-        message:
-          'ตรวจสลิปผ่านแล้ว (ธนาคารยืนยันการชำระเงิน) แต่ระบบบันทึกสถานะอัตโนมัติไม่สำเร็จ — ส่งเรื่องให้แอดมินยืนยันให้แล้ว',
+        message: unrecordedReview
+          ? 'ตรวจสลิปผ่านแล้ว (ธนาคารยืนยันการชำระเงิน) แต่ระบบบันทึกสถานะอัตโนมัติไม่สำเร็จ — บันทึกเรื่องให้แอดมินยืนยันแล้ว'
+          : 'ตรวจสลิปผ่านแล้ว (ธนาคารยืนยันการชำระเงิน) แต่ระบบบันทึกสถานะและบันทึกเรื่องถึงแอดมินไม่สำเร็จ — กรุณาติดต่อแอดมินพร้อมสลิปนี้',
+        slipRef: result.ref,
         slipStored,
       },
       { status: 409 },
@@ -406,8 +479,27 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   });
 
   if (outcome.kind === 'duplicate_slip') {
+    // The unique index proves SOME order in this database holds the ref; it
+    // does not prove it is this one. Read only the owner id, and read it as a
+    // yes/no — never echo an order id, number, email or code back to a caller
+    // who has proven nothing about that order beyond possessing a slip.
+    let heldByThisOrder = false;
+    try {
+      const holder = await prisma.paymentAttempt.findUnique({
+        where: { slipVerifiedRef: result.ref },
+        select: { orderId: true },
+      });
+      heldByThisOrder = holder?.orderId === order.id;
+    } catch {
+      // Unknown owner ⇒ the weaker, non-committal sentence. Never promise codes
+      // on a lookup we could not perform.
+      heldByThisOrder = false;
+    }
     return NextResponse.json(
-      { error: 'SLIP_ALREADY_USED', message: SLIP_ALREADY_USED_MESSAGE },
+      {
+        error: 'SLIP_ALREADY_USED',
+        message: heldByThisOrder ? SLIP_ALREADY_USED_MESSAGE : SLIP_ALREADY_USED_ELSEWHERE_MESSAGE,
+      },
       { status: 422 },
     );
   }

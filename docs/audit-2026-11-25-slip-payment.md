@@ -72,3 +72,73 @@ path, and the admin label becomes *"สลิปนี้เคยถูกต�
 
 One route file, one label map and one spec were touched. No migration, no dependency, no
 configuration, no deployment, and nothing pushed.
+
+## Second pass (2026-11-25, same day): what the sentence promises, and whose order the ref is
+
+Two more defects in the correction above. Both came from asking two questions the first pass did not:
+*does the sentence's promise have a durable backing?* and *is the order we point at the caller's?*
+
+### R-1 — "ส่งเรื่องให้แอดมินตรวจสอบให้แล้ว" had nothing durable behind it
+
+**Severity:** High for trust, no money effect. **Reachable today.**
+
+The provider-only duplicate answered with a sentence asserting the matter was already submitted for
+review. The actions behind it were:
+
+- `void notifyPaymentPending(...)` — fire-and-forget in `route.ts`, and `sendDiscordEmbed`
+  (`src/lib/notify.ts:55-82`) **returns silently when no webhook is configured** (`:58-59`) and
+  **swallows every failure** (`:79-81`). With Discord unset, no notification is sent at all and the
+  caller cannot tell.
+- `paymentAttempt.update({ failureReason })` guarded by `if (attempt)`, inside a `try { … } catch {}`
+  that swallows both the guard and the write. If `pendingAttemptFor` threw, nothing is recorded.
+
+So the customer could be told a human had the case while the database held no such record and no
+notification had been attempted. The `NO_PENDING_ATTEMPT` branch made the same claim on the same ping.
+
+**Fix.** Write the record first and let the answer describe what happened:
+
+- `recordPaymentReconciliation({ trigger: 'slip_seen_unconfirmed', … })` is **awaited** before the
+  response, and the sentence is chosen from its result — a `null` (the write failed) selects copy that
+  says the record could not be written and asks the customer to contact the admin. Both variants keep
+  "ไม่ต้องโอนซ้ำ".
+- The `NO_PENDING_ATTEMPT` branch (bank verified the transfer, no attempt to settle it) does the same
+  with `trigger: 'slip_verified_unrecorded'` — the money-proven case is the one where silence is worst.
+- New `ReconciliationTrigger` members + admin labels, so the row is readable in
+  `/management/reconciliation` rather than showing a raw code.
+
+### R-2 — the DB-proven duplicate pointed the customer at an order that may not be theirs
+
+**Severity:** Medium (misleading; no disclosure). **Reachable.**
+
+`PaymentAttempt.slipVerifiedRef` is `@unique` table-wide (`prisma/schema.prisma:540`), so the ref the
+unique index refused may belong to **another order of another customer**. The confident sentence told
+the reader to open "the order page" for "the code you received" — on *their* order there is no code.
+The route never checked who held the ref. Nothing leaked (the body carries no order identifier), but the
+instruction was false and could read as a promise of goods.
+
+**Fix.** One scoped lookup — `findUnique({ where: { slipVerifiedRef }, select: { orderId: true } })` —
+reduced to a boolean, then two sentences: the unchanged confident one when the ref is this order's, and
+a sentence that neither promises codes nor names/identifies the other order otherwise. A lookup failure
+takes the weaker sentence: never promise on a check we could not perform.
+
+### Still open after this pass
+
+1. **Both duplicate paths leave the order `pending_payment`**, so `expireUnpaidOrders` flips it to
+   `expired` after the payment window. The reconciliation row survives and shows in the queue, but the
+   order reads "abandoned". Parking it instead would let anyone hold stock with a stranger's slip, so
+   this is a recorded trade-off, not an oversight.
+2. **`confirmVerifiedSlip` still treats any `Unique constraint` message as `duplicate_slip`** (S-2 in the
+   first report). Unproven and conservative in the safe direction (it refuses to confirm); not narrowed
+   here because narrowing it would route a real duplicate into the confirm/park path.
+3. **Test hygiene:** `vi.clearAllMocks()` keeps `*Once` queues, so a leaked once-answer can silently
+   answer a later case. The new cases reset the provider mock themselves; the file as a whole is still
+   exposed to this.
+
+### Evidence for this pass
+
+- `npx vitest run tests/slip-flow.test.ts` → **49 passed** (4 new cases: record-then-claim wording,
+  record-failure wording, other-order ref, verified-but-unrecorded).
+- `npx vitest run` on the receiver/redteam/recovery/provider-coverage specs → **94 passed**.
+- `npx tsc --noEmit` → clean.
+- Not run: real MariaDB (needs `npm run test:db`), the live provider, the live proxy. Nothing here is
+  evidence about production behaviour.

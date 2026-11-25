@@ -64,6 +64,8 @@ const TRIGGER_LABELS: Record<string, string> = {
   admin_resume_recovery_failed: 'ส่งมอบซ้ำล้มเหลว',
   webhook_recovery_failed: 'เว็บฮุกล้มเหลว',
   webhook_amount_mismatch: 'ยอดจากเว็บฮุกไม่ตรงกับออเดอร์',
+  slip_seen_unconfirmed: 'สลิปเคยถูกตรวจแต่ยังยืนยันไม่ได้',
+  slip_verified_unrecorded: 'ตรวจสลิปผ่านแต่ระบบไม่ได้บันทึก',
   unknown: 'ไม่ทราบสาเหตุ',
 };
 
