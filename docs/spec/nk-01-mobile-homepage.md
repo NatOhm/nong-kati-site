@@ -87,13 +87,32 @@ without touching a type size or a tap target:
 | Bottom nav top edge | 781 | **781** (fixed, unchanged) | 781 |
 
 (Ranges are two renders of the same build: the display font settles a pixel or two between a cold
-and a warm load. The smaller number is the screenshot run, the larger the focused measurement run.)
+and a warm load. 559 is the production build `585` — the number the final screenshots and the
+browser gate were taken on; 561 is the dev-server render. Desktop measured identically on both.)
 
 The heading lands **inside** the 562 target — the trust row this table does not budget is now paid for
 out of tightened padding rather than out of the grid, so the mockup's fourth band survives without the
 contract being relaxed. The how-to band also comes down from 127px to 99px, inside its 120px budget.
 The *first-tile* limit — the one that decides whether a customer sees a category — is met with 122px
 to spare, which is the slack a longer category name would spend.
+
+**Browser suite — first execution on this branch, 2026-11-25, production build `585`.** The four
+storefront Playwright specs (`contrast`, `landmarks`, `responsive-a11y`, `ios-safari`, 3 projects)
+went from never-run to executed: **97 passed, 10 skipped, 12 failed**, and every failure is classified:
+
+- **Fixed in code — this branch, not this layout change.** Dark mode had no hero
+  `background-color`: the gradient painted dark while the underlay stayed `peach-100`, so the h1 sat
+  at **1.08:1** and the price line at **1.18:1** once anything composited. `dark:bg-clay-900` fixes
+  it; dark contrast is now 14/14 green on android-chrome and iphone-safari. Reproduced on `b15081a`
+  before the change, so the padding work did not cause it and did not hide it.
+- **Catalogue fixtures, proven pre-existing.** Nine `responsive-a11y` viewport tests and the
+  keyboard add-to-cart test open `/product/hbo-max-7-4k-4`, a slug that exists only in
+  `scripts/seed-e2e-catalog.mjs` / `prisma/seed-nongkatistore.ts`; the local catalogue has
+  `hbo-max-7-4k`, so those routes are the 404 page (no header cart trigger, no buy button). The
+  `ios-safari` long-press test looks for a `ดูสินค้า` link, which only the sold-out card branch
+  renders. All twelve reproduced identically on `b15081a` with the same output.
+
+No assertion was relaxed, skipped or deleted, and no contrast or tap-target threshold moved.
 
 First visit (consent strip in flow, §2.3, measured not inferred): consent band **124px**, hero starts
 181, **heading 684, first tile 720**, nav 781, viewport 844 — the tile row lands exactly on the 720
