@@ -6,6 +6,13 @@
  * purged, so those specs failed for a missing row rather than for anything
  * they test, on BOTH engines.
  *
+ * Also seeds `e2e-sold-out` — the deterministic sold-out card the iOS
+ * long-press check needs (ios-safari.spec.ts looks for the `ดูสินค้า` link,
+ * which only the stock === 0 branch of SearchProductCard renders). It is
+ * featured so the default "featured" sort keeps it on page 1 of /search, and
+ * it is created with zero gift codes so its stock can only read 0.
+ * Everything here is local/dev data; never run it against production.
+ *
  * Stock on the product page is the count of *available gift codes*, not the
  * `ProductVariant.stock` column (see getProductBySlug → _count.giftCodes), so
  * a variant with the column at 5 and no codes still renders "สินค้าหมด" and
@@ -15,7 +22,15 @@
  * Idempotent: upserts by slug and only tops codes up when they are missing.
  * Run: npx tsx scripts/seed-e2e-catalog.mjs   (it imports a .ts module)
  */
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { PrismaClient } from '@prisma/client';
+
+// Same rule as playwright.config.ts: the test-runner process loads the app's
+// own .env.local (existing process.env wins), because `npx tsx` does not.
+// Without it the code-encryption key is missing and seeding dies half-way.
+const envLocal = fileURLToPath(new URL('../.env.local', import.meta.url));
+if (existsSync(envLocal)) process.loadEnvFile(envLocal);
 import { encryptCode, hashCode } from '../src/lib/crypto/giftCode.ts';
 
 const p = new PrismaClient();
@@ -115,6 +130,43 @@ try {
     }));
   const secondStock = await syncStock(secondVariant.id);
   console.log(`fixture ready: ${second.slug} (${second.id}) stock=${secondStock}`);
+
+  // Deterministic sold-out card: featured (so it survives the default sort and
+  // lands on /search page 1), active, one variant, and NO gift codes — the
+  // page's stock is the available-code count, so it can never drift to "พร้อมส่ง".
+  const soldOut = await p.product.upsert({
+    where: { slug: 'e2e-sold-out' },
+    update: { isActive: true, isFeatured: true, categoryId: category.id },
+    create: {
+      name: 'E2E สินค้าหมด (ทดสอบ)',
+      slug: 'e2e-sold-out',
+      sku: 'E2E-SOLDOUT',
+      shortDescription: 'fixture for the sold-out card branch',
+      isActive: true,
+      isFeatured: true,
+      categoryId: category.id,
+    },
+  });
+  const soldOutVariant =
+    (await p.productVariant.findFirst({ where: { productId: soldOut.id } })) ??
+    (await p.productVariant.create({
+      data: { productId: soldOut.id, label: 'หมดสต็อก', price: 99, sortOrder: 0 },
+    }));
+  // A queryable alias, because the catalog sinks sold-out products below every
+  // purchasable one (`byAvailability` wraps every sort), so on a catalogue this
+  // size the card can never appear on page 1 of /search. `?q=e2e-sold-out`
+  // narrows the listing to exactly this fixture instead of relying on rank.
+  await p.productAlias.upsert({
+    where: { productId_alias: { productId: soldOut.id, alias: 'e2e-sold-out' } },
+    update: {},
+    create: { productId: soldOut.id, alias: 'e2e-sold-out' },
+  });
+  // Column at 0 AND no codes: the card reads stock from codes, the column is
+  // kept honest for anything that reads it.
+  await p.productVariant.update({ where: { id: soldOutVariant.id }, data: { stock: 0 } });
+  console.log(
+    `fixture ready: ${soldOut.slug} (${soldOut.id}) availableCodes=${await p.giftCode.count({ where: { variantId: soldOutVariant.id, status: 'available' } })}`,
+  );
 } finally {
   await p.$disconnect();
 }

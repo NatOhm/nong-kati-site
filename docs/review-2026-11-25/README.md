@@ -18,6 +18,14 @@ every entrance animation has fired before the shutter.
 | `refined-390x844-light.png` | 390 × 844 | Viewport, light, phone |
 | `refined-390x844-dark.png` | 390 × 844 | Viewport, dark, phone |
 
+**These four PNGs are local artifacts, not repository content (decided 2026-11-25).** They were tracked for
+one local commit; the application repository is public, and a full-page capture of the catalogue carries
+business-specific product names, prices and stock counts. The binaries are therefore untracked and ignored
+(`docs/review-2026-11-25/*.png`, `.gitignore`): the files stay on the workstation, regenerate with
+`scripts/capture-review-screenshots.mjs` against `next start` on `127.0.0.1:4200`, and only this README —
+procedure, numbers and the backlog table — is versioned. Nothing was published: the commit that carried
+them was local and never pushed, and no history was rewritten.
+
 **Two things are deliberately not in the capture, and both are artifacts of stitching, not of the page:**
 
 - The full-page images hide `position: fixed` elements. A bottom-fixed bar is painted at the viewport
@@ -53,24 +61,24 @@ the refinement work, and **no assertion, timeout or threshold was relaxed to get
 | Keyboard focus | **1** | `responsive-a11y.spec.ts:227` — `add to cart via Enter, then cart drawer: focus-trapped, Escape closes, focus restored` (chromium) | `focus escaped <body> after 42 Tabs while looking for add-to-cart button` | Same missing fixture: on the 404 page the buy button does not exist, so the Tab walk runs out of focusables and wraps to `<body>` |
 | Long-press | **2** | `ios-safari.spec.ts:121` — `tappable controls disable the iOS long-press callout, selectable text keeps it` (android-chrome + iphone-safari) | `waiting for getByRole('link', { name: /ดูสินค้า/ }) … Timeout 30000ms` | The `ดูสินค้า` CTA is rendered only by the sold-out card branch; the seeded catalogue has no sold-out variant on `/search` |
 
-### Prepared remediation (not applied in this change)
+### Remediation — applied 2026-11-25, backlog cleared
 
-Ordered by the requested priority — keyboard accessibility first — and each step keeps the existing
-assertion rather than loosening it.
+The twelve failures were fixture defects, not product defects, and they were fixed at the fixture:
+**no assertion, timeout, threshold or project selection was changed** (the only spec edit is the `/search`
+URL the long-press check opens, explained below).
 
-1. **Keyboard (P1).** Fix the fixture, not the assertion: give the specs the slug the seed actually
-   creates (one shared constant, so a rename cannot drift again) or seed `hbo-max-7-4k-4` as an alias.
-   Then re-run `responsive-a11y:227`. If focus still escapes on a real product page, the defect is real and
-   the fix belongs in the cart drawer's focus trap (`aria-modal` dialog, Tab cycle inside, focus returned
-   to the trigger on close) — the test already asserts exactly that behaviour.
-2. **Long-press (P2).** Seed one sold-out variant so `/search` renders a `ดูสินค้า` card, then re-run
-   `ios-safari:121`. The `-webkit-touch-callout: none` assertion stays as written; if the card's CTA turns
-   out not to carry the rule, that is a genuine CSS gap to fix in the card, not a test to soften.
-3. **Catalogue routes (P3).** Prove the 9 failures are fixture-only by checking the same three viewports
-   against `/product/hbo-max-7-4k` — that page passes today — and then make the slug single-source. No
-   assertion in that test changes; only which product it opens.
+| Step | Change | Result |
+|---|---|---|
+| Catalogue fixture | `scripts/seed-e2e-catalog.mjs` run against the local database — it creates `hbo-max-7-4k-4`, which the specs always named | all 15 `/product/hbo-max-7-4k-4` cases pass (the 9 recorded failures plus 6 that already passed) |
+| Keyboard (P1) | No code change: with a real product page the `Tab` walk reaches `เพิ่มลงตะกร้า`, the drawer opens, 40 Tabs stay inside `role="dialog"`, Escape closes it and focus returns to the header trigger | `responsive-a11y:227` passes on chromium — **there was no focus-trap defect to fix** |
+| Long-press (P2) | Seeded `e2e-sold-out` (featured, one variant, zero gift codes) so a stocked catalogue can still render the stock-0 card, and the spec opens `/search?q=e2e-sold-out` — the catalog sinks sold-out products below every purchasable one (`byAvailability` wraps every sort), so rank can never be relied on for this card | `ios-safari:121` passes on android-chrome + iphone-safari; the CTA does carry `user-select: none` from the global `a, button, [role='button']` rule and the stylesheet does declare `-webkit-touch-callout: none`, so no CSS gap existed |
+| Full re-run | `contrast`, `landmarks`, `responsive-a11y`, `ios-safari` on chromium + android-chrome + iphone-safari, production build on `127.0.0.1:4200` | **127 passed · 10 skipped · 0 failed (4.8 m)** — previously 115 / 10 / 12 (11.5 m) |
 
-A follow-up worth considering when the walk is touched: `tabUntil()` currently treats "focus reached
+Both fixtures are local-database only (`seed-e2e-catalog.mjs` loads `.env.local` the way the Playwright
+config does); nothing touched a production database. The sold-out fixture is deliberately featured and
+query-addressed, so it is deterministic without changing what a customer sees on page 1 of `/search`.
+
+A follow-up worth considering when the walk is touched: `tabUntil()` still treats "focus reached
 `<body>`" as a broken order. That is right for a loop that should stay inside a dialog, but on a page with
 fewer focusable nodes than the 40-Tab budget it fires before the target. Distinguishing "the page has no
 more focusables" from "focus left the dialog" would make the failure message honest — it is a stricter

@@ -122,7 +122,12 @@ test.describe('iOS Safari surface checks', () => {
     page,
   }) => {
     await withConsent(page);
-    await page.goto('/search');
+    // The `ดูสินค้า` CTA only exists on a sold-out card, and the catalog orders
+    // every purchasable product above every sold-out one, so a sold-out card is
+    // never on page 1 of the whole listing. This query targets the deterministic
+    // `e2e-sold-out` fixture (scripts/seed-e2e-catalog.mjs) instead of depending
+    // on catalogue size or rank.
+    await page.goto('/search?q=e2e-sold-out');
     const cta = page.getByRole('link', { name: /ดูสินค้า/ }).first();
     await cta.waitFor({ state: 'visible', timeout: 30_000 });
 
