@@ -56,19 +56,19 @@ export function TrustBadges({
   return (
     <section
       aria-labelledby={headingId}
-      className="border-y border-line-subtle bg-peach-50 px-3 py-3 dark:bg-clay-900"
+      className="border-y border-line-subtle bg-peach-50 px-3 py-2 md:py-3 dark:bg-clay-900"
     >
       <h2 id={headingId} className="sr-only">
         {title}
       </h2>
-      <ul className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-x-5 gap-y-3 sm:gap-x-8">
+      <ul className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:gap-x-8 md:gap-y-3">
         {items.map((badge) => {
           const { Icon, iconClass, chipClass } = BADGE_ICONS[badge.icon] ?? BADGE_ICONS.shield;
           return (
             <li key={`${badge.order}-${badge.title}`} className="flex items-center gap-2">
               <span
                 className={cn(
-                  'flex h-9 w-9 shrink-0 items-center justify-center rounded-full',
+                  'flex h-8 w-8 shrink-0 items-center justify-center rounded-full md:h-9 md:w-9',
                   chipClass,
                 )}
               >

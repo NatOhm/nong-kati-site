@@ -183,7 +183,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
             and `.polka` adds the dots without owning a colour.
             The mascot is a SIBLING of the copy, never its wrapper: a transformed
             ancestor would become the containing block for fixed descendants. */}
-        <section className="relative overflow-hidden bg-peach-100 bg-gradient-to-b from-peach-200 via-peach-100 to-peach-50 px-4 pb-6 pt-5 md:px-8 md:pb-9 md:pt-8 dark:from-clay-900 dark:via-clay-900 dark:to-surface">
+        <section className="relative overflow-hidden bg-peach-100 bg-gradient-to-b from-peach-200 via-peach-100 to-peach-50 px-4 pb-5 pt-4 md:px-8 md:pb-9 md:pt-8 dark:from-clay-900 dark:via-clay-900 dark:to-surface">
           <PolkaBackdrop className="opacity-90" />
           {/* Ambient light behind the mascot — static gradient, no animation */}
           <div
@@ -229,7 +229,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
 
             {/* Mascot cluster — halo, crown and the floating app marks are all
                 decoration; the mascot itself is aria-hidden inside SiteMascot. */}
-            <div className="relative mx-auto flex w-full max-w-[150px] items-center justify-center sm:max-w-[210px] md:max-w-[260px]">
+            <div className="relative mx-auto flex w-full max-w-[132px] items-center justify-center sm:max-w-[210px] md:max-w-[260px]">
               <MascotHalo className="inset-x-0 top-1/2 h-[92%] -translate-y-1/2 rounded-full bg-peach-200/70 dark:bg-peach-900/40" />
               <Crown
                 size={22}
@@ -238,7 +238,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
               />
               <SiteMascot
                 size={150}
-                className="mascot-wave relative z-10 block w-fit !h-28 !w-28 drop-shadow-[0_6px_10px_rgba(147,107,73,0.26)] sm:!h-40 sm:!w-40 md:!h-52 md:!w-52"
+                className="mascot-wave relative z-10 block w-fit !h-24 !w-24 drop-shadow-[0_6px_10px_rgba(147,107,73,0.26)] sm:!h-40 sm:!w-40 md:!h-52 md:!w-52"
               />
               {HERO_CHIPS.map((chip) => (
                 <span
@@ -264,9 +264,9 @@ export default async function HomePage(): Promise<React.JSX.Element> {
             mockup's arrow flow is decorative (aria-hidden) and only appears
             once the cards sit side by side. */}
         <ScrollReveal>
-          <section className="px-4 py-3 md:px-8 md:py-8">
+          <section className="px-4 pb-3 pt-2 md:px-8 md:py-8">
             <div className="mx-auto max-w-4xl">
-              <h2 className="mx-auto mb-2.5 flex w-fit items-center gap-1.5 rounded-full bg-peach-100 px-4 py-1.5 text-sm font-bold text-fg-brand-strong shadow-clay-xs md:mb-4 dark:bg-peach-900/40 dark:text-peach-200">
+              <h2 className="mx-auto mb-2 flex w-fit items-center gap-1.5 rounded-full bg-peach-100 px-3.5 py-1 text-sm font-bold text-fg-brand-strong shadow-clay-xs md:mb-4 md:px-4 md:py-1.5 dark:bg-peach-900/40 dark:text-peach-200">
                 <PawIcon size={16} aria-hidden="true" />
                 วิธีการซื้อ ง่ายๆ ใน 3 ขั้นตอน
               </h2>
@@ -278,13 +278,19 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                   the first viewport. From `sm` up nothing changes. */}
               <div className="flex items-stretch gap-2 rounded-2xl border border-line-subtle bg-surface p-2 shadow-clay sm:hidden">
                 {[
-                  { step: '01', title: 'เลือกสินค้า', art: <HamsterFace size={28} className="mascot-sniff" /> },
-                  { step: '02', title: 'ชำระเงิน', art: <HamsterWorried size={28} className="mascot-beg" /> },
-                  { step: '03', title: 'รับโค้ด', art: <HamsterCelebrating size={28} className="mascot-celebrate" /> },
+                  { step: '01', title: 'เลือกสินค้า', art: <HamsterFace size={24} className="mascot-sniff" /> },
+                  { step: '02', title: 'ชำระเงิน', art: <HamsterWorried size={24} className="mascot-beg" /> },
+                  { step: '03', title: 'รับโค้ด', art: <HamsterCelebrating size={24} className="mascot-celebrate" /> },
                 ].map((item) => (
-                  <div key={item.step} className="flex min-w-0 flex-1 items-center justify-center gap-1.5">
-                    <span className="text-sm font-bold text-peach-700 dark:text-peach-200">{item.step}</span>
-                    <span className="truncate text-xs font-medium text-fg">{item.title}</span>
+                  <div key={item.step} className="flex min-w-0 flex-1 items-center justify-center gap-1">
+                    {/* `tabular-nums` + `nowrap`: a two-digit step used to wrap
+                        into "0" / "1" at 360px, which read as a different number. */}
+                    <span className="shrink-0 whitespace-nowrap text-xs font-bold tabular-nums text-peach-700 dark:text-peach-200">
+                      {item.step}
+                    </span>
+                    <span className="min-w-0 whitespace-nowrap text-[11px] font-medium leading-tight text-fg">
+                      {item.title}
+                    </span>
                     <span className="shrink-0">{item.art}</span>
                   </div>
                 ))}
@@ -379,7 +385,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
             renders. Each tile links to its category page. */}
         {bentoTiles.length > 0 && (
           <ScrollReveal>
-            <section className="px-4 py-5 md:px-8 md:py-7">
+            <section className="px-4 pb-5 pt-4 md:px-8 md:py-7">
               <div className="mx-auto max-w-5xl">
                 <SectionHeading title="หมวดหมู่สินค้า" href="/search" />
                 <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">

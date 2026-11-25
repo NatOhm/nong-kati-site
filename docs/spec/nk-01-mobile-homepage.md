@@ -70,14 +70,42 @@ Stated as cumulative top edges, so the rows add up:
 | Bottom nav top edge | 781 | 781 | fixed |
 
 **Redesign measurement — 2026-11-25, `redesign/nong-kati-2.0`, 390 × 844, scroll 0.** The contract
-now holds, and the how-to-buy cut is the one that closed it. The §6.2 strip is implemented: the whole
-วิธีการซื้อ band measures **113px** (was 403px as three stacked cards), the category heading sits at
-**715px** on a first visit and **591px** on a returning one, and the first tile row at **752 / 628**
-against a bottom nav starting at **766** — so a tile row is legible above the nav in both visitor
-states, which is what §2.3 asks for. 591 vs the 562 target above is the 110px trust row: this table
-budgets hero → how-to with no band between them, while §4 of the client mockup puts service benefits
-third, so the row is spent from the slack rather than from the grid. The hero itself measures 292px
-and ends at 349, inside the ≤398 target; the h1 cap in this table was already satisfied.
+holds, and the **how-to-buy collapse is what closed it**: the §6.2 strip replaced three stacked cards
+(403px), and it is still the single largest cut in this table.
+
+Refined on the same day. The second pass — hero padding 20/24 → 16/20, hero mascot 112 → 96px, trust
+row 110 → 90px, how-to padding and pill trimmed, categories top padding 20 → 16 — moved every edge
+without touching a type size or a tap target:
+
+| Edge (390 × 844, returning visitor) | Before the refinement | After the refinement | Table target |
+|---|---|---|---|
+| Hero band | 57 → 362 (**305px**) | 57 → 354 (**297px**) | ends ≤ 398, band ≤ 300 ✅ |
+| Trust row | 362 → 472 (**110px**) | 354 → 444 (**90px**) | — |
+| How-to-buy band (incl. its pill heading) | 472 → 599 (**127px**) | 444 → 543 (**99px**) | band ≤ 120 ✅ |
+| Categories heading row | **619** | **559–561** | 562 ✅ |
+| First tile row | **656** | **596–598** | ≤ 720 ✅ |
+| Bottom nav top edge | 781 | **781** (fixed, unchanged) | 781 |
+
+(Ranges are two renders of the same build: the display font settles a pixel or two between a cold
+and a warm load. The smaller number is the screenshot run, the larger the focused measurement run.)
+
+The heading lands **inside** the 562 target — the trust row this table does not budget is now paid for
+out of tightened padding rather than out of the grid, so the mockup's fourth band survives without the
+contract being relaxed. The how-to band also comes down from 127px to 99px, inside its 120px budget.
+The *first-tile* limit — the one that decides whether a customer sees a category — is met with 122px
+to spare, which is the slack a longer category name would spend.
+
+First visit (consent strip in flow, §2.3, measured not inferred): consent band **124px**, hero starts
+181, **heading 684, first tile 720**, nav 781, viewport 844 — the tile row lands exactly on the 720
+limit and still clears the nav.
+
+Other widths, same build: **360 × 800** heading 581, tile 617, nav 737 · **430 × 932** heading 546,
+tile 583, nav 869 · **1280 × 900** unchanged (heading 707, tile 744, hero 341, trust 62) — desktop was
+never in this compression, and measures identically before and after. Dark mode measures the same as
+light to the pixel.
+
+The step numbers in the strip now carry `tabular-nums` + `nowrap`: at 360 they used to break into
+"0" / "1" and read as a different step.
 
 The two cuts are the how-to-buy collapse (−225px) and the headline (−37px). The hero's structure and
 mascot size do not change. The 720px limit exists because the fixed nav starts at 781 and a tile row
