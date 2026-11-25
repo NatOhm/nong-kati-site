@@ -69,6 +69,16 @@ Stated as cumulative top edges, so the rows add up:
 | **First tile row** | **≤ 720** (model: 692) | 954 | **−262** |
 | Bottom nav top edge | 781 | 781 | fixed |
 
+**Redesign measurement — 2026-11-25, `redesign/nong-kati-2.0`, 390 × 844, scroll 0.** The contract
+now holds, and the how-to-buy cut is the one that closed it. The §6.2 strip is implemented: the whole
+วิธีการซื้อ band measures **113px** (was 403px as three stacked cards), the category heading sits at
+**715px** on a first visit and **591px** on a returning one, and the first tile row at **752 / 628**
+against a bottom nav starting at **766** — so a tile row is legible above the nav in both visitor
+states, which is what §2.3 asks for. 591 vs the 562 target above is the 110px trust row: this table
+budgets hero → how-to with no band between them, while §4 of the client mockup puts service benefits
+third, so the row is spent from the slack rather than from the grid. The hero itself measures 292px
+and ends at 349, inside the ≤398 target; the h1 cap in this table was already satisfied.
+
 The two cuts are the how-to-buy collapse (−225px) and the headline (−37px). The hero's structure and
 mascot size do not change. The 720px limit exists because the fixed nav starts at 781 and a tile row
 needs its top ~60px legible above it; the model lands at 692, which leaves 28px of slack for a

@@ -264,16 +264,35 @@ export default async function HomePage(): Promise<React.JSX.Element> {
             mockup's arrow flow is decorative (aria-hidden) and only appears
             once the cards sit side by side. */}
         <ScrollReveal>
-          <section className="px-4 py-5 md:px-8 md:py-8">
+          <section className="px-4 py-3 md:px-8 md:py-8">
             <div className="mx-auto max-w-4xl">
-              <h2 className="mx-auto mb-4 flex w-fit items-center gap-1.5 rounded-full bg-peach-100 px-4 py-1.5 text-sm font-bold text-fg-brand-strong shadow-clay-xs dark:bg-peach-900/40 dark:text-peach-200">
+              <h2 className="mx-auto mb-2.5 flex w-fit items-center gap-1.5 rounded-full bg-peach-100 px-4 py-1.5 text-sm font-bold text-fg-brand-strong shadow-clay-xs md:mb-4 dark:bg-peach-900/40 dark:text-peach-200">
                 <PawIcon size={16} aria-hidden="true" />
                 วิธีการซื้อ ง่ายๆ ใน 3 ขั้นตอน
               </h2>
+              {/* Below `sm` this is a compact strip (nk-01 §6.2): one band, three
+                  inline steps, descriptions hidden. The client moved วิธีการซื้อ
+                  to the top of the flow, and the full three-card stack measured
+                  403px at 390 wide — that alone pushed the category grid 176px
+                  past the fold. The strip costs ~56px and puts the grid back in
+                  the first viewport. From `sm` up nothing changes. */}
+              <div className="flex items-stretch gap-2 rounded-2xl border border-line-subtle bg-surface p-2 shadow-clay sm:hidden">
+                {[
+                  { step: '01', title: 'เลือกสินค้า', art: <HamsterFace size={28} className="mascot-sniff" /> },
+                  { step: '02', title: 'ชำระเงิน', art: <HamsterWorried size={28} className="mascot-beg" /> },
+                  { step: '03', title: 'รับโค้ด', art: <HamsterCelebrating size={28} className="mascot-celebrate" /> },
+                ].map((item) => (
+                  <div key={item.step} className="flex min-w-0 flex-1 items-center justify-center gap-1.5">
+                    <span className="text-sm font-bold text-peach-700 dark:text-peach-200">{item.step}</span>
+                    <span className="truncate text-xs font-medium text-fg">{item.title}</span>
+                    <span className="shrink-0">{item.art}</span>
+                  </div>
+                ))}
+              </div>
               {/* `sm` is 480px in this project, and three cards there leave the
                   text column ~20px wide (one character per line). Side-by-side
                   starts at md (768px) instead. */}
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4">
+              <div className="hidden grid-cols-1 gap-3 sm:grid md:grid-cols-3 md:gap-4">
                 {[
                   {
                     step: '1',
