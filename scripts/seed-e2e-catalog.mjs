@@ -9,9 +9,15 @@
  * Also seeds `e2e-sold-out` — the deterministic sold-out card the iOS
  * long-press check needs (ios-safari.spec.ts looks for the `ดูสินค้า` link,
  * which only the stock === 0 branch of SearchProductCard renders). It is
- * featured so the default "featured" sort keeps it on page 1 of /search, and
- * it is created with zero gift codes so its stock can only read 0.
- * Everything here is local/dev data; never run it against production.
+ * created with zero gift codes so its stock can only read 0, and the spec
+ * addresses it by query (`?q=e2e-sold-out`) because the catalog sinks sold-out
+ * products below every purchasable one.
+ *
+ * All fixtures are `isFeatured: false` on purpose: the homepage featured grid
+ * is `isFeatured && isActive` ordered by newest, so a featured fixture would
+ * put a test product at the top of the storefront — and into any review
+ * screenshot taken afterwards. Everything here is local/dev data; never run it
+ * against production.
  *
  * Stock on the product page is the count of *available gift codes*, not the
  * `ProductVariant.stock` column (see getProductBySlug → _count.giftCodes), so
@@ -41,7 +47,7 @@ const PRODUCT = {
   sku: 'E2E-HBO-74K4',
   shortDescription: 'fixture for the browser suite',
   isActive: true,
-  isFeatured: true,
+  isFeatured: false,
 };
 
 const VARIANTS = [
@@ -83,11 +89,13 @@ async function syncStock(variantId) {
 }
 
 try {
+  // Reuse a category that already exists. Creating one would add a tile to the
+  // homepage category grid (one extra row ≈120px) and change the storefront for
+  // every screenshot taken after seeding — the fixture must not edit the shop.
   const category =
-    (await p.category.findFirst({ where: { slug: 'movie-series' } })) ??
-    (await p.category.create({
-      data: { name: 'หนัง & ซีรีส์', slug: 'movie-series', sortOrder: 1 },
-    }));
+    (await p.category.findFirst({ where: { slug: 'video-streaming' } })) ??
+    (await p.category.findFirst({ orderBy: { sortOrder: 'asc' } }));
+  if (!category) throw new Error('seed-e2e-catalog: no category exists to attach the fixtures to');
 
   const product = await p.product.upsert({
     where: { slug: PRODUCT.slug },
@@ -131,19 +139,20 @@ try {
   const secondStock = await syncStock(secondVariant.id);
   console.log(`fixture ready: ${second.slug} (${second.id}) stock=${secondStock}`);
 
-  // Deterministic sold-out card: featured (so it survives the default sort and
-  // lands on /search page 1), active, one variant, and NO gift codes — the
-  // page's stock is the available-code count, so it can never drift to "พร้อมส่ง".
+  // Deterministic sold-out card: active, one variant, NO gift codes, and not
+  // featured (a featured fixture would head the homepage's newest-featured
+  // grid). The page's stock is the available-code count, so it can never drift
+  // to "พร้อมส่ง" while the fixture is in place.
   const soldOut = await p.product.upsert({
     where: { slug: 'e2e-sold-out' },
-    update: { isActive: true, isFeatured: true, categoryId: category.id },
+    update: { isActive: true, isFeatured: false, categoryId: category.id },
     create: {
       name: 'E2E สินค้าหมด (ทดสอบ)',
       slug: 'e2e-sold-out',
       sku: 'E2E-SOLDOUT',
       shortDescription: 'fixture for the sold-out card branch',
       isActive: true,
-      isFeatured: true,
+      isFeatured: false,
       categoryId: category.id,
     },
   });

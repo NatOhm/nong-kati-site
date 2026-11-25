@@ -26,6 +26,12 @@ business-specific product names, prices and stock counts. The binaries are there
 procedure, numbers and the backlog table — is versioned. Nothing was published: the commit that carried
 them was local and never pushed, and no history was rewritten.
 
+**Regenerated 2026-11-25 after the browser-fixture work, from the same local build** (`next start` on
+`127.0.0.1:4200`). The four images are byte-for-byte reproducible in layout but not in the footer counter:
+`จำนวนสินค้า / สต็อก` is read live from the local MariaDB, and another agent session writes to that same
+local database, so the four captures in one pass logged 38/382, 38/390, 38/389 and 39/390 seconds apart.
+The layout, surfaces and copy are identical; treat the counter as local data, not as a design element.
+
 **Two things are deliberately not in the capture, and both are artifacts of stitching, not of the page:**
 
 - The full-page images hide `position: fixed` elements. A bottom-fixed bar is painted at the viewport
@@ -75,8 +81,11 @@ URL the long-press check opens, explained below).
 | Full re-run | `contrast`, `landmarks`, `responsive-a11y`, `ios-safari` on chromium + android-chrome + iphone-safari, production build on `127.0.0.1:4200` | **127 passed · 10 skipped · 0 failed (4.8 m)** — previously 115 / 10 / 12 (11.5 m) |
 
 Both fixtures are local-database only (`seed-e2e-catalog.mjs` loads `.env.local` the way the Playwright
-config does); nothing touched a production database. The sold-out fixture is deliberately featured and
-query-addressed, so it is deterministic without changing what a customer sees on page 1 of `/search`.
+config does); nothing touched a production database. The sold-out fixture is deliberately **not featured**
+— a featured fixture would head the homepage's newest-featured grid and land in every screenshot taken
+afterwards — and it is query-addressed, so it is deterministic without changing what a customer sees on
+page 1 of `/search`. The seed also reuses an existing category instead of creating one: a new category tile
+adds a row to the homepage grid (measured: 2229 px became 2349 px until the tile was removed).
 
 A follow-up worth considering when the walk is touched: `tabUntil()` still treats "focus reached
 `<body>`" as a broken order. That is right for a loop that should stay inside a dialog, but on a page with
