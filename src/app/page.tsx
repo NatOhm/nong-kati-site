@@ -179,11 +179,16 @@ export default async function HomePage(): Promise<React.JSX.Element> {
         {/* Hero — the mockup's cream-to-pink band with the polka texture, the
             mascot in a dotted halo and the four app marks floating around it.
             `bg-peach-100` is a real background-color underlay (the contrast
-            scanner follows background-color only); the gradient paints over it
-            and `.polka` adds the dots without owning a colour.
+            scanner follows background-color only), and it needs a dark twin for
+            the same reason: without `dark:bg-clay-900` the underlay stayed light
+            peach under cream text, 1.08:1 in dark mode — invisible while the
+            gradient paints, wrong the moment anything composites (the e2e
+            contrast gate caught it on the first run of this branch). The
+            gradient paints over it and `.polka` adds the dots without owning a
+            colour.
             The mascot is a SIBLING of the copy, never its wrapper: a transformed
             ancestor would become the containing block for fixed descendants. */}
-        <section className="relative overflow-hidden bg-peach-100 bg-gradient-to-b from-peach-200 via-peach-100 to-peach-50 px-4 pb-5 pt-4 md:px-8 md:pb-9 md:pt-8 dark:from-clay-900 dark:via-clay-900 dark:to-surface">
+        <section className="relative overflow-hidden bg-peach-100 bg-gradient-to-b from-peach-200 via-peach-100 to-peach-50 px-4 pb-5 pt-4 md:px-8 md:pb-9 md:pt-8 dark:bg-clay-900 dark:from-clay-900 dark:via-clay-900 dark:to-surface">
           <PolkaBackdrop className="opacity-90" />
           {/* Ambient light behind the mascot — static gradient, no animation */}
           <div
