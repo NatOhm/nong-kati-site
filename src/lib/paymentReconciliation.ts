@@ -40,7 +40,16 @@ export type ReconciliationTrigger =
    * The bank verified the transfer but no payment attempt could be created to
    * settle and record it — money proven, nothing written here.
    */
-  | 'slip_verified_unrecorded';
+  | 'slip_verified_unrecorded'
+  /**
+   * The confirmation lost on a unique violation that names no index, so it
+   * cannot be attributed to `slipVerifiedRef` or to anything else. The payment
+   * is recorded and the order parked, but the verdict "this slip confirmed this
+   * order" is unproven — the row exists so a human reconciles the reference
+   * instead of the customer being told the slip paid another order (audit
+   * 2026-11-26, F-1).
+   */
+  | 'slip_confirm_unresolved_unique';
 
 export interface PaymentReconciliationInput {
   trigger: ReconciliationTrigger;

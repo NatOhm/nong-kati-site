@@ -66,6 +66,7 @@ const TRIGGER_LABELS: Record<string, string> = {
   webhook_amount_mismatch: 'ยอดจากเว็บฮุกไม่ตรงกับออเดอร์',
   slip_seen_unconfirmed: 'สลิปเคยถูกตรวจแต่ยังยืนยันไม่ได้',
   slip_verified_unrecorded: 'ตรวจสลิปผ่านแต่ระบบไม่ได้บันทึก',
+  slip_confirm_unresolved_unique: 'ยืนยันสลิปชนข้อจำกัดที่ไม่ทราบที่มา',
   unknown: 'ไม่ทราบสาเหตุ',
 };
 

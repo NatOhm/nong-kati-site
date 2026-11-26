@@ -34,8 +34,22 @@ export type SlipConfirmOutcome =
    * "delivery is already running" (200).
    */
   | { kind: 'already_claimed'; stage: 'claim' | 'stock' | 'delivery' }
-  /** Payment recorded, delivery queued for the team (never a 5xx). */
-  | { kind: 'parked'; reason: 'INSUFFICIENT_STOCK' | 'DELIVERY_PENDING' }
+  /**
+   * Payment recorded, delivery queued for the team (never a 5xx).
+   *
+   * `UNATTRIBUTED_UNIQUE` is the one reason that does NOT claim this order is
+   * paid: a unique index refused the confirmation write and the error named no
+   * index at all, so the transfer is real but confirming it for THIS order is
+   * unproven. It always opens a reconciliation row (or reports that the row
+   * could not be written) so a human owns the decision. A violation that names
+   * some OTHER index is understood — the order parks as `DELIVERY_PENDING`.
+   */
+  | {
+      kind: 'parked';
+      reason: 'INSUFFICIENT_STOCK' | 'DELIVERY_PENDING' | 'UNATTRIBUTED_UNIQUE';
+      /** Only on UNATTRIBUTED_UNIQUE: whether the review record was written. */
+      reconciliationRecorded?: boolean;
+    }
   /** Even the parking write failed — the evidence row is all that exists. */
   | { kind: 'reconciliation_failed'; stage: 'stock' | 'delivery'; error: string };
 
@@ -44,37 +58,60 @@ function prismaErrorCode(e: unknown): string | null {
   return typeof code === 'string' ? code : null;
 }
 
-/**
- * Is this unique violation the bank reference index (`slipVerifiedRef`)?
- *
- * Only that one proves "another attempt already recorded this transfer". The
- * confirmation transaction writes through three modules (attempt, claim +
- * coupon redemption, fulfilment), and their uniqueness is not interchangeable:
- * the old test matched Prisma's `Unique constraint` message, so ANY of them read
- * as `duplicate_slip` and the customer was told — about a payment the bank had
- * just verified — that the slip confirmed some other order, while no
- * reconciliation row was written for the money. Read the constraint's target
- * and require the slip column; a constraint we cannot name keeps the previous
- * reading (a duplicate slip is the only unique write this unit is EXPECTED to
- * lose on).
- */
-function isDuplicateSlipRefViolation(e: unknown): boolean {
-  const message = e instanceof Error ? e.message : String(e);
-  const code = prismaErrorCode(e);
-  if (code !== 'P2002' && !message.includes('Unique constraint')) return false;
+/** Which unique index the confirmation transaction lost on, if it lost on one. */
+type UniqueViolation =
+  /** `PaymentAttempt.slipVerifiedRef` — another row already holds this bank ref. */
+  | 'slip_verified_ref'
+  /** A named index somewhere else (coupon redemption, outbox, stock move…). */
+  | 'other_constraint'
+  /** A unique violation whose index we could not name. */
+  | 'unidentified';
 
+/**
+ * Name the violated index, from the driver's own metadata or its message.
+ * MariaDB reports `P2002` with `meta.target`; the message forms are Prisma's
+ * `on the fields:` / `on the constraint:` and MySQL's raw `for key '…'`.
+ */
+function violatedIndexName(e: unknown, message: string): string {
   const target = (e as { meta?: { target?: unknown } } | null)?.meta?.target;
-  const named = Array.isArray(target)
+  const fromMeta = Array.isArray(target)
     ? target.map(String).join(',')
     : typeof target === 'string'
       ? target
-      : // Some engines omit `meta`; the message names the constraint itself on
-        // MySQL ("on the constraint: `X`") and the field list on PostgreSQL
-        // ("on the fields: (`x`)"). Read either, from the last line.
-        (/Unique constraint failed on the (?:fields|constraint):\s*(.+)$/im.exec(message)?.[1] ?? '');
+      : '';
+  if (fromMeta.trim() !== '') return fromMeta.trim();
+  return (
+    /Unique constraint failed on the (?:fields|constraint):\s*(.+)$/im.exec(message)?.[1] ??
+    /for key '([^']+)'/i.exec(message)?.[1] ??
+    ''
+  ).trim();
+}
 
-  if (named.trim() !== '') return named.includes('slipVerifiedRef');
-  return true;
+/**
+ * Classify a unique violation. `null` means the error was not one.
+ *
+ * Only `slip_verified_ref` proves "another attempt already recorded this
+ * transfer". The confirmation transaction writes through three modules
+ * (attempt, claim + coupon redemption, fulfilment), and their uniqueness is not
+ * interchangeable. A name we do not recognise is `other_constraint` and parks
+ * as before; a violation with NO name is `unidentified` and must not become a
+ * verdict at all — an engine, proxy or Prisma build that omits both the
+ * metadata and the index name would otherwise turn any of those collisions into
+ * "your slip confirmed another order" about money the bank just verified, with
+ * no reconciliation row for the transfer.
+ */
+function classifyUniqueViolation(e: unknown): UniqueViolation | null {
+  const message = e instanceof Error ? e.message : String(e);
+  const code = prismaErrorCode(e);
+  const isUnique =
+    code === 'P2002' ||
+    message.includes('Unique constraint') ||
+    message.includes('Duplicate entry');
+  if (!isUnique) return null;
+
+  const named = violatedIndexName(e, message);
+  if (named === '') return 'unidentified';
+  return named.includes('slipVerifiedRef') ? 'slip_verified_ref' : 'other_constraint';
 }
 
 /** True when the transaction itself was lost, not when the work inside failed. */
@@ -165,7 +202,11 @@ export async function confirmVerifiedSlip(args: {
     return { kind: 'confirmed' };
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    if (isDuplicateSlipRefViolation(e)) return { kind: 'duplicate_slip' };
+    const unique = classifyUniqueViolation(e);
+    // The proven case only: our own index refused THIS bank ref. `unique !== null`
+    // with any other (or no) name is handled by the parking path below, which
+    // keeps the settled evidence and asks a human.
+    if (unique === 'slip_verified_ref') return { kind: 'duplicate_slip' };
     if (msg === 'ALREADY_CLAIMED') return { kind: 'already_claimed', stage: 'claim' };
 
     if (msg === 'INSUFFICIENT_STOCK') {
@@ -236,6 +277,29 @@ export async function confirmVerifiedSlip(args: {
           maxWait: CONFIRM_TX_MAX_WAIT_MS,
         },
       );
+      if (unique === 'unidentified') {
+        // The refusal could not be attributed to any index. The order is parked
+        // and the attempt carries the settled evidence, but that is not a
+        // verdict on this money — open the review record so an admin can
+        // reconcile the ref instead of the customer being told their slip paid
+        // someone else.
+        const recorded =
+          (await recordPaymentReconciliation({
+            trigger: 'slip_confirm_unresolved_unique',
+            orderId,
+            orderNumber,
+            paymentRef: ref,
+            paymentAttemptId: attemptId,
+            failureReason: msg,
+            recoveryError:
+              'confirmation transaction lost on a unique index it could not name — order parked, reference unproven for this order',
+          })) !== null;
+        return {
+          kind: 'parked',
+          reason: 'UNATTRIBUTED_UNIQUE',
+          reconciliationRecorded: recorded,
+        };
+      }
       return { kind: 'parked', reason: 'DELIVERY_PENDING' };
     } catch (parkErr) {
       const parkMsg = parkErr instanceof Error ? parkErr.message : String(parkErr);

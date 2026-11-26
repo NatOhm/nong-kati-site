@@ -19,6 +19,8 @@ const h = vi.hoisted(() => ({
   transactions: 0,
   /** The error the first (confirmation) transaction throws. */
   failure: null as unknown,
+  /** When set, the parking transaction throws this instead of committing. */
+  parkFailure: null as unknown,
   attemptUpdates: [] as Array<Record<string, unknown>>,
   reconcile: vi.fn(async (_row: Record<string, unknown>) => 'rec-1'),
   claim: vi.fn(async (_orderId: string) => ({ id: 'ord-1', orderNumber: 'NK-2026-1' })),
@@ -54,13 +56,15 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.transactions = 0;
   h.failure = null;
+  h.parkFailure = null;
   h.attemptUpdates.length = 0;
   Object.assign(h.prisma, {
     $transaction: async (fn: (tx: Tx) => Promise<unknown>) => {
       h.transactions += 1;
       // Only the FIRST transaction (the confirmation) fails; the parking
-      // retry after it must be allowed to commit.
+      // retry after it must be allowed to commit unless the case says otherwise.
       if (h.transactions === 1 && h.failure) throw h.failure;
+      if (h.transactions > 1 && h.parkFailure) throw h.parkFailure;
       return fn(makeTx());
     },
     order: { findUnique: async () => ({ status: 'pending_payment' }) },
@@ -150,10 +154,45 @@ describe('confirmVerifiedSlip — which unique violation means "slip already use
     }
   });
 
-  it('keeps the previous reading when nothing names the constraint', async () => {
-    // No meta, no field list: a duplicate slip is the only unique write this
-    // unit is expected to lose on, so the pre-existing verdict stands.
+  it('REGRESSION: a unique violation with no metadata is not a duplicate slip', async () => {
+    // Prisma's code, a message that names no index, and no `meta.target` at all.
+    // This must never be a verdict: the money is recorded, the order parks and
+    // a review row opens. (Audit 2026-11-26, F-1.)
     h.failure = p2002('Unique constraint failed');
-    await expect(confirm()).resolves.toEqual({ kind: 'duplicate_slip' });
+
+    const outcome = await confirm();
+
+    expect(outcome.kind).not.toBe('duplicate_slip');
+    expect(outcome).toEqual({
+      kind: 'parked',
+      reason: 'UNATTRIBUTED_UNIQUE',
+      reconciliationRecorded: true,
+    });
+    expect(h.attemptUpdates[0]).toMatchObject({
+      status: 'succeeded',
+      slipVerifiedRef: '016301135420CTF09818',
+    });
+    expect(h.transactions).toBe(2);
+    expect(h.reconcile).toHaveBeenCalledTimes(1);
+    expect(h.reconcile.mock.calls[0]?.[0]).toMatchObject({
+      trigger: 'slip_confirm_unresolved_unique',
+      paymentRef: '016301135420CTF09818',
+    });
+  });
+
+  it('keeps the reference and reports failure when even the parking write cannot commit', async () => {
+    // Same unnamed refusal, repeated on the parking write (for example the ref
+    // really is held elsewhere, but no error ever names the index).
+    h.failure = p2002('Unique constraint failed');
+    h.parkFailure = p2002('Unique constraint failed');
+
+    const outcome = await confirm();
+
+    expect(outcome.kind).toBe('reconciliation_failed');
+    expect(h.reconcile).toHaveBeenCalledTimes(1);
+    expect(h.reconcile.mock.calls[0]?.[0]).toMatchObject({
+      trigger: 'slip_verify_recovery_failed',
+      paymentRef: '016301135420CTF09818',
+    });
   });
 });

@@ -527,6 +527,31 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       message: 'ชำระเงินถูกตรวจแล้ว — สินค้าเซ็นต์ไม่พอ แอดมินจะจัดส่งโค้ดให้เร็วที่สุด',
     });
   }
+  if (outcome.kind === 'parked' && outcome.reason === 'UNATTRIBUTED_UNIQUE') {
+    // The bank verified the transfer, the money is real, and the confirmation
+    // lost on a unique index that named nothing. That is not proof this order
+    // is paid — the old code answered "your slip confirmed another order" here —
+    // and it is not proof it is not, so the order is parked and the customer is
+    // told exactly that. The record is the promise: the sentence may only say an
+    // admin has it once the row exists.
+    await scheduleOutboxDrain();
+    void notifyPaymentPending({
+      orderNumber: order.orderNumber,
+      totalThb: expected,
+      customerEmail: order.customerEmail,
+    });
+    return NextResponse.json({
+      status: 'pending_manual_fulfilment',
+      paymentVerified: false,
+      ref: result.ref,
+      confirmationUuid: order.confirmationUuid,
+      codes: [],
+      message:
+        outcome.reconciliationRecorded === true
+          ? 'ตรวจสลิปผ่านแล้ว แต่ระบบยืนยันคำสั่งซื้อนี้อัตโนมัติไม่ได้ — บันทึกเรื่องให้แอดมินตรวจสอบแล้ว ไม่ต้องโอนซ้ำ'
+          : 'ตรวจสลิปผ่านแล้ว แต่ระบบยืนยันคำสั่งซื้อนี้อัตโนมัติไม่ได้ และบันทึกเรื่องถึงแอดมินไม่สำเร็จ — กรุณาติดต่อแอดมินพร้อมสลิปนี้ ไม่ต้องโอนซ้ำ',
+    });
+  }
   if (outcome.kind === 'parked') {
     // The answer is pending_manual_fulfilment, not confirmed, and it says the
     // payment was verified and delivery is queued. The old 500 here told the

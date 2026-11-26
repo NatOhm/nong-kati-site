@@ -282,9 +282,16 @@ export async function recheckDelayedAttempt(attemptId: string): Promise<RecheckO
   });
 
   if (outcome.kind === 'confirmed' || outcome.kind === 'parked') {
-    // Same post-commit tail the customer-facing route runs: the queue drains
-    // and the ops channel learns who paid, without a customer on the page.
+    // Same post-commit tail the customer-facing route runs: the queue drains,
+    // without a customer on the page. An unattributed unique is the ONE parked
+    // outcome where "this customer paid" is exactly what is unproven, so the
+    // ops channel gets the pending ping (a human owns the reference) instead of
+    // a confirmation.
     await scheduleOutboxDrain();
+    if (outcome.kind === 'parked' && outcome.reason === 'UNATTRIBUTED_UNIQUE') {
+      notifyRecheckClosed(order);
+      return { kind: 'parked', reason: outcome.reason };
+    }
     void notifyPaymentConfirmed({
       orderNumber: order.orderNumber,
       totalThb: Number(order.totalAmountThb),
