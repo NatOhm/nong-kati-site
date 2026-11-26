@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { cn } from '@/utils/cn';
+import { ProductArt } from '@/components/product/ProductArt';
 
 export interface SearchResultCardProps {
   name: string;
@@ -38,9 +39,7 @@ export function SearchResultCard({
 // eslint-disable-next-line @next/next/no-img-element -- admin-upload/data-URL source: served immutable via /api/v1/images or inline QR; next/image optimizer has no remote pattern for these hosts
           <img src={imageUrl} alt={name} className="h-full w-full object-cover" loading="lazy" />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-peach-100 to-clay-200 text-lg opacity-40">
-            🎮
-          </div>
+          <ProductArt name={name} className="h-3/4 w-3/4" sizes="40px" />
         )}
       </div>
 

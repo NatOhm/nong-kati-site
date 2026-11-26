@@ -1,6 +1,22 @@
+import { BrandImage } from '@/components/brand/BrandImage';
 import { PawIcon } from '@/components/ui/ClayIcons';
 import { SiteMascot } from '@/components/ui/SiteMascot';
+import type { BrandIllustrationId } from '@/lib/brandIllustrations';
 import { getStoreInfo } from '@/lib/data';
+
+/**
+ * The footer's brand strip: the base mascot plus the six Vol. 1 decorative
+ * motifs, in the order the artwork set numbers them. Decorative only — the
+ * footer's links carry every label a reader needs.
+ */
+const DECOR_BAND: BrandIllustrationId[] = [
+  'decor-vol1-01',
+  'decor-vol1-02',
+  'decor-vol1-03',
+  'decor-vol1-04',
+  'decor-vol1-05',
+  'decor-vol1-06',
+];
 
 const FOOTER_COLUMNS: Array<{ title: string; links: Array<{ label: string; href: string }> }> = [
   {
@@ -62,6 +78,12 @@ export async function Footer(): Promise<React.JSX.Element> {
             <p className="mt-3 text-sm text-footer-muted">
               {store.description ?? 'ซื้อง่าย จ่ายเร็ว โค้ดถึงมือหลังทีมงานยืนยันการชำระเงิน'}
             </p>
+            <div className="mt-4 flex flex-wrap items-center gap-2" aria-hidden="true">
+              <BrandImage asset="mascot-base" className="h-11 w-11" sizes="44px" />
+              {DECOR_BAND.map((id) => (
+                <BrandImage key={id} asset={id} className="h-7 w-7 opacity-90" sizes="28px" />
+              ))}
+            </div>
             {(store.phone || store.email || store.line) && (
               <ul className="mt-3 space-y-1 text-sm text-footer-muted">
                 {store.phone && (

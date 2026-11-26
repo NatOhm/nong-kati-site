@@ -104,7 +104,7 @@ export const BRAND_ASSETS: Record<BrandAssetId, BrandAsset> = {
 };
 
 /** srcset for one format, narrowest first — the `w` descriptors match each file. */
-export function brandSrcSet(asset: BrandAsset, format: BrandSource['format']): string {
+export function brandSrcSet(asset: Pick<BrandAsset, 'sources'>, format: BrandSource['format']): string {
   return asset.sources
     .filter((s) => s.format === format)
     .map((s) => `${s.path} ${s.width}w`)
@@ -112,7 +112,7 @@ export function brandSrcSet(asset: BrandAsset, format: BrandSource['format']): s
 }
 
 /** The <img> fallback: the widest WebP (no master PNG is ever served). */
-export function brandFallback(asset: BrandAsset): BrandSource {
+export function brandFallback(asset: Pick<BrandAsset, 'sources'>): BrandSource {
   const webp = asset.sources.filter((s) => s.format === 'webp');
   return webp.reduce((a, b) => (b.width > a.width ? b : a));
 }

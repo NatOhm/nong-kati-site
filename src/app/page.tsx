@@ -19,6 +19,9 @@ import { ScrollReveal } from '@/components/home/ScrollReveal';
 import { MascotHalo } from '@/components/ui/MascotHalo';
 import { PolkaBackdrop } from '@/components/ui/PolkaBackdrop';
 import { MascotArt } from '@/components/brand/MascotArt';
+import { BrandImage } from '@/components/brand/BrandImage';
+import { categoryIllustration } from '@/lib/categoryArt';
+import type { BrandIllustrationId } from '@/lib/brandIllustrations';
 import { PawIcon } from '@/components/ui/ClayIcons';
 
 import {
@@ -66,15 +69,22 @@ function SectionHeading({
   title,
   href,
   hrefLabel = 'ดูทั้งหมด',
+  art,
 }: {
   title: string;
   href: string;
   hrefLabel?: string;
+  /** Approved decorative piece standing in for the old lucide crown. */
+  art?: BrandIllustrationId;
 }): React.JSX.Element {
   return (
     <div className="mb-3 flex items-center justify-between gap-3">
       <h2 className="flex min-w-0 items-center gap-1.5 text-lg font-bold text-fg">
-        <Crown size={18} className="shrink-0 text-amber-600" aria-hidden="true" />
+        {art ? (
+          <BrandImage asset={art} className="h-6 w-6 shrink-0" sizes="24px" />
+        ) : (
+          <Crown size={18} className="shrink-0 text-amber-600" aria-hidden="true" />
+        )}
         <span className="min-w-0 break-words leading-snug">{title}</span>
       </h2>
       <Link
@@ -470,7 +480,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
           <ScrollReveal>
             <section className="px-4 pb-5 pt-4 md:px-8 md:py-7">
               <div className="mx-auto max-w-5xl">
-                <SectionHeading title="หมวดหมู่สินค้า" href="/search" />
+                <SectionHeading title="หมวดหมู่สินค้า" href="/search" art="decor-vol2-03" />
                 <div
                   className={cn(
                     'grid grid-cols-2 gap-3 md:gap-4',
@@ -513,6 +523,19 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                         <span className="relative z-10 mt-1.5 pl-11 text-xs font-medium text-fg">
                           มากกว่า {group.productCount ?? 0} รายการ
                         </span>
+                        {!group.imageUrl && categoryIllustration(group.slug) && (
+                          // Category illustration sits at the tile's trailing edge,
+                          // the same corner the admin image would use. Hidden below
+                          // `lg`: a 171px phone tile has ~31px of art-free label
+                          // width, so the art would sit under the category name.
+                          // The listing chips carry the same four illustrations at
+                          // every width (see /search), so nothing is lost on phones.
+                          <BrandImage
+                            asset={categoryIllustration(group.slug)!}
+                            className="pointer-events-none absolute bottom-2 right-2 hidden h-12 w-12 opacity-90 transition-transform duration-moderate ease-out-quart group-hover:scale-105 lg:block"
+                            sizes="64px"
+                          />
+                        )}
                         {group.imageUrl && (
                           // eslint-disable-next-line @next/next/no-img-element -- admin-upload/data-URL source: served immutable via /api/v1/images
                           <img
@@ -537,7 +560,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
           <ScrollReveal>
             <section className="px-4 py-5 md:px-8 md:py-7">
               <div className="mx-auto max-w-5xl">
-                <SectionHeading title="สินค้าแนะนำ" href="/recommended" />
+                <SectionHeading title="สินค้าแนะนำ" href="/recommended" art="decor-vol2-04" />
                 <ProductGrid>
                   {featuredProducts.map((product) => (
                     <ProductCard

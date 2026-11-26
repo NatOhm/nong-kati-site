@@ -10,12 +10,15 @@ import { useCardBuy } from '@/hooks/useCardBuy';
 import { QuickViewModal, type QuickViewVariant } from './QuickViewModal';
 import { StockBadge } from './StockBadge';
 import { WishlistButton } from './WishlistButton';
+import { ProductArt } from './ProductArt';
 
 export interface SearchProductCardProps {
   id: string;
   name: string;
   slug: string;
   imageUrl?: string | null;
+  /** Used only for the placeholder art, never for routing. */
+  categorySlug?: string | null;
   price: number;
   stock: number;
   /** First (default) variant id — enables direct add-to-cart from the tile. */
@@ -39,6 +42,7 @@ export function SearchProductCard({
   name,
   slug,
   imageUrl,
+  categorySlug,
   price,
   stock,
   variantId,
@@ -91,11 +95,7 @@ export function SearchProductCard({
               loading="lazy"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center">
-              <span className="text-4xl opacity-30" aria-hidden="true">
-                🎮
-              </span>
-            </div>
+            <ProductArt categorySlug={categorySlug} name={name} className="h-1/2 w-1/2" sizes="(min-width: 1280px) 210px, (min-width: 1024px) 25vw, 45vw" />
           )}
           {/* Stock badge left, wishlist heart right — reference layout */}
           <div className="absolute left-2 top-2">

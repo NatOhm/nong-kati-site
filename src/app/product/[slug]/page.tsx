@@ -18,6 +18,9 @@ import { publicOrigin } from '@/lib/siteConfig';
 import { WishCounterBadge } from '@/components/product/WishCounterBadge';
 import { AlsoWished } from '@/components/product/AlsoWished';
 import { RecentlyViewedTracker } from '@/components/product/RecentlyViewedTracker';
+import { BrandImage } from '@/components/brand/BrandImage';
+import { categoryIllustration } from '@/lib/categoryArt';
+import { cn } from '@/utils/cn';
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
@@ -168,10 +171,26 @@ export default async function ProductPage({
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center">
-                      <span className="text-6xl opacity-40" aria-hidden="true">
-                        🎮
-                      </span>
+                    // No admin image: the product's own category illustration
+                    // fills the banner instead of a floating gamepad emoji, so
+                    // the page carries approved artwork on the surface a
+                    // customer looks at first. `categoryIllustration` reuses the
+                    // same keyword mapping as the listing chips.
+                    <div
+                      className={cn(
+                        'flex h-full w-full items-center justify-center',
+                        'bg-gradient-to-br from-peach-50 via-surface to-blush-50',
+                        'dark:from-peach-900/30 dark:via-surface dark:to-coral-900/25',
+                      )}
+                    >
+                      {categoryIllustration(product.category.slug) ? (
+                        <BrandImage
+                          asset={categoryIllustration(product.category.slug)!}
+                          className="h-28 w-28 md:h-36 md:w-36"
+                          sizes="(min-width: 768px) 144px, 112px"
+                          priority
+                        />
+                      ) : null}
                     </div>
                   )}
                 </div>

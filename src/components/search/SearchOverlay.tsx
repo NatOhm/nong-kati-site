@@ -12,6 +12,7 @@ import { formatThb } from '@/utils/format';
 
 import { SearchEmptyState } from './SearchEmptyState';
 import { SearchResultCard } from './SearchResultCard';
+import { ProductArt } from '@/components/product/ProductArt';
 
 interface Suggestion {
   name: string;
@@ -214,9 +215,7 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps): React.JS
                             loading="lazy"
                           />
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-peach-100 to-clay-200 text-2xl opacity-40">
-                            🎮
-                          </div>
+                          <ProductArt name={p.name} className="h-3/4 w-3/4" sizes="56px" />
                         )}
                       </div>
                       <p className="line-clamp-2 text-sm font-medium leading-snug text-fg">

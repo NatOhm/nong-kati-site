@@ -105,11 +105,18 @@ const CART = {
  * Parsed rather than imported because this script is plain ESM outside the
  * bundler; a hand-copied list would drift the moment a derivative is renamed.
  */
-const BRAND_ENTRIES = [
-  ...readFileSync('src/lib/brandAssets.ts', 'utf8').matchAll(
-    /path: '(\/brand\/[^']+)', bytes: (\d+)/g,
-  ),
-].map((m) => ({ path: m[1], bytes: Number(m[2]) }));
+const REGISTRY_FILES = ['src/lib/brandAssets.ts', 'src/lib/brandIllustrations.ts'];
+const BRAND_ENTRIES = REGISTRY_FILES.flatMap((file) =>
+  [...readFileSync(file, 'utf8').matchAll(/path: '(\/brand\/[^']+)', bytes: (\d+)/g)].map((m) => ({
+    path: m[1],
+    bytes: Number(m[2]),
+    // `/brand/decor-vol1-01-48.<hash>.avif` → `decor-vol1-01`
+    asset: m[1].replace('/brand/', '').replace(/-\d+\.[a-f0-9]+\.(avif|webp)$/, ''),
+  })),
+);
+
+/** Every approved asset id the two registries ship — the 20 the review covers. */
+const APPROVED_IDS = [...new Set(BRAND_ENTRIES.map((e) => e.asset))];
 
 const VIEWPORTS = [
   { name: 'desktop', width: 1280, height: 900 },
@@ -185,11 +192,14 @@ async function measure(page) {
     const brandImgs = imgs
       .map((img) => {
         const src = img.currentSrc || img.src || '';
-        const m = /\/brand\/([a-z0-9]+?)-\d+\.[a-f0-9]+\.(avif|webp)/.exec(src);
+        // Ids are kebab-case (`decor-vol1-01`), so the width suffix is the only
+        // reliable split point: take everything before `-<width>.<hash>.ext`.
+        const m = /\/brand\/(.+?)-(\d+)\.[a-f0-9]+\.(avif|webp)/.exec(src);
         if (!m) return null;
         const rect = img.getBoundingClientRect();
         return {
           family: m[1],
+          width: Number(m[2]),
           src: src.replace(location.origin, ''),
           renderedW: Math.round(rect.width * 10) / 10,
           renderedH: Math.round(rect.height * 10) / 10,
@@ -216,6 +226,7 @@ async function checkBrandFiles(context) {
     const res = await context.request.get(`${BASE}${entry.path}`, { failOnStatusCode: false });
     const body = await res.body();
     results.push({
+      asset: entry.asset,
       path: entry.path,
       status: res.status(),
       contentType: res.headers()['content-type'] ?? null,
@@ -388,6 +399,51 @@ const badAssets = report.assets.filter((a) => a.status !== 200 || !a.bytesMatch)
 if (badAssets.length) problems.push(`${badAssets.length} brand derivatives do not resolve to their declared size`);
 if (report.assets.length === 0) problems.push('no brand derivatives were found in the registry');
 
+// ── Per-asset matrix: the 20 approved ids, by id ───────────────────────────
+// One entry per approved asset, listing every shipped derivative's HTTP result
+// and every captured frame where the image actually decoded into a non-zero
+// box at each width. This is the difference between "no broken images" and
+// "the artwork a reviewer approved is on the page".
+report.assetMatrix = APPROVED_IDS.map((id) => {
+  const derivatives = report.assets.filter((a) => a.asset === id);
+  const frames = [];
+  for (const bucket of report.captures) {
+    for (const c of bucket.captures) {
+      for (const img of c.brandImgs ?? []) {
+        if (img.family !== id) continue;
+        if (!(img.renderedW > 0 && img.renderedH > 0 && img.decodedW > 0)) continue;
+        frames.push({
+          viewport: bucket.viewport,
+          surface: c.surface,
+          renderedW: img.renderedW,
+          renderedH: img.renderedH,
+          decodedW: img.decodedW,
+        });
+      }
+    }
+  }
+  const at = (viewport) => frames.filter((f) => f.viewport === viewport);
+  return {
+    id,
+    derivatives: derivatives.length,
+    derivativesOk:
+      derivatives.length > 0 && derivatives.every((d) => d.status === 200 && d.bytesMatch),
+    desktop: at('desktop').length > 0,
+    mobile: at('mobile').length > 0,
+    frames,
+  };
+});
+
+const EXPECTED_ASSETS = 20;
+if (report.assetMatrix.length !== EXPECTED_ASSETS) {
+  problems.push(`registry covers ${report.assetMatrix.length} approved assets, expected ${EXPECTED_ASSETS}`);
+}
+for (const row of report.assetMatrix) {
+  if (!row.derivativesOk) problems.push(`${row.id}: derivatives missing or not resolving to declared bytes`);
+  if (!row.desktop) problems.push(`${row.id}: never renders at desktop width`);
+  if (!row.mobile) problems.push(`${row.id}: never renders at mobile width`);
+}
+
 const homeCaptures = report.captures.flatMap((b) =>
   b.captures.filter((c) => c.surface === 'home').map((c) => ({ vp: b.viewport, ...c })),
 );
@@ -399,7 +455,20 @@ report.problems = problems;
 report.ok = problems.length === 0;
 
 writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2));
-console.log(JSON.stringify({ ok: report.ok, problems, families: report.families, assets: report.assets.length }, null, 2));
+console.log(
+  JSON.stringify(
+    {
+      ok: report.ok,
+      problems,
+      assets: report.assetMatrix.length,
+      derivatives: report.assets.length,
+      renderedDesktop: report.assetMatrix.filter((r) => r.desktop).length,
+      renderedMobile: report.assetMatrix.filter((r) => r.mobile).length,
+    },
+    null,
+    2,
+  ),
+);
 for (const bucket of report.captures) {
   for (const c of bucket.captures) {
     console.log(

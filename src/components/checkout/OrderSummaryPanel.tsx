@@ -5,6 +5,7 @@ import { formatThb } from '@/lib/pricing';
 import type { CartItemData } from '@/lib/cart';
 import { calculateVatFromInclusive } from '@/lib/pricing';
 import { useVatConfig } from '@/hooks/useVatConfig';
+import { ProductArt } from '@/components/product/ProductArt';
 
 export interface OrderSummaryPanelProps {
   items: CartItemData[];
@@ -77,9 +78,7 @@ export function OrderSummaryPanel({
                   loading="lazy"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-sm opacity-30">
-                  🎮
-                </div>
+                <ProductArt name={item.productNameTh} className="h-3/4 w-3/4" sizes="40px" />
               )}
             </div>
 

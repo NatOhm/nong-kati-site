@@ -4,6 +4,7 @@ import { Trash2, AlertTriangle } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { formatThb } from '@/lib/pricing';
 import { QuantitySelector } from './QuantitySelector';
+import { ProductArt } from '@/components/product/ProductArt';
 
 export interface CartItemProps {
   item: {
@@ -49,9 +50,7 @@ export function CartItem({ item, onUpdateQty, onRemove }: CartItemProps): React.
             loading="lazy"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-lg opacity-30">
-            🎮
-          </div>
+          <ProductArt name={item.productNameTh} className="h-3/4 w-3/4" sizes="48px" />
         )}
       </div>
 

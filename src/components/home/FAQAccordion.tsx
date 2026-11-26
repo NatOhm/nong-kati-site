@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { BrandImage } from '@/components/brand/BrandImage';
 import { sanitizeFaqHtml } from '@/lib/faqRichText';
 import type { FaqItem } from '@/lib/faqSettings';
 
@@ -12,13 +13,32 @@ import type { FaqItem } from '@/lib/faqSettings';
  * permission-gated admin endpoint. Answers are sanitized rich text
  * (bold/links) rendered through dangerouslySetInnerHTML after allowlisting.
  */
+/**
+ * Section heading carries the Vol. 2 organic ornament so the FAQ block reads as
+ * part of the illustrated system rather than a bare white card.
+ */
+function FaqHeading(): React.JSX.Element {
+  return (
+    <h2 className="mb-6 flex items-center justify-center gap-2 text-lg font-bold text-fg">
+      <BrandImage asset="decor-vol2-02" className="h-6 w-6" sizes="24px" />
+      คำถามที่พบบ่อย
+    </h2>
+  );
+}
+
 export function FAQAccordion({ items }: { items: FaqItem[] }): React.JSX.Element {
   if (items.length === 0) {
     return (
       <section className="px-4 py-8 md:px-8">
-        <h2 className="mb-6 text-center text-lg font-bold text-fg">คำถามที่พบบ่อย</h2>
-        <div className="clay-card mx-auto max-w-2xl rounded-2xl border border-line-subtle bg-surface p-6 text-center text-sm text-fg-placeholder">
-          ยังไม่มีคำถาม
+        <FaqHeading />
+        {/* Empty state: the resting pose belongs where there is nothing to read,
+            and the acorn keeps the brand language on an otherwise blank card. */}
+        <div className="clay-card mx-auto flex max-w-2xl flex-col items-center gap-3 rounded-2xl border border-line-subtle bg-surface p-6 text-center text-sm text-fg-placeholder">
+          <BrandImage asset="sleep" className="h-24 w-auto sm:h-28" sizes="(min-width: 640px) 112px, 96px" />
+          <span className="flex items-center gap-1.5">
+            <BrandImage asset="decor-vol2-01" className="h-5 w-5" sizes="20px" />
+            ยังไม่มีคำถาม
+          </span>
         </div>
       </section>
     );
@@ -26,7 +46,7 @@ export function FAQAccordion({ items }: { items: FaqItem[] }): React.JSX.Element
 
   return (
     <section className="px-4 py-8 md:px-8">
-      <h2 className="mb-6 text-center text-lg font-bold text-fg">คำถามที่พบบ่อย</h2>
+      <FaqHeading />
       <div className="clay-card mx-auto max-w-2xl rounded-2xl">
         {items.map((item, i) => (
           <FAQItem

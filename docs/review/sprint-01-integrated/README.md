@@ -1,20 +1,87 @@
-# Integrated review set — 2026-11-26
+# Integrated review set — 2026-11-26 (all 20 approved assets)
 
-Captured from the **locally running site**, not from the standalone artwork sheets in
+Captured from the **locally running site**, not from the artwork sheets in
 `docs/review/sprint-01/`. That folder proves the twenty approved files exist and were approved; this one
-shows what the shop actually renders with the approved artwork wired in.
+shows the shop rendering **all twenty** of them, at desktop and mobile, on the six surfaces a customer
+touches.
 
 - **Branch / worktree:** `redesign/nong-kati-2.0` in the primary checkout
-  (`webapp/nong-kati/nong-kati`). Committed as the two commits that carry `src/app/page.tsx` and
-  `src/app/checkout/page.tsx`; nothing pushed, nothing deployed.
+  (`webapp/nong-kati/nong-kati`). Everything below is committed locally; nothing pushed, deployed or
+  migrated, no credentials changed, `fix/payment-duplicate-hotfix` not merged.
 - **Local run:** production build against the isolated database.
   ```bash
   DATABASE_URL="mysql://root@127.0.0.1:3306/nk_e2e" npm run build
   DATABASE_URL="mysql://root@127.0.0.1:3306/nk_e2e" npx next start -H 127.0.0.1 -p 4200
   ```
-  `/api/v1/health` answered `healthy` with `database: ok` before every capture run.
+  `/api/v1/health` answered `healthy` with `database: ok` before the capture run. Kill whatever owns
+  port 4200 first (`Get-NetTCPConnection -LocalPort 4200 -State Listen`) — `next start` exits
+  `EADDRINUSE` otherwise and the old build keeps serving.
 - **Viewports:** 1280 × 900 (desktop) and 390 × 844 (mobile), device scale 1, light scheme,
-  `reducedMotion: reduce` so an entrance animation cannot inflate a measured box.
+  `reducedMotion: reduce` so no entrance animation inflates a measured box.
+
+## Where each of the 20 assets is placed
+
+`assets/manifest.md` recorded the sixteen non-Sprint-01 assets as "not scheduled" / "not authorised".
+That note is superseded: this build integrates them, and each one sits where its spec describes.
+
+| # | Asset id | Placed on | Desktop box | Mobile box |
+|---|---|---|---|---|
+| 1 | `hero` (rev 2) | home hero | 208 × 208 | 96 × 96 |
+| 2 | `shopping` (rev 2) | home how-to card 1, mobile step strip | 52 | 24 |
+| 3 | `payment` (rev 7) | home how-to card 2, mobile step strip | 52 | 24 |
+| 4 | `celebrate` (rev 5) | home how-to card 3, mobile step strip | 52 | 24 |
+| 5 | `mascot-base` (rev 3) | footer brand strip — the shop's identity mark | 44 | 44 |
+| 6 | `sleep` (rev 2) | FAQ empty state ("ยังไม่มีคำถาม") | 190 | 163 |
+| 7 | `category-streaming` | bento tile, listing filter chip, product-card / cart / checkout thumbnails, PDP banner | 48 / 20 / 124 | 20 / 86 |
+| 8 | `category-music` | same surfaces | 48 / 20 / 124 | 20 / 86 |
+| 9 | `category-tools` | same surfaces | 48 / 20 / 124 | 20 / 86 |
+| 10 | `category-editing` | same surfaces | 48 / 20 / 124 | 20 / 86 |
+| 11 | `decor-vol1-01` … 16 `decor-vol1-06` | footer decorative band (six motifs, in set order) | 28 each | 28 each |
+| 17 | `decor-vol2-01` (acorn) | FAQ empty card, beside the label | 20 | 20 |
+| 18 | `decor-vol2-02` (leaf) | FAQ section heading ornament | 24 | 24 |
+| 19 | `decor-vol2-03` (crown) | "หมวดหมู่สินค้า" heading ornament (replaces the lucide crown) | 24 | 24 |
+| 20 | `decor-vol2-04` (composite crown) | "สินค้าแนะนำ" heading ornament | 24 | 24 |
+
+Category art also replaces the 🎮 emoji every product card, cart line, checkout summary line, quick-view
+and search row used to show when a product had no admin image — the shop now answers "no photo" with the
+approved illustration for that product's category (`src/components/product/ProductArt.tsx`).
+
+Placement rules that shaped this:
+
+- **Bento art is desktop-only (`lg`).** At 390 the standard tiles are 171 px wide with ~31 px of
+  art-free label width; the art would sit under the category name. The listing's filter chips carry the
+  same four illustrations at every width, so phone visitors still see them.
+- **No hidden or dev-only slots.** Every placement is in the shipped page tree and visible in the
+  captures; nothing is hidden with CSS to satisfy a check (the `lg` rule above is a measured layout
+  constraint with a mobile equivalent on the same asset).
+
+## The per-asset matrix
+
+`report.json` → `assetMatrix` is the gate. One row per approved id with:
+
+- `derivatives` and `derivativesOk` — every shipped file answered `200` at exactly the byte count the
+  registry declares (120 files: 20 assets × 3 widths × AVIF + WebP, in two registries);
+- `frames` — each captured frame where that image **decoded** (`naturalWidth > 0`) into a non-zero
+  rendered box, with its rendered width;
+- `desktop` / `mobile` — true when at least one such frame exists at that width.
+
+The run is rejected if the registry does not cover exactly 20 ids, if any derivative is missing or has the
+wrong length, or if any id never renders at desktop **or** never renders at mobile.
+
+| Check | Result |
+|---|---|
+| Approved assets covered | 20 / 20 |
+| Derivatives resolving to declared bytes | 120 / 120 |
+| Assets rendering at desktop width | 20 / 20 |
+| Assets rendering at mobile width | 20 / 20 |
+| HTTP status of every surface | 200 (12/12) |
+| Horizontal overflow, either width | 0 px on all 12 |
+| `<img>` that decoded to nothing | 0 |
+| Placeholder / emoji image fallbacks | 0 (removed from all seven components) |
+| Console errors | 0 |
+| Uncaught page errors | 0 |
+| Failed requests (Next prefetch aborts excluded and listed) | 0 |
+| Responses ≥ 400 | 0 |
 
 ## What is in the set
 
@@ -32,78 +99,39 @@ happens to be in, which lands it mid-document and reads as an overlap that is no
 | Checkout / payment entry | `/checkout`, after the contact step | `desktop-checkout-viewport.png`, `desktop-checkout-full.png` | `mobile-checkout-viewport.png`, `mobile-checkout-full.png` |
 | Order confirmation | `/orders/14040061-46bd-42e1-b4f4-6f9b6863b526` (NK-2026-000017, completed, codes delivered) | `desktop-confirmation-viewport.png`, `desktop-confirmation-full.png` | `mobile-confirmation-viewport.png`, `mobile-confirmation-full.png` |
 
-`report.json` holds the numbers behind every claim below: per-surface HTTP status, horizontal overflow,
-decoded/broken image counts, rendered brand-asset boxes, console errors, uncaught errors, failed
-requests, and responses ≥ 400.
-
-## Artwork: what actually renders
-
-The approved artwork is integrated on the homepage only — the hero and the three step slots — and that
-is the whole implemented surface. Rendered boxes, measured in the captures:
-
-| Asset | Desktop | Mobile | File served |
-|---|---|---|---|
-| `mascot-hero` (rev 2) | 208 × 208 | 96 × 96 | `/brand/hero-208…` / `/brand/hero-96…` |
-| `mascot-shopping` (rev 2) | 52 × 52 | 24 × 24 (step strip) | 56 w derivative (`/brand/shopping-56…avif`) |
-| `mascot-payment` (rev 7) | 52 × 52 | 24 × 24 (step strip) | 56 w derivative (`/brand/payment-56…avif`) |
-| `mascot-celebrate` (rev 5) | 52 × 52 | 24 × 24 (step strip) | 56 w derivative (`/brand/celebrate-56…avif`) |
-
-All **24 shipped derivatives** — 4 assets × 3 widths × AVIF + WebP — were requested over HTTP in the same
-session and answered `200` with the exact byte count the registry declares (`report.json` → `assets`).
-
-**Only four of the twenty approved assets have an implemented slot.** `mascot-sleep`, the four category
-illustrations and the ten decorative compositions are approved but not scheduled: `assets/manifest.md`
-records them as "not scheduled (category work is a later, separately authorised phase)", and its
-category-decoration section is explicitly "planned architecture — not implemented, not authorised".
-Nothing in this capture set pretends otherwise; the listing, detail, cart, checkout and confirmation
-surfaces carry no approved raster today.
-
-### Fixed in this pass
-
-1. **A phone showed no approved artwork below the hero.** The compact step strip (below `sm`) drew the
-   old `HamsterFace`/`HamsterWorried`/`HamsterCelebrating` SVGs while the three cards above `sm` used the
-   approved rasters. The strip now renders `MascotArt` at its measured 24 px slot (`sizes="24px"`), so
-   shopping/payment/celebrate appear at both widths.
-2. **Every guest checkout logged a 401.** `/checkout` asked `/api/v1/wallet` for a balance on every
-   visit; the session cookie is `httpOnly`, so a guest cannot be recognised client-side and the request
-   always answered 401 — a failed-resource error in the console on the payment screen. It now asks
-   `/api/v1/auth/me` first (200 + `{ customer: null }` for a guest) and only fetches the balance when
-   someone is signed in.
-
-## Integrity gate
-
-The capture script fails the set if any of these is true, and the committed run is clean:
-
-| Check | Result |
-|---|---|
-| HTTP status of every surface | 200 (12/12) |
-| Horizontal overflow, either width | 0 px on every surface |
-| `<img>` that decoded to nothing | 0 |
-| Console errors | 0 |
-| Uncaught page errors | 0 |
-| Failed requests (excluding Next.js prefetch aborts) | 0 |
-| Responses ≥ 400 | 0 |
-| Brand derivatives resolving to their declared bytes | 24 / 24 |
-
 ## Regenerating
 
 ```bash
-# 1. build + serve (the two commands above), then wait for /api/v1/health → "healthy"
+# 1. build + serve (the two commands above), wait for /api/v1/health → "healthy"
 # 2. capture
 DATABASE_URL="mysql://root@127.0.0.1:3306/nk_e2e" node docs/review/sprint-01-integrated/capture.mjs
 ```
 
-The script rewrites `report.json` and exits non-zero in spirit (`report.ok === false`) with a
-`problems` list if anything is red. It is self-contained: the derivative list is parsed out of
-`src/lib/brandAssets.ts`, so a renamed or added derivative is picked up without editing the script.
+The script rewrites `report.json` and prints `ok: false` with a `problems` list if anything is red. It
+parses both registries (`src/lib/brandAssets.ts`, `src/lib/brandIllustrations.ts`) for the derivative
+list, so a renamed or added file is picked up without editing the script.
+
+**Artwork pipeline.** `tmp/make-brand-derivatives.mjs` cuts the sixteen new derivatives from the masters
+in `assets-source/brand/generated/` (alpha trim + 5% margin, AVIF + WebP, content-hashed filenames) and
+writes `tmp/brand-derivatives-16.json`; `tmp/make-brand-registry.mjs` turns that into
+`src/lib/brandIllustrations.ts`. `tests/brand-assets.test.ts` pins all 120 files.
 
 **Local data.** The cart is seeded through `localStorage` (`nk_cart:v2` plus the matching
 `nk_cart_session` key, otherwise the provider rejects it as a foreign session) with two real variants
-from `nk_e2e`. The cart keys are `review-1`/`review-2`; the two variants are `cmwx1dnnq…` and
-`cmwx1dnr9…` (HBO Max 7 วัน 4K, ฿25 / ฿89). Checkout is a real order creation, so each run:
+from `nk_e2e` (`cmwx1dnnq…` ฿25 and `cmwx1dnr9…` ฿89). Checkout is a real order creation, so each run
 expires the previous orders created under `review-capture@nong-kati.test` and tops those two variants'
-stock back up. Only rows with that review email are touched. Each run therefore leaves one new
-`pending_payment` order behind — expected, and the next run expires it.
+stock back up — only rows with that review email are touched. Each run leaves one new
+`pending_payment` order behind; the next run expires it.
 
-**Confirmation page** uses the completed order `NK-2026-000017` from the isolated database, so the codes
+**Confirmation page** uses completed order `NK-2026-000017` from the isolated database, so the codes
 shown are real delivered codes from that fixture, not placeholders.
+
+## Known limits
+
+- The shop owner's admin mascot override still wins over `MascotArt` (hero and the three step cards) —
+  as designed; the override is empty locally, so the approved rasters are what the frames show.
+- `sleep` appears in the FAQ empty state, which only exists while no FAQ entries are configured (true in
+  `nk_e2e`). With FAQs configured the pose is not placed anywhere else yet.
+- Category art is chosen by a keyword map (`src/lib/categoryArt.ts`) over the category slug and, for cart
+  lines without one, the product name. A new category whose slug matches none of the four keywords falls
+  back to no illustration (cards) or the base mascot (cart/checkout thumbnails).

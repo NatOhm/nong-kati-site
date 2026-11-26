@@ -11,6 +11,8 @@ import { CatalogSearchBox } from '@/components/search/CatalogSearchBox';
 import { SearchToolbar } from '@/components/search/SearchToolbar';
 import { SiteMascot } from '@/components/ui/SiteMascot';
 import { HamsterWorried } from '@/components/ui/ClayIcons';
+import { BrandImage } from '@/components/brand/BrandImage';
+import { categoryIllustration } from '@/lib/categoryArt';
 
 import { getCatalogProducts, getCategoriesWithProductCounts, type CatalogSort } from '@/lib/data';
 
@@ -240,6 +242,13 @@ export default async function SearchPage({
                           : 'border-line bg-surface text-fg-secondary hover:border-peach-400 hover:text-fg-brand'
                       }`}
                     >
+                      {categoryIllustration(cat.slug) && (
+                        <BrandImage
+                          asset={categoryIllustration(cat.slug)!}
+                          className="mr-1 h-5 w-5"
+                          sizes="20px"
+                        />
+                      )}
                       {cat.name} <span className="text-fg-muted">({cat.productCount})</span>
                     </Link>
                   );
@@ -258,6 +267,7 @@ export default async function SearchPage({
                       name={product.name}
                       slug={product.slug}
                       imageUrl={product.imageUrl}
+                      categorySlug={product.category?.slug ?? null}
                       price={product.variants[0]?.effectivePrice ?? 0}
                       stock={product.variants.reduce((sum, v) => sum + v.stock, 0)}
                       variantId={product.variants[0]?.id}

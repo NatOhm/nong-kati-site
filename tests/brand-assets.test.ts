@@ -15,6 +15,7 @@ import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 
 import { BRAND_ASSETS, brandFallback, brandSrcSet, type BrandAssetId } from '@/lib/brandAssets';
+import { BRAND_ILLUSTRATIONS, type BrandIllustrationId } from '@/lib/brandIllustrations';
 
 const ROOT = path.join(__dirname, '..');
 const PUBLIC_BRAND = path.join(ROOT, 'public', 'brand');
@@ -89,6 +90,77 @@ describe('brand asset registry', () => {
   it('serves no PNG (and therefore no protected master) from public/brand', () => {
     const files = readdirSync(PUBLIC_BRAND);
     expect(files.filter((f) => /\.png$/i.test(f))).toEqual([]);
-    for (const file of files) expect(file).toMatch(/^[a-z]+-\d+\.[0-9a-f]{12}\.(avif|webp)$/);
+    // Ids are kebab-case (`category-streaming`, `decor-vol1-01`, `sleep`), then
+    // the display width, then the content hash.
+    for (const file of files)
+      expect(file).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*-\d+\.[0-9a-f]{12}\.(avif|webp)$/);
+  });
+});
+
+const ILLUSTRATION_IDS = Object.keys(BRAND_ILLUSTRATIONS) as BrandIllustrationId[];
+
+describe('brand illustration registry (the sixteen assets outside Sprint 01)', () => {
+  it('covers every approved asset: 4 mascots + base + sleep + 4 categories + 10 decor = 20', () => {
+    expect(ILLUSTRATION_IDS.sort()).toEqual(
+      [
+        'category-editing',
+        'category-music',
+        'category-streaming',
+        'category-tools',
+        'decor-vol1-01',
+        'decor-vol1-02',
+        'decor-vol1-03',
+        'decor-vol1-04',
+        'decor-vol1-05',
+        'decor-vol1-06',
+        'decor-vol2-01',
+        'decor-vol2-02',
+        'decor-vol2-03',
+        'decor-vol2-04',
+        'mascot-base',
+        'sleep',
+      ].sort(),
+    );
+    expect(IDS.length + ILLUSTRATION_IDS.length).toBe(20);
+  });
+
+  it('every source file exists, weighs what the registry says, and decodes at its declared size', async () => {
+    for (const id of ILLUSTRATION_IDS) {
+      for (const source of BRAND_ILLUSTRATIONS[id].sources) {
+        const file = path.join(ROOT, 'public', source.path.replace(/^\//, ''));
+        expect(existsSync(file), `${id}: missing ${source.path}`).toBe(true);
+        expect(statSync(file).size, `${id}: ${source.path} byte count`).toBe(source.bytes);
+
+        const meta = await sharp(readFileSync(file)).metadata();
+        expect(meta.format, `${source.path} format`).toBe(source.format === 'avif' ? 'heif' : source.format);
+        expect(meta.width, `${source.path} width`).toBe(source.width);
+        expect(meta.height, `${source.path} height`).toBe(source.height);
+        expect(meta.hasAlpha, `${source.path} keeps a transparent channel`).toBe(true);
+      }
+    }
+  });
+
+  it('names every file by the SHA-256 prefix of its own bytes', () => {
+    for (const id of ILLUSTRATION_IDS) {
+      for (const source of BRAND_ILLUSTRATIONS[id].sources) {
+        const file = path.join(ROOT, 'public', source.path.replace(/^\//, ''));
+        const hash = createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 12);
+        expect(source.path, `${id}: content-hashed filename`).toContain(`.${hash}.`);
+      }
+    }
+  });
+
+  it('offers the same widths in both formats and keeps each derivative aspect', () => {
+    for (const id of ILLUSTRATION_IDS) {
+      const asset = BRAND_ILLUSTRATIONS[id];
+      const avif = asset.sources.filter((s) => s.format === 'avif').map((s) => s.width);
+      const webp = asset.sources.filter((s) => s.format === 'webp').map((s) => s.width);
+      expect(avif).toEqual(webp);
+      for (const source of asset.sources) {
+        expect(source.width).toBeLessThanOrEqual(asset.crop.width);
+        const expected = Math.round((source.width * asset.crop.height) / asset.crop.width);
+        expect(Math.abs(source.height - expected)).toBeLessThanOrEqual(1);
+      }
+    }
   });
 });

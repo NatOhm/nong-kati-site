@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:4200",
-  "generatedAt": "2026-11-26T06:57:48.035Z",
+  "generatedAt": "2026-11-26T07:15:39.949Z",
   "captures": [
     {
       "viewport": "desktop",
@@ -13,6 +13,7 @@
           "brandImgs": [
             {
               "family": "hero",
+              "width": 208,
               "src": "/brand/hero-208.b130b53691b6.avif",
               "renderedW": 208,
               "renderedH": 208,
@@ -20,6 +21,7 @@
             },
             {
               "family": "shopping",
+              "width": 56,
               "src": "/brand/shopping-56.56ade9295b49.avif",
               "renderedW": 0,
               "renderedH": 0,
@@ -27,6 +29,7 @@
             },
             {
               "family": "payment",
+              "width": 56,
               "src": "/brand/payment-56.202bd6ee5357.avif",
               "renderedW": 0,
               "renderedH": 0,
@@ -34,6 +37,7 @@
             },
             {
               "family": "celebrate",
+              "width": 56,
               "src": "/brand/celebrate-56.90fad1928dad.avif",
               "renderedW": 0,
               "renderedH": 0,
@@ -41,6 +45,7 @@
             },
             {
               "family": "shopping",
+              "width": 56,
               "src": "/brand/shopping-56.56ade9295b49.avif",
               "renderedW": 52,
               "renderedH": 52,
@@ -48,6 +53,7 @@
             },
             {
               "family": "payment",
+              "width": 56,
               "src": "/brand/payment-56.202bd6ee5357.avif",
               "renderedW": 52,
               "renderedH": 52,
@@ -55,15 +61,168 @@
             },
             {
               "family": "celebrate",
+              "width": 56,
               "src": "/brand/celebrate-56.90fad1928dad.avif",
               "renderedW": 52,
               "renderedH": 52,
               "decodedW": 52
+            },
+            {
+              "family": "decor-vol2-03",
+              "width": 48,
+              "src": "/brand/decor-vol2-03-48.aeb2e5938d03.avif",
+              "renderedW": 24,
+              "renderedH": 24,
+              "decodedW": 24
+            },
+            {
+              "family": "category-streaming",
+              "width": 64,
+              "src": "/brand/category-streaming-64.f5d20f2a0e2d.avif",
+              "renderedW": 48,
+              "renderedH": 48,
+              "decodedW": 64
+            },
+            {
+              "family": "category-music",
+              "width": 64,
+              "src": "/brand/category-music-64.a8d94aba0ab4.avif",
+              "renderedW": 48,
+              "renderedH": 48,
+              "decodedW": 64
+            },
+            {
+              "family": "category-tools",
+              "width": 64,
+              "src": "/brand/category-tools-64.8060c588228a.avif",
+              "renderedW": 48,
+              "renderedH": 48,
+              "decodedW": 64
+            },
+            {
+              "family": "category-editing",
+              "width": 64,
+              "src": "/brand/category-editing-64.6a71c1deb78f.avif",
+              "renderedW": 48,
+              "renderedH": 48,
+              "decodedW": 64
+            },
+            {
+              "family": "decor-vol2-04",
+              "width": 48,
+              "src": "/brand/decor-vol2-04-48.b1807033da51.avif",
+              "renderedW": 24,
+              "renderedH": 24,
+              "decodedW": 24
+            },
+            {
+              "family": "category-music",
+              "width": 256,
+              "src": "/brand/category-music-256.cf17cc8f55cb.avif",
+              "renderedW": 123.5,
+              "renderedH": 123.5,
+              "decodedW": 189
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 123.5,
+              "renderedH": 123.5,
+              "decodedW": 189
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 123.5,
+              "renderedH": 123.5,
+              "decodedW": 189
+            },
+            {
+              "family": "decor-vol2-02",
+              "width": 48,
+              "src": "/brand/decor-vol2-02-48.c02fe8f43da9.avif",
+              "renderedW": 24,
+              "renderedH": 24,
+              "decodedW": 24
+            },
+            {
+              "family": "sleep",
+              "width": 200,
+              "src": "/brand/sleep-200.4055d4cf217d.avif",
+              "renderedW": 189.8,
+              "renderedH": 112,
+              "decodedW": 112
+            },
+            {
+              "family": "decor-vol2-01",
+              "width": 48,
+              "src": "/brand/decor-vol2-01-48.daaaf77d4910.avif",
+              "renderedW": 20,
+              "renderedH": 20,
+              "decodedW": 20
+            },
+            {
+              "family": "mascot-base",
+              "width": 64,
+              "src": "/brand/mascot-base-64.75d23bfa07a8.avif",
+              "renderedW": 44,
+              "renderedH": 44,
+              "decodedW": 44
+            },
+            {
+              "family": "decor-vol1-01",
+              "width": 48,
+              "src": "/brand/decor-vol1-01-48.7b2e9083003e.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-02",
+              "width": 48,
+              "src": "/brand/decor-vol1-02-48.8f11585f9361.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-03",
+              "width": 48,
+              "src": "/brand/decor-vol1-03-48.5b1bbd659696.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-04",
+              "width": 48,
+              "src": "/brand/decor-vol1-04-48.45a1a84faf01.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-05",
+              "width": 48,
+              "src": "/brand/decor-vol1-05-48.409d53099d68.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-06",
+              "width": 48,
+              "src": "/brand/decor-vol1-06-48.c774b02fd105.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
             }
           ],
           "brokenImgs": [],
           "overflowX": 0,
-          "documentHeight": 2229,
+          "documentHeight": 2353,
           "title": "ซื้อแอคดูหนัง ซีรีส์ Netflix Spotify และอื่นๆ ราคาดี",
           "h1": "น้องกะทิแอพพรีเมียม",
           "consoleErrors": [],
@@ -92,7 +251,288 @@
           "label": "product listing",
           "path": "/search",
           "status": 200,
-          "brandImgs": [],
+          "brandImgs": [
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 20,
+              "renderedH": 20,
+              "decodedW": 20
+            },
+            {
+              "family": "category-music",
+              "width": 256,
+              "src": "/brand/category-music-256.cf17cc8f55cb.avif",
+              "renderedW": 20,
+              "renderedH": 20,
+              "decodedW": 20
+            },
+            {
+              "family": "category-tools",
+              "width": 64,
+              "src": "/brand/category-tools-64.8060c588228a.avif",
+              "renderedW": 20,
+              "renderedH": 20,
+              "decodedW": 20
+            },
+            {
+              "family": "category-editing",
+              "width": 64,
+              "src": "/brand/category-editing-64.6a71c1deb78f.avif",
+              "renderedW": 20,
+              "renderedH": 20,
+              "decodedW": 20
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 113.6,
+              "renderedH": 113.6,
+              "decodedW": 209
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 113.6,
+              "renderedH": 113.6,
+              "decodedW": 209
+            },
+            {
+              "family": "category-music",
+              "width": 256,
+              "src": "/brand/category-music-256.cf17cc8f55cb.avif",
+              "renderedW": 113.6,
+              "renderedH": 113.6,
+              "decodedW": 209
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 113.6,
+              "renderedH": 113.6,
+              "decodedW": 209
+            },
+            {
+              "family": "category-editing",
+              "width": 256,
+              "src": "/brand/category-editing-256.2141538d2ccc.avif",
+              "renderedW": 113.6,
+              "renderedH": 113.6,
+              "decodedW": 209
+            },
+            {
+              "family": "category-editing",
+              "width": 256,
+              "src": "/brand/category-editing-256.2141538d2ccc.avif",
+              "renderedW": 113.6,
+              "renderedH": 113.6,
+              "decodedW": 209
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 113.6,
+              "renderedH": 113.6,
+              "decodedW": 209
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 113.6,
+              "renderedH": 113.6,
+              "decodedW": 209
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 113.6,
+              "renderedH": 113.6,
+              "decodedW": 209
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 113.6,
+              "renderedH": 113.6,
+              "decodedW": 209
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 113.6,
+              "renderedH": 113.6,
+              "decodedW": 209
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 113.6,
+              "renderedH": 113.6,
+              "decodedW": 209
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 113.6,
+              "renderedH": 113.6,
+              "decodedW": 209
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 113.6,
+              "renderedH": 113.6,
+              "decodedW": 209
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 113.6,
+              "renderedH": 113.6,
+              "decodedW": 209
+            },
+            {
+              "family": "category-tools",
+              "width": 256,
+              "src": "/brand/category-tools-256.6e9e1cbbbe21.avif",
+              "renderedW": 113.6,
+              "renderedH": 113.6,
+              "decodedW": 209
+            },
+            {
+              "family": "category-tools",
+              "width": 256,
+              "src": "/brand/category-tools-256.6e9e1cbbbe21.avif",
+              "renderedW": 113.6,
+              "renderedH": 113.6,
+              "decodedW": 209
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 113.6,
+              "renderedH": 113.6,
+              "decodedW": 209
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 113.6,
+              "renderedH": 113.6,
+              "decodedW": 209
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 113.6,
+              "renderedH": 113.6,
+              "decodedW": 209
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 113.6,
+              "renderedH": 113.6,
+              "decodedW": 209
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 113.6,
+              "renderedH": 113.6,
+              "decodedW": 209
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 113.6,
+              "renderedH": 113.6,
+              "decodedW": 209
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 113.6,
+              "renderedH": 113.6,
+              "decodedW": 209
+            },
+            {
+              "family": "mascot-base",
+              "width": 64,
+              "src": "/brand/mascot-base-64.75d23bfa07a8.avif",
+              "renderedW": 44,
+              "renderedH": 44,
+              "decodedW": 44
+            },
+            {
+              "family": "decor-vol1-01",
+              "width": 48,
+              "src": "/brand/decor-vol1-01-48.7b2e9083003e.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-02",
+              "width": 48,
+              "src": "/brand/decor-vol1-02-48.8f11585f9361.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-03",
+              "width": 48,
+              "src": "/brand/decor-vol1-03-48.5b1bbd659696.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-04",
+              "width": 48,
+              "src": "/brand/decor-vol1-04-48.45a1a84faf01.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-05",
+              "width": 48,
+              "src": "/brand/decor-vol1-05-48.409d53099d68.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-06",
+              "width": 48,
+              "src": "/brand/decor-vol1-06-48.c774b02fd105.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            }
+          ],
           "brokenImgs": [],
           "overflowX": 0,
           "documentHeight": 2723,
@@ -102,28 +542,29 @@
           "pageErrors": [],
           "failedRequests": [],
           "abortedPrefetches": [
-            "GET http://127.0.0.1:4200/account/wishlist?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/hbo-max-7-4k?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/netflix-30day?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/spotify-store?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/bilibili-30?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/capcut-30?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/capcut-7?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/hbo-max-30-hd-4?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/hbo-max-30-4k?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/hbo-max-30-hd-2?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
-            "GET http://127.0.0.1:4200/product/hbo-max-30-hd-4?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/hbo-max-7-4k-4?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/iqiyi-30-2?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/iqiyi-30-3?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/iqiyi-30-4?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/iqiyi-30-private?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/iqiyi-4k-4?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/microsoft-365-store?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/microsoft-365-customer?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/monomax-30?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
-            "GET http://127.0.0.1:4200/product/microsoft-365-store?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/oned-30-2?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/oned-30-3?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
-            "GET http://127.0.0.1:4200/product/oned-30-private?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/prime-30-3?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/oned-30-private?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/prime-30-4?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/prime-30-5?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED"
           ],
@@ -136,7 +577,72 @@
           "label": "product detail",
           "path": "/product/hbo-max-7-4k-4",
           "status": 200,
-          "brandImgs": [],
+          "brandImgs": [
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 144,
+              "renderedH": 144,
+              "decodedW": 144
+            },
+            {
+              "family": "mascot-base",
+              "width": 64,
+              "src": "/brand/mascot-base-64.75d23bfa07a8.avif",
+              "renderedW": 44,
+              "renderedH": 44,
+              "decodedW": 44
+            },
+            {
+              "family": "decor-vol1-01",
+              "width": 48,
+              "src": "/brand/decor-vol1-01-48.7b2e9083003e.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-02",
+              "width": 48,
+              "src": "/brand/decor-vol1-02-48.8f11585f9361.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-03",
+              "width": 48,
+              "src": "/brand/decor-vol1-03-48.5b1bbd659696.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-04",
+              "width": 48,
+              "src": "/brand/decor-vol1-04-48.45a1a84faf01.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-05",
+              "width": 48,
+              "src": "/brand/decor-vol1-05-48.409d53099d68.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-06",
+              "width": 48,
+              "src": "/brand/decor-vol1-06-48.c774b02fd105.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            }
+          ],
           "brokenImgs": [],
           "overflowX": 0,
           "documentHeight": 1234,
@@ -164,7 +670,80 @@
           "path": "/checkout",
           "status": 200,
           "step": 2,
-          "brandImgs": [],
+          "brandImgs": [
+            {
+              "family": "category-streaming",
+              "width": 64,
+              "src": "/brand/category-streaming-64.f5d20f2a0e2d.avif",
+              "renderedW": 30,
+              "renderedH": 30,
+              "decodedW": 40
+            },
+            {
+              "family": "category-streaming",
+              "width": 64,
+              "src": "/brand/category-streaming-64.f5d20f2a0e2d.avif",
+              "renderedW": 30,
+              "renderedH": 30,
+              "decodedW": 40
+            },
+            {
+              "family": "mascot-base",
+              "width": 64,
+              "src": "/brand/mascot-base-64.75d23bfa07a8.avif",
+              "renderedW": 44,
+              "renderedH": 44,
+              "decodedW": 44
+            },
+            {
+              "family": "decor-vol1-01",
+              "width": 48,
+              "src": "/brand/decor-vol1-01-48.7b2e9083003e.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-02",
+              "width": 48,
+              "src": "/brand/decor-vol1-02-48.8f11585f9361.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-03",
+              "width": 48,
+              "src": "/brand/decor-vol1-03-48.5b1bbd659696.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-04",
+              "width": 48,
+              "src": "/brand/decor-vol1-04-48.45a1a84faf01.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-05",
+              "width": 48,
+              "src": "/brand/decor-vol1-05-48.409d53099d68.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-06",
+              "width": 48,
+              "src": "/brand/decor-vol1-06-48.c774b02fd105.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            }
+          ],
           "brokenImgs": [],
           "overflowX": 0,
           "documentHeight": 1573,
@@ -174,7 +753,11 @@
           "pageErrors": [],
           "failedRequests": [],
           "abortedPrefetches": [
+            "GET http://127.0.0.1:4200/?_rsc=pb9faTsi5d4o8qtp — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/search?_rsc=pb9faTsi5d4o8qtp — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/recommended?_rsc=pb9faTsi5d4o8qtp — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/account/wishlist?_rsc=pb9faTsi5d4o8qtp — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/account/orders?_rsc=pb9faTsi5d4o8qtp — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/account/login?next=%2Faccount%2Fsupport&_rsc=pb9faTsi5d4o8qtp — net::ERR_ABORTED"
           ],
           "badResponses": [],
@@ -186,7 +769,64 @@
           "label": "order confirmation",
           "path": "/orders/14040061-46bd-42e1-b4f4-6f9b6863b526",
           "status": 200,
-          "brandImgs": [],
+          "brandImgs": [
+            {
+              "family": "mascot-base",
+              "width": 64,
+              "src": "/brand/mascot-base-64.75d23bfa07a8.avif",
+              "renderedW": 44,
+              "renderedH": 44,
+              "decodedW": 44
+            },
+            {
+              "family": "decor-vol1-01",
+              "width": 48,
+              "src": "/brand/decor-vol1-01-48.7b2e9083003e.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-02",
+              "width": 48,
+              "src": "/brand/decor-vol1-02-48.8f11585f9361.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-03",
+              "width": 48,
+              "src": "/brand/decor-vol1-03-48.5b1bbd659696.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-04",
+              "width": 48,
+              "src": "/brand/decor-vol1-04-48.45a1a84faf01.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-05",
+              "width": 48,
+              "src": "/brand/decor-vol1-05-48.409d53099d68.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-06",
+              "width": 48,
+              "src": "/brand/decor-vol1-06-48.c774b02fd105.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            }
+          ],
           "brokenImgs": [],
           "overflowX": 0,
           "documentHeight": 1321,
@@ -216,7 +856,24 @@
           "drawerOpened": true,
           "brandImgs": [
             {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 36,
+              "renderedH": 36,
+              "decodedW": 48
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 36,
+              "renderedH": 36,
+              "decodedW": 48
+            },
+            {
               "family": "hero",
+              "width": 208,
               "src": "/brand/hero-208.b130b53691b6.avif",
               "renderedW": 208,
               "renderedH": 208,
@@ -224,6 +881,7 @@
             },
             {
               "family": "shopping",
+              "width": 56,
               "src": "/brand/shopping-56.56ade9295b49.avif",
               "renderedW": 0,
               "renderedH": 0,
@@ -231,6 +889,7 @@
             },
             {
               "family": "payment",
+              "width": 56,
               "src": "/brand/payment-56.202bd6ee5357.avif",
               "renderedW": 0,
               "renderedH": 0,
@@ -238,6 +897,7 @@
             },
             {
               "family": "celebrate",
+              "width": 56,
               "src": "/brand/celebrate-56.90fad1928dad.avif",
               "renderedW": 0,
               "renderedH": 0,
@@ -245,6 +905,7 @@
             },
             {
               "family": "shopping",
+              "width": 56,
               "src": "/brand/shopping-56.56ade9295b49.avif",
               "renderedW": 52,
               "renderedH": 52,
@@ -252,6 +913,7 @@
             },
             {
               "family": "payment",
+              "width": 56,
               "src": "/brand/payment-56.202bd6ee5357.avif",
               "renderedW": 52,
               "renderedH": 52,
@@ -259,10 +921,163 @@
             },
             {
               "family": "celebrate",
+              "width": 56,
               "src": "/brand/celebrate-56.90fad1928dad.avif",
               "renderedW": 52,
               "renderedH": 52,
               "decodedW": 52
+            },
+            {
+              "family": "decor-vol2-03",
+              "width": 48,
+              "src": "/brand/decor-vol2-03-48.aeb2e5938d03.avif",
+              "renderedW": 24,
+              "renderedH": 24,
+              "decodedW": 24
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 48,
+              "renderedH": 48,
+              "decodedW": 64
+            },
+            {
+              "family": "category-music",
+              "width": 256,
+              "src": "/brand/category-music-256.cf17cc8f55cb.avif",
+              "renderedW": 48,
+              "renderedH": 48,
+              "decodedW": 64
+            },
+            {
+              "family": "category-tools",
+              "width": 256,
+              "src": "/brand/category-tools-256.6e9e1cbbbe21.avif",
+              "renderedW": 48,
+              "renderedH": 48,
+              "decodedW": 64
+            },
+            {
+              "family": "category-editing",
+              "width": 256,
+              "src": "/brand/category-editing-256.2141538d2ccc.avif",
+              "renderedW": 48,
+              "renderedH": 48,
+              "decodedW": 64
+            },
+            {
+              "family": "decor-vol2-04",
+              "width": 48,
+              "src": "/brand/decor-vol2-04-48.b1807033da51.avif",
+              "renderedW": 24,
+              "renderedH": 24,
+              "decodedW": 24
+            },
+            {
+              "family": "category-music",
+              "width": 256,
+              "src": "/brand/category-music-256.cf17cc8f55cb.avif",
+              "renderedW": 123.5,
+              "renderedH": 123.5,
+              "decodedW": 189
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 123.5,
+              "renderedH": 123.5,
+              "decodedW": 189
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 123.5,
+              "renderedH": 123.5,
+              "decodedW": 189
+            },
+            {
+              "family": "decor-vol2-02",
+              "width": 48,
+              "src": "/brand/decor-vol2-02-48.c02fe8f43da9.avif",
+              "renderedW": 24,
+              "renderedH": 24,
+              "decodedW": 24
+            },
+            {
+              "family": "sleep",
+              "width": 200,
+              "src": "/brand/sleep-200.4055d4cf217d.avif",
+              "renderedW": 189.8,
+              "renderedH": 112,
+              "decodedW": 112
+            },
+            {
+              "family": "decor-vol2-01",
+              "width": 48,
+              "src": "/brand/decor-vol2-01-48.daaaf77d4910.avif",
+              "renderedW": 20,
+              "renderedH": 20,
+              "decodedW": 20
+            },
+            {
+              "family": "mascot-base",
+              "width": 64,
+              "src": "/brand/mascot-base-64.75d23bfa07a8.avif",
+              "renderedW": 44,
+              "renderedH": 44,
+              "decodedW": 44
+            },
+            {
+              "family": "decor-vol1-01",
+              "width": 48,
+              "src": "/brand/decor-vol1-01-48.7b2e9083003e.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-02",
+              "width": 48,
+              "src": "/brand/decor-vol1-02-48.8f11585f9361.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-03",
+              "width": 48,
+              "src": "/brand/decor-vol1-03-48.5b1bbd659696.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-04",
+              "width": 48,
+              "src": "/brand/decor-vol1-04-48.45a1a84faf01.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-05",
+              "width": 48,
+              "src": "/brand/decor-vol1-05-48.409d53099d68.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-06",
+              "width": 48,
+              "src": "/brand/decor-vol1-06-48.c774b02fd105.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
             }
           ],
           "brokenImgs": [],
@@ -274,17 +1089,19 @@
           "pageErrors": [],
           "failedRequests": [],
           "abortedPrefetches": [
-            "GET http://127.0.0.1:4200/account/login?next=%2Faccount%2Fsupport&_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/search?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/recommended?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/account/wishlist?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/account/orders?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/account/login?next=%2Faccount%2Fsupport&_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/category/streaming?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/category/music?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/category/tools?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/category/editing?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/spotify-store?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/netflix-30day?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-            "GET http://127.0.0.1:4200/product/hbo-max-7-4k?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
+            "GET http://127.0.0.1:4200/product/hbo-max-7-4k?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/checkout?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
           ],
           "badResponses": [],
           "screenshot": "docs/review/sprint-01-integrated/desktop-cart-viewport.png",
@@ -303,6 +1120,7 @@
           "brandImgs": [
             {
               "family": "hero",
+              "width": 96,
               "src": "/brand/hero-96.dbbe6b54b9bf.avif",
               "renderedW": 96,
               "renderedH": 96,
@@ -310,6 +1128,7 @@
             },
             {
               "family": "shopping",
+              "width": 56,
               "src": "/brand/shopping-56.56ade9295b49.avif",
               "renderedW": 24,
               "renderedH": 24,
@@ -317,6 +1136,7 @@
             },
             {
               "family": "payment",
+              "width": 56,
               "src": "/brand/payment-56.202bd6ee5357.avif",
               "renderedW": 24,
               "renderedH": 24,
@@ -324,6 +1144,7 @@
             },
             {
               "family": "celebrate",
+              "width": 56,
               "src": "/brand/celebrate-56.90fad1928dad.avif",
               "renderedW": 24,
               "renderedH": 24,
@@ -331,6 +1152,7 @@
             },
             {
               "family": "shopping",
+              "width": 56,
               "src": "/brand/shopping-56.56ade9295b49.avif",
               "renderedW": 0,
               "renderedH": 0,
@@ -338,6 +1160,7 @@
             },
             {
               "family": "payment",
+              "width": 56,
               "src": "/brand/payment-56.202bd6ee5357.avif",
               "renderedW": 0,
               "renderedH": 0,
@@ -345,15 +1168,168 @@
             },
             {
               "family": "celebrate",
+              "width": 56,
               "src": "/brand/celebrate-56.90fad1928dad.avif",
               "renderedW": 0,
               "renderedH": 0,
               "decodedW": 52
+            },
+            {
+              "family": "decor-vol2-03",
+              "width": 48,
+              "src": "/brand/decor-vol2-03-48.aeb2e5938d03.avif",
+              "renderedW": 24,
+              "renderedH": 24,
+              "decodedW": 24
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.02b50d4c8cfe.webp",
+              "renderedW": 0,
+              "renderedH": 0,
+              "decodedW": 0
+            },
+            {
+              "family": "category-music",
+              "width": 256,
+              "src": "/brand/category-music-256.f6a93e6e0576.webp",
+              "renderedW": 0,
+              "renderedH": 0,
+              "decodedW": 0
+            },
+            {
+              "family": "category-tools",
+              "width": 256,
+              "src": "/brand/category-tools-256.e5a2dc67903c.webp",
+              "renderedW": 0,
+              "renderedH": 0,
+              "decodedW": 0
+            },
+            {
+              "family": "category-editing",
+              "width": 256,
+              "src": "/brand/category-editing-256.53e64c2e9037.webp",
+              "renderedW": 0,
+              "renderedH": 0,
+              "decodedW": 0
+            },
+            {
+              "family": "decor-vol2-04",
+              "width": 48,
+              "src": "/brand/decor-vol2-04-48.b1807033da51.avif",
+              "renderedW": 24,
+              "renderedH": 24,
+              "decodedW": 24
+            },
+            {
+              "family": "category-music",
+              "width": 256,
+              "src": "/brand/category-music-256.cf17cc8f55cb.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "decor-vol2-02",
+              "width": 48,
+              "src": "/brand/decor-vol2-02-48.c02fe8f43da9.avif",
+              "renderedW": 24,
+              "renderedH": 24,
+              "decodedW": 24
+            },
+            {
+              "family": "sleep",
+              "width": 200,
+              "src": "/brand/sleep-200.4055d4cf217d.avif",
+              "renderedW": 162.7,
+              "renderedH": 96,
+              "decodedW": 96
+            },
+            {
+              "family": "decor-vol2-01",
+              "width": 48,
+              "src": "/brand/decor-vol2-01-48.daaaf77d4910.avif",
+              "renderedW": 20,
+              "renderedH": 20,
+              "decodedW": 20
+            },
+            {
+              "family": "mascot-base",
+              "width": 64,
+              "src": "/brand/mascot-base-64.75d23bfa07a8.avif",
+              "renderedW": 44,
+              "renderedH": 44,
+              "decodedW": 44
+            },
+            {
+              "family": "decor-vol1-01",
+              "width": 48,
+              "src": "/brand/decor-vol1-01-48.7b2e9083003e.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-02",
+              "width": 48,
+              "src": "/brand/decor-vol1-02-48.8f11585f9361.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-03",
+              "width": 48,
+              "src": "/brand/decor-vol1-03-48.5b1bbd659696.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-04",
+              "width": 48,
+              "src": "/brand/decor-vol1-04-48.45a1a84faf01.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-05",
+              "width": 48,
+              "src": "/brand/decor-vol1-05-48.409d53099d68.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-06",
+              "width": 48,
+              "src": "/brand/decor-vol1-06-48.c774b02fd105.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
             }
           ],
           "brokenImgs": [],
           "overflowX": 0,
-          "documentHeight": 3168,
+          "documentHeight": 3336,
           "title": "ซื้อแอคดูหนัง ซีรีส์ Netflix Spotify และอื่นๆ ราคาดี",
           "h1": "น้องกะทิแอพพรีเมียม",
           "consoleErrors": [],
@@ -380,33 +1356,310 @@
           "label": "product listing",
           "path": "/search",
           "status": 200,
-          "brandImgs": [],
+          "brandImgs": [
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 20,
+              "renderedH": 20,
+              "decodedW": 20
+            },
+            {
+              "family": "category-music",
+              "width": 256,
+              "src": "/brand/category-music-256.cf17cc8f55cb.avif",
+              "renderedW": 20,
+              "renderedH": 20,
+              "decodedW": 20
+            },
+            {
+              "family": "category-tools",
+              "width": 64,
+              "src": "/brand/category-tools-64.8060c588228a.avif",
+              "renderedW": 20,
+              "renderedH": 20,
+              "decodedW": 20
+            },
+            {
+              "family": "category-editing",
+              "width": 64,
+              "src": "/brand/category-editing-64.6a71c1deb78f.avif",
+              "renderedW": 20,
+              "renderedH": 20,
+              "decodedW": 20
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-music",
+              "width": 256,
+              "src": "/brand/category-music-256.cf17cc8f55cb.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-editing",
+              "width": 256,
+              "src": "/brand/category-editing-256.2141538d2ccc.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-editing",
+              "width": 256,
+              "src": "/brand/category-editing-256.2141538d2ccc.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-tools",
+              "width": 256,
+              "src": "/brand/category-tools-256.6e9e1cbbbe21.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-tools",
+              "width": 256,
+              "src": "/brand/category-tools-256.6e9e1cbbbe21.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "mascot-base",
+              "width": 64,
+              "src": "/brand/mascot-base-64.75d23bfa07a8.avif",
+              "renderedW": 44,
+              "renderedH": 44,
+              "decodedW": 44
+            },
+            {
+              "family": "decor-vol1-01",
+              "width": 48,
+              "src": "/brand/decor-vol1-01-48.7b2e9083003e.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-02",
+              "width": 48,
+              "src": "/brand/decor-vol1-02-48.8f11585f9361.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-03",
+              "width": 48,
+              "src": "/brand/decor-vol1-03-48.5b1bbd659696.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-04",
+              "width": 48,
+              "src": "/brand/decor-vol1-04-48.45a1a84faf01.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-05",
+              "width": 48,
+              "src": "/brand/decor-vol1-05-48.409d53099d68.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-06",
+              "width": 48,
+              "src": "/brand/decor-vol1-06-48.c774b02fd105.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            }
+          ],
           "brokenImgs": [],
           "overflowX": 0,
-          "documentHeight": 5291,
+          "documentHeight": 5351,
           "title": "สินค้าทั้งหมด — Nong-Kati",
           "h1": "สินค้าทั้งหมด",
           "consoleErrors": [],
           "pageErrors": [],
           "failedRequests": [],
           "abortedPrefetches": [
-            "GET http://127.0.0.1:4200/?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
-            "GET http://127.0.0.1:4200/product/hbo-max-7-4k?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
-            "GET http://127.0.0.1:4200/product/netflix-30day?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
-            "GET http://127.0.0.1:4200/product/spotify-store?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
-            "GET http://127.0.0.1:4200/product/bilibili-30?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/capcut-30?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/capcut-7?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/checkout?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/account/login?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
-            "GET http://127.0.0.1:4200/product/capcut-30?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/hbo-max-30-4k?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/hbo-max-30-hd-4?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/iqiyi-30-2?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/iqiyi-30-4?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
-            "GET http://127.0.0.1:4200/product/iqiyi-30-private?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/iqiyi-4k-4?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/microsoft-365-customer?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/oned-30-2?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/oned-30-private?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/prime-30-3?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/prime-30-4?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED"
           ],
           "badResponses": [],
@@ -418,10 +1671,75 @@
           "label": "product detail",
           "path": "/product/hbo-max-7-4k-4",
           "status": 200,
-          "brandImgs": [],
+          "brandImgs": [
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 112,
+              "renderedH": 112,
+              "decodedW": 111
+            },
+            {
+              "family": "mascot-base",
+              "width": 64,
+              "src": "/brand/mascot-base-64.75d23bfa07a8.avif",
+              "renderedW": 44,
+              "renderedH": 44,
+              "decodedW": 44
+            },
+            {
+              "family": "decor-vol1-01",
+              "width": 48,
+              "src": "/brand/decor-vol1-01-48.7b2e9083003e.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-02",
+              "width": 48,
+              "src": "/brand/decor-vol1-02-48.8f11585f9361.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-03",
+              "width": 48,
+              "src": "/brand/decor-vol1-03-48.5b1bbd659696.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-04",
+              "width": 48,
+              "src": "/brand/decor-vol1-04-48.45a1a84faf01.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-05",
+              "width": 48,
+              "src": "/brand/decor-vol1-05-48.409d53099d68.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-06",
+              "width": 48,
+              "src": "/brand/decor-vol1-06-48.c774b02fd105.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            }
+          ],
           "brokenImgs": [],
           "overflowX": 0,
-          "documentHeight": 2017,
+          "documentHeight": 2077,
           "title": "HBO Max 7 วัน 4K — ซื้อบัตรออนไลน์ — Nong-Kati",
           "h1": "HBO Max 7 วัน 4K",
           "consoleErrors": [],
@@ -429,8 +1747,8 @@
           "failedRequests": [],
           "abortedPrefetches": [
             "GET http://127.0.0.1:4200/?_rsc=z8LckUm6_N1hVvKz — net::ERR_ABORTED",
-            "GET http://127.0.0.1:4200/category/video-streaming?_rsc=z8LckUm6_N1hVvKz — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/checkout?_rsc=z8LckUm6_N1hVvKz — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/category/video-streaming?_rsc=z8LckUm6_N1hVvKz — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/account/login?_rsc=z8LckUm6_N1hVvKz — net::ERR_ABORTED"
           ],
           "badResponses": [],
@@ -443,16 +1761,92 @@
           "path": "/checkout",
           "status": 200,
           "step": 2,
-          "brandImgs": [],
+          "brandImgs": [
+            {
+              "family": "category-streaming",
+              "width": 64,
+              "src": "/brand/category-streaming-64.f5d20f2a0e2d.avif",
+              "renderedW": 30,
+              "renderedH": 30,
+              "decodedW": 40
+            },
+            {
+              "family": "category-streaming",
+              "width": 64,
+              "src": "/brand/category-streaming-64.f5d20f2a0e2d.avif",
+              "renderedW": 30,
+              "renderedH": 30,
+              "decodedW": 40
+            },
+            {
+              "family": "mascot-base",
+              "width": 64,
+              "src": "/brand/mascot-base-64.75d23bfa07a8.avif",
+              "renderedW": 44,
+              "renderedH": 44,
+              "decodedW": 44
+            },
+            {
+              "family": "decor-vol1-01",
+              "width": 48,
+              "src": "/brand/decor-vol1-01-48.7b2e9083003e.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-02",
+              "width": 48,
+              "src": "/brand/decor-vol1-02-48.8f11585f9361.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-03",
+              "width": 48,
+              "src": "/brand/decor-vol1-03-48.5b1bbd659696.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-04",
+              "width": 48,
+              "src": "/brand/decor-vol1-04-48.45a1a84faf01.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-05",
+              "width": 48,
+              "src": "/brand/decor-vol1-05-48.409d53099d68.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-06",
+              "width": 48,
+              "src": "/brand/decor-vol1-06-48.c774b02fd105.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            }
+          ],
           "brokenImgs": [],
           "overflowX": 0,
-          "documentHeight": 2608,
+          "documentHeight": 2668,
           "title": "ชำระเงินและตะกร้าสินค้า — Nong-Kati",
           "h1": "ชำระเงิน",
           "consoleErrors": [],
           "pageErrors": [],
           "failedRequests": [],
-          "abortedPrefetches": [],
+          "abortedPrefetches": [
+            "GET http://127.0.0.1:4200/?_rsc=pb9faTsi5d4o8qtp — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/account/login?_rsc=pb9faTsi5d4o8qtp — net::ERR_ABORTED"
+          ],
           "badResponses": [],
           "screenshotTop": "docs/review/sprint-01-integrated/mobile-checkout-viewport.png",
           "screenshot": "docs/review/sprint-01-integrated/mobile-checkout-full.png"
@@ -462,20 +1856,77 @@
           "label": "order confirmation",
           "path": "/orders/14040061-46bd-42e1-b4f4-6f9b6863b526",
           "status": 200,
-          "brandImgs": [],
+          "brandImgs": [
+            {
+              "family": "mascot-base",
+              "width": 64,
+              "src": "/brand/mascot-base-64.75d23bfa07a8.avif",
+              "renderedW": 44,
+              "renderedH": 44,
+              "decodedW": 44
+            },
+            {
+              "family": "decor-vol1-01",
+              "width": 48,
+              "src": "/brand/decor-vol1-01-48.7b2e9083003e.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-02",
+              "width": 48,
+              "src": "/brand/decor-vol1-02-48.8f11585f9361.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-03",
+              "width": 48,
+              "src": "/brand/decor-vol1-03-48.5b1bbd659696.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-04",
+              "width": 48,
+              "src": "/brand/decor-vol1-04-48.45a1a84faf01.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-05",
+              "width": 48,
+              "src": "/brand/decor-vol1-05-48.409d53099d68.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-06",
+              "width": 48,
+              "src": "/brand/decor-vol1-06-48.c774b02fd105.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            }
+          ],
           "brokenImgs": [],
           "overflowX": 0,
-          "documentHeight": 1916,
+          "documentHeight": 1976,
           "title": "ค้นหาคำสั่งซื้อ — Nong-Kati",
           "h1": null,
           "consoleErrors": [],
           "pageErrors": [],
           "failedRequests": [],
           "abortedPrefetches": [
-            "GET http://127.0.0.1:4200/account/login?_rsc=JoEYmv2_MfPNJFtz — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/?_rsc=JoEYmv2_MfPNJFtz — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/orders/lookup?_rsc=JoEYmv2_MfPNJFtz — net::ERR_ABORTED",
-            "GET http://127.0.0.1:4200/checkout?_rsc=JoEYmv2_MfPNJFtz — net::ERR_ABORTED"
+            "GET http://127.0.0.1:4200/checkout?_rsc=JoEYmv2_MfPNJFtz — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/account/login?_rsc=JoEYmv2_MfPNJFtz — net::ERR_ABORTED"
           ],
           "badResponses": [],
           "screenshotTop": "docs/review/sprint-01-integrated/mobile-confirmation-viewport.png",
@@ -489,7 +1940,24 @@
           "drawerOpened": true,
           "brandImgs": [
             {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 36,
+              "renderedH": 36,
+              "decodedW": 48
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 36,
+              "renderedH": 36,
+              "decodedW": 48
+            },
+            {
               "family": "hero",
+              "width": 96,
               "src": "/brand/hero-96.dbbe6b54b9bf.avif",
               "renderedW": 96,
               "renderedH": 96,
@@ -497,6 +1965,7 @@
             },
             {
               "family": "shopping",
+              "width": 56,
               "src": "/brand/shopping-56.56ade9295b49.avif",
               "renderedW": 24,
               "renderedH": 24,
@@ -504,6 +1973,7 @@
             },
             {
               "family": "payment",
+              "width": 56,
               "src": "/brand/payment-56.202bd6ee5357.avif",
               "renderedW": 24,
               "renderedH": 24,
@@ -511,6 +1981,7 @@
             },
             {
               "family": "celebrate",
+              "width": 56,
               "src": "/brand/celebrate-56.90fad1928dad.avif",
               "renderedW": 24,
               "renderedH": 24,
@@ -518,6 +1989,7 @@
             },
             {
               "family": "shopping",
+              "width": 56,
               "src": "/brand/shopping-56.56ade9295b49.avif",
               "renderedW": 0,
               "renderedH": 0,
@@ -525,6 +1997,7 @@
             },
             {
               "family": "payment",
+              "width": 56,
               "src": "/brand/payment-56.202bd6ee5357.avif",
               "renderedW": 0,
               "renderedH": 0,
@@ -532,10 +2005,163 @@
             },
             {
               "family": "celebrate",
+              "width": 56,
               "src": "/brand/celebrate-56.90fad1928dad.avif",
               "renderedW": 0,
               "renderedH": 0,
               "decodedW": 52
+            },
+            {
+              "family": "decor-vol2-03",
+              "width": 48,
+              "src": "/brand/decor-vol2-03-48.aeb2e5938d03.avif",
+              "renderedW": 24,
+              "renderedH": 24,
+              "decodedW": 24
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.02b50d4c8cfe.webp",
+              "renderedW": 0,
+              "renderedH": 0,
+              "decodedW": 0
+            },
+            {
+              "family": "category-music",
+              "width": 256,
+              "src": "/brand/category-music-256.f6a93e6e0576.webp",
+              "renderedW": 0,
+              "renderedH": 0,
+              "decodedW": 0
+            },
+            {
+              "family": "category-tools",
+              "width": 256,
+              "src": "/brand/category-tools-256.e5a2dc67903c.webp",
+              "renderedW": 0,
+              "renderedH": 0,
+              "decodedW": 0
+            },
+            {
+              "family": "category-editing",
+              "width": 256,
+              "src": "/brand/category-editing-256.53e64c2e9037.webp",
+              "renderedW": 0,
+              "renderedH": 0,
+              "decodedW": 0
+            },
+            {
+              "family": "decor-vol2-04",
+              "width": 48,
+              "src": "/brand/decor-vol2-04-48.b1807033da51.avif",
+              "renderedW": 24,
+              "renderedH": 24,
+              "decodedW": 24
+            },
+            {
+              "family": "category-music",
+              "width": 256,
+              "src": "/brand/category-music-256.cf17cc8f55cb.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "category-streaming",
+              "width": 256,
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "renderedW": 86.5,
+              "renderedH": 86.5,
+              "decodedW": 175
+            },
+            {
+              "family": "decor-vol2-02",
+              "width": 48,
+              "src": "/brand/decor-vol2-02-48.c02fe8f43da9.avif",
+              "renderedW": 24,
+              "renderedH": 24,
+              "decodedW": 24
+            },
+            {
+              "family": "sleep",
+              "width": 200,
+              "src": "/brand/sleep-200.4055d4cf217d.avif",
+              "renderedW": 162.7,
+              "renderedH": 96,
+              "decodedW": 96
+            },
+            {
+              "family": "decor-vol2-01",
+              "width": 48,
+              "src": "/brand/decor-vol2-01-48.daaaf77d4910.avif",
+              "renderedW": 20,
+              "renderedH": 20,
+              "decodedW": 20
+            },
+            {
+              "family": "mascot-base",
+              "width": 64,
+              "src": "/brand/mascot-base-64.75d23bfa07a8.avif",
+              "renderedW": 44,
+              "renderedH": 44,
+              "decodedW": 44
+            },
+            {
+              "family": "decor-vol1-01",
+              "width": 48,
+              "src": "/brand/decor-vol1-01-48.7b2e9083003e.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-02",
+              "width": 48,
+              "src": "/brand/decor-vol1-02-48.8f11585f9361.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-03",
+              "width": 48,
+              "src": "/brand/decor-vol1-03-48.5b1bbd659696.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-04",
+              "width": 48,
+              "src": "/brand/decor-vol1-04-48.45a1a84faf01.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-05",
+              "width": 48,
+              "src": "/brand/decor-vol1-05-48.409d53099d68.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
+            },
+            {
+              "family": "decor-vol1-06",
+              "width": 48,
+              "src": "/brand/decor-vol1-06-48.c774b02fd105.avif",
+              "renderedW": 28,
+              "renderedH": 28,
+              "decodedW": 28
             }
           ],
           "brokenImgs": [],
@@ -549,14 +2175,15 @@
           "abortedPrefetches": [
             "GET http://127.0.0.1:4200/search?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/category/streaming?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-            "GET http://127.0.0.1:4200/category/tools?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/category/music?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/category/tools?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/category/editing?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/recommended?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/spotify-store?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/netflix-30day?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/checkout?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-            "GET http://127.0.0.1:4200/account/login?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
+            "GET http://127.0.0.1:4200/account/login?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/hbo-max-7-4k?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
           ],
           "badResponses": [],
           "screenshot": "docs/review/sprint-01-integrated/mobile-cart-viewport.png",
@@ -567,6 +2194,7 @@
   ],
   "assets": [
     {
+      "asset": "hero",
       "path": "/brand/hero-96.dbbe6b54b9bf.avif",
       "status": 200,
       "contentType": "image/avif",
@@ -575,6 +2203,7 @@
       "bytesMatch": true
     },
     {
+      "asset": "hero",
       "path": "/brand/hero-208.b130b53691b6.avif",
       "status": 200,
       "contentType": "image/avif",
@@ -583,6 +2212,7 @@
       "bytesMatch": true
     },
     {
+      "asset": "hero",
       "path": "/brand/hero-352.a2f3b0e6473e.avif",
       "status": 200,
       "contentType": "image/avif",
@@ -591,6 +2221,7 @@
       "bytesMatch": true
     },
     {
+      "asset": "hero",
       "path": "/brand/hero-96.0d8eb2b06ced.webp",
       "status": 200,
       "contentType": "image/webp",
@@ -599,6 +2230,7 @@
       "bytesMatch": true
     },
     {
+      "asset": "hero",
       "path": "/brand/hero-208.9da13741fca8.webp",
       "status": 200,
       "contentType": "image/webp",
@@ -607,6 +2239,7 @@
       "bytesMatch": true
     },
     {
+      "asset": "hero",
       "path": "/brand/hero-352.2a152d6bb69f.webp",
       "status": 200,
       "contentType": "image/webp",
@@ -615,6 +2248,7 @@
       "bytesMatch": true
     },
     {
+      "asset": "shopping",
       "path": "/brand/shopping-56.56ade9295b49.avif",
       "status": 200,
       "contentType": "image/avif",
@@ -623,6 +2257,7 @@
       "bytesMatch": true
     },
     {
+      "asset": "shopping",
       "path": "/brand/shopping-128.2670d979f42d.avif",
       "status": 200,
       "contentType": "image/avif",
@@ -631,6 +2266,7 @@
       "bytesMatch": true
     },
     {
+      "asset": "shopping",
       "path": "/brand/shopping-192.d9951f127d90.avif",
       "status": 200,
       "contentType": "image/avif",
@@ -639,6 +2275,7 @@
       "bytesMatch": true
     },
     {
+      "asset": "shopping",
       "path": "/brand/shopping-56.a06982a87cfb.webp",
       "status": 200,
       "contentType": "image/webp",
@@ -647,6 +2284,7 @@
       "bytesMatch": true
     },
     {
+      "asset": "shopping",
       "path": "/brand/shopping-128.e78e84167e5f.webp",
       "status": 200,
       "contentType": "image/webp",
@@ -655,6 +2293,7 @@
       "bytesMatch": true
     },
     {
+      "asset": "shopping",
       "path": "/brand/shopping-192.6b282b9dc8cd.webp",
       "status": 200,
       "contentType": "image/webp",
@@ -663,6 +2302,7 @@
       "bytesMatch": true
     },
     {
+      "asset": "payment",
       "path": "/brand/payment-56.202bd6ee5357.avif",
       "status": 200,
       "contentType": "image/avif",
@@ -671,6 +2311,7 @@
       "bytesMatch": true
     },
     {
+      "asset": "payment",
       "path": "/brand/payment-128.06faad1a2bcd.avif",
       "status": 200,
       "contentType": "image/avif",
@@ -679,6 +2320,7 @@
       "bytesMatch": true
     },
     {
+      "asset": "payment",
       "path": "/brand/payment-192.02300740b623.avif",
       "status": 200,
       "contentType": "image/avif",
@@ -687,6 +2329,7 @@
       "bytesMatch": true
     },
     {
+      "asset": "payment",
       "path": "/brand/payment-56.8cb9eb999bab.webp",
       "status": 200,
       "contentType": "image/webp",
@@ -695,6 +2338,7 @@
       "bytesMatch": true
     },
     {
+      "asset": "payment",
       "path": "/brand/payment-128.f1bc2da4fd50.webp",
       "status": 200,
       "contentType": "image/webp",
@@ -703,6 +2347,7 @@
       "bytesMatch": true
     },
     {
+      "asset": "payment",
       "path": "/brand/payment-192.70832710d73a.webp",
       "status": 200,
       "contentType": "image/webp",
@@ -711,6 +2356,7 @@
       "bytesMatch": true
     },
     {
+      "asset": "celebrate",
       "path": "/brand/celebrate-56.90fad1928dad.avif",
       "status": 200,
       "contentType": "image/avif",
@@ -719,6 +2365,7 @@
       "bytesMatch": true
     },
     {
+      "asset": "celebrate",
       "path": "/brand/celebrate-128.533efa457b75.avif",
       "status": 200,
       "contentType": "image/avif",
@@ -727,6 +2374,7 @@
       "bytesMatch": true
     },
     {
+      "asset": "celebrate",
       "path": "/brand/celebrate-192.7da2411c33fa.avif",
       "status": 200,
       "contentType": "image/avif",
@@ -735,6 +2383,7 @@
       "bytesMatch": true
     },
     {
+      "asset": "celebrate",
       "path": "/brand/celebrate-56.9b783630bee0.webp",
       "status": 200,
       "contentType": "image/webp",
@@ -743,6 +2392,7 @@
       "bytesMatch": true
     },
     {
+      "asset": "celebrate",
       "path": "/brand/celebrate-128.34175802407a.webp",
       "status": 200,
       "contentType": "image/webp",
@@ -751,27 +2401,2548 @@
       "bytesMatch": true
     },
     {
+      "asset": "celebrate",
       "path": "/brand/celebrate-192.270c62ee2293.webp",
       "status": 200,
       "contentType": "image/webp",
       "bytes": 10502,
       "declaredBytes": 10502,
       "bytesMatch": true
+    },
+    {
+      "asset": "mascot-base",
+      "path": "/brand/mascot-base-64.75d23bfa07a8.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 1817,
+      "declaredBytes": 1817,
+      "bytesMatch": true
+    },
+    {
+      "asset": "mascot-base",
+      "path": "/brand/mascot-base-64.a4f574e6fd72.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 2924,
+      "declaredBytes": 2924,
+      "bytesMatch": true
+    },
+    {
+      "asset": "mascot-base",
+      "path": "/brand/mascot-base-128.39074f79a3b5.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 3210,
+      "declaredBytes": 3210,
+      "bytesMatch": true
+    },
+    {
+      "asset": "mascot-base",
+      "path": "/brand/mascot-base-128.ae35eae28ed5.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 6452,
+      "declaredBytes": 6452,
+      "bytesMatch": true
+    },
+    {
+      "asset": "mascot-base",
+      "path": "/brand/mascot-base-192.08f81f346943.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 5539,
+      "declaredBytes": 5539,
+      "bytesMatch": true
+    },
+    {
+      "asset": "mascot-base",
+      "path": "/brand/mascot-base-192.57e83264baf8.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 10438,
+      "declaredBytes": 10438,
+      "bytesMatch": true
+    },
+    {
+      "asset": "category-streaming",
+      "path": "/brand/category-streaming-64.f5d20f2a0e2d.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 1993,
+      "declaredBytes": 1993,
+      "bytesMatch": true
+    },
+    {
+      "asset": "category-streaming",
+      "path": "/brand/category-streaming-64.2cd5d1c03f76.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 2814,
+      "declaredBytes": 2814,
+      "bytesMatch": true
+    },
+    {
+      "asset": "category-streaming",
+      "path": "/brand/category-streaming-128.cb26fa008161.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 3146,
+      "declaredBytes": 3146,
+      "bytesMatch": true
+    },
+    {
+      "asset": "category-streaming",
+      "path": "/brand/category-streaming-128.1d01bf0a0a39.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 6352,
+      "declaredBytes": 6352,
+      "bytesMatch": true
+    },
+    {
+      "asset": "category-streaming",
+      "path": "/brand/category-streaming-256.3eddafd76a23.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 6743,
+      "declaredBytes": 6743,
+      "bytesMatch": true
+    },
+    {
+      "asset": "category-streaming",
+      "path": "/brand/category-streaming-256.02b50d4c8cfe.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 14154,
+      "declaredBytes": 14154,
+      "bytesMatch": true
+    },
+    {
+      "asset": "category-music",
+      "path": "/brand/category-music-64.a8d94aba0ab4.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 2131,
+      "declaredBytes": 2131,
+      "bytesMatch": true
+    },
+    {
+      "asset": "category-music",
+      "path": "/brand/category-music-64.fff446736db1.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 2988,
+      "declaredBytes": 2988,
+      "bytesMatch": true
+    },
+    {
+      "asset": "category-music",
+      "path": "/brand/category-music-128.588e762456aa.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 3291,
+      "declaredBytes": 3291,
+      "bytesMatch": true
+    },
+    {
+      "asset": "category-music",
+      "path": "/brand/category-music-128.cd57c2ea2879.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 6448,
+      "declaredBytes": 6448,
+      "bytesMatch": true
+    },
+    {
+      "asset": "category-music",
+      "path": "/brand/category-music-256.cf17cc8f55cb.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 7440,
+      "declaredBytes": 7440,
+      "bytesMatch": true
+    },
+    {
+      "asset": "category-music",
+      "path": "/brand/category-music-256.f6a93e6e0576.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 14360,
+      "declaredBytes": 14360,
+      "bytesMatch": true
+    },
+    {
+      "asset": "category-tools",
+      "path": "/brand/category-tools-64.8060c588228a.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 1992,
+      "declaredBytes": 1992,
+      "bytesMatch": true
+    },
+    {
+      "asset": "category-tools",
+      "path": "/brand/category-tools-64.10b707e4bfbe.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 3230,
+      "declaredBytes": 3230,
+      "bytesMatch": true
+    },
+    {
+      "asset": "category-tools",
+      "path": "/brand/category-tools-128.4f07977d3596.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 3787,
+      "declaredBytes": 3787,
+      "bytesMatch": true
+    },
+    {
+      "asset": "category-tools",
+      "path": "/brand/category-tools-128.69dcf6f72581.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 7032,
+      "declaredBytes": 7032,
+      "bytesMatch": true
+    },
+    {
+      "asset": "category-tools",
+      "path": "/brand/category-tools-256.6e9e1cbbbe21.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 8558,
+      "declaredBytes": 8558,
+      "bytesMatch": true
+    },
+    {
+      "asset": "category-tools",
+      "path": "/brand/category-tools-256.e5a2dc67903c.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 16054,
+      "declaredBytes": 16054,
+      "bytesMatch": true
+    },
+    {
+      "asset": "category-editing",
+      "path": "/brand/category-editing-64.6a71c1deb78f.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 1831,
+      "declaredBytes": 1831,
+      "bytesMatch": true
+    },
+    {
+      "asset": "category-editing",
+      "path": "/brand/category-editing-64.b823a052c8fb.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 3000,
+      "declaredBytes": 3000,
+      "bytesMatch": true
+    },
+    {
+      "asset": "category-editing",
+      "path": "/brand/category-editing-128.0f6813c2b325.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 3049,
+      "declaredBytes": 3049,
+      "bytesMatch": true
+    },
+    {
+      "asset": "category-editing",
+      "path": "/brand/category-editing-128.977a287384d0.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 6940,
+      "declaredBytes": 6940,
+      "bytesMatch": true
+    },
+    {
+      "asset": "category-editing",
+      "path": "/brand/category-editing-256.2141538d2ccc.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 6911,
+      "declaredBytes": 6911,
+      "bytesMatch": true
+    },
+    {
+      "asset": "category-editing",
+      "path": "/brand/category-editing-256.53e64c2e9037.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 15912,
+      "declaredBytes": 15912,
+      "bytesMatch": true
+    },
+    {
+      "asset": "sleep",
+      "path": "/brand/sleep-200.4055d4cf217d.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 3850,
+      "declaredBytes": 3850,
+      "bytesMatch": true
+    },
+    {
+      "asset": "sleep",
+      "path": "/brand/sleep-200.65cd5b950d06.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 8442,
+      "declaredBytes": 8442,
+      "bytesMatch": true
+    },
+    {
+      "asset": "sleep",
+      "path": "/brand/sleep-320.2e62f583e238.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 6972,
+      "declaredBytes": 6972,
+      "bytesMatch": true
+    },
+    {
+      "asset": "sleep",
+      "path": "/brand/sleep-320.dce8d5eaa921.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 14528,
+      "declaredBytes": 14528,
+      "bytesMatch": true
+    },
+    {
+      "asset": "sleep",
+      "path": "/brand/sleep-480.56a865dfd0c6.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 11370,
+      "declaredBytes": 11370,
+      "bytesMatch": true
+    },
+    {
+      "asset": "sleep",
+      "path": "/brand/sleep-480.1b53a5baea20.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 23084,
+      "declaredBytes": 23084,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-01",
+      "path": "/brand/decor-vol1-01-48.7b2e9083003e.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 1069,
+      "declaredBytes": 1069,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-01",
+      "path": "/brand/decor-vol1-01-48.d1a2c1ed0fe4.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 1344,
+      "declaredBytes": 1344,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-01",
+      "path": "/brand/decor-vol1-01-96.ad1e1b4faf56.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 1763,
+      "declaredBytes": 1763,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-01",
+      "path": "/brand/decor-vol1-01-96.a2a96781df9b.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 2610,
+      "declaredBytes": 2610,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-01",
+      "path": "/brand/decor-vol1-01-192.bb2d8e138b86.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 3568,
+      "declaredBytes": 3568,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-01",
+      "path": "/brand/decor-vol1-01-192.1b22674e5501.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 5408,
+      "declaredBytes": 5408,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-02",
+      "path": "/brand/decor-vol1-02-48.8f11585f9361.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 1230,
+      "declaredBytes": 1230,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-02",
+      "path": "/brand/decor-vol1-02-48.9e6762cf83dc.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 1786,
+      "declaredBytes": 1786,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-02",
+      "path": "/brand/decor-vol1-02-96.0202181390fc.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 2555,
+      "declaredBytes": 2555,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-02",
+      "path": "/brand/decor-vol1-02-96.85cfb8089fc0.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 3720,
+      "declaredBytes": 3720,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-02",
+      "path": "/brand/decor-vol1-02-192.66cf75ef10b3.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 4772,
+      "declaredBytes": 4772,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-02",
+      "path": "/brand/decor-vol1-02-192.41d4b9378a07.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 8158,
+      "declaredBytes": 8158,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-03",
+      "path": "/brand/decor-vol1-03-48.5b1bbd659696.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 1501,
+      "declaredBytes": 1501,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-03",
+      "path": "/brand/decor-vol1-03-48.09684b23b42a.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 1904,
+      "declaredBytes": 1904,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-03",
+      "path": "/brand/decor-vol1-03-96.cef4fb9ccb8b.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 3053,
+      "declaredBytes": 3053,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-03",
+      "path": "/brand/decor-vol1-03-96.d095b5983ee2.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 4276,
+      "declaredBytes": 4276,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-03",
+      "path": "/brand/decor-vol1-03-192.85d5b19f8f3c.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 5989,
+      "declaredBytes": 5989,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-03",
+      "path": "/brand/decor-vol1-03-192.7e137597f9e1.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 9524,
+      "declaredBytes": 9524,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-04",
+      "path": "/brand/decor-vol1-04-48.45a1a84faf01.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 1103,
+      "declaredBytes": 1103,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-04",
+      "path": "/brand/decor-vol1-04-48.eb16bc732887.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 1498,
+      "declaredBytes": 1498,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-04",
+      "path": "/brand/decor-vol1-04-96.cda5e3302f0a.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 2223,
+      "declaredBytes": 2223,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-04",
+      "path": "/brand/decor-vol1-04-96.bf54fbb78353.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 3104,
+      "declaredBytes": 3104,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-04",
+      "path": "/brand/decor-vol1-04-192.ab45ffe71689.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 3973,
+      "declaredBytes": 3973,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-04",
+      "path": "/brand/decor-vol1-04-192.b6eb7f2037f0.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 6610,
+      "declaredBytes": 6610,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-05",
+      "path": "/brand/decor-vol1-05-48.409d53099d68.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 1239,
+      "declaredBytes": 1239,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-05",
+      "path": "/brand/decor-vol1-05-48.f7238b38ebdc.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 1662,
+      "declaredBytes": 1662,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-05",
+      "path": "/brand/decor-vol1-05-96.74997aa8124e.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 2597,
+      "declaredBytes": 2597,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-05",
+      "path": "/brand/decor-vol1-05-96.335321ba698e.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 3370,
+      "declaredBytes": 3370,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-05",
+      "path": "/brand/decor-vol1-05-192.4b9e76eb479c.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 5009,
+      "declaredBytes": 5009,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-05",
+      "path": "/brand/decor-vol1-05-192.68966f75d6a7.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 7348,
+      "declaredBytes": 7348,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-06",
+      "path": "/brand/decor-vol1-06-48.c774b02fd105.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 1836,
+      "declaredBytes": 1836,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-06",
+      "path": "/brand/decor-vol1-06-48.1f4de2d00786.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 2414,
+      "declaredBytes": 2414,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-06",
+      "path": "/brand/decor-vol1-06-96.afa473f30014.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 3702,
+      "declaredBytes": 3702,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-06",
+      "path": "/brand/decor-vol1-06-96.a5398026314e.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 5476,
+      "declaredBytes": 5476,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-06",
+      "path": "/brand/decor-vol1-06-192.2dd01c6adde1.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 6871,
+      "declaredBytes": 6871,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol1-06",
+      "path": "/brand/decor-vol1-06-192.2bab0a6e0df4.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 11404,
+      "declaredBytes": 11404,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol2-01",
+      "path": "/brand/decor-vol2-01-48.daaaf77d4910.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 1532,
+      "declaredBytes": 1532,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol2-01",
+      "path": "/brand/decor-vol2-01-48.9b45535b6126.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 1998,
+      "declaredBytes": 1998,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol2-01",
+      "path": "/brand/decor-vol2-01-96.5e07f2cbad49.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 2650,
+      "declaredBytes": 2650,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol2-01",
+      "path": "/brand/decor-vol2-01-96.3230df80589a.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 4140,
+      "declaredBytes": 4140,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol2-01",
+      "path": "/brand/decor-vol2-01-192.e9edd4e5296b.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 5296,
+      "declaredBytes": 5296,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol2-01",
+      "path": "/brand/decor-vol2-01-192.e369505c266a.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 8794,
+      "declaredBytes": 8794,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol2-02",
+      "path": "/brand/decor-vol2-02-48.c02fe8f43da9.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 1155,
+      "declaredBytes": 1155,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol2-02",
+      "path": "/brand/decor-vol2-02-48.587f0731bedd.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 1364,
+      "declaredBytes": 1364,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol2-02",
+      "path": "/brand/decor-vol2-02-96.641ce08effa5.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 2228,
+      "declaredBytes": 2228,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol2-02",
+      "path": "/brand/decor-vol2-02-96.39ca911b1216.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 2968,
+      "declaredBytes": 2968,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol2-02",
+      "path": "/brand/decor-vol2-02-192.823b5e6f7ca7.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 4322,
+      "declaredBytes": 4322,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol2-02",
+      "path": "/brand/decor-vol2-02-192.aba6468e14a9.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 6464,
+      "declaredBytes": 6464,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol2-03",
+      "path": "/brand/decor-vol2-03-48.aeb2e5938d03.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 1138,
+      "declaredBytes": 1138,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol2-03",
+      "path": "/brand/decor-vol2-03-48.3e185242a85e.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 1496,
+      "declaredBytes": 1496,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol2-03",
+      "path": "/brand/decor-vol2-03-96.b08a77a1b2ce.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 2233,
+      "declaredBytes": 2233,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol2-03",
+      "path": "/brand/decor-vol2-03-96.c9003015ee3e.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 3034,
+      "declaredBytes": 3034,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol2-03",
+      "path": "/brand/decor-vol2-03-192.cab2ea18f84d.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 4145,
+      "declaredBytes": 4145,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol2-03",
+      "path": "/brand/decor-vol2-03-192.8a581369259f.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 6322,
+      "declaredBytes": 6322,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol2-04",
+      "path": "/brand/decor-vol2-04-48.b1807033da51.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 1436,
+      "declaredBytes": 1436,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol2-04",
+      "path": "/brand/decor-vol2-04-48.d607d7678fd8.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 1980,
+      "declaredBytes": 1980,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol2-04",
+      "path": "/brand/decor-vol2-04-96.d1e767de4d6f.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 3094,
+      "declaredBytes": 3094,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol2-04",
+      "path": "/brand/decor-vol2-04-96.e288ae13007a.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 4238,
+      "declaredBytes": 4238,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol2-04",
+      "path": "/brand/decor-vol2-04-192.5a15931294e6.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 5781,
+      "declaredBytes": 5781,
+      "bytesMatch": true
+    },
+    {
+      "asset": "decor-vol2-04",
+      "path": "/brand/decor-vol2-04-192.0bebb4146d3f.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 9522,
+      "declaredBytes": 9522,
+      "bytesMatch": true
     }
   ],
   "aliases": {},
+  "assetMatrix": [
+    {
+      "id": "hero",
+      "derivatives": 6,
+      "derivativesOk": true,
+      "desktop": true,
+      "mobile": true,
+      "frames": [
+        {
+          "viewport": "desktop",
+          "surface": "home",
+          "renderedW": 208,
+          "renderedH": 208,
+          "decodedW": 208
+        },
+        {
+          "viewport": "desktop",
+          "surface": "cart",
+          "renderedW": 208,
+          "renderedH": 208,
+          "decodedW": 208
+        },
+        {
+          "viewport": "mobile",
+          "surface": "home",
+          "renderedW": 96,
+          "renderedH": 96,
+          "decodedW": 96
+        },
+        {
+          "viewport": "mobile",
+          "surface": "cart",
+          "renderedW": 96,
+          "renderedH": 96,
+          "decodedW": 96
+        }
+      ]
+    },
+    {
+      "id": "shopping",
+      "derivatives": 6,
+      "derivativesOk": true,
+      "desktop": true,
+      "mobile": true,
+      "frames": [
+        {
+          "viewport": "desktop",
+          "surface": "home",
+          "renderedW": 52,
+          "renderedH": 52,
+          "decodedW": 52
+        },
+        {
+          "viewport": "desktop",
+          "surface": "cart",
+          "renderedW": 52,
+          "renderedH": 52,
+          "decodedW": 52
+        },
+        {
+          "viewport": "mobile",
+          "surface": "home",
+          "renderedW": 24,
+          "renderedH": 24,
+          "decodedW": 24
+        },
+        {
+          "viewport": "mobile",
+          "surface": "cart",
+          "renderedW": 24,
+          "renderedH": 24,
+          "decodedW": 24
+        }
+      ]
+    },
+    {
+      "id": "payment",
+      "derivatives": 6,
+      "derivativesOk": true,
+      "desktop": true,
+      "mobile": true,
+      "frames": [
+        {
+          "viewport": "desktop",
+          "surface": "home",
+          "renderedW": 52,
+          "renderedH": 52,
+          "decodedW": 52
+        },
+        {
+          "viewport": "desktop",
+          "surface": "cart",
+          "renderedW": 52,
+          "renderedH": 52,
+          "decodedW": 52
+        },
+        {
+          "viewport": "mobile",
+          "surface": "home",
+          "renderedW": 24,
+          "renderedH": 24,
+          "decodedW": 24
+        },
+        {
+          "viewport": "mobile",
+          "surface": "cart",
+          "renderedW": 24,
+          "renderedH": 24,
+          "decodedW": 24
+        }
+      ]
+    },
+    {
+      "id": "celebrate",
+      "derivatives": 6,
+      "derivativesOk": true,
+      "desktop": true,
+      "mobile": true,
+      "frames": [
+        {
+          "viewport": "desktop",
+          "surface": "home",
+          "renderedW": 52,
+          "renderedH": 52,
+          "decodedW": 52
+        },
+        {
+          "viewport": "desktop",
+          "surface": "cart",
+          "renderedW": 52,
+          "renderedH": 52,
+          "decodedW": 52
+        },
+        {
+          "viewport": "mobile",
+          "surface": "home",
+          "renderedW": 24,
+          "renderedH": 24,
+          "decodedW": 24
+        },
+        {
+          "viewport": "mobile",
+          "surface": "cart",
+          "renderedW": 24,
+          "renderedH": 24,
+          "decodedW": 24
+        }
+      ]
+    },
+    {
+      "id": "mascot-base",
+      "derivatives": 6,
+      "derivativesOk": true,
+      "desktop": true,
+      "mobile": true,
+      "frames": [
+        {
+          "viewport": "desktop",
+          "surface": "home",
+          "renderedW": 44,
+          "renderedH": 44,
+          "decodedW": 44
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 44,
+          "renderedH": 44,
+          "decodedW": 44
+        },
+        {
+          "viewport": "desktop",
+          "surface": "detail",
+          "renderedW": 44,
+          "renderedH": 44,
+          "decodedW": 44
+        },
+        {
+          "viewport": "desktop",
+          "surface": "checkout",
+          "renderedW": 44,
+          "renderedH": 44,
+          "decodedW": 44
+        },
+        {
+          "viewport": "desktop",
+          "surface": "confirmation",
+          "renderedW": 44,
+          "renderedH": 44,
+          "decodedW": 44
+        },
+        {
+          "viewport": "desktop",
+          "surface": "cart",
+          "renderedW": 44,
+          "renderedH": 44,
+          "decodedW": 44
+        },
+        {
+          "viewport": "mobile",
+          "surface": "home",
+          "renderedW": 44,
+          "renderedH": 44,
+          "decodedW": 44
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 44,
+          "renderedH": 44,
+          "decodedW": 44
+        },
+        {
+          "viewport": "mobile",
+          "surface": "detail",
+          "renderedW": 44,
+          "renderedH": 44,
+          "decodedW": 44
+        },
+        {
+          "viewport": "mobile",
+          "surface": "checkout",
+          "renderedW": 44,
+          "renderedH": 44,
+          "decodedW": 44
+        },
+        {
+          "viewport": "mobile",
+          "surface": "confirmation",
+          "renderedW": 44,
+          "renderedH": 44,
+          "decodedW": 44
+        },
+        {
+          "viewport": "mobile",
+          "surface": "cart",
+          "renderedW": 44,
+          "renderedH": 44,
+          "decodedW": 44
+        }
+      ]
+    },
+    {
+      "id": "category-streaming",
+      "derivatives": 6,
+      "derivativesOk": true,
+      "desktop": true,
+      "mobile": true,
+      "frames": [
+        {
+          "viewport": "desktop",
+          "surface": "home",
+          "renderedW": 48,
+          "renderedH": 48,
+          "decodedW": 64
+        },
+        {
+          "viewport": "desktop",
+          "surface": "home",
+          "renderedW": 123.5,
+          "renderedH": 123.5,
+          "decodedW": 189
+        },
+        {
+          "viewport": "desktop",
+          "surface": "home",
+          "renderedW": 123.5,
+          "renderedH": 123.5,
+          "decodedW": 189
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 20,
+          "renderedH": 20,
+          "decodedW": 20
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 113.6,
+          "renderedH": 113.6,
+          "decodedW": 209
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 113.6,
+          "renderedH": 113.6,
+          "decodedW": 209
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 113.6,
+          "renderedH": 113.6,
+          "decodedW": 209
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 113.6,
+          "renderedH": 113.6,
+          "decodedW": 209
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 113.6,
+          "renderedH": 113.6,
+          "decodedW": 209
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 113.6,
+          "renderedH": 113.6,
+          "decodedW": 209
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 113.6,
+          "renderedH": 113.6,
+          "decodedW": 209
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 113.6,
+          "renderedH": 113.6,
+          "decodedW": 209
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 113.6,
+          "renderedH": 113.6,
+          "decodedW": 209
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 113.6,
+          "renderedH": 113.6,
+          "decodedW": 209
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 113.6,
+          "renderedH": 113.6,
+          "decodedW": 209
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 113.6,
+          "renderedH": 113.6,
+          "decodedW": 209
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 113.6,
+          "renderedH": 113.6,
+          "decodedW": 209
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 113.6,
+          "renderedH": 113.6,
+          "decodedW": 209
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 113.6,
+          "renderedH": 113.6,
+          "decodedW": 209
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 113.6,
+          "renderedH": 113.6,
+          "decodedW": 209
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 113.6,
+          "renderedH": 113.6,
+          "decodedW": 209
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 113.6,
+          "renderedH": 113.6,
+          "decodedW": 209
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 113.6,
+          "renderedH": 113.6,
+          "decodedW": 209
+        },
+        {
+          "viewport": "desktop",
+          "surface": "detail",
+          "renderedW": 144,
+          "renderedH": 144,
+          "decodedW": 144
+        },
+        {
+          "viewport": "desktop",
+          "surface": "checkout",
+          "renderedW": 30,
+          "renderedH": 30,
+          "decodedW": 40
+        },
+        {
+          "viewport": "desktop",
+          "surface": "checkout",
+          "renderedW": 30,
+          "renderedH": 30,
+          "decodedW": 40
+        },
+        {
+          "viewport": "desktop",
+          "surface": "cart",
+          "renderedW": 36,
+          "renderedH": 36,
+          "decodedW": 48
+        },
+        {
+          "viewport": "desktop",
+          "surface": "cart",
+          "renderedW": 36,
+          "renderedH": 36,
+          "decodedW": 48
+        },
+        {
+          "viewport": "desktop",
+          "surface": "cart",
+          "renderedW": 48,
+          "renderedH": 48,
+          "decodedW": 64
+        },
+        {
+          "viewport": "desktop",
+          "surface": "cart",
+          "renderedW": 123.5,
+          "renderedH": 123.5,
+          "decodedW": 189
+        },
+        {
+          "viewport": "desktop",
+          "surface": "cart",
+          "renderedW": 123.5,
+          "renderedH": 123.5,
+          "decodedW": 189
+        },
+        {
+          "viewport": "mobile",
+          "surface": "home",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        },
+        {
+          "viewport": "mobile",
+          "surface": "home",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 20,
+          "renderedH": 20,
+          "decodedW": 20
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        },
+        {
+          "viewport": "mobile",
+          "surface": "detail",
+          "renderedW": 112,
+          "renderedH": 112,
+          "decodedW": 111
+        },
+        {
+          "viewport": "mobile",
+          "surface": "checkout",
+          "renderedW": 30,
+          "renderedH": 30,
+          "decodedW": 40
+        },
+        {
+          "viewport": "mobile",
+          "surface": "checkout",
+          "renderedW": 30,
+          "renderedH": 30,
+          "decodedW": 40
+        },
+        {
+          "viewport": "mobile",
+          "surface": "cart",
+          "renderedW": 36,
+          "renderedH": 36,
+          "decodedW": 48
+        },
+        {
+          "viewport": "mobile",
+          "surface": "cart",
+          "renderedW": 36,
+          "renderedH": 36,
+          "decodedW": 48
+        },
+        {
+          "viewport": "mobile",
+          "surface": "cart",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        },
+        {
+          "viewport": "mobile",
+          "surface": "cart",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        }
+      ]
+    },
+    {
+      "id": "category-music",
+      "derivatives": 6,
+      "derivativesOk": true,
+      "desktop": true,
+      "mobile": true,
+      "frames": [
+        {
+          "viewport": "desktop",
+          "surface": "home",
+          "renderedW": 48,
+          "renderedH": 48,
+          "decodedW": 64
+        },
+        {
+          "viewport": "desktop",
+          "surface": "home",
+          "renderedW": 123.5,
+          "renderedH": 123.5,
+          "decodedW": 189
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 20,
+          "renderedH": 20,
+          "decodedW": 20
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 113.6,
+          "renderedH": 113.6,
+          "decodedW": 209
+        },
+        {
+          "viewport": "desktop",
+          "surface": "cart",
+          "renderedW": 48,
+          "renderedH": 48,
+          "decodedW": 64
+        },
+        {
+          "viewport": "desktop",
+          "surface": "cart",
+          "renderedW": 123.5,
+          "renderedH": 123.5,
+          "decodedW": 189
+        },
+        {
+          "viewport": "mobile",
+          "surface": "home",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 20,
+          "renderedH": 20,
+          "decodedW": 20
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        },
+        {
+          "viewport": "mobile",
+          "surface": "cart",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        }
+      ]
+    },
+    {
+      "id": "category-tools",
+      "derivatives": 6,
+      "derivativesOk": true,
+      "desktop": true,
+      "mobile": true,
+      "frames": [
+        {
+          "viewport": "desktop",
+          "surface": "home",
+          "renderedW": 48,
+          "renderedH": 48,
+          "decodedW": 64
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 20,
+          "renderedH": 20,
+          "decodedW": 20
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 113.6,
+          "renderedH": 113.6,
+          "decodedW": 209
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 113.6,
+          "renderedH": 113.6,
+          "decodedW": 209
+        },
+        {
+          "viewport": "desktop",
+          "surface": "cart",
+          "renderedW": 48,
+          "renderedH": 48,
+          "decodedW": 64
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 20,
+          "renderedH": 20,
+          "decodedW": 20
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        }
+      ]
+    },
+    {
+      "id": "category-editing",
+      "derivatives": 6,
+      "derivativesOk": true,
+      "desktop": true,
+      "mobile": true,
+      "frames": [
+        {
+          "viewport": "desktop",
+          "surface": "home",
+          "renderedW": 48,
+          "renderedH": 48,
+          "decodedW": 64
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 20,
+          "renderedH": 20,
+          "decodedW": 20
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 113.6,
+          "renderedH": 113.6,
+          "decodedW": 209
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 113.6,
+          "renderedH": 113.6,
+          "decodedW": 209
+        },
+        {
+          "viewport": "desktop",
+          "surface": "cart",
+          "renderedW": 48,
+          "renderedH": 48,
+          "decodedW": 64
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 20,
+          "renderedH": 20,
+          "decodedW": 20
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 86.5,
+          "renderedH": 86.5,
+          "decodedW": 175
+        }
+      ]
+    },
+    {
+      "id": "sleep",
+      "derivatives": 6,
+      "derivativesOk": true,
+      "desktop": true,
+      "mobile": true,
+      "frames": [
+        {
+          "viewport": "desktop",
+          "surface": "home",
+          "renderedW": 189.8,
+          "renderedH": 112,
+          "decodedW": 112
+        },
+        {
+          "viewport": "desktop",
+          "surface": "cart",
+          "renderedW": 189.8,
+          "renderedH": 112,
+          "decodedW": 112
+        },
+        {
+          "viewport": "mobile",
+          "surface": "home",
+          "renderedW": 162.7,
+          "renderedH": 96,
+          "decodedW": 96
+        },
+        {
+          "viewport": "mobile",
+          "surface": "cart",
+          "renderedW": 162.7,
+          "renderedH": 96,
+          "decodedW": 96
+        }
+      ]
+    },
+    {
+      "id": "decor-vol1-01",
+      "derivatives": 6,
+      "derivativesOk": true,
+      "desktop": true,
+      "mobile": true,
+      "frames": [
+        {
+          "viewport": "desktop",
+          "surface": "home",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "detail",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "checkout",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "confirmation",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "cart",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "home",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "detail",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "checkout",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "confirmation",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "cart",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        }
+      ]
+    },
+    {
+      "id": "decor-vol1-02",
+      "derivatives": 6,
+      "derivativesOk": true,
+      "desktop": true,
+      "mobile": true,
+      "frames": [
+        {
+          "viewport": "desktop",
+          "surface": "home",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "detail",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "checkout",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "confirmation",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "cart",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "home",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "detail",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "checkout",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "confirmation",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "cart",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        }
+      ]
+    },
+    {
+      "id": "decor-vol1-03",
+      "derivatives": 6,
+      "derivativesOk": true,
+      "desktop": true,
+      "mobile": true,
+      "frames": [
+        {
+          "viewport": "desktop",
+          "surface": "home",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "detail",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "checkout",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "confirmation",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "cart",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "home",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "detail",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "checkout",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "confirmation",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "cart",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        }
+      ]
+    },
+    {
+      "id": "decor-vol1-04",
+      "derivatives": 6,
+      "derivativesOk": true,
+      "desktop": true,
+      "mobile": true,
+      "frames": [
+        {
+          "viewport": "desktop",
+          "surface": "home",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "detail",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "checkout",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "confirmation",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "cart",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "home",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "detail",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "checkout",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "confirmation",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "cart",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        }
+      ]
+    },
+    {
+      "id": "decor-vol1-05",
+      "derivatives": 6,
+      "derivativesOk": true,
+      "desktop": true,
+      "mobile": true,
+      "frames": [
+        {
+          "viewport": "desktop",
+          "surface": "home",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "detail",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "checkout",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "confirmation",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "cart",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "home",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "detail",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "checkout",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "confirmation",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "cart",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        }
+      ]
+    },
+    {
+      "id": "decor-vol1-06",
+      "derivatives": 6,
+      "derivativesOk": true,
+      "desktop": true,
+      "mobile": true,
+      "frames": [
+        {
+          "viewport": "desktop",
+          "surface": "home",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "listing",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "detail",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "checkout",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "confirmation",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "desktop",
+          "surface": "cart",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "home",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "listing",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "detail",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "checkout",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "confirmation",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        },
+        {
+          "viewport": "mobile",
+          "surface": "cart",
+          "renderedW": 28,
+          "renderedH": 28,
+          "decodedW": 28
+        }
+      ]
+    },
+    {
+      "id": "decor-vol2-01",
+      "derivatives": 6,
+      "derivativesOk": true,
+      "desktop": true,
+      "mobile": true,
+      "frames": [
+        {
+          "viewport": "desktop",
+          "surface": "home",
+          "renderedW": 20,
+          "renderedH": 20,
+          "decodedW": 20
+        },
+        {
+          "viewport": "desktop",
+          "surface": "cart",
+          "renderedW": 20,
+          "renderedH": 20,
+          "decodedW": 20
+        },
+        {
+          "viewport": "mobile",
+          "surface": "home",
+          "renderedW": 20,
+          "renderedH": 20,
+          "decodedW": 20
+        },
+        {
+          "viewport": "mobile",
+          "surface": "cart",
+          "renderedW": 20,
+          "renderedH": 20,
+          "decodedW": 20
+        }
+      ]
+    },
+    {
+      "id": "decor-vol2-02",
+      "derivatives": 6,
+      "derivativesOk": true,
+      "desktop": true,
+      "mobile": true,
+      "frames": [
+        {
+          "viewport": "desktop",
+          "surface": "home",
+          "renderedW": 24,
+          "renderedH": 24,
+          "decodedW": 24
+        },
+        {
+          "viewport": "desktop",
+          "surface": "cart",
+          "renderedW": 24,
+          "renderedH": 24,
+          "decodedW": 24
+        },
+        {
+          "viewport": "mobile",
+          "surface": "home",
+          "renderedW": 24,
+          "renderedH": 24,
+          "decodedW": 24
+        },
+        {
+          "viewport": "mobile",
+          "surface": "cart",
+          "renderedW": 24,
+          "renderedH": 24,
+          "decodedW": 24
+        }
+      ]
+    },
+    {
+      "id": "decor-vol2-03",
+      "derivatives": 6,
+      "derivativesOk": true,
+      "desktop": true,
+      "mobile": true,
+      "frames": [
+        {
+          "viewport": "desktop",
+          "surface": "home",
+          "renderedW": 24,
+          "renderedH": 24,
+          "decodedW": 24
+        },
+        {
+          "viewport": "desktop",
+          "surface": "cart",
+          "renderedW": 24,
+          "renderedH": 24,
+          "decodedW": 24
+        },
+        {
+          "viewport": "mobile",
+          "surface": "home",
+          "renderedW": 24,
+          "renderedH": 24,
+          "decodedW": 24
+        },
+        {
+          "viewport": "mobile",
+          "surface": "cart",
+          "renderedW": 24,
+          "renderedH": 24,
+          "decodedW": 24
+        }
+      ]
+    },
+    {
+      "id": "decor-vol2-04",
+      "derivatives": 6,
+      "derivativesOk": true,
+      "desktop": true,
+      "mobile": true,
+      "frames": [
+        {
+          "viewport": "desktop",
+          "surface": "home",
+          "renderedW": 24,
+          "renderedH": 24,
+          "decodedW": 24
+        },
+        {
+          "viewport": "desktop",
+          "surface": "cart",
+          "renderedW": 24,
+          "renderedH": 24,
+          "decodedW": 24
+        },
+        {
+          "viewport": "mobile",
+          "surface": "home",
+          "renderedW": 24,
+          "renderedH": 24,
+          "decodedW": 24
+        },
+        {
+          "viewport": "mobile",
+          "surface": "cart",
+          "renderedW": 24,
+          "renderedH": 24,
+          "decodedW": 24
+        }
+      ]
+    }
+  ],
   "families": {
     "desktop": [
       "hero",
       "shopping",
       "payment",
-      "celebrate"
+      "celebrate",
+      "decor-vol2-03",
+      "category-streaming",
+      "category-music",
+      "category-tools",
+      "category-editing",
+      "decor-vol2-04",
+      "decor-vol2-02",
+      "sleep",
+      "decor-vol2-01",
+      "mascot-base",
+      "decor-vol1-01",
+      "decor-vol1-02",
+      "decor-vol1-03",
+      "decor-vol1-04",
+      "decor-vol1-05",
+      "decor-vol1-06"
     ],
     "mobile": [
       "hero",
       "shopping",
       "payment",
-      "celebrate"
+      "celebrate",
+      "decor-vol2-03",
+      "category-streaming",
+      "category-music",
+      "category-tools",
+      "category-editing",
+      "decor-vol2-04",
+      "decor-vol2-02",
+      "sleep",
+      "decor-vol2-01",
+      "mascot-base",
+      "decor-vol1-01",
+      "decor-vol1-02",
+      "decor-vol1-03",
+      "decor-vol1-04",
+      "decor-vol1-05",
+      "decor-vol1-06"
     ]
   },
   "problems": [],

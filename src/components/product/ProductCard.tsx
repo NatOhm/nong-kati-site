@@ -9,6 +9,7 @@ import { useCardBuy } from '@/hooks/useCardBuy';
 import { QuickViewModal, type QuickViewVariant } from './QuickViewModal';
 import { StockBadge } from './StockBadge';
 import { WishlistButton } from './WishlistButton';
+import { ProductArt } from './ProductArt';
 
 export interface ProductCardProps {
   id: string;
@@ -93,11 +94,7 @@ export function ProductCard({
                 loading="lazy"
               />
             ) : (
-              <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-peach-100 to-clay-200">
-                <span className="text-4xl opacity-40" aria-hidden="true">
-                  🎮
-                </span>
-              </div>
+              <ProductArt categorySlug={categorySlug} name={name} className="h-1/2 w-1/2" sizes="(min-width: 1024px) 190px, (min-width: 640px) 30vw, 45vw" />
             )}
             {/* Stock badge overlay */}
             <div className="absolute right-2 top-2">
