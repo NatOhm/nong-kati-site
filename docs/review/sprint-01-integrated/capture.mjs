@@ -118,6 +118,31 @@ const BRAND_ENTRIES = REGISTRY_FILES.flatMap((file) =>
 /** Every approved asset id the two registries ship — the 20 the review covers. */
 const APPROVED_IDS = [...new Set(BRAND_ENTRIES.map((e) => e.asset))];
 
+/**
+ * What counts as a placeholder — read by the page, matched against the DOM.
+ *
+ * A bare `emoji` regex over page text is noise here (Thai copy carries ✓ and ·),
+ * and "any emoji anywhere" would flag decoration the shop means to show. These
+ * are the exact things that have stood in for artwork or content on this
+ * project, plus the generic markers a future regression would use:
+ *
+ *   · glyph stand-ins rendered as text where an image belongs (🎮 was on every
+ *     product card before the artwork existed, 🖼/📷 are the same failure);
+ *   · `src` that is empty, blank or points at a `placeholder` file;
+ *   · `alt` carrying a TODO/unavailable/no-image marker;
+ *   · an explicit `data-placeholder` attribute.
+ *
+ * Deliberately NOT flagged: `alt=""` (every approved illustration is decorative
+ * and marked aria-hidden), `class="…placeholder:text-…"` (a Tailwind variant on
+ * form fields) and text that merely contains a glyph next to real copy.
+ */
+const PLACEHOLDER_RULES = {
+  glyphs: ['🎮', '🖼', '🖼️', '📷', '🚧', '❓'],
+  altPattern: /todo|tbd|placeholder|coming soon|no image|image unavailable|lorem ipsum/i,
+  srcPattern: /placeholder|todo|about:blank|^data:image\/svg\+xml,\s*$/i,
+  textPattern: /^(todo|tbd|placeholder|lorem ipsum|image coming soon|no image)$/i,
+};
+
 const VIEWPORTS = [
   { name: 'desktop', width: 1280, height: 900 },
   { name: 'mobile', width: 390, height: 844 },
@@ -182,8 +207,28 @@ async function settle(page) {
 }
 
 /** Everything the reviewer would otherwise verify by eye, measured. */
-async function measure(page) {
-  return page.evaluate(() => {
+/**
+ * Self-test hook: `NK_CAPTURE_PLANT=🎮` injects exactly that stand-in glyph into
+ * each page before measurement, so the placeholder assertion can be shown to
+ * fail. It is a no-op unless the variable is set, and it exists so the gate is
+ * never taken on faith: run the harness with it once and expect `ok: false`.
+ */
+const PLANT = process.env.NK_CAPTURE_PLANT ?? '';
+
+async function plantIfAsked(page) {
+  if (!PLANT) return;
+  await page.evaluate((text) => {
+    const host = document.querySelector('main') ?? document.body;
+    const span = document.createElement('span');
+    span.setAttribute('aria-hidden', 'true');
+    span.style.cssText = 'position:absolute;left:-9999px;top:0';
+    span.textContent = text;
+    host.appendChild(span);
+  }, PLANT);
+}
+
+async function measure(page, rules) {
+  return page.evaluate((cfg) => {
     const imgs = [...document.querySelectorAll('img')];
     const brokenImgs = imgs
       .filter((img) => img.complete && img.naturalWidth === 0)
@@ -208,16 +253,59 @@ async function measure(page) {
       })
       .filter(Boolean);
 
+    // ── Placeholders, asserted rather than inferred ────────────────────────
+    // Every rule below reads the rendered DOM. `glyphs` only matches an element
+    // whose whole text is the glyph (so a ✓ inside a sentence is untouched),
+    // and `data-placeholder` is an exact attribute, not a class substring — a
+    // Tailwind `placeholder:text-…` variant on an input cannot trip it.
+    const placeholders = [];
+    const describe = (el) => {
+      const cls = typeof el.className === 'string' ? el.className.split(' ').slice(0, 2).join('.') : '';
+      return `${el.tagName.toLowerCase()}${cls ? '.' + cls : ''}`;
+    };
+
+    for (const el of document.querySelectorAll('body *')) {
+      if (el.children.length > 0) continue;
+      const text = (el.textContent ?? '').trim();
+      if (!text) continue;
+      if (cfg.glyphs.includes(text)) {
+        placeholders.push({ kind: 'glyph', detail: text, element: describe(el) });
+      } else if (cfg.textPattern.test(text)) {
+        placeholders.push({ kind: 'text', detail: text.slice(0, 60), element: describe(el) });
+      }
+    }
+
+    for (const img of document.querySelectorAll('img')) {
+      const src = (img.getAttribute('src') ?? '').trim();
+      const alt = img.getAttribute('alt') ?? '';
+      if (!src || cfg.srcPattern.test(src)) {
+        placeholders.push({ kind: 'img-src', detail: src.slice(0, 80) || '(empty)', element: describe(img) });
+      }
+      if (cfg.altPattern.test(alt)) {
+        placeholders.push({ kind: 'img-alt', detail: alt.slice(0, 80), element: describe(img) });
+      }
+    }
+
+    for (const el of document.querySelectorAll('[data-placeholder]')) {
+      placeholders.push({
+        kind: 'attribute',
+        detail: String(el.getAttribute('data-placeholder')).slice(0, 60) || '(empty)',
+        element: describe(el),
+      });
+    }
+
     const doc = document.documentElement;
     return {
       brandImgs,
       brokenImgs,
+      placeholders,
+      placeholderCount: placeholders.length,
       overflowX: doc.scrollWidth - doc.clientWidth,
       documentHeight: doc.scrollHeight,
       title: document.title,
       h1: document.querySelector('h1')?.textContent?.trim() ?? null,
     };
-  });
+  }, rules);
 }
 
 async function checkBrandFiles(context) {
@@ -318,7 +406,8 @@ for (const vp of VIEWPORTS) {
       });
     }
 
-    Object.assign(entry, await measure(page));
+    await plantIfAsked(page);
+    Object.assign(entry, await measure(page, PLACEHOLDER_RULES));
     Object.assign(entry, noise);
 
     // Two frames per surface, because one cannot be both:
@@ -367,7 +456,8 @@ for (const vp of VIEWPORTS) {
       .isVisible()
       .catch(() => false);
     entry.drawerOpened = dialogVisible;
-    Object.assign(entry, await measure(page));
+    await plantIfAsked(page);
+    Object.assign(entry, await measure(page, PLACEHOLDER_RULES));
     Object.assign(entry, noise);
     const shot = `${OUT}/${vp.name}-cart-viewport.png`;
     await page.screenshot({ path: shot, fullPage: false, animations: 'disabled' });
@@ -389,6 +479,10 @@ for (const bucket of report.captures) {
     if (c.status !== 200) problems.push(`${bucket.viewport}/${c.surface}: HTTP ${c.status}`);
     if (c.overflowX > 1) problems.push(`${bucket.viewport}/${c.surface}: overflowX ${c.overflowX}px`);
     if (c.brokenImgs?.length) problems.push(`${bucket.viewport}/${c.surface}: ${c.brokenImgs.length} broken img`);
+    if ((c.placeholderCount ?? 0) > 0) {
+      const kinds = (c.placeholders ?? []).map((p) => p.kind).join(',');
+      problems.push(`${bucket.viewport}/${c.surface}: ${c.placeholderCount} placeholder(s) [${kinds}]`);
+    }
     if (c.consoleErrors?.length) problems.push(`${bucket.viewport}/${c.surface}: console ${c.consoleErrors.length}`);
     if (c.pageErrors?.length) problems.push(`${bucket.viewport}/${c.surface}: pageerror ${c.pageErrors.length}`);
     if (c.badResponses?.length) problems.push(`${bucket.viewport}/${c.surface}: ${c.badResponses.length} responses >=400`);
@@ -451,6 +545,21 @@ report.families = {
   desktop: [...new Set(homeCaptures.find((c) => c.vp === 'desktop')?.brandImgs.map((i) => i.family) ?? [])],
   mobile: [...new Set(homeCaptures.find((c) => c.vp === 'mobile')?.brandImgs.map((i) => i.family) ?? [])],
 };
+// Placeholder tally, per frame and per width, so the report states the number
+// instead of leaving a reader to infer it from a clean broken-image list.
+report.placeholders = {
+  total: report.captures.flatMap((b) => b.captures).reduce((n, c) => n + (c.placeholderCount ?? 0), 0),
+  byViewport: Object.fromEntries(
+    report.captures.map((b) => [
+      b.viewport,
+      b.captures.reduce((n, c) => n + (c.placeholderCount ?? 0), 0),
+    ]),
+  ),
+  perFrame: report.captures.flatMap((b) =>
+    b.captures.map((c) => ({ viewport: b.viewport, surface: c.surface, count: c.placeholderCount ?? 0 })),
+  ),
+};
+
 report.problems = problems;
 report.ok = problems.length === 0;
 
@@ -462,6 +571,7 @@ console.log(
       problems,
       assets: report.assetMatrix.length,
       derivatives: report.assets.length,
+      placeholders: report.placeholders.total,
       renderedDesktop: report.assetMatrix.filter((r) => r.desktop).length,
       renderedMobile: report.assetMatrix.filter((r) => r.mobile).length,
     },

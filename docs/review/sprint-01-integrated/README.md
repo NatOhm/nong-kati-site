@@ -77,11 +77,39 @@ wrong length, or if any id never renders at desktop **or** never renders at mobi
 | HTTP status of every surface | 200 (12/12) |
 | Horizontal overflow, either width | 0 px on all 12 |
 | `<img>` that decoded to nothing | 0 |
-| Placeholder / emoji image fallbacks | 0 (removed from all seven components) |
+| Placeholders, asserted per frame and per width | 0 / 0 (see below) |
 | Console errors | 0 |
 | Uncaught page errors | 0 |
 | Failed requests (Next prefetch aborts excluded and listed) | 0 |
 | Responses ≥ 400 | 0 |
+
+### How "zero placeholders" is proved
+
+The harness does not infer it. `measure()` walks the rendered DOM of every frame and records a
+`placeholders` list plus `placeholderCount`, so `report.json` states the number per frame and per width
+(`placeholders.perFrame`, `placeholders.byViewport`, `placeholders.total`). Four rules, all read from the
+live DOM:
+
+- **glyph stand-ins** — an element whose entire trimmed text is one of `🎮 🖼 🖼️ 📷 🚧 ❓` (the gamepad
+  that used to sit on every product card is the reason this exists). A glyph inside a sentence is not
+  matched, which is why the check is not a page-wide regex;
+- **`src`** empty, blank, or pointing at a `placeholder` / `todo` file;
+- **`alt`** carrying a TODO / unavailable / coming-soon / no-image marker;
+- **`data-placeholder`** present as an attribute.
+
+Deliberately not flagged: `alt=""` (approved illustrations are decorative and `aria-hidden`), and
+`class="…placeholder:text-…"` — a Tailwind variant on form fields, which is why the attribute rule is an
+exact attribute test rather than a class substring.
+
+The gate can be shown to fail. `NK_CAPTURE_PLANT` injects one stand-in glyph into each page before
+measurement; the plant lives only in that process:
+
+```bash
+NK_CAPTURE_PLANT="🎮" node docs/review/sprint-01-integrated/capture.mjs
+# → ok: false, 12 problems of the form "desktop/home: 1 placeholder(s) [glyph]"
+```
+
+Run it without the variable for the real set — the committed report is from that run.
 
 ## What is in the set
 
