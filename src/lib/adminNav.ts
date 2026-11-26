@@ -23,6 +23,7 @@ import {
   type LucideIcon,
   LayoutDashboard,
   LifeBuoy,
+  Megaphone,
   Package,
   RotateCcw,
   Settings,
@@ -181,6 +182,12 @@ export const ADMIN_NAV: AdminNavNode[] = [
         href: '/management/trust-badges',
         permission: 'settings:read',
         icon: Award,
+      },
+      {
+        label: 'แบนเนอร์โปรโมชัน',
+        href: '/management/promo-banner',
+        permission: 'settings:read',
+        icon: Megaphone,
       },
       {
         label: 'รูปแชร์ลิงก์ (OG)',

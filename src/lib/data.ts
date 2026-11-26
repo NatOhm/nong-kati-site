@@ -13,6 +13,11 @@ import {
   type TrustBadgesSettings,
 } from '@/lib/trustBadges';
 import { DEFAULT_OG_SHARE, parseOgShare, type OgShareSettings } from '@/lib/ogShareSettings';
+import {
+  DEFAULT_PROMO_BANNER,
+  parsePromoBanner,
+  type PromoBannerSettings,
+} from '@/lib/promoBanner';
 import { normalizeTier, tierPrice, type PriceTier } from '@/lib/pricing';
 import { applyPromotionDiscount, getEligiblePromotions } from '@/lib/promotions';
 import { sellableStock } from '@/lib/stock';
@@ -1039,6 +1044,22 @@ export async function getTrustBadgesSettings(): Promise<TrustBadgesSettings> {
   } catch (e) {
     console.error('[data] getTrustBadgesSettings failed:', e instanceof Error ? e.message : e);
     return structuredClone(DEFAULT_TRUST_BADGES);
+  }
+}
+
+/**
+ * Read the homepage promotional banner (SiteSetting key 'promoBanner').
+ * Off by default: no row, a malformed row or a read failure all answer the
+ * disabled default, and the storefront then renders no section at all.
+ */
+export async function getPromoBannerSettings(): Promise<PromoBannerSettings> {
+  try {
+    const row = await prisma.siteSetting.findUnique({ where: { key: 'promoBanner' } });
+    if (!row) return { ...DEFAULT_PROMO_BANNER };
+    return parsePromoBanner(row.value);
+  } catch (e) {
+    console.error('[data] getPromoBannerSettings failed:', e instanceof Error ? e.message : e);
+    return { ...DEFAULT_PROMO_BANNER };
   }
 }
 
