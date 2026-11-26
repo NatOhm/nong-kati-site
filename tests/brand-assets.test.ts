@@ -1,0 +1,94 @@
+/**
+ * The raster brand registry is evidence, not a wish list.
+ *
+ * Every entry names a file that must exist under `public/brand/`, weigh exactly
+ * the bytes the registry records, decode as the format it claims, and carry the
+ * SHA-256 prefix in its own filename. The protected masters are never copied
+ * into the public tree (a 1.1–1.4 MB PNG in `public/` would be shipped to every
+ * visitor and would bypass the optimization record entirely).
+ */
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
+
+import sharp from 'sharp';
+import { describe, expect, it } from 'vitest';
+
+import { BRAND_ASSETS, brandFallback, brandSrcSet, type BrandAssetId } from '@/lib/brandAssets';
+
+const ROOT = path.join(__dirname, '..');
+const PUBLIC_BRAND = path.join(ROOT, 'public', 'brand');
+const IDS = Object.keys(BRAND_ASSETS) as BrandAssetId[];
+
+describe('brand asset registry', () => {
+  it('declares the four approved illustrations and nothing else', () => {
+    expect(IDS.sort()).toEqual(['celebrate', 'hero', 'payment', 'shopping']);
+    expect(BRAND_ASSETS.hero.revision).toBe(2);
+    expect(BRAND_ASSETS.shopping.revision).toBe(2);
+    expect(BRAND_ASSETS.payment.revision).toBe(7);
+    expect(BRAND_ASSETS.celebrate.revision).toBe(5);
+  });
+
+  it('every source file exists, weighs what the registry says, and is AVIF or WebP', async () => {
+    for (const id of IDS) {
+      for (const source of BRAND_ASSETS[id].sources) {
+        const file = path.join(ROOT, 'public', source.path.replace(/^\//, ''));
+        expect(existsSync(file), `${id}: missing ${source.path}`).toBe(true);
+        expect(statSync(file).size, `${id}: ${source.path} byte count`).toBe(source.bytes);
+
+        const meta = await sharp(readFileSync(file)).metadata();
+        // libvips reports AVIF as `heif`; the container is still AVIF (and the
+        // extension/Content-Type the browser sees says so).
+        expect(meta.format, `${source.path} format`).toBe(
+          source.format === 'avif' ? 'heif' : source.format,
+        );
+        expect(meta.width, `${source.path} width`).toBe(source.width);
+        expect(meta.height, `${source.path} height`).toBe(source.height);
+        expect(meta.hasAlpha, `${source.path} keeps a transparent channel`).toBe(true);
+      }
+    }
+  });
+
+  it('names every file by the SHA-256 prefix of its own bytes', () => {
+    for (const id of IDS) {
+      for (const source of BRAND_ASSETS[id].sources) {
+        const file = path.join(ROOT, 'public', source.path.replace(/^\//, ''));
+        const hash = createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 12);
+        expect(source.path, `${id}: content-hashed filename`).toContain(`.${hash}.`);
+      }
+    }
+  });
+
+  it('offers the same widths in both formats and never enlarges beyond the crop', () => {
+    for (const id of IDS) {
+      const asset = BRAND_ASSETS[id];
+      const avif = asset.sources.filter((s) => s.format === 'avif').map((s) => s.width);
+      const webp = asset.sources.filter((s) => s.format === 'webp').map((s) => s.width);
+      expect(avif).toEqual(webp);
+      for (const source of asset.sources) {
+        expect(source.width).toBeLessThanOrEqual(asset.crop.width);
+        // Aspect ratio of the derivative is the crop's, not a re-crop per size.
+        const expected = Math.round((source.width * asset.crop.height) / asset.crop.width);
+        expect(Math.abs(source.height - expected)).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it('srcset and fallback point only at derivative paths', () => {
+    for (const id of IDS) {
+      const asset = BRAND_ASSETS[id];
+      expect(brandSrcSet(asset, 'avif')).toMatch(/^\/brand\/.+\.avif \d+w(, \/brand\/.+\.avif \d+w)*$/);
+      expect(brandSrcSet(asset, 'webp')).toContain('.webp');
+      const fallback = brandFallback(asset);
+      expect(fallback.format).toBe('webp');
+      expect(fallback.path.startsWith('/brand/')).toBe(true);
+      expect(asset.sources.some((s) => s.width > fallback.width)).toBe(false);
+    }
+  });
+
+  it('serves no PNG (and therefore no protected master) from public/brand', () => {
+    const files = readdirSync(PUBLIC_BRAND);
+    expect(files.filter((f) => /\.png$/i.test(f))).toEqual([]);
+    for (const file of files) expect(file).toMatch(/^[a-z]+-\d+\.[0-9a-f]{12}\.(avif|webp)$/);
+  });
+});
