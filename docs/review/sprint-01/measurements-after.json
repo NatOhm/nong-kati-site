@@ -1,0 +1,1122 @@
+{
+  "320x800-light": {
+    "viewport": {
+      "w": 320,
+      "h": 800,
+      "dpr": 2
+    },
+    "hero": {
+      "art": {
+        "x": 196.5,
+        "y": 314.7,
+        "w": 96,
+        "h": 96
+      },
+      "cluster": {
+        "x": 185,
+        "y": 314.7,
+        "w": 119,
+        "h": 96
+      },
+      "natural": {
+        "w": 95,
+        "h": 108
+      },
+      "currentSrc": "hero-208.b130b53691b6.avif",
+      "complete": true,
+      "section": {
+        "x": 0,
+        "y": 181.2,
+        "w": 320,
+        "h": 367
+      },
+      "h1": {
+        "x": 16,
+        "y": 245.6,
+        "w": 161,
+        "h": 62.7
+      },
+      "textOverlapHeroArea": 0
+    },
+    "steps": {
+      "shopping": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "payment": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "celebrate": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "section": {
+        "x": 0,
+        "y": 638.2,
+        "w": 320,
+        "h": 99
+      },
+      "compactStripVisible": true
+    },
+    "firstViewport": {
+      "categoryHeadingTop": 753.2,
+      "firstTileTop": 790,
+      "docScrollWidth": 320,
+      "clientWidth": 320
+    },
+    "theme": "light"
+  },
+  "320x800-dark": {
+    "viewport": {
+      "w": 320,
+      "h": 800,
+      "dpr": 2
+    },
+    "hero": {
+      "art": {
+        "x": 196.5,
+        "y": 314.7,
+        "w": 96,
+        "h": 96
+      },
+      "cluster": {
+        "x": 185,
+        "y": 314.7,
+        "w": 119,
+        "h": 96
+      },
+      "natural": {
+        "w": 95,
+        "h": 108
+      },
+      "currentSrc": "hero-208.b130b53691b6.avif",
+      "complete": true,
+      "section": {
+        "x": 0,
+        "y": 181.2,
+        "w": 320,
+        "h": 367
+      },
+      "h1": {
+        "x": 16,
+        "y": 245.6,
+        "w": 161,
+        "h": 62.7
+      },
+      "textOverlapHeroArea": 0
+    },
+    "steps": {
+      "shopping": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "payment": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "celebrate": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "section": {
+        "x": 0,
+        "y": 638.2,
+        "w": 320,
+        "h": 99
+      },
+      "compactStripVisible": true
+    },
+    "firstViewport": {
+      "categoryHeadingTop": 753.2,
+      "firstTileTop": 790,
+      "docScrollWidth": 320,
+      "clientWidth": 320
+    },
+    "theme": "light"
+  },
+  "360x800-light": {
+    "viewport": {
+      "w": 360,
+      "h": 800,
+      "dpr": 2
+    },
+    "hero": {
+      "art": {
+        "x": 228,
+        "y": 290.5,
+        "w": 96,
+        "h": 96
+      },
+      "cluster": {
+        "x": 210,
+        "y": 290.5,
+        "w": 132,
+        "h": 96
+      },
+      "natural": {
+        "w": 95,
+        "h": 108
+      },
+      "currentSrc": "hero-208.b130b53691b6.avif",
+      "complete": true,
+      "section": {
+        "x": 0,
+        "y": 181.2,
+        "w": 360,
+        "h": 318.7
+      },
+      "h1": {
+        "x": 16,
+        "y": 245.6,
+        "w": 184,
+        "h": 62.7
+      },
+      "textOverlapHeroArea": 0
+    },
+    "steps": {
+      "shopping": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "payment": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "celebrate": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "section": {
+        "x": 0,
+        "y": 589.8,
+        "w": 360,
+        "h": 99
+      },
+      "compactStripVisible": true
+    },
+    "firstViewport": {
+      "categoryHeadingTop": 704.8,
+      "firstTileTop": 741.6,
+      "docScrollWidth": 360,
+      "clientWidth": 360
+    },
+    "theme": "light"
+  },
+  "360x800-dark": {
+    "viewport": {
+      "w": 360,
+      "h": 800,
+      "dpr": 2
+    },
+    "hero": {
+      "art": {
+        "x": 228,
+        "y": 290.5,
+        "w": 96,
+        "h": 96
+      },
+      "cluster": {
+        "x": 210,
+        "y": 290.5,
+        "w": 132,
+        "h": 96
+      },
+      "natural": {
+        "w": 95,
+        "h": 108
+      },
+      "currentSrc": "hero-208.b130b53691b6.avif",
+      "complete": true,
+      "section": {
+        "x": 0,
+        "y": 181.2,
+        "w": 360,
+        "h": 318.7
+      },
+      "h1": {
+        "x": 16,
+        "y": 245.6,
+        "w": 184,
+        "h": 62.7
+      },
+      "textOverlapHeroArea": 0
+    },
+    "steps": {
+      "shopping": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "payment": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "celebrate": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "section": {
+        "x": 0,
+        "y": 589.8,
+        "w": 360,
+        "h": 99
+      },
+      "compactStripVisible": true
+    },
+    "firstViewport": {
+      "categoryHeadingTop": 704.8,
+      "firstTileTop": 741.6,
+      "docScrollWidth": 360,
+      "clientWidth": 360
+    },
+    "theme": "light"
+  },
+  "390x844-light": {
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3
+    },
+    "hero": {
+      "art": {
+        "x": 251.6,
+        "y": 155.5,
+        "w": 96,
+        "h": 96
+      },
+      "cluster": {
+        "x": 233.6,
+        "y": 155.5,
+        "w": 132,
+        "h": 96
+      },
+      "natural": {
+        "w": 96,
+        "h": 109
+      },
+      "currentSrc": "hero-352.a2f3b0e6473e.avif",
+      "complete": true,
+      "section": {
+        "x": 0,
+        "y": 57,
+        "w": 390,
+        "h": 297.1
+      },
+      "h1": {
+        "x": 16,
+        "y": 121.4,
+        "w": 201.3,
+        "h": 62.7
+      },
+      "textOverlapHeroArea": 0
+    },
+    "steps": {
+      "shopping": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "payment": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "celebrate": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "section": {
+        "x": 0,
+        "y": 444.1,
+        "w": 390,
+        "h": 99
+      },
+      "compactStripVisible": true
+    },
+    "firstViewport": {
+      "categoryHeadingTop": 559.1,
+      "firstTileTop": 595.8,
+      "docScrollWidth": 390,
+      "clientWidth": 390
+    },
+    "theme": "light"
+  },
+  "390x844-dark": {
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3
+    },
+    "hero": {
+      "art": {
+        "x": 251.6,
+        "y": 155.5,
+        "w": 96,
+        "h": 96
+      },
+      "cluster": {
+        "x": 233.6,
+        "y": 155.5,
+        "w": 132,
+        "h": 96
+      },
+      "natural": {
+        "w": 96,
+        "h": 109
+      },
+      "currentSrc": "hero-352.a2f3b0e6473e.avif",
+      "complete": true,
+      "section": {
+        "x": 0,
+        "y": 57,
+        "w": 390,
+        "h": 297.1
+      },
+      "h1": {
+        "x": 16,
+        "y": 121.4,
+        "w": 201.3,
+        "h": 62.7
+      },
+      "textOverlapHeroArea": 0
+    },
+    "steps": {
+      "shopping": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "payment": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "celebrate": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "section": {
+        "x": 0,
+        "y": 444.1,
+        "w": 390,
+        "h": 99
+      },
+      "compactStripVisible": true
+    },
+    "firstViewport": {
+      "categoryHeadingTop": 559.1,
+      "firstTileTop": 595.8,
+      "docScrollWidth": 390,
+      "clientWidth": 390
+    },
+    "theme": "light"
+  },
+  "430x932-light": {
+    "viewport": {
+      "w": 430,
+      "h": 932,
+      "dpr": 3
+    },
+    "hero": {
+      "art": {
+        "x": 283.1,
+        "y": 251.5,
+        "w": 96,
+        "h": 96
+      },
+      "cluster": {
+        "x": 265.1,
+        "y": 251.5,
+        "w": 132,
+        "h": 96
+      },
+      "natural": {
+        "w": 96,
+        "h": 109
+      },
+      "currentSrc": "hero-352.a2f3b0e6473e.avif",
+      "complete": true,
+      "section": {
+        "x": 0,
+        "y": 159.6,
+        "w": 430,
+        "h": 283.9
+      },
+      "h1": {
+        "x": 16,
+        "y": 210.8,
+        "w": 224.3,
+        "h": 62.7
+      },
+      "textOverlapHeroArea": 0
+    },
+    "steps": {
+      "shopping": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "payment": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "celebrate": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "section": {
+        "x": 0,
+        "y": 533.5,
+        "w": 430,
+        "h": 99
+      },
+      "compactStripVisible": true
+    },
+    "firstViewport": {
+      "categoryHeadingTop": 648.5,
+      "firstTileTop": 685.2,
+      "docScrollWidth": 430,
+      "clientWidth": 430
+    },
+    "theme": "light"
+  },
+  "430x932-dark": {
+    "viewport": {
+      "w": 430,
+      "h": 932,
+      "dpr": 3
+    },
+    "hero": {
+      "art": {
+        "x": 283.1,
+        "y": 251.5,
+        "w": 96,
+        "h": 96
+      },
+      "cluster": {
+        "x": 265.1,
+        "y": 251.5,
+        "w": 132,
+        "h": 96
+      },
+      "natural": {
+        "w": 96,
+        "h": 109
+      },
+      "currentSrc": "hero-352.a2f3b0e6473e.avif",
+      "complete": true,
+      "section": {
+        "x": 0,
+        "y": 159.6,
+        "w": 430,
+        "h": 283.9
+      },
+      "h1": {
+        "x": 16,
+        "y": 210.8,
+        "w": 224.3,
+        "h": 62.7
+      },
+      "textOverlapHeroArea": 0
+    },
+    "steps": {
+      "shopping": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "payment": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "celebrate": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "section": {
+        "x": 0,
+        "y": 533.5,
+        "w": 430,
+        "h": 99
+      },
+      "compactStripVisible": true
+    },
+    "firstViewport": {
+      "categoryHeadingTop": 648.5,
+      "firstTileTop": 685.2,
+      "docScrollWidth": 430,
+      "clientWidth": 430
+    },
+    "theme": "light"
+  },
+  "768x1024-light": {
+    "viewport": {
+      "w": 768,
+      "h": 1024,
+      "dpr": 2
+    },
+    "hero": {
+      "art": {
+        "x": 470.5,
+        "y": 143.9,
+        "w": 208,
+        "h": 208
+      },
+      "cluster": {
+        "x": 414.5,
+        "y": 143.9,
+        "w": 320,
+        "h": 208
+      },
+      "natural": {
+        "w": 207,
+        "h": 236
+      },
+      "currentSrc": "hero-352.a2f3b0e6473e.avif",
+      "complete": true,
+      "section": {
+        "x": 0,
+        "y": 65,
+        "w": 768,
+        "h": 369.7
+      },
+      "h1": {
+        "x": 32,
+        "y": 132.3,
+        "w": 357,
+        "h": 105.6
+      },
+      "textOverlapHeroArea": 0
+    },
+    "steps": {
+      "shopping": {
+        "x": 187,
+        "y": 670.4,
+        "w": 52,
+        "h": 52
+      },
+      "payment": {
+        "x": 427,
+        "y": 670.4,
+        "w": 52,
+        "h": 52
+      },
+      "celebrate": {
+        "x": 667,
+        "y": 670.4,
+        "w": 52,
+        "h": 52
+      },
+      "card": {
+        "x": 32,
+        "y": 625.7,
+        "w": 224,
+        "h": 141.4
+      },
+      "section": {
+        "x": 0,
+        "y": 544.7,
+        "w": 768,
+        "h": 254.4
+      },
+      "compactStripVisible": true
+    },
+    "firstViewport": {
+      "categoryHeadingTop": 827.1,
+      "firstTileTop": 863.8,
+      "docScrollWidth": 768,
+      "clientWidth": 768
+    },
+    "theme": "light"
+  },
+  "768x1024-dark": {
+    "viewport": {
+      "w": 768,
+      "h": 1024,
+      "dpr": 2
+    },
+    "hero": {
+      "art": {
+        "x": 470.5,
+        "y": 143.9,
+        "w": 208,
+        "h": 208
+      },
+      "cluster": {
+        "x": 414.5,
+        "y": 143.9,
+        "w": 320,
+        "h": 208
+      },
+      "natural": {
+        "w": 207,
+        "h": 236
+      },
+      "currentSrc": "hero-352.a2f3b0e6473e.avif",
+      "complete": true,
+      "section": {
+        "x": 0,
+        "y": 65,
+        "w": 768,
+        "h": 369.7
+      },
+      "h1": {
+        "x": 32,
+        "y": 132.3,
+        "w": 357,
+        "h": 105.6
+      },
+      "textOverlapHeroArea": 0
+    },
+    "steps": {
+      "shopping": {
+        "x": 187,
+        "y": 670.4,
+        "w": 52,
+        "h": 52
+      },
+      "payment": {
+        "x": 427,
+        "y": 670.4,
+        "w": 52,
+        "h": 52
+      },
+      "celebrate": {
+        "x": 667,
+        "y": 670.4,
+        "w": 52,
+        "h": 52
+      },
+      "card": {
+        "x": 32,
+        "y": 625.7,
+        "w": 224,
+        "h": 141.4
+      },
+      "section": {
+        "x": 0,
+        "y": 544.7,
+        "w": 768,
+        "h": 254.4
+      },
+      "compactStripVisible": true
+    },
+    "firstViewport": {
+      "categoryHeadingTop": 827.1,
+      "firstTileTop": 863.8,
+      "docScrollWidth": 768,
+      "clientWidth": 768
+    },
+    "theme": "light"
+  },
+  "1280x900-light": {
+    "viewport": {
+      "w": 1280,
+      "h": 900,
+      "dpr": 1
+    },
+    "hero": {
+      "art": {
+        "x": 844.1,
+        "y": 129.5,
+        "w": 208,
+        "h": 208
+      },
+      "cluster": {
+        "x": 788.1,
+        "y": 129.5,
+        "w": 320,
+        "h": 208
+      },
+      "natural": {
+        "w": 208,
+        "h": 236
+      },
+      "currentSrc": "hero-208.b130b53691b6.avif",
+      "complete": true,
+      "section": {
+        "x": 0,
+        "y": 65,
+        "w": 1280,
+        "h": 340.9
+      },
+      "h1": {
+        "x": 64,
+        "y": 132.3,
+        "w": 592.2,
+        "h": 105.6
+      },
+      "textOverlapHeroArea": 0
+    },
+    "steps": {
+      "shopping": {
+        "x": 411,
+        "y": 572,
+        "w": 52,
+        "h": 52
+      },
+      "payment": {
+        "x": 715,
+        "y": 572,
+        "w": 52,
+        "h": 52
+      },
+      "celebrate": {
+        "x": 1019,
+        "y": 572,
+        "w": 52,
+        "h": 52
+      },
+      "card": {
+        "x": 192,
+        "y": 548.9,
+        "w": 288,
+        "h": 98.2
+      },
+      "section": {
+        "x": 0,
+        "y": 467.9,
+        "w": 1280,
+        "h": 211.2
+      },
+      "compactStripVisible": true
+    },
+    "firstViewport": {
+      "categoryHeadingTop": 707.1,
+      "firstTileTop": 743.9,
+      "docScrollWidth": 1280,
+      "clientWidth": 1280
+    },
+    "theme": "light"
+  },
+  "1280x900-dark": {
+    "viewport": {
+      "w": 1280,
+      "h": 900,
+      "dpr": 1
+    },
+    "hero": {
+      "art": {
+        "x": 844.1,
+        "y": 129.5,
+        "w": 208,
+        "h": 208
+      },
+      "cluster": {
+        "x": 788.1,
+        "y": 129.5,
+        "w": 320,
+        "h": 208
+      },
+      "natural": {
+        "w": 208,
+        "h": 236
+      },
+      "currentSrc": "hero-208.b130b53691b6.avif",
+      "complete": true,
+      "section": {
+        "x": 0,
+        "y": 65,
+        "w": 1280,
+        "h": 340.9
+      },
+      "h1": {
+        "x": 64,
+        "y": 132.3,
+        "w": 592.2,
+        "h": 105.6
+      },
+      "textOverlapHeroArea": 0
+    },
+    "steps": {
+      "shopping": {
+        "x": 411,
+        "y": 572,
+        "w": 52,
+        "h": 52
+      },
+      "payment": {
+        "x": 715,
+        "y": 572,
+        "w": 52,
+        "h": 52
+      },
+      "celebrate": {
+        "x": 1019,
+        "y": 572,
+        "w": 52,
+        "h": 52
+      },
+      "card": {
+        "x": 192,
+        "y": 548.9,
+        "w": 288,
+        "h": 98.2
+      },
+      "section": {
+        "x": 0,
+        "y": 467.9,
+        "w": 1280,
+        "h": 211.2
+      },
+      "compactStripVisible": true
+    },
+    "firstViewport": {
+      "categoryHeadingTop": 707.1,
+      "firstTileTop": 743.9,
+      "docScrollWidth": 1280,
+      "clientWidth": 1280
+    },
+    "theme": "light"
+  },
+  "1440x900-light": {
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 1
+    },
+    "hero": {
+      "art": {
+        "x": 924.1,
+        "y": 129.5,
+        "w": 208,
+        "h": 208
+      },
+      "cluster": {
+        "x": 868.1,
+        "y": 129.5,
+        "w": 320,
+        "h": 208
+      },
+      "natural": {
+        "w": 208,
+        "h": 236
+      },
+      "currentSrc": "hero-208.b130b53691b6.avif",
+      "complete": true,
+      "section": {
+        "x": 0,
+        "y": 65,
+        "w": 1440,
+        "h": 340.9
+      },
+      "h1": {
+        "x": 144,
+        "y": 132.3,
+        "w": 592.2,
+        "h": 105.6
+      },
+      "textOverlapHeroArea": 0
+    },
+    "steps": {
+      "shopping": {
+        "x": 491,
+        "y": 572,
+        "w": 52,
+        "h": 52
+      },
+      "payment": {
+        "x": 795,
+        "y": 572,
+        "w": 52,
+        "h": 52
+      },
+      "celebrate": {
+        "x": 1099,
+        "y": 572,
+        "w": 52,
+        "h": 52
+      },
+      "card": {
+        "x": 272,
+        "y": 548.9,
+        "w": 288,
+        "h": 98.2
+      },
+      "section": {
+        "x": 0,
+        "y": 467.9,
+        "w": 1440,
+        "h": 211.2
+      },
+      "compactStripVisible": true
+    },
+    "firstViewport": {
+      "categoryHeadingTop": 707.1,
+      "firstTileTop": 743.9,
+      "docScrollWidth": 1440,
+      "clientWidth": 1440
+    },
+    "theme": "light"
+  },
+  "1440x900-dark": {
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 1
+    },
+    "hero": {
+      "art": {
+        "x": 924.1,
+        "y": 129.5,
+        "w": 208,
+        "h": 208
+      },
+      "cluster": {
+        "x": 868.1,
+        "y": 129.5,
+        "w": 320,
+        "h": 208
+      },
+      "natural": {
+        "w": 208,
+        "h": 236
+      },
+      "currentSrc": "hero-208.b130b53691b6.avif",
+      "complete": true,
+      "section": {
+        "x": 0,
+        "y": 65,
+        "w": 1440,
+        "h": 340.9
+      },
+      "h1": {
+        "x": 144,
+        "y": 132.3,
+        "w": 592.2,
+        "h": 105.6
+      },
+      "textOverlapHeroArea": 0
+    },
+    "steps": {
+      "shopping": {
+        "x": 491,
+        "y": 572,
+        "w": 52,
+        "h": 52
+      },
+      "payment": {
+        "x": 795,
+        "y": 572,
+        "w": 52,
+        "h": 52
+      },
+      "celebrate": {
+        "x": 1099,
+        "y": 572,
+        "w": 52,
+        "h": 52
+      },
+      "card": {
+        "x": 272,
+        "y": 548.9,
+        "w": 288,
+        "h": 98.2
+      },
+      "section": {
+        "x": 0,
+        "y": 467.9,
+        "w": 1440,
+        "h": 211.2
+      },
+      "compactStripVisible": true
+    },
+    "firstViewport": {
+      "categoryHeadingTop": 707.1,
+      "firstTileTop": 743.9,
+      "docScrollWidth": 1440,
+      "clientWidth": 1440
+    },
+    "theme": "light"
+  }
+}
