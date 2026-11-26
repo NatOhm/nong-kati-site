@@ -18,7 +18,7 @@ import { ScrollToTop } from '@/components/home/ScrollToTop';
 import { ScrollReveal } from '@/components/home/ScrollReveal';
 import { MascotHalo } from '@/components/ui/MascotHalo';
 import { PolkaBackdrop } from '@/components/ui/PolkaBackdrop';
-import { SiteMascot } from '@/components/ui/SiteMascot';
+import { MascotArt } from '@/components/brand/MascotArt';
 import { HamsterCelebrating, HamsterFace, HamsterWorried, PawIcon } from '@/components/ui/ClayIcons';
 
 import {
@@ -245,9 +245,17 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                 className="absolute -top-2 left-1/2 z-10 -translate-x-1/2 -rotate-6 text-amber-600"
                 aria-hidden="true"
               />
-              <SiteMascot
-                size={150}
-                className="mascot-wave relative z-10 block w-fit !h-24 !w-24 drop-shadow-[0_6px_10px_rgba(147,107,73,0.26)] sm:!h-40 sm:!w-40 md:!h-52 md:!w-52"
+              {/* The approved hero illustration (mascot-hero rev 2) on the
+                  measured hero slots: 96 / 160 / 208 px. `priority` keeps the
+                  above-the-fold artwork out of lazy loading; the box is sized
+                  here so a slow or failed decode cannot shift the fold
+                  (MascotArt degrades to the SVG inside the same box). */}
+              <MascotArt
+                asset="hero"
+                priority
+                fallbackSize={150}
+                sizes="(min-width: 768px) 208px, (min-width: 640px) 160px, 96px"
+                className="mascot-wave relative z-10 block !h-24 !w-24 drop-shadow-[0_6px_10px_rgba(147,107,73,0.26)] sm:!h-40 sm:!w-40 md:!h-52 md:!w-52"
               />
               {HERO_CHIPS.map((chip) => (
                 <span
@@ -314,7 +322,14 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                     title: 'เลือกสินค้า',
                     desc: 'เลือกประเภทบัตรและราคาที่ต้องการจากหน้าร้านของเรา',
                     // Sniffing around the shelves = browsing.
-                    art: <HamsterFace size={52} className="mascot-sniff" />,
+                    art: (
+                      <MascotArt
+                        asset="shopping"
+                        fallbackSize={56}
+                        sizes="52px"
+                        className="mascot-sniff h-[52px] w-[52px]"
+                      />
+                    ),
                   },
                   {
                     step: '2',
@@ -322,14 +337,28 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                     desc: 'โอนเงินแล้วส่งสลิปยืนยัน',
                     // Anxious waiting while the slip is checked — on-brand, and it
                     // sets up the payoff on step 03.
-                    art: <HamsterWorried size={64} className="mascot-beg" />,
+                    art: (
+                      <MascotArt
+                        asset="payment"
+                        fallbackSize={60}
+                        sizes="52px"
+                        className="mascot-beg h-[52px] w-[52px]"
+                      />
+                    ),
                   },
                   {
                     step: '3',
                     title: 'รับโค้ด',
                     desc: 'รับโค้ดหลังยืนยันการชำระเงิน',
                     // Code delivered.
-                    art: <HamsterCelebrating size={60} className="mascot-celebrate" />,
+                    art: (
+                      <MascotArt
+                        asset="celebrate"
+                        fallbackSize={60}
+                        sizes="52px"
+                        className="mascot-celebrate h-[52px] w-[52px]"
+                      />
+                    ),
                   },
                 ].map((item, i) => (
                   <div
