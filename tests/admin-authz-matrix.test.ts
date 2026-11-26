@@ -279,6 +279,14 @@ const ROUTE_COVERAGE: MatrixRow[] = [
     perm: 'settings:write',
     body: { enabled: true, title: 'x', items: [{ icon: 'shield', title: 'a', desc: 'b', order: 0 }] },
   },
+  // Promo banner — lower-page campaign band, disabled by default (D16)
+  { method: 'GET', path: '/settings/promo-banner', perm: 'settings:read' },
+  {
+    method: 'PUT',
+    path: '/settings/promo-banner',
+    perm: 'settings:write',
+    body: { enabled: false, headline: 'x' },
+  },
   // Weblink (OG) share card + homepage link-preview copy (/management/og-share)
   { method: 'GET', path: '/settings/og-share', perm: 'settings:read' },
   {
