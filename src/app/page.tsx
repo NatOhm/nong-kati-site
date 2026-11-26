@@ -548,7 +548,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                           // with the copy column reserved; 240px and up gets the
                           // full 56px inset. The copy is padded by the same rule
                           // that reveals the art, so text can never sit under it.
-                          <span className="category-art pointer-events-none absolute bottom-2 right-2 opacity-90 transition-transform duration-moderate ease-out-quart group-hover:scale-105">
+                          <span className="category-art pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 opacity-90 transition-transform duration-moderate ease-out-quart group-hover:scale-105">
                             <BrandImage
                               asset={illustration}
                               className="h-full w-full"

@@ -51,29 +51,49 @@ export async function Footer(): Promise<React.JSX.Element> {
   const store = await getStoreInfo();
   return (
     <footer className="relative z-50 bg-footer">
-      {/* Environmental transition (D15): organic shapes, the acorn cluster and
-          one small paw — a shallow band, not a six-icon showcase. Decorative
-          only: `aria-hidden` and `pointer-events-none`, so it can never take a
-          tap meant for a link. Hidden below `md` except the acorn, which the
-          approved narrow layout keeps. */}
+      {/* Environmental transition (D15 / R4). ONE shallow warm band instead of
+          two competing strips: the green landscape scene that used to sit at
+          the bottom of <main> is gone, and this band is now the single
+          page→footer transition. A soft hill crest (peach in light, raised
+          cocoa in dark) rises out of the page colour into the footer, with the
+          blobs on the left, one small paw right-of-centre and the acorn
+          cluster top-right — the approved composition, not a six-icon
+          showcase.
+
+          Decorative only: `aria-hidden` + `pointer-events-none`, so it can
+          never take a tap meant for a link or announce itself to a screen
+          reader. The paw is only shown from `md`; the approved narrow layout
+          keeps the blobs and the acorn. */}
       <div
         aria-hidden="true"
         className="footer-transition pointer-events-none relative h-14 overflow-hidden md:h-20"
       >
+        <svg
+          className="footer-hill absolute inset-x-0 bottom-0 h-full w-full"
+          viewBox="0 0 1440 80"
+          preserveAspectRatio="none"
+          focusable="false"
+          aria-hidden="true"
+        >
+          <path
+            fill="currentColor"
+            d="M0 42 C 170 12 330 64 540 46 C 770 26 930 62 1150 36 C 1290 20 1370 30 1440 24 L1440 80 L0 80 Z"
+          />
+        </svg>
         <BrandImage
           asset="decor-vol2-02"
-          className="absolute -left-8 bottom-1 h-10 w-40 opacity-90 md:-left-4 md:h-14 md:w-56"
-          sizes="(min-width: 768px) 224px, 160px"
+          className="absolute -left-8 bottom-1 h-8 w-36 opacity-90 md:-left-4 md:h-11 md:w-52"
+          sizes="(min-width: 768px) 208px, 144px"
         />
         <BrandImage
           asset="decor-vol1-03"
-          className="absolute bottom-3 right-24 hidden h-6 w-6 opacity-80 md:block"
+          className="absolute bottom-2 right-24 hidden h-6 w-6 opacity-80 md:block"
           sizes="24px"
         />
         <BrandImage
           asset="decor-vol2-01"
-          className="absolute bottom-1 right-4 h-10 w-10 md:right-10 md:h-12 md:w-12"
-          sizes="(min-width: 768px) 48px, 40px"
+          className="absolute right-4 top-1 h-8 w-8 md:right-10 md:top-2 md:h-10 md:w-10"
+          sizes="(min-width: 768px) 40px, 32px"
         />
       </div>
 

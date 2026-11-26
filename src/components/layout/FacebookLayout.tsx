@@ -5,7 +5,6 @@ import { FacebookNavbar } from './FacebookNavbar';
 import { FacebookSidebar } from './FacebookSidebar';
 import { PageTransition } from './PageTransition';
 import { AnnouncementBar } from '@/components/home/AnnouncementBar';
-import { HamsterGrassScene } from '@/components/home/HamsterGrassScene';
 
 interface FacebookLayoutProps {
   children: React.ReactNode;
@@ -19,8 +18,12 @@ interface FacebookLayoutProps {
 
 /**
  * Storefront chrome shared by every public page: announcement strip,
- * Facebook-style navbar with clay hamster logo, sidebar, and the grass
- * scene with a 550ms ease-out page transition.
+ * Facebook-style navbar with clay hamster logo, sidebar, and the page
+ * transition. The green grass field that used to sit under the content was
+ * removed in the 2026-11-26 refinement: the footer band is now the single
+ * page→footer environmental transition (D15), and two competing strips made
+ * the page end twice. `HamsterGrassScene` is kept on disk with its click-squeak
+ * easter egg for a future home.
  *
  * The layout is a client component, so it cannot fetch the announcement
  * server-side; the bar hydrates from the API on mount. Pages that already
@@ -55,8 +58,8 @@ export function FacebookLayout({ children, searchCategory }: FacebookLayoutProps
         {/* Left sidebar - fixed on desktop, drawer on mobile */}
         <FacebookSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-        {/* Main content - centered in the remaining space, with a clay grass-field
-            scene under the content and a 550ms ease-out transition on navigation */}
+        {/* Main content - centered in the remaining space, with a 550ms
+            ease-out transition on navigation */}
         {/* tabIndex={-1} makes the landmark focusable so fragment navigation
             from the skip link actually moves keyboard focus there (SPA jumps
             don't do it on their own). */}
@@ -65,7 +68,6 @@ export function FacebookLayout({ children, searchCategory }: FacebookLayoutProps
           tabIndex={-1}
           className="relative min-w-0 flex-1 bg-surface-base pb-[calc(4rem_+_var(--nk-safe-bottom))] outline-none lg:pb-0"
         >
-          <HamsterGrassScene />
           <div className="relative mx-auto max-w-[1440px]">
             <PageTransition>{children}</PageTransition>
           </div>

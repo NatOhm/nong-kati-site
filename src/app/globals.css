@@ -936,11 +936,25 @@ html[data-consent-open='1'] nav[data-mobile-taskbar] {
   background-color: #40354a;
 }
 
-/* ── Phase E · footer transition (D15) ────────────────────────────────────
-   The strip above the brown footer borrows the page's own base colour so the
-   organic shapes read as the page ending, not as a second footer. */
+/* ── Phase E · footer transition (D15 / R4) ───────────────────────────────
+   ONE shallow warm band between the page and the footer. The strip keeps the
+   page's own base colour at the top so the crest reads as the page ending;
+   the hill silhouette in the SVG is the warm step between base and footer
+   (peach in light, raised cocoa in dark), so the eye crosses three tones
+   instead of jumping from cream to brown. */
 .footer-transition {
   background-color: var(--bg-base);
+}
+
+.footer-hill {
+  /* One step deeper than the page cream: peach-100 measured indistinguishable
+     from --bg-base in the first capture, so the crest read as a rendering
+     seam instead of a hill. peach-200 keeps it warm and quiet but visible. */
+  color: var(--peach-200);
+}
+
+[data-theme='dark'] .footer-hill {
+  color: #4a3626;
 }
 
 /* ── Phase F · promo banner surfaces (D16) ────────────────────────────────
