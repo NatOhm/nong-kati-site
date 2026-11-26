@@ -127,6 +127,40 @@ describe('clearCart durability', () => {
     expect(lines).toBe(0);
   });
 
+  it('still persists a normal add after a clear (the write-through did not bypass the effect)', async () => {
+    await mountWithSeededCart();
+    act(() => ctx().clearCart());
+    await waitFor(() => expect(ctx().itemCount).toBe(0));
+
+    // The clear claimed `lastWrittenJsonRef`; a later edit must still be written.
+    const { quantity: _q, lineTotalThb: _l, ...rest } = ITEM;
+    act(() => ctx().addItem({ ...rest, variantId: 'variant-2', id: 'line-2' }, 2));
+    await waitFor(() => expect(ctx().itemCount).toBe(2));
+    await waitFor(() => expect(storedLineCount()).toBe(1));
+
+    // ...and a quantity change after that is persisted too.
+    act(() => ctx().updateQuantity('variant-2', 3));
+    await waitFor(() => {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const parsed = JSON.parse(raw ?? '{"items":[]}') as {
+        items: { variantId: string; quantity: number; lineTotalThb: number }[];
+      };
+      const line = parsed.items.find((i) => i.variantId === 'variant-2');
+      expect(line?.quantity).toBe(3);
+      expect(line?.lineTotalThb).toBe(300);
+    });
+  });
+
+  it('does not write the pre-clear cart back after the commit', async () => {
+    await mountWithSeededCart();
+    act(() => ctx().clearCart());
+    await waitFor(() => expect(ctx().itemCount).toBe(0));
+
+    // A second render cycle is exactly where a stale effect would resurrect it.
+    act(() => ctx().updateQuantity('variant-1', 1));
+    await waitFor(() => expect(storedLineCount()).toBe(0));
+  });
+
   it('still leaves the in-memory cart empty once React commits', async () => {
     await mountWithSeededCart();
     act(() => ctx().clearCart());
