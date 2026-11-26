@@ -841,3 +841,13 @@ html .hover\:bg-peach-600:hover {
 [data-theme='dark'] .hover\:bg-peach-600:hover {
   background-color: var(--peach-300);
 }
+
+/*
+ * Consent question open → the phone taskbar yields. Both are bottom-of-screen
+ * chrome and together they covered ~18 % of the first viewport (audit round 2
+ * #5). The banner sets `data-consent-open` on <html>; this keeps the rule in
+ * CSS so no component has to thread the state through layout.tsx.
+ */
+html[data-consent-open='1'] nav[data-mobile-taskbar] {
+  display: none;
+}

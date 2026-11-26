@@ -143,8 +143,23 @@ test.describe('touch targets (390×844)', () => {
     await page.reload();
     await page.waitForLoadState('domcontentloaded');
 
-    const banner = page.locator('div.fixed', { hasText: 'การใช้คุกกี้' }).first();
-    const visible = await banner.isVisible().catch(() => false);
+    // The banner is IN FLOW on phones and only `md:fixed` on desktop (it used to
+    // float over the buy box at 390 px). Locating `div.fixed` therefore missed
+    // it on every phone project and the skip below silently swallowed this
+    // assertion — it never ran on mobile. Anchor on the consent buttons instead,
+    // which exist in both layouts.
+    const banner = page
+      .locator('div')
+      .filter({ has: page.getByRole('button', { name: 'ยอมรับ', exact: true }) })
+      .last();
+    // The banner appears in an effect AFTER hydration, so an immediate
+    // `isVisible()` was a race: it saw nothing, the skip fired, and the 44 px
+    // assertion never ran. Give the banner a bounded moment, then only skip if
+    // it genuinely never renders (consent already stored, or the feature off).
+    const visible = await banner
+      .waitFor({ state: 'visible', timeout: 8_000 })
+      .then(() => true)
+      .catch(() => false);
     test.skip(!visible, 'consent banner not rendered (already accepted or feature off)');
 
     const buttons = banner.locator('button');

@@ -67,6 +67,21 @@ export function CookieConsentBanner(): React.JSX.Element | null {
     }
   }, [onManagement]);
 
+  /**
+   * While the consent question is open the phone taskbar yields: the two of
+   * them together covered ~18 % of the first viewport (audit round 2 #5). The
+   * banner sits in flow on phones, so the signal is a root attribute and the
+   * taskbar's own stylesheet hides it — no prop threading through layout.tsx.
+   */
+  useEffect(() => {
+    const root = document.documentElement;
+    if (visible && !onManagement) root.dataset['consentOpen'] = '1';
+    else delete root.dataset['consentOpen'];
+    return () => {
+      delete root.dataset['consentOpen'];
+    };
+  }, [visible, onManagement]);
+
   const handleAcceptAll = () => {
     const consent: CookieConsent = {
       version: CONSENT_VERSION,
