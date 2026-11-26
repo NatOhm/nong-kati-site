@@ -1,0 +1,779 @@
+{
+  "base": "http://127.0.0.1:4200",
+  "generatedAt": "2026-11-26T06:57:48.035Z",
+  "captures": [
+    {
+      "viewport": "desktop",
+      "captures": [
+        {
+          "surface": "home",
+          "label": "homepage / hero",
+          "path": "/",
+          "status": 200,
+          "brandImgs": [
+            {
+              "family": "hero",
+              "src": "/brand/hero-208.b130b53691b6.avif",
+              "renderedW": 208,
+              "renderedH": 208,
+              "decodedW": 208
+            },
+            {
+              "family": "shopping",
+              "src": "/brand/shopping-56.56ade9295b49.avif",
+              "renderedW": 0,
+              "renderedH": 0,
+              "decodedW": 24
+            },
+            {
+              "family": "payment",
+              "src": "/brand/payment-56.202bd6ee5357.avif",
+              "renderedW": 0,
+              "renderedH": 0,
+              "decodedW": 24
+            },
+            {
+              "family": "celebrate",
+              "src": "/brand/celebrate-56.90fad1928dad.avif",
+              "renderedW": 0,
+              "renderedH": 0,
+              "decodedW": 24
+            },
+            {
+              "family": "shopping",
+              "src": "/brand/shopping-56.56ade9295b49.avif",
+              "renderedW": 52,
+              "renderedH": 52,
+              "decodedW": 52
+            },
+            {
+              "family": "payment",
+              "src": "/brand/payment-56.202bd6ee5357.avif",
+              "renderedW": 52,
+              "renderedH": 52,
+              "decodedW": 52
+            },
+            {
+              "family": "celebrate",
+              "src": "/brand/celebrate-56.90fad1928dad.avif",
+              "renderedW": 52,
+              "renderedH": 52,
+              "decodedW": 52
+            }
+          ],
+          "brokenImgs": [],
+          "overflowX": 0,
+          "documentHeight": 2229,
+          "title": "ซื้อแอคดูหนัง ซีรีส์ Netflix Spotify และอื่นๆ ราคาดี",
+          "h1": "น้องกะทิแอพพรีเมียม",
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "abortedPrefetches": [
+            "GET http://127.0.0.1:4200/search?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/recommended?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/account/wishlist?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/account/orders?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/account/login?next=%2Faccount%2Fsupport&_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/category/streaming?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/category/music?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/category/tools?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/category/editing?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/spotify-store?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/netflix-30day?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/hbo-max-7-4k?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
+          ],
+          "badResponses": [],
+          "screenshotTop": "docs/review/sprint-01-integrated/desktop-home-viewport.png",
+          "screenshot": "docs/review/sprint-01-integrated/desktop-home-full.png"
+        },
+        {
+          "surface": "listing",
+          "label": "product listing",
+          "path": "/search",
+          "status": 200,
+          "brandImgs": [],
+          "brokenImgs": [],
+          "overflowX": 0,
+          "documentHeight": 2723,
+          "title": "สินค้าทั้งหมด — Nong-Kati",
+          "h1": "สินค้าทั้งหมด",
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "abortedPrefetches": [
+            "GET http://127.0.0.1:4200/account/wishlist?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/hbo-max-7-4k?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/netflix-30day?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/spotify-store?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/bilibili-30?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/capcut-30?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/capcut-7?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/hbo-max-30-4k?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/hbo-max-30-hd-2?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/hbo-max-30-hd-4?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/hbo-max-7-4k-4?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/iqiyi-30-2?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/iqiyi-30-3?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/iqiyi-30-4?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/iqiyi-30-private?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/microsoft-365-customer?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/monomax-30?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/microsoft-365-store?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/oned-30-2?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/oned-30-3?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/oned-30-private?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/prime-30-3?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/prime-30-4?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/prime-30-5?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED"
+          ],
+          "badResponses": [],
+          "screenshotTop": "docs/review/sprint-01-integrated/desktop-listing-viewport.png",
+          "screenshot": "docs/review/sprint-01-integrated/desktop-listing-full.png"
+        },
+        {
+          "surface": "detail",
+          "label": "product detail",
+          "path": "/product/hbo-max-7-4k-4",
+          "status": 200,
+          "brandImgs": [],
+          "brokenImgs": [],
+          "overflowX": 0,
+          "documentHeight": 1234,
+          "title": "HBO Max 7 วัน 4K — ซื้อบัตรออนไลน์ — Nong-Kati",
+          "h1": "HBO Max 7 วัน 4K",
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "abortedPrefetches": [
+            "GET http://127.0.0.1:4200/?_rsc=z8LckUm6_N1hVvKz — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/search?_rsc=z8LckUm6_N1hVvKz — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/recommended?_rsc=z8LckUm6_N1hVvKz — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/account/wishlist?_rsc=z8LckUm6_N1hVvKz — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/account/orders?_rsc=z8LckUm6_N1hVvKz — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/account/login?next=%2Faccount%2Fsupport&_rsc=z8LckUm6_N1hVvKz — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/category/video-streaming?_rsc=z8LckUm6_N1hVvKz — net::ERR_ABORTED"
+          ],
+          "badResponses": [],
+          "screenshotTop": "docs/review/sprint-01-integrated/desktop-detail-viewport.png",
+          "screenshot": "docs/review/sprint-01-integrated/desktop-detail-full.png"
+        },
+        {
+          "surface": "checkout",
+          "label": "checkout / payment entry",
+          "path": "/checkout",
+          "status": 200,
+          "step": 2,
+          "brandImgs": [],
+          "brokenImgs": [],
+          "overflowX": 0,
+          "documentHeight": 1573,
+          "title": "ชำระเงินและตะกร้าสินค้า — Nong-Kati",
+          "h1": "ชำระเงิน",
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "abortedPrefetches": [
+            "GET http://127.0.0.1:4200/account/wishlist?_rsc=pb9faTsi5d4o8qtp — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/account/login?next=%2Faccount%2Fsupport&_rsc=pb9faTsi5d4o8qtp — net::ERR_ABORTED"
+          ],
+          "badResponses": [],
+          "screenshotTop": "docs/review/sprint-01-integrated/desktop-checkout-viewport.png",
+          "screenshot": "docs/review/sprint-01-integrated/desktop-checkout-full.png"
+        },
+        {
+          "surface": "confirmation",
+          "label": "order confirmation",
+          "path": "/orders/14040061-46bd-42e1-b4f4-6f9b6863b526",
+          "status": 200,
+          "brandImgs": [],
+          "brokenImgs": [],
+          "overflowX": 0,
+          "documentHeight": 1321,
+          "title": "ค้นหาคำสั่งซื้อ — Nong-Kati",
+          "h1": null,
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "abortedPrefetches": [
+            "GET http://127.0.0.1:4200/?_rsc=JoEYmv2_MfPNJFtz — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/search?_rsc=JoEYmv2_MfPNJFtz — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/recommended?_rsc=JoEYmv2_MfPNJFtz — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/account/wishlist?_rsc=JoEYmv2_MfPNJFtz — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/account/orders?_rsc=JoEYmv2_MfPNJFtz — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/account/login?next=%2Faccount%2Fsupport&_rsc=JoEYmv2_MfPNJFtz — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/orders/lookup?_rsc=JoEYmv2_MfPNJFtz — net::ERR_ABORTED"
+          ],
+          "badResponses": [],
+          "screenshotTop": "docs/review/sprint-01-integrated/desktop-confirmation-viewport.png",
+          "screenshot": "docs/review/sprint-01-integrated/desktop-confirmation-full.png"
+        },
+        {
+          "surface": "cart",
+          "label": "cart drawer",
+          "path": "/",
+          "status": 200,
+          "drawerOpened": true,
+          "brandImgs": [
+            {
+              "family": "hero",
+              "src": "/brand/hero-208.b130b53691b6.avif",
+              "renderedW": 208,
+              "renderedH": 208,
+              "decodedW": 208
+            },
+            {
+              "family": "shopping",
+              "src": "/brand/shopping-56.56ade9295b49.avif",
+              "renderedW": 0,
+              "renderedH": 0,
+              "decodedW": 24
+            },
+            {
+              "family": "payment",
+              "src": "/brand/payment-56.202bd6ee5357.avif",
+              "renderedW": 0,
+              "renderedH": 0,
+              "decodedW": 24
+            },
+            {
+              "family": "celebrate",
+              "src": "/brand/celebrate-56.90fad1928dad.avif",
+              "renderedW": 0,
+              "renderedH": 0,
+              "decodedW": 24
+            },
+            {
+              "family": "shopping",
+              "src": "/brand/shopping-56.56ade9295b49.avif",
+              "renderedW": 52,
+              "renderedH": 52,
+              "decodedW": 52
+            },
+            {
+              "family": "payment",
+              "src": "/brand/payment-56.202bd6ee5357.avif",
+              "renderedW": 52,
+              "renderedH": 52,
+              "decodedW": 52
+            },
+            {
+              "family": "celebrate",
+              "src": "/brand/celebrate-56.90fad1928dad.avif",
+              "renderedW": 52,
+              "renderedH": 52,
+              "decodedW": 52
+            }
+          ],
+          "brokenImgs": [],
+          "overflowX": 0,
+          "documentHeight": 900,
+          "title": "ซื้อแอคดูหนัง ซีรีส์ Netflix Spotify และอื่นๆ ราคาดี",
+          "h1": "น้องกะทิแอพพรีเมียม",
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "abortedPrefetches": [
+            "GET http://127.0.0.1:4200/account/login?next=%2Faccount%2Fsupport&_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/search?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/account/wishlist?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/account/orders?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/category/streaming?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/category/music?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/category/tools?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/category/editing?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/spotify-store?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/netflix-30day?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/hbo-max-7-4k?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
+          ],
+          "badResponses": [],
+          "screenshot": "docs/review/sprint-01-integrated/desktop-cart-viewport.png",
+          "screenshotTop": "docs/review/sprint-01-integrated/desktop-cart-viewport.png"
+        }
+      ]
+    },
+    {
+      "viewport": "mobile",
+      "captures": [
+        {
+          "surface": "home",
+          "label": "homepage / hero",
+          "path": "/",
+          "status": 200,
+          "brandImgs": [
+            {
+              "family": "hero",
+              "src": "/brand/hero-96.dbbe6b54b9bf.avif",
+              "renderedW": 96,
+              "renderedH": 96,
+              "decodedW": 96
+            },
+            {
+              "family": "shopping",
+              "src": "/brand/shopping-56.56ade9295b49.avif",
+              "renderedW": 24,
+              "renderedH": 24,
+              "decodedW": 24
+            },
+            {
+              "family": "payment",
+              "src": "/brand/payment-56.202bd6ee5357.avif",
+              "renderedW": 24,
+              "renderedH": 24,
+              "decodedW": 24
+            },
+            {
+              "family": "celebrate",
+              "src": "/brand/celebrate-56.90fad1928dad.avif",
+              "renderedW": 24,
+              "renderedH": 24,
+              "decodedW": 24
+            },
+            {
+              "family": "shopping",
+              "src": "/brand/shopping-56.56ade9295b49.avif",
+              "renderedW": 0,
+              "renderedH": 0,
+              "decodedW": 52
+            },
+            {
+              "family": "payment",
+              "src": "/brand/payment-56.202bd6ee5357.avif",
+              "renderedW": 0,
+              "renderedH": 0,
+              "decodedW": 52
+            },
+            {
+              "family": "celebrate",
+              "src": "/brand/celebrate-56.90fad1928dad.avif",
+              "renderedW": 0,
+              "renderedH": 0,
+              "decodedW": 52
+            }
+          ],
+          "brokenImgs": [],
+          "overflowX": 0,
+          "documentHeight": 3168,
+          "title": "ซื้อแอคดูหนัง ซีรีส์ Netflix Spotify และอื่นๆ ราคาดี",
+          "h1": "น้องกะทิแอพพรีเมียม",
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "abortedPrefetches": [
+            "GET http://127.0.0.1:4200/search?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/category/streaming?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/category/music?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/category/tools?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/category/editing?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/recommended?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/spotify-store?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/netflix-30day?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/checkout?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/account/login?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
+          ],
+          "badResponses": [],
+          "screenshotTop": "docs/review/sprint-01-integrated/mobile-home-viewport.png",
+          "screenshot": "docs/review/sprint-01-integrated/mobile-home-full.png"
+        },
+        {
+          "surface": "listing",
+          "label": "product listing",
+          "path": "/search",
+          "status": 200,
+          "brandImgs": [],
+          "brokenImgs": [],
+          "overflowX": 0,
+          "documentHeight": 5291,
+          "title": "สินค้าทั้งหมด — Nong-Kati",
+          "h1": "สินค้าทั้งหมด",
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "abortedPrefetches": [
+            "GET http://127.0.0.1:4200/?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/hbo-max-7-4k?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/netflix-30day?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/spotify-store?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/bilibili-30?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/checkout?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/account/login?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/capcut-30?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/hbo-max-30-4k?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/hbo-max-30-hd-4?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/iqiyi-30-2?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/iqiyi-30-4?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/iqiyi-30-private?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/iqiyi-4k-4?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/microsoft-365-customer?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/oned-30-2?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/oned-30-private?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/prime-30-4?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED"
+          ],
+          "badResponses": [],
+          "screenshotTop": "docs/review/sprint-01-integrated/mobile-listing-viewport.png",
+          "screenshot": "docs/review/sprint-01-integrated/mobile-listing-full.png"
+        },
+        {
+          "surface": "detail",
+          "label": "product detail",
+          "path": "/product/hbo-max-7-4k-4",
+          "status": 200,
+          "brandImgs": [],
+          "brokenImgs": [],
+          "overflowX": 0,
+          "documentHeight": 2017,
+          "title": "HBO Max 7 วัน 4K — ซื้อบัตรออนไลน์ — Nong-Kati",
+          "h1": "HBO Max 7 วัน 4K",
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "abortedPrefetches": [
+            "GET http://127.0.0.1:4200/?_rsc=z8LckUm6_N1hVvKz — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/category/video-streaming?_rsc=z8LckUm6_N1hVvKz — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/checkout?_rsc=z8LckUm6_N1hVvKz — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/account/login?_rsc=z8LckUm6_N1hVvKz — net::ERR_ABORTED"
+          ],
+          "badResponses": [],
+          "screenshotTop": "docs/review/sprint-01-integrated/mobile-detail-viewport.png",
+          "screenshot": "docs/review/sprint-01-integrated/mobile-detail-full.png"
+        },
+        {
+          "surface": "checkout",
+          "label": "checkout / payment entry",
+          "path": "/checkout",
+          "status": 200,
+          "step": 2,
+          "brandImgs": [],
+          "brokenImgs": [],
+          "overflowX": 0,
+          "documentHeight": 2608,
+          "title": "ชำระเงินและตะกร้าสินค้า — Nong-Kati",
+          "h1": "ชำระเงิน",
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "abortedPrefetches": [],
+          "badResponses": [],
+          "screenshotTop": "docs/review/sprint-01-integrated/mobile-checkout-viewport.png",
+          "screenshot": "docs/review/sprint-01-integrated/mobile-checkout-full.png"
+        },
+        {
+          "surface": "confirmation",
+          "label": "order confirmation",
+          "path": "/orders/14040061-46bd-42e1-b4f4-6f9b6863b526",
+          "status": 200,
+          "brandImgs": [],
+          "brokenImgs": [],
+          "overflowX": 0,
+          "documentHeight": 1916,
+          "title": "ค้นหาคำสั่งซื้อ — Nong-Kati",
+          "h1": null,
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "abortedPrefetches": [
+            "GET http://127.0.0.1:4200/account/login?_rsc=JoEYmv2_MfPNJFtz — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/?_rsc=JoEYmv2_MfPNJFtz — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/orders/lookup?_rsc=JoEYmv2_MfPNJFtz — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/checkout?_rsc=JoEYmv2_MfPNJFtz — net::ERR_ABORTED"
+          ],
+          "badResponses": [],
+          "screenshotTop": "docs/review/sprint-01-integrated/mobile-confirmation-viewport.png",
+          "screenshot": "docs/review/sprint-01-integrated/mobile-confirmation-full.png"
+        },
+        {
+          "surface": "cart",
+          "label": "cart drawer",
+          "path": "/",
+          "status": 200,
+          "drawerOpened": true,
+          "brandImgs": [
+            {
+              "family": "hero",
+              "src": "/brand/hero-96.dbbe6b54b9bf.avif",
+              "renderedW": 96,
+              "renderedH": 96,
+              "decodedW": 96
+            },
+            {
+              "family": "shopping",
+              "src": "/brand/shopping-56.56ade9295b49.avif",
+              "renderedW": 24,
+              "renderedH": 24,
+              "decodedW": 24
+            },
+            {
+              "family": "payment",
+              "src": "/brand/payment-56.202bd6ee5357.avif",
+              "renderedW": 24,
+              "renderedH": 24,
+              "decodedW": 24
+            },
+            {
+              "family": "celebrate",
+              "src": "/brand/celebrate-56.90fad1928dad.avif",
+              "renderedW": 24,
+              "renderedH": 24,
+              "decodedW": 24
+            },
+            {
+              "family": "shopping",
+              "src": "/brand/shopping-56.56ade9295b49.avif",
+              "renderedW": 0,
+              "renderedH": 0,
+              "decodedW": 52
+            },
+            {
+              "family": "payment",
+              "src": "/brand/payment-56.202bd6ee5357.avif",
+              "renderedW": 0,
+              "renderedH": 0,
+              "decodedW": 52
+            },
+            {
+              "family": "celebrate",
+              "src": "/brand/celebrate-56.90fad1928dad.avif",
+              "renderedW": 0,
+              "renderedH": 0,
+              "decodedW": 52
+            }
+          ],
+          "brokenImgs": [],
+          "overflowX": 0,
+          "documentHeight": 844,
+          "title": "ซื้อแอคดูหนัง ซีรีส์ Netflix Spotify และอื่นๆ ราคาดี",
+          "h1": "น้องกะทิแอพพรีเมียม",
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "abortedPrefetches": [
+            "GET http://127.0.0.1:4200/search?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/category/streaming?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/category/tools?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/category/music?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/category/editing?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/recommended?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/spotify-store?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/netflix-30day?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/checkout?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/account/login?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
+          ],
+          "badResponses": [],
+          "screenshot": "docs/review/sprint-01-integrated/mobile-cart-viewport.png",
+          "screenshotTop": "docs/review/sprint-01-integrated/mobile-cart-viewport.png"
+        }
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "path": "/brand/hero-96.dbbe6b54b9bf.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 2908,
+      "declaredBytes": 2908,
+      "bytesMatch": true
+    },
+    {
+      "path": "/brand/hero-208.b130b53691b6.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 7082,
+      "declaredBytes": 7082,
+      "bytesMatch": true
+    },
+    {
+      "path": "/brand/hero-352.a2f3b0e6473e.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 13410,
+      "declaredBytes": 13410,
+      "bytesMatch": true
+    },
+    {
+      "path": "/brand/hero-96.0d8eb2b06ced.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 5796,
+      "declaredBytes": 5796,
+      "bytesMatch": true
+    },
+    {
+      "path": "/brand/hero-208.9da13741fca8.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 14460,
+      "declaredBytes": 14460,
+      "bytesMatch": true
+    },
+    {
+      "path": "/brand/hero-352.2a152d6bb69f.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 26266,
+      "declaredBytes": 26266,
+      "bytesMatch": true
+    },
+    {
+      "path": "/brand/shopping-56.56ade9295b49.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 1586,
+      "declaredBytes": 1586,
+      "bytesMatch": true
+    },
+    {
+      "path": "/brand/shopping-128.2670d979f42d.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 3166,
+      "declaredBytes": 3166,
+      "bytesMatch": true
+    },
+    {
+      "path": "/brand/shopping-192.d9951f127d90.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 5373,
+      "declaredBytes": 5373,
+      "bytesMatch": true
+    },
+    {
+      "path": "/brand/shopping-56.a06982a87cfb.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 2718,
+      "declaredBytes": 2718,
+      "bytesMatch": true
+    },
+    {
+      "path": "/brand/shopping-128.e78e84167e5f.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 7020,
+      "declaredBytes": 7020,
+      "bytesMatch": true
+    },
+    {
+      "path": "/brand/shopping-192.6b282b9dc8cd.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 11356,
+      "declaredBytes": 11356,
+      "bytesMatch": true
+    },
+    {
+      "path": "/brand/payment-56.202bd6ee5357.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 1627,
+      "declaredBytes": 1627,
+      "bytesMatch": true
+    },
+    {
+      "path": "/brand/payment-128.06faad1a2bcd.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 3816,
+      "declaredBytes": 3816,
+      "bytesMatch": true
+    },
+    {
+      "path": "/brand/payment-192.02300740b623.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 5861,
+      "declaredBytes": 5861,
+      "bytesMatch": true
+    },
+    {
+      "path": "/brand/payment-56.8cb9eb999bab.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 2714,
+      "declaredBytes": 2714,
+      "bytesMatch": true
+    },
+    {
+      "path": "/brand/payment-128.f1bc2da4fd50.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 6870,
+      "declaredBytes": 6870,
+      "bytesMatch": true
+    },
+    {
+      "path": "/brand/payment-192.70832710d73a.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 10534,
+      "declaredBytes": 10534,
+      "bytesMatch": true
+    },
+    {
+      "path": "/brand/celebrate-56.90fad1928dad.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 1710,
+      "declaredBytes": 1710,
+      "bytesMatch": true
+    },
+    {
+      "path": "/brand/celebrate-128.533efa457b75.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 3770,
+      "declaredBytes": 3770,
+      "bytesMatch": true
+    },
+    {
+      "path": "/brand/celebrate-192.7da2411c33fa.avif",
+      "status": 200,
+      "contentType": "image/avif",
+      "bytes": 5930,
+      "declaredBytes": 5930,
+      "bytesMatch": true
+    },
+    {
+      "path": "/brand/celebrate-56.9b783630bee0.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 2616,
+      "declaredBytes": 2616,
+      "bytesMatch": true
+    },
+    {
+      "path": "/brand/celebrate-128.34175802407a.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 6690,
+      "declaredBytes": 6690,
+      "bytesMatch": true
+    },
+    {
+      "path": "/brand/celebrate-192.270c62ee2293.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 10502,
+      "declaredBytes": 10502,
+      "bytesMatch": true
+    }
+  ],
+  "aliases": {},
+  "families": {
+    "desktop": [
+      "hero",
+      "shopping",
+      "payment",
+      "celebrate"
+    ],
+    "mobile": [
+      "hero",
+      "shopping",
+      "payment",
+      "celebrate"
+    ]
+  },
+  "problems": [],
+  "ok": true
+}

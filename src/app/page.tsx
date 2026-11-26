@@ -19,7 +19,7 @@ import { ScrollReveal } from '@/components/home/ScrollReveal';
 import { MascotHalo } from '@/components/ui/MascotHalo';
 import { PolkaBackdrop } from '@/components/ui/PolkaBackdrop';
 import { MascotArt } from '@/components/brand/MascotArt';
-import { HamsterCelebrating, HamsterFace, HamsterWorried, PawIcon } from '@/components/ui/ClayIcons';
+import { PawIcon } from '@/components/ui/ClayIcons';
 
 import {
   getCategoriesWithProductCounts,
@@ -300,10 +300,49 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                   past the fold. The strip costs ~56px and puts the grid back in
                   the first viewport. From `sm` up nothing changes. */}
               <div className="flex items-stretch gap-2 rounded-2xl border border-line-subtle bg-surface p-2 shadow-clay sm:hidden">
+                {/* The compact strip carries the SAME approved rasters as the
+                    three cards below it, not the SVG poses: at 24 px the 56 w
+                    derivative is the one the browser picks, and `sizes` says
+                    so. It used to draw HamsterFace/HamsterWorried/
+                    HamsterCelebrating here, so a phone showed no approved
+                    artwork below the hero at all. */}
                 {[
-                  { step: '01', title: 'เลือกสินค้า', art: <HamsterFace size={24} className="mascot-sniff" /> },
-                  { step: '02', title: 'ชำระเงิน', art: <HamsterWorried size={24} className="mascot-beg" /> },
-                  { step: '03', title: 'รับโค้ด', art: <HamsterCelebrating size={24} className="mascot-celebrate" /> },
+                  {
+                    step: '01',
+                    title: 'เลือกสินค้า',
+                    art: (
+                      <MascotArt
+                        asset="shopping"
+                        fallbackSize={24}
+                        sizes="24px"
+                        className="mascot-sniff h-6 w-6"
+                      />
+                    ),
+                  },
+                  {
+                    step: '02',
+                    title: 'ชำระเงิน',
+                    art: (
+                      <MascotArt
+                        asset="payment"
+                        fallbackSize={24}
+                        sizes="24px"
+                        className="mascot-beg h-6 w-6"
+                      />
+                    ),
+                  },
+                  {
+                    step: '03',
+                    title: 'รับโค้ด',
+                    art: (
+                      <MascotArt
+                        asset="celebrate"
+                        fallbackSize={24}
+                        sizes="24px"
+                        className="mascot-celebrate h-6 w-6"
+                      />
+                    ),
+                  },
                 ].map((item) => (
                   <div key={item.step} className="flex min-w-0 flex-1 items-center justify-center gap-1">
                     {/* `tabular-nums` + `nowrap`: a two-digit step used to wrap

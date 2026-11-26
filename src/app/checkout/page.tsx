@@ -173,20 +173,40 @@ export default function CheckoutPage(): React.JSX.Element {
   }, []);
 
   // Wallet balance — fetched once for logged-in customers (the wallet option
-  // is hidden for guests; a 401 here just means no balance).
+  // is hidden for guests).
+  //
+  // The session cookie is httpOnly, so a guest cannot be recognised from JS;
+  // asking `/api/v1/wallet` directly answered 401 on EVERY guest visit and the
+  // browser logged it as a failed resource — noise on the payment screen that
+  // buried real errors. `/api/v1/auth/me` answers 200 `{ customer: null }` for a
+  // guest, so it decides whether the balance is worth asking for.
   useEffect(() => {
     if (!isLoaded) return;
     let cancelled = false;
-    fetch('/api/v1/wallet', { credentials: 'include' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { balanceThb?: number } | null) => {
-        if (!cancelled) {
-          setWalletBalanceThb(typeof d?.balanceThb === 'number' ? d.balanceThb : null);
-        }
-      })
-      .catch(() => {
+    const load = async (): Promise<void> => {
+      let signedIn = false;
+      try {
+        const me = await fetch('/api/v1/auth/me', { credentials: 'include', cache: 'no-store' });
+        const who = me.ok ? ((await me.json()) as { customer?: unknown }) : null;
+        signedIn = Boolean(who?.customer);
+      } catch {
+        signedIn = false;
+      }
+      if (!signedIn || cancelled) {
         if (!cancelled) setWalletBalanceThb(null);
-      });
+        return;
+      }
+      try {
+        const res = await fetch('/api/v1/wallet', { credentials: 'include' });
+        const data = res.ok ? ((await res.json()) as { balanceThb?: number }) : null;
+        if (!cancelled) {
+          setWalletBalanceThb(typeof data?.balanceThb === 'number' ? data.balanceThb : null);
+        }
+      } catch {
+        if (!cancelled) setWalletBalanceThb(null);
+      }
+    };
+    void load();
     return () => {
       cancelled = true;
     };
