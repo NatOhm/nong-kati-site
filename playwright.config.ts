@@ -3,6 +3,8 @@ import path from 'node:path';
 
 import { defineConfig, devices } from '@playwright/test';
 
+import { isolatedDatabaseUrl } from './e2e/test-db-url';
+
 /**
  * The specs drive PrismaClient directly (purchase-flow, management smoke:
  * assertions + fixture reset run in the TEST-RUNNER process), and CI feeds
@@ -31,6 +33,13 @@ if (existsSync(envLocal)) process.loadEnvFile(envLocal);
 const PORT = process.env['E2E_PORT'] ?? '4200';
 
 /**
+ * Fixtures are only reproducible when the suite owns the database, so an
+ * unset E2E_BASE_URL means "start the app here, against the isolated test
+ * database". Point E2E_BASE_URL at an already-running server to skip that.
+ */
+const ownsServer = !process.env['E2E_BASE_URL'];
+
+/**
  * Every spec a customer can touch. These run on the iPhone-Safari and
  * Android-Chrome profiles; the admin specs (management, refunds/resend, admin
  * search) stay on desktop Chromium because the back office is a desktop
@@ -48,6 +57,9 @@ const MOBILE_ONLY_SPEC =
 
 export default defineConfig({
   testDir: './e2e',
+  // Migrate → seed → verify. A fresh database then reproduces every fixture
+  // the specs name; the setup refuses a database whose name is not a test one.
+  globalSetup: './e2e/global-setup.ts',
   fullyParallel: false,
   forbidOnly: !!process.env['CI'],
   retries: process.env['CI'] ? 1 : 0,
@@ -62,6 +74,23 @@ export default defineConfig({
     actionTimeout: 20_000,
     navigationTimeout: 90_000,
   },
+  ...(ownsServer
+    ? {
+        webServer: {
+          // 127.0.0.1, not the default 0.0.0.0: the preview lives on this computer.
+          command: `npx next dev -H 127.0.0.1 -p ${PORT}`,
+          url: `http://127.0.0.1:${PORT}/api/v1/health`,
+          reuseExistingServer: !process.env['CI'],
+          timeout: 240_000,
+          env: {
+            // The app must read the same isolated database the fixtures were
+            // written to, not whatever .env.local points at.
+            DATABASE_URL: isolatedDatabaseUrl(),
+            DATABASE_DIRECT_URL: isolatedDatabaseUrl(),
+          },
+        },
+      }
+    : {}),
   projects: [
     // The back office is operated on a desktop, so the admin specs keep one
     // Chromium pass; every customer-facing surface runs on both phone
