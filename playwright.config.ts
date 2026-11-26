@@ -18,6 +18,17 @@ const envLocal = path.join(__dirname, '.env.local');
 if (existsSync(envLocal)) process.loadEnvFile(envLocal);
 
 /**
+ * …but the test-runner process must not inherit the shop. `.env.local` sets
+ * `DATABASE_URL` to the shop, and the specs that construct `new PrismaClient()`
+ * (mobile-payment-flow, purchase-flow, management) would then read — and in a
+ * fixture reset, write — real data. Resolve the isolated database ONCE here and
+ * pin both connection variables to it for this process.
+ */
+const testDatabaseUrl = isolatedDatabaseUrl();
+process.env['DATABASE_URL'] = testDatabaseUrl;
+process.env['DATABASE_DIRECT_URL'] = testDatabaseUrl;
+
+/**
  * Storefront quality gates — contrast (WCAG 1.4.3), landmark structure,
  * and 44px touch targets (WCAG 2.5.8 / Apple HIG).
  *
@@ -85,8 +96,8 @@ export default defineConfig({
           env: {
             // The app must read the same isolated database the fixtures were
             // written to, not whatever .env.local points at.
-            DATABASE_URL: isolatedDatabaseUrl(),
-            DATABASE_DIRECT_URL: isolatedDatabaseUrl(),
+            DATABASE_URL: testDatabaseUrl,
+            DATABASE_DIRECT_URL: testDatabaseUrl,
           },
         },
       }
