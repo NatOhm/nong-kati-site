@@ -1,22 +1,7 @@
 import { BrandImage } from '@/components/brand/BrandImage';
 import { PawIcon } from '@/components/ui/ClayIcons';
 import { SiteMascot } from '@/components/ui/SiteMascot';
-import type { BrandIllustrationId } from '@/lib/brandIllustrations';
 import { getStoreInfo } from '@/lib/data';
-
-/**
- * The footer's brand strip: the base mascot plus the six Vol. 1 decorative
- * motifs, in the order the artwork set numbers them. Decorative only — the
- * footer's links carry every label a reader needs.
- */
-const DECOR_BAND: BrandIllustrationId[] = [
-  'decor-vol1-01',
-  'decor-vol1-02',
-  'decor-vol1-03',
-  'decor-vol1-04',
-  'decor-vol1-05',
-  'decor-vol1-06',
-];
 
 const FOOTER_COLUMNS: Array<{ title: string; links: Array<{ label: string; href: string }> }> = [
   {
@@ -65,7 +50,34 @@ const LEGAL_LINKS = [
 export async function Footer(): Promise<React.JSX.Element> {
   const store = await getStoreInfo();
   return (
-    <footer className="relative z-50 border-t border-footer bg-footer py-12">
+    <footer className="relative z-50 bg-footer">
+      {/* Environmental transition (D15): organic shapes, the acorn cluster and
+          one small paw — a shallow band, not a six-icon showcase. Decorative
+          only: `aria-hidden` and `pointer-events-none`, so it can never take a
+          tap meant for a link. Hidden below `md` except the acorn, which the
+          approved narrow layout keeps. */}
+      <div
+        aria-hidden="true"
+        className="footer-transition pointer-events-none relative h-14 overflow-hidden md:h-20"
+      >
+        <BrandImage
+          asset="decor-vol2-02"
+          className="absolute -left-8 bottom-1 h-10 w-40 opacity-90 md:-left-4 md:h-14 md:w-56"
+          sizes="(min-width: 768px) 224px, 160px"
+        />
+        <BrandImage
+          asset="decor-vol1-03"
+          className="absolute bottom-3 right-24 hidden h-6 w-6 opacity-80 md:block"
+          sizes="24px"
+        />
+        <BrandImage
+          asset="decor-vol2-01"
+          className="absolute bottom-1 right-4 h-10 w-10 md:right-10 md:h-12 md:w-12"
+          sizes="(min-width: 768px) 48px, 40px"
+        />
+      </div>
+
+      <div className="border-t border-footer py-12">
       <div className="mx-auto max-w-content px-4 md:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
           <div>
@@ -78,12 +90,6 @@ export async function Footer(): Promise<React.JSX.Element> {
             <p className="mt-3 text-sm text-footer-muted">
               {store.description ?? 'ซื้อง่าย จ่ายเร็ว โค้ดถึงมือหลังทีมงานยืนยันการชำระเงิน'}
             </p>
-            <div className="mt-4 flex flex-wrap items-center gap-2" aria-hidden="true">
-              <BrandImage asset="mascot-base" className="h-11 w-11" sizes="44px" />
-              {DECOR_BAND.map((id) => (
-                <BrandImage key={id} asset={id} className="h-7 w-7 opacity-90" sizes="28px" />
-              ))}
-            </div>
             {(store.phone || store.email || store.line) && (
               <ul className="mt-3 space-y-1 text-sm text-footer-muted">
                 {store.phone && (
@@ -149,6 +155,7 @@ export async function Footer(): Promise<React.JSX.Element> {
             ))}
           </div>
         </div>
+      </div>
       </div>
     </footer>
   );
