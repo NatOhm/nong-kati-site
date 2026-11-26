@@ -851,3 +851,112 @@ html .hover\:bg-peach-600:hover {
 html[data-consent-open='1'] nav[data-mobile-taskbar] {
   display: none;
 }
+
+/* ── Phase A · hero oval (D11) ────────────────────────────────────────────
+   The approved Hero A composition puts the mascot on ONE soft oval instead of
+   the dotted circular halo. Colours live here (not in a `bg-*` utility) so the
+   dark value is a cocoa tint rather than a light chip: the light oval is
+   blush, the dark one is warm cocoa, and neither is a bright decorative edge. */
+.hero-oval {
+  background-color: rgb(254 205 211 / 0.72);
+}
+
+[data-theme='dark'] .hero-oval {
+  background-color: rgb(96 64 46 / 0.85);
+}
+
+/* ── Phase B · adaptive category composition (D12) ────────────────────────
+   Art follows the CARD's width, not the viewport's. Container queries were
+   measured against the shipped tiles: 162 px (tablet), 171 px (390 phone),
+   241 px (1280 desktop), 354 px (featured phone tile). The threshold pair
+   keeps the illustration off every tile whose text would sit under it, and
+   reserves a right-hand inset the moment it appears, so copy can never
+   collide with art by construction.
+
+   The thresholds are measured on the tile's CONTENT box (container queries
+   exclude the tile's own p-4): a 244 px desktop tile is 212 px of content, a
+   171 px phone tile is 139 px, the 354 px featured phone tile is 322 px. A
+   180–239 px card therefore lands at 148–207 px of content. */
+.category-tile {
+  container-type: inline-size;
+}
+
+.category-art {
+  display: none;
+}
+
+@container (min-width: 148px) {
+  .category-tile .category-art {
+    display: block;
+    width: 40px;
+    height: 40px;
+  }
+  .category-tile .category-copy {
+    padding-right: 44px;
+  }
+}
+
+@container (min-width: 208px) {
+  .category-tile .category-art {
+    width: 56px;
+    height: 56px;
+  }
+  .category-tile .category-copy {
+    padding-right: 60px;
+  }
+}
+
+/* Light-mode category relationships the owner approved (D13) translated into
+   cocoa surfaces: peach → warm cocoa-peach, pink → cocoa-rose, golden cream →
+   cocoa-gold, lavender → cocoa-plum. Muted on purpose; the label keeps the
+   contrast, the fill only groups. */
+.tile-streaming {
+  background-color: var(--peach-100);
+}
+.tile-music {
+  background-color: var(--coral-50);
+}
+.tile-tools {
+  background-color: var(--oat);
+}
+.tile-editing {
+  background-color: var(--lavender-50);
+}
+
+[data-theme='dark'] .tile-streaming {
+  background-color: #4a3324;
+}
+[data-theme='dark'] .tile-music {
+  background-color: #4a2f30;
+}
+[data-theme='dark'] .tile-tools {
+  background-color: #453a24;
+}
+[data-theme='dark'] .tile-editing {
+  background-color: #40354a;
+}
+
+/* ── Phase E · footer transition (D15) ────────────────────────────────────
+   The strip above the brown footer borrows the page's own base colour so the
+   organic shapes read as the page ending, not as a second footer. */
+.footer-transition {
+  background-color: var(--bg-base);
+}
+
+/* ── Phase F · promo banner surfaces (D16) ────────────────────────────────
+   Coral is the approved default and the only coral surface on the page; peach
+   is the optional per-campaign tone. Dark mode uses cocoa, never a bright
+   blush wash (nk-02 §8 / D13). */
+.promo-coral {
+  background-color: var(--coral-50);
+}
+.promo-peach {
+  background-color: var(--peach-100);
+}
+
+[data-theme='dark'] .promo-coral {
+  background-color: #3d2a27;
+}
+[data-theme='dark'] .promo-peach {
+  background-color: #42301f;
+}
