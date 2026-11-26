@@ -30,7 +30,9 @@ export function BrandImage({
 }): React.JSX.Element {
   const data = BRAND_ILLUSTRATIONS[asset];
   const fallback = brandFallback(data);
-  const priorityProps = (priority ? { fetchpriority: 'high' } : {}) as unknown as React.ImgHTMLAttributes<HTMLImageElement>;
+  const priorityProps: React.ImgHTMLAttributes<HTMLImageElement> = priority
+    ? { fetchPriority: 'high' }
+    : {};
 
   return (
     <picture className={cn('block', className)}>

@@ -78,11 +78,11 @@ export function MascotArt({
 
   const data = BRAND_ASSETS[asset];
   const fallback = brandFallback(data);
-  // React 18 does not know the camelCase prop and console.errors about it on
-  // every render; the DOM attribute is lowercase anyway, so pass it as one.
-  const priorityProps = (
-    priority ? { fetchpriority: 'high' } : {}
-  ) as unknown as React.ImgHTMLAttributes<HTMLImageElement>;
+  // React 19 knows `fetchPriority`; passing the lowercase DOM spelling makes
+  // it log "Invalid DOM property" on every render.
+  const priorityProps: React.ImgHTMLAttributes<HTMLImageElement> = priority
+    ? { fetchPriority: 'high' }
+    : {};
   return (
     <picture className={cn('block', className)}>
       <source type="image/avif" srcSet={brandSrcSet(data, 'avif')} sizes={sizes} />
