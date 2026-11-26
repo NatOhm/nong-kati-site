@@ -37,6 +37,7 @@
   --blush: #fecdd3;
   --warm-peach: #ffedd5;
   --oat: #fef3c7;
+  --lavender-50: #f4ecff;
   --warm-white: #fafaf9;
   --mint: #ecfdf5;
   --sky: #f0f9ff;
@@ -311,16 +312,15 @@
 
 /* ── Semantic Tokens: Dark Cocoa (available via [data-theme='dark']) ── */
 [data-theme='dark'] {
-  /* Audit #10: widen the elevation ladder so cards read ABOVE the page —
-     base/surface/nav no longer share one brown. Steps: base 3A2A18 →
-     surface/nav 46321C → elevated 5C4426 (kept for AA text pairing). */
-  --bg-base: #3a2a18;
-  /* One visible step above the base, not a rumour of one: #46321c sat ~1.1:1
-     from the page and cards dissolved into the band behind them. */
-  --bg-surface: #4c3722;
-  --bg-nav: #46321c;
-  --bg-elevated: var(--clay-800);
-  --bg-sunken: #2c1e12;
+  /* D13 matte cocoa (2026-11-26): the page is a warm cocoa #38291F and raised
+     surfaces #473123 — the approved composition's two steps. Both keep the
+     elevation ladder (base → surface → elevated) and every previously
+     measured text pairing: the base moved a shade darker, never lighter. */
+  --bg-base: #38291f;
+  --bg-surface: #473123;
+  --bg-nav: #42301e;
+  --bg-elevated: #55402b;
+  --bg-sunken: #2b1e15;
   --bg-overlay: rgba(40, 27, 16, 0.8);
   --bg-brand: var(--peach-400);
   --bg-brand-hover: var(--peach-300);
@@ -350,9 +350,11 @@
   --fg-info: #b8cbf2;
   --fg-code: var(--peach-200);
 
-  --border-subtle: var(--clay-800);
-  --border-default: var(--clay-700);
-  --border-strong: var(--clay-600);
+  /* Warm border family from the approved composition (~#654B37): subtle stays
+     quiet on cards, default/strong carry the boundary for controls. */
+  --border-subtle: #573e2b;
+  --border-default: #654b37;
+  --border-strong: #7d5f45;
   --border-brand: var(--peach-500);
   --border-success: #2e7d4f;
   --border-error: var(--coral-700);
@@ -372,13 +374,15 @@
   --texture-dot: rgba(251, 146, 60, 0.08);
 
   /* Dark clay shadows — cocoa-tinted drops, dimmed inner highlight */
-  --shadow-clay-xs: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.06);
+  /* Restrained depth, not gloss (D13): the inset highlight drops from 6–9 %
+     to 3–4 % so a cocoa card reads matte rather than wet. */
+  --shadow-clay-xs: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.03);
   --shadow-clay-sm: 0 2px 6px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3),
-    inset 0 2px 4px rgba(255, 255, 255, 0.07);
+    inset 0 2px 4px rgba(255, 255, 255, 0.035);
   --shadow-clay: 0 6px 16px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.35),
-    inset 0 3px 6px rgba(255, 255, 255, 0.08), inset 0 -3px 6px rgba(0, 0, 0, 0.25);
+    inset 0 3px 6px rgba(255, 255, 255, 0.04), inset 0 -3px 6px rgba(0, 0, 0, 0.25);
   --shadow-clay-lg: 0 12px 28px rgba(0, 0, 0, 0.5), 0 4px 8px rgba(0, 0, 0, 0.4),
-    inset 0 4px 8px rgba(255, 255, 255, 0.09), inset 0 -4px 8px rgba(0, 0, 0, 0.3);
+    inset 0 4px 8px rgba(255, 255, 255, 0.045), inset 0 -4px 8px rgba(0, 0, 0, 0.3);
   --shadow-clay-press: inset 0 3px 8px rgba(0, 0, 0, 0.45),
     inset 0 -1px 2px rgba(255, 255, 255, 0.05);
   --shadow-clay-brand: 0 6px 16px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(217, 127, 62, 0.3),
@@ -388,9 +392,9 @@
   --shadow-focus-ring: 0 0 0 2px var(--bg-base), 0 0 0 4px rgba(245, 176, 126, 0.7);
 
   /* Alpha-capable channels — dark counterparts (see the light block). */
-  --bg-base-rgb: 58 42 24;
-  --bg-surface-rgb: 76 55 34;
-  --border-subtle-rgb: 107 79 46;
+  --bg-base-rgb: 56 41 31;
+  --bg-surface-rgb: 71 49 35;
+  --border-subtle-rgb: 87 62 43;
   --border-brand-rgb: 249 115 22;
   --fg-error-rgb: 243 163 168;
 }
