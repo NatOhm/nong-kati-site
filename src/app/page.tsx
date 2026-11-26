@@ -236,15 +236,21 @@ export default async function HomePage(): Promise<React.JSX.Element> {
               </Link>
             </div>
 
-            {/* Mascot cluster — halo, crown and the floating app marks are all
-                decoration; the mascot itself is aria-hidden inside SiteMascot. */}
+            {/* Mascot cluster — halo and the floating app marks are the
+                decoration; the mascot itself is aria-hidden inside MascotArt.
+
+                The gold crown that used to sit at `-top-2` is gone on purpose.
+                It was never part of the approved composition — nk-01 §4 lists
+                the hero's layers as polka halo, mascot, floating chips and the
+                ambient glow, and nk-02 §2 adds only the app tiles; no crown. The
+                approved `mascot-hero` rev 2 brief additionally forbids a crown
+                inside the artwork, and D1 made the *neutral* (uncrowned)
+                `mascot-base` rev 3 the canonical identity. Tuned for the old
+                SVG silhouette it ended up floating above the new art with a
+                gap, so leaving it would ship an assertion the spec does not
+                make. Zero height either way: it was absolute. */}
             <div className="relative mx-auto flex w-full max-w-[132px] items-center justify-center sm:max-w-[210px] md:max-w-[320px]">
               <MascotHalo className="inset-x-0 top-1/2 h-[92%] -translate-y-1/2 rounded-full bg-peach-200/70 dark:bg-peach-900/40" />
-              <Crown
-                size={22}
-                className="absolute -top-2 left-1/2 z-10 -translate-x-1/2 -rotate-6 text-amber-600"
-                aria-hidden="true"
-              />
               {/* The approved hero illustration (mascot-hero rev 2) on the
                   measured hero slots: 96 / 160 / 208 px. `priority` keeps the
                   above-the-fold artwork out of lazy loading; the box is sized
