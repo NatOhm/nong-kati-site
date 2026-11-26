@@ -145,7 +145,8 @@ export const BRAND_ILLUSTRATIONS: Record<BrandIllustrationId, BrandIllustration>
     master: 'decor-vol1-01-v1.png',
     masterSha256: '53f70eb60271d55452cef2ac82a3ddf1b702da6da2976b02588b3c40b1379d27',
     crop: { width: 1223, height: 689 },
-    alt: 'ลวดลายประกอบ ดอกไม้',
+    // Master verified 2026-11-26: this is the single cloud, not a flower.
+    alt: 'ลวดลายประกอบ เมฆ',
     sources: [
       { format: 'avif', width: 48, height: 27, path: '/brand/decor-vol1-01-48.7b2e9083003e.avif', bytes: 1069 },
       { format: 'webp', width: 48, height: 27, path: '/brand/decor-vol1-01-48.d1a2c1ed0fe4.webp', bytes: 1344 },
@@ -177,7 +178,8 @@ export const BRAND_ILLUSTRATIONS: Record<BrandIllustrationId, BrandIllustration>
     master: 'decor-vol1-03-v1.png',
     masterSha256: '64b6eb837344204e0f27480a147950a43c9a0135ddc04f8e74f715f26e23a762',
     crop: { width: 931, height: 811 },
-    alt: 'ลวดลายประกอบ ป๊อปคอร์น',
+    // Master verified 2026-11-26: the paw print, not popcorn.
+    alt: 'ลวดลายประกอบ อุ้งเท้า',
     sources: [
       { format: 'avif', width: 48, height: 42, path: '/brand/decor-vol1-03-48.5b1bbd659696.avif', bytes: 1501 },
       { format: 'webp', width: 48, height: 42, path: '/brand/decor-vol1-03-48.09684b23b42a.webp', bytes: 1904 },
@@ -209,7 +211,8 @@ export const BRAND_ILLUSTRATIONS: Record<BrandIllustrationId, BrandIllustration>
     master: 'decor-vol1-05-v1.png',
     masterSha256: '35702afb0a2dd82d4a910a1262739443729614fc1b8c45561d46e7b8ee5efec7',
     crop: { width: 858, height: 705 },
-    alt: 'ลวดลายประกอบ อุ้งเท้า',
+    // Master verified 2026-11-26: three popcorn kernels, not a paw.
+    alt: 'ลวดลายประกอบ ป๊อปคอร์น',
     sources: [
       { format: 'avif', width: 48, height: 39, path: '/brand/decor-vol1-05-48.409d53099d68.avif', bytes: 1239 },
       { format: 'webp', width: 48, height: 39, path: '/brand/decor-vol1-05-48.f7238b38ebdc.webp', bytes: 1662 },
@@ -257,7 +260,8 @@ export const BRAND_ILLUSTRATIONS: Record<BrandIllustrationId, BrandIllustration>
     master: 'decor-vol2-02-v1.png',
     masterSha256: 'f57aa7fe4c57c1b7cab0d226cf6a4c1e0f871972241d596b0384439056fad6f6',
     crop: { width: 1276, height: 616 },
-    alt: 'ลวดลายประกอบ ใบไม้',
+    // Master verified 2026-11-26: a cluster of abstract organic shapes, not leaves.
+    alt: 'ลวดลายประกอบ รูปทรงออร์แกนิก',
     sources: [
       { format: 'avif', width: 48, height: 23, path: '/brand/decor-vol2-02-48.c02fe8f43da9.avif', bytes: 1155 },
       { format: 'webp', width: 48, height: 23, path: '/brand/decor-vol2-02-48.587f0731bedd.webp', bytes: 1364 },
