@@ -13,10 +13,10 @@ import { HeroCarousel } from '@/components/home/HeroCarousel';
 import { StatsCounter } from '@/components/home/StatsCounter';
 import { TrustBadges } from '@/components/home/TrustBadges';
 import { FAQAccordion } from '@/components/home/FAQAccordion';
+import { PromoBanner } from '@/components/home/PromoBanner';
 import { LINEChatButton } from '@/components/home/LINEChatButton';
 import { ScrollToTop } from '@/components/home/ScrollToTop';
 import { ScrollReveal } from '@/components/home/ScrollReveal';
-import { MascotHalo } from '@/components/ui/MascotHalo';
 import { PolkaBackdrop } from '@/components/ui/PolkaBackdrop';
 import { MascotArt } from '@/components/brand/MascotArt';
 import { BrandImage } from '@/components/brand/BrandImage';
@@ -32,33 +32,36 @@ import {
   getStorefrontStats,
   getTrustBadgesSettings,
   getOgShareSettings,
+  getPromoBannerSettings,
 } from '@/lib/data';
 import { DEFAULT_TRUST_BADGES } from '@/lib/trustBadges';
+import { DEFAULT_PROMO_BANNER } from '@/lib/promoBanner';
 import { featureAppGroupId, filterEmptyAppGroups, splitAppGroups } from '@/lib/appGroups';
 import { publicOrigin } from '@/lib/siteConfig';
 import { cn } from '@/utils/cn';
 
 export const dynamic = 'force-dynamic';
 
-/**
- * Floating brand chips around the hero mascot — the client mockup's four
- * app marks, reduced to typographic badges (no third-party logo files are
- * shipped). Decorative only: the wordmark beside the head already names the
- * shop, so these are `aria-hidden` and never the only label of anything.
- */
-const HERO_CHIPS = [
-  { label: 'N', bg: 'bg-clay-950', pos: '-left-1 top-3 -rotate-6' },
-  { label: '♫', bg: 'bg-jade-700', pos: '-right-2 top-8 rotate-6' },
-  { label: 'D+', bg: 'bg-sapphire-700', pos: '-left-2 bottom-12 rotate-3' },
-  { label: '▶', bg: 'bg-crimson-500', pos: '-right-1 bottom-8 -rotate-3' },
-];
-
-/** Warm tints the category bento cycles through, matching the mockup. */
+/** Warm tints the category bento cycles through when a tile has no identity
+ *  artwork (unknown category, or an admin image occupying the art slot). */
 const BENTO_TINTS = [
   'bg-peach-100 dark:bg-peach-900/30',
   'bg-blush-50 dark:bg-coral-900/25',
   'bg-oat dark:bg-clay-800',
 ];
+
+/**
+ * Category identity → tile tint (D13). Light relationships are the approved
+ * ones — Streaming peach, Music pink, Tools golden cream, Editing lavender —
+ * and the dark values live in globals.css as cocoa surfaces. Keyed by the
+ * stable illustration mapping, never by product or display name.
+ */
+const CATEGORY_TINT: Record<string, string> = {
+  'category-streaming': 'tile-streaming',
+  'category-music': 'tile-music',
+  'category-tools': 'tile-tools',
+  'category-editing': 'tile-editing',
+};
 
 /**
  * Section heading with the mockup's crown + pill link. Local to the homepage
@@ -78,7 +81,7 @@ function SectionHeading({
   art?: BrandIllustrationId;
 }): React.JSX.Element {
   return (
-    <div className="mb-3 flex items-center justify-between gap-3">
+    <div className="mb-2 flex items-center justify-between gap-3 md:mb-3">
       <h2 className="flex min-w-0 items-center gap-1.5 text-lg font-bold text-fg">
         {art ? (
           <BrandImage asset={art} className="h-6 w-6 shrink-0" sizes="24px" />
@@ -127,13 +130,14 @@ export default async function HomePage(): Promise<React.JSX.Element> {
   // the serial version measured 2.4 s of DB time on the homepage, the parallel
   // one ~1 s. allSettled keeps the old partial-degrade behaviour — one bad
   // fetcher no longer costs the sections that did load.
-  const [categoriesR, featuredR, heroR, statsR, faqR, trustR] = await Promise.allSettled([
+  const [categoriesR, featuredR, heroR, statsR, faqR, trustR, promoR] = await Promise.allSettled([
     getCategoriesWithProductCounts(),
     getFeaturedProducts(),
     getHeroSlides(),
     getStorefrontStats(),
     getFaqSettings(),
     getTrustBadgesSettings(),
+    getPromoBannerSettings(),
   ] as const);
 
   const settle = <T,>(r: PromiseSettledResult<T>, fallback: T, label: string): T => {
@@ -155,6 +159,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
   );
   const faqSettings = settle(faqR, { enabled: true, items: [] }, 'faq settings');
   const trustBadges = settle(trustR, DEFAULT_TRUST_BADGES, 'trust badges');
+  const promoBanner = settle(promoR, DEFAULT_PROMO_BANNER, 'promo banner');
 
   // Main groups keep their sub-apps instead of being flattened away (staff can
   // configure แอปดูหนัง/ซีรีส์ with children), then the empties are dropped so
@@ -225,7 +230,12 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                 <span className="block text-fg-brand-strong">แอพพรีเมียม</span>
               </h1>
 
-              <p className="mt-2 text-sm font-medium leading-snug text-fg-secondary sm:text-base">
+              {/* clay-800 in light: the measured pairing of the old
+                  `text-fg-secondary` (clay-700) on the peach hero gradient is
+                  4.17:1, below AA for 14px body copy. clay-800 measures 6.3:1
+                  on peach-100 and stays visually secondary to the headline;
+                  dark mode keeps its already-passing token (8.13:1). */}
+              <p className="mt-2 text-sm font-medium leading-snug text-clay-800 sm:text-base dark:text-fg-secondary">
                 จ่ายง่าย ได้โค้ด ดูหนัง ฟังเพลง
                 <br className="sm:hidden" /> และอีกมากมายในที่เดียว!
               </p>
@@ -246,46 +256,44 @@ export default async function HomePage(): Promise<React.JSX.Element> {
               </Link>
             </div>
 
-            {/* Mascot cluster — halo and the floating app marks are the
-                decoration; the mascot itself is aria-hidden inside MascotArt.
+            {/* Mascot cluster — the approved Hero A composition (D11).
 
-                The gold crown that used to sit at `-top-2` is gone on purpose.
-                It was never part of the approved composition — nk-01 §4 lists
-                the hero's layers as polka halo, mascot, floating chips and the
-                ambient glow, and nk-02 §2 adds only the app tiles; no crown. The
-                approved `mascot-hero` rev 2 brief additionally forbids a crown
-                inside the artwork, and D1 made the *neutral* (uncrowned)
-                `mascot-base` rev 3 the canonical identity. Tuned for the old
-                SVG silhouette it ended up floating above the new art with a
-                gap, so leaving it would ship an assertion the spec does not
-                make. Zero height either way: it was absolute. */}
-            <div className="relative mx-auto flex w-full max-w-[132px] items-center justify-center sm:max-w-[210px] md:max-w-[320px]">
-              <MascotHalo className="inset-x-0 top-1/2 h-[92%] -translate-y-1/2 rounded-full bg-peach-200/70 dark:bg-peach-900/40" />
-              {/* The approved hero illustration (mascot-hero rev 2) on the
-                  measured hero slots: 96 / 160 / 208 px. `priority` keeps the
-                  above-the-fold artwork out of lazy loading; the box is sized
-                  here so a slow or failed decode cannot shift the fold
-                  (MascotArt degrades to the SVG inside the same box). */}
+                One soft oval, the mascot on it, a cloud at the outer edge and
+                a single star above. The floating app chips and the gold crown
+                are gone on purpose: D11 selected composition A, whose review
+                sheet carries no service chips and no crown (the crown was
+                already removed in 7f945a1, and the `mascot-hero` rev 2 brief
+                forbids one inside the artwork).
+
+                Desktop: 274 px of visible art inside the existing ~341 px
+                hero band (274 + 32/36 px padding). Mobile: 120 px, which keeps
+                nk-04's measured phone slot and stays shorter than the copy
+                column so the 390×844 first-viewport contract does not move. */}
+            <div className="relative mx-auto flex w-full max-w-[136px] items-center justify-center sm:max-w-[210px] md:max-w-[320px]">
+              <div
+                aria-hidden="true"
+                className="hero-oval pointer-events-none absolute inset-x-0 top-1/2 h-[78%] -translate-y-1/2 rounded-[50%] md:-inset-x-[14%]"
+              />
               <MascotArt
                 asset="hero"
                 priority
                 fallbackSize={150}
-                sizes="(min-width: 768px) 208px, (min-width: 640px) 160px, 96px"
-                className="mascot-wave relative z-10 block !h-24 !w-24 drop-shadow-[0_6px_10px_rgba(147,107,73,0.26)] sm:!h-40 sm:!w-40 md:!h-52 md:!w-52"
+                sizes="(min-width: 768px) 274px, (min-width: 640px) 160px, 120px"
+                className="mascot-wave relative z-10 block !h-[120px] !w-[120px] drop-shadow-[0_6px_10px_rgba(147,107,73,0.26)] sm:!h-40 sm:!w-40 md:!h-[274px] md:!w-[274px]"
               />
-              {HERO_CHIPS.map((chip) => (
-                <span
-                  key={chip.label}
-                  aria-hidden="true"
-                  className={cn(
-                    'absolute z-20 flex h-9 w-9 items-center justify-center rounded-2xl text-sm font-black text-white shadow-clay sm:h-10 sm:w-10',
-                    chip.bg,
-                    chip.pos,
-                  )}
-                >
-                  {chip.label}
-                </span>
-              ))}
+              {/* Cloud Vol. 1 + Star Vol. 1 — the only two decorative marks the
+                  selected composition adds. Hidden on phones, where the art
+                  zone has no room beside the copy. */}
+              <BrandImage
+                asset="decor-vol1-01"
+                className="pointer-events-none absolute -left-12 bottom-4 z-10 hidden h-9 w-20 sm:block"
+                sizes="80px"
+              />
+              <BrandImage
+                asset="decor-vol1-02"
+                className="pointer-events-none absolute right-0 top-0 z-10 hidden h-8 w-8 md:block"
+                sizes="32px"
+              />
             </div>
           </div>
         </section>
@@ -381,8 +389,8 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                       <MascotArt
                         asset="shopping"
                         fallbackSize={56}
-                        sizes="52px"
-                        className="mascot-sniff h-[52px] w-[52px]"
+                        sizes="55px"
+                        className="mascot-sniff h-[55px] w-[55px]"
                       />
                     ),
                   },
@@ -396,8 +404,8 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                       <MascotArt
                         asset="payment"
                         fallbackSize={60}
-                        sizes="52px"
-                        className="mascot-beg h-[52px] w-[52px]"
+                        sizes="55px"
+                        className="mascot-beg h-[55px] w-[55px]"
                       />
                     ),
                   },
@@ -410,8 +418,8 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                       <MascotArt
                         asset="celebrate"
                         fallbackSize={60}
-                        sizes="52px"
-                        className="mascot-celebrate h-[52px] w-[52px]"
+                        sizes="55px"
+                        className="mascot-celebrate h-[55px] w-[55px]"
                       />
                     ),
                   },
@@ -478,7 +486,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
             renders. Each tile links to its category page. */}
         {bentoTiles.length > 0 && (
           <ScrollReveal>
-            <section className="px-4 pb-5 pt-4 md:px-8 md:py-7">
+            <section className="px-4 pb-5 pt-3 md:px-8 md:py-7">
               <div className="mx-auto max-w-5xl">
                 <SectionHeading title="หมวดหมู่สินค้า" href="/search" art="decor-vol2-03" />
                 <div
@@ -497,44 +505,56 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                 >
                   {bentoTiles.map((group, i) => {
                     const featured = group.id === featureId;
+                    // Administrator imagery keeps the slot and keeps winning;
+                    // the approved decorative mapping is only for tiles with
+                    // no admin image. Unknown groups fall back to no art.
+                    const illustration = group.imageUrl ? null : categoryIllustration(group.slug);
+                    const tint = illustration
+                      ? CATEGORY_TINT[illustration]
+                      : BENTO_TINTS[i % BENTO_TINTS.length];
                     return (
                       <Link
                         key={group.id}
                         href={`/category/${group.slug}`}
                         className={cn(
-                          'group relative flex min-h-[104px] flex-col justify-center overflow-hidden rounded-3xl border border-line-subtle p-4 shadow-clay transition-transform duration-fast ease-out-quart',
+                          'category-tile group relative flex min-h-[104px] flex-col justify-center overflow-hidden rounded-3xl border border-line-subtle p-4 shadow-clay transition-transform duration-fast ease-out-quart',
                           'hover:-translate-y-0.5 hover:shadow-clay-lg active:scale-[0.98] active:shadow-clay-press',
-                          BENTO_TINTS[i % BENTO_TINTS.length],
+                          tint,
                           featured && 'col-span-2 md:col-span-1',
                         )}
                       >
-                        <span className="relative z-10 flex items-center gap-2">
-                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface/85 shadow-clay-xs">
-                            <CategoryIcon
-                              name={group.icon}
-                              size={20}
-                              className="text-fg-brand-strong"
+                        <div className="category-copy relative z-10 min-w-0">
+                          <span className="flex items-center gap-2">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface/85 shadow-clay-xs">
+                              <CategoryIcon
+                                name={group.icon}
+                                size={20}
+                                className="text-fg-brand-strong"
+                              />
+                            </span>
+                            <span className="min-w-0 break-words text-sm font-bold leading-snug text-fg">
+                              {group.name}
+                            </span>
+                          </span>
+                          <span className="mt-1.5 block pl-11 text-xs font-medium text-fg">
+                            มากกว่า {group.productCount ?? 0} รายการ
+                          </span>
+                        </div>
+                        {illustration && (
+                          // D12: the illustration appears by CARD width, not
+                          // viewport width (container query in globals.css).
+                          // Below 180px the SVG chip and the wrapping label keep
+                          // the full width; 180–239px gets a compact 40px inset
+                          // with the copy column reserved; 240px and up gets the
+                          // full 56px inset. The copy is padded by the same rule
+                          // that reveals the art, so text can never sit under it.
+                          <span className="category-art pointer-events-none absolute bottom-2 right-2 opacity-90 transition-transform duration-moderate ease-out-quart group-hover:scale-105">
+                            <BrandImage
+                              asset={illustration}
+                              className="h-full w-full"
+                              sizes="(min-width: 240px) 56px, 40px"
                             />
                           </span>
-                          <span className="min-w-0 break-words text-sm font-bold leading-snug text-fg">
-                            {group.name}
-                          </span>
-                        </span>
-                        <span className="relative z-10 mt-1.5 pl-11 text-xs font-medium text-fg">
-                          มากกว่า {group.productCount ?? 0} รายการ
-                        </span>
-                        {!group.imageUrl && categoryIllustration(group.slug) && (
-                          // Category illustration sits at the tile's trailing edge,
-                          // the same corner the admin image would use. Hidden below
-                          // `lg`: a 171px phone tile has ~31px of art-free label
-                          // width, so the art would sit under the category name.
-                          // The listing chips carry the same four illustrations at
-                          // every width (see /search), so nothing is lost on phones.
-                          <BrandImage
-                            asset={categoryIllustration(group.slug)!}
-                            className="pointer-events-none absolute bottom-2 right-2 hidden h-12 w-12 opacity-90 transition-transform duration-moderate ease-out-quart group-hover:scale-105 lg:block"
-                            sizes="64px"
-                          />
                         )}
                         {group.imageUrl && (
                           // eslint-disable-next-line @next/next/no-img-element -- admin-upload/data-URL source: served immutable via /api/v1/images
@@ -592,6 +612,13 @@ export default async function HomePage(): Promise<React.JSX.Element> {
             </section>
           </ScrollReveal>
         )}
+
+        {/* Promotional banner (D16) — off by default and a no-op when off:
+            it renders no band, no gap and no placeholder. Mounted on the lower
+            page after the featured grid (nk-04 §2.2 calls this the "lower-page
+            banner"; the trust row it names as the lower boundary sits directly
+            under the hero in this layout). */}
+        <PromoBanner settings={promoBanner} />
 
         {/* FAQ — admin-switchable: hidden entirely when the section is off */}
         {faqSettings.enabled && (
