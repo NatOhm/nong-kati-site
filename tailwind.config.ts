@@ -248,20 +248,23 @@ const config: Config = {
         full: '9999px',
       },
       boxShadow: {
-        'clay-xs': '1px 1px 2px rgba(124,45,18,0.08), inset 1px 1px 2px rgba(255,255,255,0.9)',
-        'clay-sm':
-          '2px 3px 8px rgba(124,45,18,0.10), inset 2px 2px 4px rgba(255,255,255,0.95), inset -1px -1px 2px rgba(217,119,6,0.08)',
-        clay: '3px 6px 18px rgba(124,45,18,0.12), 1px 2px 6px rgba(124,45,18,0.08), inset 3px 3px 6px rgba(255,255,255,0.95), inset -2px -2px 5px rgba(217,119,6,0.10)',
-        'clay-lg':
-          '4px 10px 28px rgba(124,45,18,0.16), 2px 4px 10px rgba(124,45,18,0.10), inset 4px 4px 8px rgba(255,255,255,1), inset -3px -3px 6px rgba(217,119,6,0.12)',
-        'clay-press':
-          'inset 3px 3px 8px rgba(124,45,18,0.18), inset -2px -2px 4px rgba(255,255,255,0.5)',
+        /* Clay elevation reads tokens.css, not literals. The utilities used to
+           carry frozen light-mode recipes whose top-left inset was
+           `rgba(255,255,255,0.95)`; in the dark theme that painted a bright
+           #CDC6C1 rim along the top/left of every raised surface (measured on
+           the category tiles and the ordering strip) while `.clay-card`, which
+           already read the token, stayed matte. One owner for the recipe: the
+           `--shadow-*` vars, which carry the light and dark variants. */
+        'clay-xs': 'var(--shadow-clay-xs)',
+        'clay-sm': 'var(--shadow-clay-sm)',
+        clay: 'var(--shadow-clay)',
+        'clay-lg': 'var(--shadow-clay-lg)',
+        'clay-press': 'var(--shadow-clay-press)',
         // The pressed-field depth the search bars, thumbnails and count pills
         // already asked for. The CSS var carries the light/dark variant, so
         // the utility follows the theme (tokens.css owns both values).
         'inset-sm': 'var(--shadow-inset-sm)',
-        'clay-brand':
-          '2px 6px 20px rgba(249,115,22,0.35), 1px 2px 6px rgba(124,45,18,0.20), inset 2px 2px 4px rgba(255,255,255,0.4), inset -2px -2px 4px rgba(124,45,18,0.2)',
+        'clay-brand': 'var(--shadow-clay-brand)',
         xs: '1px 2px 3px rgba(58,42,24,0.35)',
         sm: '2px 3px 6px rgba(58,42,24,0.4), 1px 1px 2px rgba(58,42,24,0.3)',
         md: '2px 5px 10px rgba(58,42,24,0.45), 1px 2px 4px rgba(58,42,24,0.35)',
