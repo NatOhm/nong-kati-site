@@ -137,7 +137,15 @@ const APPROVED_IDS = [...new Set(BRAND_ENTRIES.map((e) => e.asset))];
  * form fields) and text that merely contains a glyph next to real copy.
  */
 const PLACEHOLDER_RULES = {
-  glyphs: ['🎮', '🖼', '🖼️', '📷', '🚧', '❓'],
+  // No glyph list. A stand-in is one grapheme in the astral pictographic planes
+  // (U+1F000 and up, where colour emoji live) that is the element's entire text.
+  // Everything that legitimately stands as a single symbol in this markup is
+  // BMP typography — ▶ U+25B6 and ♫ U+266B in the hero badges, − U+2212 in the
+  // quantity stepper, ✓/→ inside Thai copy — so it does not match. A stand-in
+  // does not have to be remembered here: any emoji, including ones this project
+  // has never used, lands in the flagged range.
+  glyphMin: 0x1f000,
+  glyphPattern: /\p{Extended_Pictographic}/u,
   altPattern: /todo|tbd|placeholder|coming soon|no image|image unavailable|lorem ipsum/i,
   srcPattern: /placeholder|todo|about:blank|^data:image\/svg\+xml,\s*$/i,
   textPattern: /^(todo|tbd|placeholder|lorem ipsum|image coming soon|no image)$/i,
@@ -219,6 +227,23 @@ async function plantIfAsked(page) {
   if (!PLANT) return;
   await page.evaluate((text) => {
     const host = document.querySelector('main') ?? document.body;
+    if (text === 'svg') {
+      // The SVG class needs a real image slot to live in, otherwise it is just
+      // another icon in the page chrome and the rule would be right to ignore it.
+      let slot = [...document.querySelectorAll('.aspect-square, [class*="aspect-["]')].find(
+        (el) => !el.closest('button, a[href], [role="button"]'),
+      );
+      if (!slot) {
+        slot = document.createElement('div');
+        slot.className = 'aspect-square';
+        host.appendChild(slot);
+      }
+      slot.insertAdjacentHTML(
+        'afterbegin',
+        '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:48px;height:48px"><circle cx="12" cy="12" r="10" fill="#ccc"/></svg>',
+      );
+      return;
+    }
     const span = document.createElement('span');
     span.setAttribute('aria-hidden', 'true');
     span.style.cssText = 'position:absolute;left:-9999px;top:0';
@@ -264,11 +289,21 @@ async function measure(page, rules) {
       return `${el.tagName.toLowerCase()}${cls ? '.' + cls : ''}`;
     };
 
+    const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
+    const isStandInGlyph = (text) => {
+      const graphemes = [...segmenter.segment(text)];
+      if (graphemes.length !== 1) return false;
+      const base = [...graphemes[0].segment][0];
+      if (!base) return false;
+      const cp = base.codePointAt(0);
+      return cp >= cfg.glyphMin && cfg.glyphPattern.test(base);
+    };
+
     for (const el of document.querySelectorAll('body *')) {
       if (el.children.length > 0) continue;
       const text = (el.textContent ?? '').trim();
       if (!text) continue;
-      if (cfg.glyphs.includes(text)) {
+      if (isStandInGlyph(text)) {
         placeholders.push({ kind: 'glyph', detail: text, element: describe(el) });
       } else if (cfg.textPattern.test(text)) {
         placeholders.push({ kind: 'text', detail: text.slice(0, 60), element: describe(el) });
@@ -284,6 +319,18 @@ async function measure(page, rules) {
       if (cfg.altPattern.test(alt)) {
         placeholders.push({ kind: 'img-alt', detail: alt.slice(0, 80), element: describe(img) });
       }
+    }
+
+    // Inline SVG is only a lie when it sits where a raster belongs. The site's
+    // own icons (lucide, ClayIcons mascot faces, nav marks) are intentional and
+    // live in buttons/headings, so the rule is positional: an <svg> inside an
+    // image slot — <figure>, <picture>, role=img, or one of the aspect-* boxes
+    // that hold product/banner artwork — and not inside an interactive control.
+    for (const svg of document.querySelectorAll('svg')) {
+      const slot = svg.closest('figure, picture, [role="img"], .aspect-square, [class*="aspect-["]');
+      if (!slot) continue;
+      if (svg.closest('button, a[href], [role="button"], label')) continue;
+      placeholders.push({ kind: 'svg', detail: describe(svg) + ' in ' + describe(slot), element: describe(svg) });
     }
 
     for (const el of document.querySelectorAll('[data-placeholder]')) {

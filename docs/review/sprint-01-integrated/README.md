@@ -77,7 +77,7 @@ wrong length, or if any id never renders at desktop **or** never renders at mobi
 | HTTP status of every surface | 200 (12/12) |
 | Horizontal overflow, either width | 0 px on all 12 |
 | `<img>` that decoded to nothing | 0 |
-| Placeholders, asserted per frame and per width | 0 / 0 (see below) |
+| Placeholders, asserted per frame and per width (glyph, inline SVG in an image slot, `src`, `alt`, `data-placeholder`) | 0 / 0 (see below) |
 | Console errors | 0 |
 | Uncaught page errors | 0 |
 | Failed requests (Next prefetch aborts excluded and listed) | 0 |
@@ -87,26 +87,49 @@ wrong length, or if any id never renders at desktop **or** never renders at mobi
 
 The harness does not infer it. `measure()` walks the rendered DOM of every frame and records a
 `placeholders` list plus `placeholderCount`, so `report.json` states the number per frame and per width
-(`placeholders.perFrame`, `placeholders.byViewport`, `placeholders.total`). Four rules, all read from the
+(`placeholders.perFrame`, `placeholders.byViewport`, `placeholders.total`). Five rules, all read from the
 live DOM:
 
-- **glyph stand-ins** — an element whose entire trimmed text is one of `🎮 🖼 🖼️ 📷 🚧 ❓` (the gamepad
-  that used to sit on every product card is the reason this exists). A glyph inside a sentence is not
-  matched, which is why the check is not a page-wide regex;
+- **glyph stand-ins, generalized** — an element whose entire trimmed text is **one grapheme** whose base
+  codepoint is in the astral pictographic range (U+1F000 and up) and matches `\p{Extended_Pictographic}`.
+  There is no glyph list: any emoji stands in, including ones this project has never used. Text is
+  segmenter-split, so `🖼️` (pictograph + variation selector) is one grapheme and matches, while a glyph
+  inside a sentence does not;
+- **inline SVG in an image slot** — an `<svg>` inside `<figure>`, `<picture>`, `[role="img"]`, or one of the
+  `aspect-*` boxes that hold product/banner artwork, and not inside a button, link, `[role="button"]` or
+  label. That is the positional discriminator: the site's own icons (lucide, ClayIcons mascot faces, nav
+  marks) live in buttons and headings, not in artwork slots;
 - **`src`** empty, blank, or pointing at a `placeholder` / `todo` file;
 - **`alt`** carrying a TODO / unavailable / coming-soon / no-image marker;
 - **`data-placeholder`** present as an attribute.
 
-Deliberately not flagged: `alt=""` (approved illustrations are decorative and `aria-hidden`), and
-`class="…placeholder:text-…"` — a Tailwind variant on form fields, which is why the attribute rule is an
-exact attribute test rather than a class substring.
+**Why the glyph rule is bounded at U+1F000.** This markup legitimately puts single symbols in elements:
+`▶` (U+25B6) and `♫` (U+266B) in the hero's app badges, `−` (U+2212) in the quantity stepper, `✓` and `→`
+inside Thai copy. All are BMP typography — text-presentation glyphs the design uses as characters — so the
+range test leaves them alone, and `Intl.Segmenter` keeps a glyph inside a sentence out of scope. Measured
+on `/`, `/search`, a PDP and the confirmation page: **0 hits**, while `🎮` (what used to sit on every
+product card), `🖼`, `📷` and an arbitrary `🦖` all match.
 
-The gate can be shown to fail. `NK_CAPTURE_PLANT` injects one stand-in glyph into each page before
-measurement; the plant lives only in that process:
+**Exclusions, stated rather than implied.** `alt=""` is not flagged — every approved illustration is
+decorative and `aria-hidden`, so an empty alt is the correct markup. `class="…placeholder:text-…"` is not
+flagged — it is a Tailwind variant on form fields, which is why the attribute rule tests the
+`data-placeholder` attribute exactly rather than a class substring. A single BMP symbol used *as* artwork
+(`▶` alone in a box where a picture belongs) is not caught by the glyph rule; the page has no such slot
+today, and the check a reader can run is
+`[...document.querySelectorAll('body *')].filter(e => !e.children.length && ['▶','♫','−'].includes(e.textContent.trim()))`
+— three hits on the homepage, all inside the hero badge or the stepper.
+
+The gate can be shown to fail, for each class it claims. `NK_CAPTURE_PLANT` injects one stand-in into
+every page before measurement; the plant lives only in that process:
 
 ```bash
-NK_CAPTURE_PLANT="🎮" node docs/review/sprint-01-integrated/capture.mjs
-# → ok: false, 12 problems of the form "desktop/home: 1 placeholder(s) [glyph]"
+# an emoji this project has never used — proves the rule is not a glyph list
+NK_CAPTURE_PLANT="🦖" node docs/review/sprint-01-integrated/capture.mjs
+# → ok: false, 12 problems "desktop/home: 1 placeholder(s) [glyph]" … both widths
+
+# an inline SVG planted in a real image slot
+NK_CAPTURE_PLANT="svg" node docs/review/sprint-01-integrated/capture.mjs
+# → ok: false, 12 problems "desktop/home: 1 placeholder(s) [svg]" … both widths
 ```
 
 Run it without the variable for the real set — the committed report is from that run.
