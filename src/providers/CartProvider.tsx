@@ -242,7 +242,30 @@ export function CartProvider({ children }: { children: React.ReactNode }): React
     });
   }, []);
 
+  /**
+   * Empty the cart AND write it through before returning.
+   *
+   * Persistence normally rides the commit effect below, which is fine for
+   * interactive edits. Clearing is different: every caller is about to leave
+   * the page. The QR success path calls `clearCart()` and assigns
+   * `window.location.href` in the same tick (src/app/checkout/page.tsx), so a
+   * write waiting on the commit is lost when the document unloads — the paid
+   * line then survives in storage and the buyer's cart still shows the item
+   * they just bought. That was the intermittent `mobile-payment-flow` QR
+   * failure: alone the effect usually won the race, inside the full suite under
+   * load it did not.
+   */
   const clearCart = useCallback(() => {
+    const current = cartRef.current;
+    if (current) {
+      const next: CartState = { ...current, items: [], summary: calculateCartSummary([]) };
+      // Claim the write before writing: the persistence effect compares against
+      // this ref and must not write the stale cart back afterwards.
+      lastWrittenJsonRef.current = JSON.stringify(next);
+      writeStoredCart(next);
+      setCart(next);
+      return;
+    }
     setCart((prev) => {
       if (!prev) return prev;
       return { ...prev, items: [], summary: calculateCartSummary([]) };
