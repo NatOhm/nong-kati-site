@@ -1638,3 +1638,20 @@ A Bangkok Bank / GSB transfer is published to the provider 2–3 minutes after i
 - **บั๊กที่โผล่เมื่อรันจริง:** แบนเนอร์กับ taskbar อยู่บนจอพร้อมกัน = ~18% ของ viewport แรก ซึ่งคือสิ่งที่ audit round 2 #5 ห้ามไว้ และเทสต์บรรทัดถัดไป (`nav.fixed.bottom-0` ต้อง hidden) ก็แดงจริง
 - **การแก้:** แบนเนอร์ตั้ง `data-consent-open` ที่ `<html>` และ `globals.css` ซ่อน `nav[data-mobile-taskbar]` ตามแอตทริบิวต์นั้น (ไม่ต้องส่ง state ผ่าน layout) · เทสต์ยึดปุ่ม consent แทนคลาส และ `waitFor({state:'visible'})` แบบมีขอบเขตแทนการเดา
 - **ผล:** ผ่านทั้ง android-chrome และ iphone-safari และ **จำนวน skip ลดจาก 12 → 10** (ที่เหลือคือ 4 เทสต์คีย์บอร์ด × 2 โปรเจกต์ และ skip ของ iOS image picker ที่ตั้งใจไว้)
+
+## เทสต์ที่ถูกข้าม — ทะเบียนเดียว (2026-11-26) — `e2e/*.spec.ts`
+
+รอบ isolated ล่าสุด (ฐาน `nk_e2e`, รีเซ็ตใหม่, production build) ได้ **253 passed · 0 failed · 10 skipped**.
+สิบรายการที่ข้ามคือทั้งสิบนี้ ไม่มีอย่างอื่น และไม่มีข้อใดถูกปิดด้วยการผ่อน assertion:
+
+| โปรเจกต์ | เทสต์ | เหตุผลที่บันทึกไว้ | coverage ที่ยังมีจริง |
+|---|---|---|---|
+| android-chrome, iphone-safari | `ios-safari` › image upload uses an iOS-friendly `image/*` picker | `no file input rendered on /checkout without an order` — ช่องอัปโหลดเกิดหลังสร้างออเดอร์เท่านั้น | เส้นทางอัปโหลดจริงอยู่ใน `mobile-payment-flow` (แนบไฟล์แล้วตรวจสลิป) |
+| android-chrome, iphone-safari | `responsive-a11y` › skip link is first, visible on focus, jumps to `<main>` | `no Tab-key navigation on mobile browsers` | รันและผ่านบนโปรเจกต์ chromium (คีย์บอร์ดจริง) |
+| android-chrome, iphone-safari | `responsive-a11y` › focus ring is visible on keyboard stops | เหมือนกัน | chromium |
+| android-chrome, iphone-safari | `responsive-a11y` › add to cart via Enter, cart drawer focus-trapped, Escape closes | เหมือนกัน | chromium |
+| android-chrome, iphone-safari | `responsive-a11y` › search submits on Enter | เหมือนกัน | chromium |
+
+**กฎ:** การข้ามต้องมีเหตุผลที่เขียนไว้ที่ `test.skip(...)` เสมอ และต้องมีที่มาของ coverage — ถ้าเพิ่มการข้ามใหม่
+ให้เพิ่มแถวในตารางนี้ในคอมมิตเดียวกัน มิฉะนั้นจำนวน skip จะกลายเป็นตัวเลขที่ไม่มีใครอธิบายได้ (ซึ่งคือสาเหตุที่
+เทสต์ cookie consent ถูกข้ามเงียบ ๆ มาหลายเดือนก่อนจะพบว่ามันซ่อนบั๊ก taskbar ไว้)
