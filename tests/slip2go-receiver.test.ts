@@ -289,3 +289,41 @@ describe('Slip2Go verdict codes win over an echoed payload', () => {
     expect(r).toMatchObject({ ok: true, ref: 'TR1234567890', providerCode: '200200' });
   });
 });
+
+describe('Slip2Go success code without a usable payload', () => {
+  // `mapSlip2GoError` reads every `200*` code as INVALID_SLIP, which is right
+  // for a slip-condition code (200403 date, 200500 fraud) and wrong for a
+  // SUCCESS code whose payload the provider failed to send. The module's own
+  // rule is that only documented slip-condition codes may call the slip
+  // invalid, so these must read as an upstream fault (retryable/fallback), not
+  // as the customer's file being bad.
+  it('does not accuse the slip when 200000 arrives without data', async () => {
+    process.env['NK_SLIP2GO_SECRET'] = 'test-secret';
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ code: '200000', message: 'ok' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      }),
+    );
+    const { verifySlip2Go } = await import('@/lib/payment/slip2go');
+    const r = await verifySlip2Go({ imageBase64: 'aGk=', expectedAmountThb: 25 });
+    expect(r).toMatchObject({ ok: false, code: 'UPSTREAM_ERROR', providerCode: '200000' });
+  });
+
+  it('does not accuse the slip when a success code rides a non-200 response', async () => {
+    process.env['NK_SLIP2GO_SECRET'] = 'test-secret';
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          code: '200200',
+          message: 'ok',
+          data: { transRef: 'TR1', amount: 25 },
+        }),
+        { status: 502, headers: { 'content-type': 'application/json' } },
+      ),
+    );
+    const { verifySlip2Go } = await import('@/lib/payment/slip2go');
+    const r = await verifySlip2Go({ imageBase64: 'aGk=', expectedAmountThb: 25 });
+    expect(r).toMatchObject({ ok: false, code: 'UPSTREAM_ERROR', providerCode: '200200' });
+  });
+});

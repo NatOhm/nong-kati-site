@@ -44,6 +44,39 @@ function prismaErrorCode(e: unknown): string | null {
   return typeof code === 'string' ? code : null;
 }
 
+/**
+ * Is this unique violation the bank reference index (`slipVerifiedRef`)?
+ *
+ * Only that one proves "another attempt already recorded this transfer". The
+ * confirmation transaction writes through three modules (attempt, claim +
+ * coupon redemption, fulfilment), and their uniqueness is not interchangeable:
+ * the old test matched Prisma's `Unique constraint` message, so ANY of them read
+ * as `duplicate_slip` and the customer was told — about a payment the bank had
+ * just verified — that the slip confirmed some other order, while no
+ * reconciliation row was written for the money. Read the constraint's target
+ * and require the slip column; a constraint we cannot name keeps the previous
+ * reading (a duplicate slip is the only unique write this unit is EXPECTED to
+ * lose on).
+ */
+function isDuplicateSlipRefViolation(e: unknown): boolean {
+  const message = e instanceof Error ? e.message : String(e);
+  const code = prismaErrorCode(e);
+  if (code !== 'P2002' && !message.includes('Unique constraint')) return false;
+
+  const target = (e as { meta?: { target?: unknown } } | null)?.meta?.target;
+  const named = Array.isArray(target)
+    ? target.map(String).join(',')
+    : typeof target === 'string'
+      ? target
+      : // Some engines omit `meta`; the message names the constraint itself on
+        // MySQL ("on the constraint: `X`") and the field list on PostgreSQL
+        // ("on the fields: (`x`)"). Read either, from the last line.
+        (/Unique constraint failed on the (?:fields|constraint):\s*(.+)$/im.exec(message)?.[1] ?? '');
+
+  if (named.trim() !== '') return named.includes('slipVerifiedRef');
+  return true;
+}
+
 /** True when the transaction itself was lost, not when the work inside failed. */
 function isRetryableConfirmationError(e: unknown): boolean {
   const code = prismaErrorCode(e);
@@ -132,7 +165,7 @@ export async function confirmVerifiedSlip(args: {
     return { kind: 'confirmed' };
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    if (msg.includes('Unique constraint')) return { kind: 'duplicate_slip' };
+    if (isDuplicateSlipRefViolation(e)) return { kind: 'duplicate_slip' };
     if (msg === 'ALREADY_CLAIMED') return { kind: 'already_claimed', stage: 'claim' };
 
     if (msg === 'INSUFFICIENT_STOCK') {

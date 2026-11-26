@@ -273,6 +273,21 @@ export async function verifySlip2Go(input: Slip2GoVerifyInput): Promise<Slip2GoR
     // The code decides, not the payload: a 200404 can carry a `data` object.
     if (res.status !== 200 || !parsed?.data || !SUCCESS_CODES.has(code)) {
       if (attempt === 0 && isAuthRejection(res.status, code)) continue;
+      // A documented SUCCESS code that arrives without a usable payload, or on
+      // a non-200 response, is the provider's fault — never the customer's slip.
+      // It used to fall through to mapSlip2GoError and land in the `200*` arm as
+      // INVALID_SLIP, contradicting this module's own rule that only the
+      // documented slip-condition codes may call the slip invalid.
+      if (SUCCESS_CODES.has(code) && (res.status !== 200 || !parsed?.data)) {
+        return {
+          ok: false,
+          code: 'UPSTREAM_ERROR',
+          detail: `success code ${code} without a usable payload (HTTP ${res.status})`,
+          providerCode: code,
+          providerMessage: message,
+          httpStatus: res.status,
+        };
+      }
       return mapSlip2GoError(code, message, res.status);
     }
 
