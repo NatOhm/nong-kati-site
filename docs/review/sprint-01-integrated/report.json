@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:4200",
-  "generatedAt": "2026-11-26T07:15:39.949Z",
+  "generatedAt": "2026-11-26T07:23:16.095Z",
   "captures": [
     {
       "viewport": "desktop",
@@ -543,15 +543,19 @@
           "failedRequests": [],
           "abortedPrefetches": [
             "GET http://127.0.0.1:4200/?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/recommended?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/account/wishlist?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/account/orders?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/account/login?next=%2Faccount%2Fsupport&_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/hbo-max-7-4k?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/netflix-30day?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/spotify-store?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/bilibili-30?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/capcut-30?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/capcut-7?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
-            "GET http://127.0.0.1:4200/product/hbo-max-30-hd-4?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/hbo-max-30-4k?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/hbo-max-30-hd-2?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/hbo-max-30-hd-4?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/hbo-max-7-4k-4?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/iqiyi-30-2?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/iqiyi-30-3?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
@@ -563,8 +567,8 @@
             "GET http://127.0.0.1:4200/product/monomax-30?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/oned-30-2?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/oned-30-3?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
-            "GET http://127.0.0.1:4200/product/prime-30-3?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/oned-30-private?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/prime-30-3?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/prime-30-4?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/prime-30-5?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED"
           ],
@@ -937,32 +941,32 @@
             },
             {
               "family": "category-streaming",
-              "width": 256,
-              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
+              "width": 64,
+              "src": "/brand/category-streaming-64.f5d20f2a0e2d.avif",
               "renderedW": 48,
               "renderedH": 48,
               "decodedW": 64
             },
             {
               "family": "category-music",
-              "width": 256,
-              "src": "/brand/category-music-256.cf17cc8f55cb.avif",
+              "width": 64,
+              "src": "/brand/category-music-64.a8d94aba0ab4.avif",
               "renderedW": 48,
               "renderedH": 48,
               "decodedW": 64
             },
             {
               "family": "category-tools",
-              "width": 256,
-              "src": "/brand/category-tools-256.6e9e1cbbbe21.avif",
+              "width": 64,
+              "src": "/brand/category-tools-64.8060c588228a.avif",
               "renderedW": 48,
               "renderedH": 48,
               "decodedW": 64
             },
             {
               "family": "category-editing",
-              "width": 256,
-              "src": "/brand/category-editing-256.2141538d2ccc.avif",
+              "width": 64,
+              "src": "/brand/category-editing-64.6a71c1deb78f.avif",
               "renderedW": 48,
               "renderedH": 48,
               "decodedW": 64
@@ -1100,8 +1104,7 @@
             "GET http://127.0.0.1:4200/category/editing?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/spotify-store?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/netflix-30day?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-            "GET http://127.0.0.1:4200/product/hbo-max-7-4k?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-            "GET http://127.0.0.1:4200/checkout?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
+            "GET http://127.0.0.1:4200/product/hbo-max-7-4k?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
           ],
           "badResponses": [],
           "screenshot": "docs/review/sprint-01-integrated/desktop-cart-viewport.png",
@@ -1338,7 +1341,6 @@
           "abortedPrefetches": [
             "GET http://127.0.0.1:4200/search?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/category/streaming?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-            "GET http://127.0.0.1:4200/category/music?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/category/tools?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/category/editing?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/recommended?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
@@ -1647,10 +1649,9 @@
           "pageErrors": [],
           "failedRequests": [],
           "abortedPrefetches": [
+            "GET http://127.0.0.1:4200/?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/product/hbo-max-7-4k?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/capcut-30?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
-            "GET http://127.0.0.1:4200/product/capcut-7?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
-            "GET http://127.0.0.1:4200/checkout?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
-            "GET http://127.0.0.1:4200/account/login?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/hbo-max-30-4k?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/hbo-max-30-hd-4?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/iqiyi-30-2?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
@@ -1659,7 +1660,6 @@
             "GET http://127.0.0.1:4200/product/microsoft-365-customer?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/oned-30-2?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/oned-30-private?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
-            "GET http://127.0.0.1:4200/product/prime-30-3?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/prime-30-4?_rsc=znyBdcYKFK2PO5sc — net::ERR_ABORTED"
           ],
           "badResponses": [],
@@ -1747,8 +1747,8 @@
           "failedRequests": [],
           "abortedPrefetches": [
             "GET http://127.0.0.1:4200/?_rsc=z8LckUm6_N1hVvKz — net::ERR_ABORTED",
-            "GET http://127.0.0.1:4200/checkout?_rsc=z8LckUm6_N1hVvKz — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/category/video-streaming?_rsc=z8LckUm6_N1hVvKz — net::ERR_ABORTED",
+            "GET http://127.0.0.1:4200/checkout?_rsc=z8LckUm6_N1hVvKz — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/account/login?_rsc=z8LckUm6_N1hVvKz — net::ERR_ABORTED"
           ],
           "badResponses": [],
@@ -2022,34 +2022,34 @@
             {
               "family": "category-streaming",
               "width": 256,
-              "src": "/brand/category-streaming-256.02b50d4c8cfe.webp",
+              "src": "/brand/category-streaming-256.3eddafd76a23.avif",
               "renderedW": 0,
               "renderedH": 0,
-              "decodedW": 0
+              "decodedW": 64
             },
             {
               "family": "category-music",
               "width": 256,
-              "src": "/brand/category-music-256.f6a93e6e0576.webp",
+              "src": "/brand/category-music-256.cf17cc8f55cb.avif",
               "renderedW": 0,
               "renderedH": 0,
-              "decodedW": 0
+              "decodedW": 64
             },
             {
               "family": "category-tools",
               "width": 256,
-              "src": "/brand/category-tools-256.e5a2dc67903c.webp",
+              "src": "/brand/category-tools-256.6e9e1cbbbe21.avif",
               "renderedW": 0,
               "renderedH": 0,
-              "decodedW": 0
+              "decodedW": 64
             },
             {
               "family": "category-editing",
               "width": 256,
-              "src": "/brand/category-editing-256.53e64c2e9037.webp",
+              "src": "/brand/category-editing-256.2141538d2ccc.avif",
               "renderedW": 0,
               "renderedH": 0,
-              "decodedW": 0
+              "decodedW": 64
             },
             {
               "family": "decor-vol2-04",
@@ -2182,8 +2182,7 @@
             "GET http://127.0.0.1:4200/product/spotify-store?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/product/netflix-30day?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
             "GET http://127.0.0.1:4200/checkout?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-            "GET http://127.0.0.1:4200/account/login?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-            "GET http://127.0.0.1:4200/product/hbo-max-7-4k?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
+            "GET http://127.0.0.1:4200/account/login?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
           ],
           "badResponses": [],
           "screenshot": "docs/review/sprint-01-integrated/mobile-cart-viewport.png",
