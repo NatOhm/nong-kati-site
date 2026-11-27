@@ -24,44 +24,62 @@ const BADGE_ICONS: Record<
   // read as four small glowing pills — the "white edge glow" in dark mode. The
   // dark variants are translucent tints of the same hue, so the row keeps its
   // colour coding without four bright discs.
+  //
+  // Icon colour is its own decision, not the chip's text colour (R10). Measured
+  // on the composited chip fills before the fix: light shield 2.65, headphones
+  // 2.25; dark shield 2.71, zap 1.13, headphones 2.88, wallet 1.22 — every one
+  // under the 3:1 floor for a meaningful graphical indicator. The two worst
+  // (zap/wallet) were not even dark-tuned: the chips keep their light `bg-peach-*
+  // class in the DOM, so globals.css' `[data-theme='dark'] .bg-peach-100
+  // .text-fg-brand` descendant rule repainted the icon peach-800 on a cocoa fill.
+  // So: no `text-fg-brand` here, and an explicit day/night pair per hue.
+  // After: light 6.50 / 6.38 / 4.22 / 6.88; dark 4.05 / 6.14 / 4.21 / 6.14.
+  //
+  // The warm icon keeps `text-peach-800` in light (exactly the colour that
+  // rendered before) and needs `!` on the dark step: globals.css repaints any
+  // `.text-peach-800` inside a `.bg-peach-*` chip to peach-800 for dark-mode
+  // body copy, and that unlayered (0,3,0) rule out-ranks a plain dark variant.
   shield: {
     Icon: Shield,
-    iconClass: 'text-jade-500',
+    iconClass: 'text-jade-700 dark:text-jade-200',
     chipClass: 'bg-jade-500/15 text-jade-700 dark:bg-jade-500/20 dark:text-jade-200',
   },
   zap: {
     Icon: Zap,
-    iconClass: 'text-fg-brand',
+    iconClass: 'text-peach-800 dark:!text-peach-200',
     chipClass: 'bg-peach-100 text-fg-brand dark:bg-peach-500/20',
   },
   headphones: {
     Icon: Headphones,
-    iconClass: 'text-coral-500',
+    // `text-fg-error` is the sanctioned alias and resolves to coral-700 in
+    // light (the same pixels) — `text-coral-700` itself is barred by the
+    // design-token gate R1.
+    iconClass: 'text-fg-error dark:text-coral-200',
     chipClass: 'bg-coral-100 text-fg-error dark:bg-coral-500/20 dark:text-coral-300',
   },
   wallet: {
     Icon: Wallet,
-    iconClass: 'text-fg-brand',
+    iconClass: 'text-peach-800 dark:!text-peach-200',
     chipClass: 'bg-peach-50 text-peach-800 dark:bg-peach-500/15 dark:text-peach-200',
   },
   truck: {
     Icon: Truck,
-    iconClass: 'text-jade-500',
+    iconClass: 'text-jade-700 dark:text-jade-200',
     chipClass: 'bg-jade-500/15 text-jade-700 dark:bg-jade-500/20 dark:text-jade-200',
   },
   lock: {
     Icon: Lock,
-    iconClass: 'text-fg-brand',
+    iconClass: 'text-peach-800 dark:!text-peach-200',
     chipClass: 'bg-peach-100 text-fg-brand dark:bg-peach-500/20',
   },
   clock: {
     Icon: Clock,
-    iconClass: 'text-coral-500',
+    iconClass: 'text-fg-error dark:text-coral-200',
     chipClass: 'bg-coral-100 text-fg-error dark:bg-coral-500/20 dark:text-coral-300',
   },
   gift: {
     Icon: Gift,
-    iconClass: 'text-fg-brand',
+    iconClass: 'text-peach-800 dark:!text-peach-200',
     chipClass: 'bg-peach-50 text-peach-800 dark:bg-peach-500/15 dark:text-peach-200',
   },
 };
