@@ -2,6 +2,12 @@
  * Admin Support Tickets — real DB-backed ticket queue (tickets:read /
  * tickets:write). List with status filter + search, detail drawer with the
  * customer's message, reply / close / reopen actions.
+ *
+ * T05 (2026-11-27): the queue now shares the T02 DataTable states, the detail
+ * sits in the shared Drawer (role="dialog", trapped focus, Escape, scroll
+ * lock) instead of a hand-built overlay, and the exchange reads as a
+ * conversation. Replies, closure and reopening — and their server-side
+ * permission checks — are untouched.
  */
 
 'use client';
@@ -12,13 +18,19 @@ import {
   Search,
   LifeBuoy,
   Loader2,
-  ChevronLeft,
   CheckCircle2,
   XCircle,
   RotateCcw,
 } from 'lucide-react';
 
 import { AdminShell } from '@/components/layout/AdminShell';
+import { DataTable, TableRowState } from '@/components/admin/DataTable';
+import { ListHeader, ListToolbar, ListToolbarGroup } from '@/components/admin/ListToolbar';
+import {
+  ConversationMessage,
+  StatusBanner,
+} from '@/components/admin/OperationalSurface';
+import { Drawer } from '@/components/feedback/Drawer';
 import { adminJson } from '@/lib/adminSession';
 import { cn } from '@/utils/cn';
 
@@ -150,246 +162,262 @@ export default function AdminTicketsPage(): React.JSX.Element {
     [selected, reply, load],
   );
 
+  const closeDetail = useCallback(() => {
+    setSelected(null);
+    setActionErr(null);
+    setActionMsg(null);
+  }, []);
+
   return (
-    <AdminShell
-      staffRole="super_admin"
-      breadcrumbs={[{ label: 'ตั๋วสนับสนุน' }]}
-    >
+    <AdminShell staffRole="super_admin" breadcrumbs={[{ label: 'ตั๋วสนับสนุน' }]}>
       <div className="space-y-6">
-        <div className="flex items-baseline justify-between gap-4">
-          <h1 className="text-2xl font-bold text-fg">ตั๋วสนับสนุน</h1>
-          <p
-            className={cn(
-              'text-sm',
-              openCount > 0 ? 'font-medium text-peach-600' : 'text-fg-muted',
-            )}
-          >
-            {openCount > 0 ? `${openCount} ตั๋วรอดำเนินการ` : 'ไม่มีตั๋วรอดำเนินการ'}
-          </p>
-        </div>
-        {/* Filters */}
-        <div className="mb-4 flex flex-wrap items-center gap-2">
-          <div className="flex gap-1">
-            {[
-              { v: '', label: 'ทั้งหมด' },
-              { v: 'open', label: 'รอดำเนินการ' },
-              { v: 'answered', label: 'ตอบกลับแล้ว' },
-              { v: 'closed', label: 'ปิดแล้ว' },
-            ].map((f) => (
-              <button
-                key={f.v}
-                type="button"
-                onClick={() => setStatus(f.v)}
-                className={cn(
-                  'rounded-md px-3 py-1.5 text-sm',
-                  status === f.v
-                    ? 'bg-surface-brand font-semibold text-fg-inverse'
-                    : 'hover:bg-surface-sunken text-fg-muted',
-                )}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-          <div className="relative ml-auto">
-            <Search size={14} className="absolute left-2.5 top-2.5 text-fg-muted" />
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="ค้นหา เลขตั๋ว / หัวข้อ / อีเมล"
-              className="w-56 rounded-md border border-line-subtle bg-surface py-1.5 pl-8 pr-3 text-sm text-fg placeholder:text-fg-muted focus:border-line-brand"
-            />
-          </div>
-          <button
-            type="button"
-            onClick={() => void load()}
-            className="hover:bg-surface-sunken rounded-md border border-line-subtle p-2 text-fg-muted"
-            aria-label="รีเฟรช"
-          >
-            <RefreshCw size={14} className={loading ? 'animate-spin' : undefined} />
-          </button>
-        </div>
+        <ListHeader
+          title="ตั๋วสนับสนุน"
+          description={
+            <span className={cn(openCount > 0 ? 'font-medium text-fg-warning' : 'text-fg-muted')}>
+              {openCount > 0 ? `${openCount} ตั๋วรอดำเนินการ` : 'ไม่มีตั๋วรอดำเนินการ'}
+            </span>
+          }
+          actions={
+            <button
+              type="button"
+              onClick={() => void load()}
+              className="inline-flex items-center gap-2 rounded-lg border border-line-subtle px-3 py-2 text-sm text-fg-secondary hover:bg-surface"
+              aria-label="รีเฟรช"
+            >
+              <RefreshCw size={14} className={loading ? 'animate-spin' : undefined} />
+              รีเฟรช
+            </button>
+          }
+        />
+
+        <ListToolbar label="ตัวกรองตั๋ว">
+          <ListToolbarGroup grow>
+            <div className="flex flex-wrap gap-1">
+              {[
+                { v: '', label: 'ทั้งหมด' },
+                { v: 'open', label: 'รอดำเนินการ' },
+                { v: 'answered', label: 'ตอบกลับแล้ว' },
+                { v: 'closed', label: 'ปิดแล้ว' },
+              ].map((f) => (
+                <button
+                  key={f.v}
+                  type="button"
+                  onClick={() => setStatus(f.v)}
+                  aria-pressed={status === f.v}
+                  className={cn(
+                    'rounded-lg px-3 py-1.5 text-sm',
+                    status === f.v
+                      ? 'bg-surface-brand font-semibold text-fg-inverse'
+                      : 'text-fg-muted hover:bg-surface-sunken',
+                  )}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          </ListToolbarGroup>
+          <ListToolbarGroup grow>
+            <div className="relative w-full sm:max-w-xs">
+              <Search
+                size={14}
+                className="absolute left-2.5 top-1/2 -translate-y-1/2 text-fg-muted"
+                aria-hidden="true"
+              />
+              <input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="ค้นหา เลขตั๋ว / หัวข้อ / อีเมล"
+                className="w-full rounded-lg border border-line-subtle bg-surface py-1.5 pl-8 pr-3 text-sm text-fg placeholder:text-fg-muted focus:border-line-brand"
+              />
+            </div>
+          </ListToolbarGroup>
+        </ListToolbar>
 
         {error && (
-          <div className="mb-4 rounded-md border border-coral-300 bg-coral-500/10 p-4 text-sm text-fg-error">
-            {error}{' '}
-            <button type="button" onClick={() => void load()} className="underline">
-              ลองใหม่
-            </button>
-          </div>
+          <StatusBanner
+            tone="error"
+            title="โหลดรายการตั๋วไม่สำเร็จ"
+            detail={error}
+            onRetry={() => void load()}
+          />
         )}
 
-        {loading ? (
-          <div className="flex justify-center py-16">
-            <Loader2 className="animate-spin text-fg-muted" />
-          </div>
-        ) : items.length === 0 ? (
-          <div className="rounded-md border border-line-subtle bg-surface p-10 text-center">
-            <LifeBuoy size={28} className="mx-auto mb-2 text-fg-muted" />
-            <p className="text-sm text-fg-muted">ไม่มีตั๋วในหมวดนี้</p>
-          </div>
-        ) : (
-          <div className="overflow-hidden rounded-md border border-line-subtle bg-surface">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-line-subtle text-left text-xs text-fg-muted">
-                  <th className="px-4 py-3">เลขตั๋ว</th>
-                  <th className="px-4 py-3">หัวข้อ</th>
-                  <th className="px-4 py-3">ผู้ส่ง</th>
-                  <th className="px-4 py-3">สถานะ</th>
-                  <th className="px-4 py-3">ส่งเมื่อ</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((t) => (
-                  <tr
-                    key={t.id}
-                    onClick={() => void openDetail(t.id)}
-                    className="hover:bg-surface-sunken cursor-pointer border-b border-line-subtle last:border-0"
-                  >
-                    <td className="px-4 py-3 font-mono text-xs">{t.ticketNumber}</td>
-                    <td className="max-w-[240px] truncate px-4 py-3 font-medium text-fg">
-                      {t.subject}
-                    </td>
-                    <td className="px-4 py-3 text-fg-muted">
+        <DataTable
+          label="รายการตั๋วสนับสนุน"
+          minWidth={860}
+          columns={[
+            { key: 'number', label: 'เลขตั๋ว', width: 128 },
+            { key: 'subject', label: 'หัวข้อ' },
+            { key: 'sender', label: 'ผู้ส่ง', width: 250 },
+            { key: 'status', label: 'สถานะ', width: 118 },
+            { key: 'created', label: 'ส่งเมื่อ', width: 140 },
+          ]}
+        >
+          <tbody>
+            {error ? (
+              <TableRowState
+                colSpan={5}
+                kind="error"
+                title="โหลดรายการตั๋วไม่สำเร็จ"
+                detail="การเชื่อมต่อหรือสิทธิ์อาจมีปัญหา — ลองโหลดใหม่"
+                onRetry={() => void load()}
+              />
+            ) : loading ? (
+              <TableRowState colSpan={5} kind="loading" title="กำลังโหลดตั๋ว…" />
+            ) : items.length === 0 ? (
+              <TableRowState
+                colSpan={5}
+                kind="empty"
+                title={q.trim() || status ? 'ไม่พบตั๋วที่ตรงกับตัวกรอง' : 'ไม่มีตั๋วในหมวดนี้'}
+                detail={
+                  q.trim() || status ? 'ล้างตัวกรองหรือเปลี่ยนสถานะเพื่อดูรายการอื่น' : undefined
+                }
+                icon={<LifeBuoy size={24} className="text-fg-muted" aria-hidden="true" />}
+              />
+            ) : (
+              items.map((t) => (
+                <tr
+                  key={t.id}
+                  onClick={() => void openDetail(t.id)}
+                  className="cursor-pointer border-b border-line-subtle last:border-0 hover:bg-surface-elevated"
+                >
+                  <td className="px-4 py-3 font-mono text-xs">{t.ticketNumber}</td>
+                  <td className="max-w-[240px] truncate px-4 py-3 font-medium text-fg">
+                    {t.subject}
+                  </td>
+                  <td className="px-4 py-3 text-fg-muted">
+                    <span className="line-clamp-2">
                       {t.customerName ? `${t.customerName} · ` : ''}
                       {t.customerEmail}
-                    </td>
-                    <td className="px-4 py-3">{statusChip(t.status)}</td>
-                    <td className="px-4 py-3 text-xs text-fg-muted">
-                      {new Date(t.createdAt).toLocaleString('th-TH', {
-                        dateStyle: 'short',
-                        timeStyle: 'short',
-                      })}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        {!loading && items.length > 0 && (
-          <p className="mt-2 text-xs text-fg-muted">
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">{statusChip(t.status)}</td>
+                  <td className="px-4 py-3 text-xs text-fg-muted">
+                    {new Date(t.createdAt).toLocaleString('th-TH', {
+                      dateStyle: 'short',
+                      timeStyle: 'short',
+                    })}
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </DataTable>
+
+        {!loading && !error && items.length > 0 && (
+          <p className="text-xs text-fg-muted">
             ทั้งหมด {total} ตั๋ว · กดที่แถวเพื่อดูรายละเอียด
           </p>
         )}
 
-        {/* Detail drawer */}
-        {(selected || detailLoading) && (
-          <div
-            className="fixed inset-0 z-50 flex justify-end bg-black/40"
-            onClick={() => setSelected(null)}
-          >
-            <div
-              className="h-full w-full max-w-lg overflow-y-auto bg-surface p-6 shadow-clay-lg"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {detailLoading || !selected ? (
-                <div className="flex justify-center py-16">
-                  <Loader2 className="animate-spin text-fg-muted" />
+        <Drawer
+          isOpen={Boolean(selected) || detailLoading}
+          onClose={closeDetail}
+          side="right"
+          title={selected ? `ตั๋ว ${selected.ticketNumber}` : 'ตั๋วสนับสนุน'}
+          width="min(560px, 100vw)"
+        >
+          {detailLoading || !selected ? (
+            <div className="flex justify-center py-16">
+              <Loader2 className="animate-spin text-fg-muted" aria-label="กำลังโหลด" />
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-lg font-semibold text-fg">{selected.subject}</h2>
+                  {statusChip(selected.status)}
                 </div>
-              ) : (
-                <>
-                  <div className="mb-4 flex items-start justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setSelected(null)}
-                          className="hover:bg-surface-sunken rounded-md p-1 text-fg-muted"
-                          aria-label="กลับ"
-                        >
-                          <ChevronLeft size={18} />
-                        </button>
-                        <span className="font-mono text-sm font-bold text-fg">
-                          {selected.ticketNumber}
-                        </span>
-                        {statusChip(selected.status)}
-                      </div>
-                      <h2 className="mt-2 text-lg font-semibold text-fg">{selected.subject}</h2>
-                      <p className="text-xs text-fg-muted">
-                        {selected.customerName ? `${selected.customerName} · ` : ''}
-                        {selected.customerEmail} ·{' '}
-                        {new Date(selected.createdAt).toLocaleString('th-TH')}
-                      </p>
-                    </div>
-                  </div>
+                <p className="text-xs text-fg-muted">
+                  {selected.customerName ? `${selected.customerName} · ` : ''}
+                  {selected.customerEmail} · {new Date(selected.createdAt).toLocaleString('th-TH')}
+                </p>
+              </div>
 
-                  <div className="bg-surface-sunken rounded-md border border-line-subtle p-4 text-sm text-fg">
-                    {selected.message}
-                  </div>
+              <div className="space-y-3">
+                <ConversationMessage
+                  side="customer"
+                  meta={`ลูกค้า · ${new Date(selected.createdAt).toLocaleString('th-TH')}`}
+                >
+                  {selected.message}
+                </ConversationMessage>
+                {selected.adminReply && (
+                  <ConversationMessage
+                    side="staff"
+                    meta={`ตอบกลับโดย ${selected.answeredByName ?? 'แอดมิน'}${
+                      selected.answeredAt
+                        ? ` · ${new Date(selected.answeredAt).toLocaleString('th-TH')}`
+                        : ''
+                    }`}
+                  >
+                    {selected.adminReply}
+                  </ConversationMessage>
+                )}
+              </div>
 
-                  {selected.adminReply && (
-                    <div className="mt-3 rounded-md border border-jade-500/40 bg-jade-500/10 p-4 text-sm text-fg">
-                      <div className="text-fg-success mb-1 flex items-center gap-1 text-xs">
-                        <CheckCircle2 size={12} />
-                        ตอบกลับโดย {selected.answeredByName ?? 'แอดมิน'} ·{' '}
-                        {selected.answeredAt
-                          ? new Date(selected.answeredAt).toLocaleString('th-TH')
-                          : ''}
-                      </div>
-                      {selected.adminReply}
-                    </div>
-                  )}
+              {actionMsg && <StatusBanner tone="success" title={actionMsg} />}
+              {actionErr && <StatusBanner tone="error" title={actionErr} />}
 
-                  {selected.status !== 'closed' && (
-                    <div className="mt-5 space-y-3">
-                      <label htmlFor="admin-reply" className="block text-sm font-medium text-fg">
-                        ตอบกลับ
-                      </label>
-                      <textarea
-                        id="admin-reply"
-                        rows={4}
-                        value={reply}
-                        onChange={(e) => setReply(e.target.value)}
-                        placeholder="พิมพ์คำตอบถึงลูกค้า..."
-                        className="w-full rounded-md border border-line-subtle bg-surface px-3 py-2 text-sm text-fg placeholder:text-fg-muted focus:border-line-brand"
-                      />
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          disabled={actionBusy || !reply.trim()}
-                          onClick={() => void act('reply')}
-                          className="inline-flex items-center gap-1.5 rounded-md bg-peach-500 px-4 py-2 text-sm font-medium text-white hover:bg-peach-400 disabled:opacity-50"
-                        >
-                          {actionBusy ? (
-                            <Loader2 size={14} className="animate-spin" />
-                          ) : (
-                            <CheckCircle2 size={14} />
-                          )}
-                          ส่งคำตอบ
-                        </button>
-                        <button
-                          type="button"
-                          disabled={actionBusy}
-                          onClick={() => void act('close')}
-                          className="hover:bg-surface-sunken inline-flex items-center gap-1.5 rounded-md border border-line-subtle px-4 py-2 text-sm text-fg disabled:opacity-50"
-                        >
-                          <XCircle size={14} />
-                          ปิดตั๋ว
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                  {selected.status === 'closed' && (
+              {selected.status !== 'closed' ? (
+                <div className="space-y-2 border-t border-line-subtle pt-4">
+                  <label htmlFor="admin-reply" className="block text-sm font-medium text-fg">
+                    ตอบกลับ
+                  </label>
+                  <textarea
+                    id="admin-reply"
+                    rows={4}
+                    value={reply}
+                    onChange={(e) => setReply(e.target.value)}
+                    placeholder="พิมพ์คำตอบถึงลูกค้า..."
+                    className="w-full rounded-lg border border-line-subtle bg-surface px-3 py-2 text-sm text-fg placeholder:text-fg-muted focus:border-line-brand"
+                  />
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={actionBusy || !reply.trim()}
+                      onClick={() => void act('reply')}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-peach-500 px-4 py-2 text-sm font-medium text-fg hover:bg-peach-400 disabled:opacity-50"
+                    >
+                      {actionBusy ? (
+                        <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+                      ) : (
+                        <CheckCircle2 size={14} aria-hidden="true" />
+                      )}
+                      ส่งคำตอบ
+                    </button>
                     <button
                       type="button"
                       disabled={actionBusy}
-                      onClick={() => void act('reopen')}
-                      className="hover:bg-surface-sunken mt-5 inline-flex items-center gap-1.5 rounded-md border border-line-subtle px-4 py-2 text-sm text-fg disabled:opacity-50"
+                      onClick={() => void act('close')}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-line-subtle px-4 py-2 text-sm text-fg hover:bg-surface disabled:opacity-50"
                     >
-                      <RotateCcw size={14} />
-                      เปิดตั๋วใหม่
+                      <XCircle size={14} aria-hidden="true" />
+                      ปิดตั๋ว
                     </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="border-t border-line-subtle pt-4">
+                  <button
+                    type="button"
+                    disabled={actionBusy}
+                    onClick={() => void act('reopen')}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-line-subtle px-4 py-2 text-sm text-fg hover:bg-surface disabled:opacity-50"
+                  >
+                    <RotateCcw size={14} aria-hidden="true" />
+                    เปิดตั๋วใหม่
+                  </button>
+                  {selected.closedAt && (
+                    <p className="mt-2 text-xs text-fg-muted">
+                      ปิดเมื่อ {new Date(selected.closedAt).toLocaleString('th-TH')}
+                    </p>
                   )}
-
-                  {actionMsg && <p className="text-fg-success mt-3 text-sm">{actionMsg}</p>}
-                  {actionErr && <p className="mt-3 text-sm text-fg-error">{actionErr}</p>}
-                </>
+                </div>
               )}
             </div>
-          </div>
-        )}
+          )}
+        </Drawer>
       </div>
     </AdminShell>
   );

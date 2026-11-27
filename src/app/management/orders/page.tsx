@@ -4,6 +4,19 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Search, Eye, XCircle, CheckCircle, RefreshCw, ShieldCheck } from 'lucide-react';
 
 import { AdminShell } from '@/components/layout/AdminShell';
+import {
+  DataTable,
+  RowDensityToggle,
+  TableRowState,
+  useTableDensity,
+} from '@/components/admin/DataTable';
+import { ListHeader, ListToolbar, ListToolbarGroup } from '@/components/admin/ListToolbar';
+import {
+  OrderDetailWorkspace,
+  type OrderDetail,
+  type RefundDraft,
+} from '@/components/admin/OrderDetailWorkspace';
+import { StatusBanner } from '@/components/admin/OperationalSurface';
 import { adminJson, adminFetch } from '@/lib/adminSession';
 import { cn } from '@/utils/cn';
 import { formatThb } from '@/lib/pricing';
@@ -38,39 +51,6 @@ interface OrderRow {
   slipCheck: { provider: string | null; error: string | null; checkedAt: string | null } | null;
   createdAt: string;
   completedAt: string | null;
-}
-
-interface OrderDetail {
-  id: string;
-  orderNumber: string;
-  customerEmail: string;
-  status: string;
-  subtotalThb: number;
-  discountThb: number;
-  totalAmountThb: number;
-  manualFulfilmentReason: string | null;
-  /** Present when the customer's slip was auto-verified. */
-  slipVerification: {
-    ref: string;
-    verifiedAt: string | null;
-    receiverAccount: string | null;
-    by: string | null;
-  } | null;
-  /** Last auto-check (success or fail) — null when never checked. */
-  slipCheck: { provider: string | null; error: string | null; checkedAt: string | null } | null;
-  /** Customer-uploaded slip image (manual check). */
-  slipImageUrl: string | null;
-  slipUploadedAt: string | null;
-  items: {
-    id: string;
-    productNameTh: string;
-    skuCode: string;
-    quantity: number;
-    unitPriceThb: number;
-    lineTotalThb: number;
-    deliveryStatus: string;
-    codesDelivered: number;
-  }[];
 }
 
 /** Masked delivery overview + audited reveal payload from GET /orders/:id/delivery. */
@@ -119,19 +99,18 @@ export default function AdminOrdersPage(): React.JSX.Element {
   const [statusCounts, setStatusCounts] = useState<Record<string, number>>({});
   const [selectedOrder, setSelectedOrder] = useState<OrderDetail | null>(null);
   const [statusFilter, setStatusFilter] = useState('');
+  /** A `?status=` the route does not recognise — reported, never applied. */
+  const [invalidStatus, setInvalidStatus] = useState<string | null>(null);
+  /** The URL is read once before the first fetch, so a deep link loads filtered. */
+  const [urlReady, setUrlReady] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const { density, toggle: toggleDensity } = useTableDensity();
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [verifyingId, setVerifyingId] = useState<string | null>(null);
   const [resendingId, setResendingId] = useState<string | null>(null);
   const [refundingId, setRefundingId] = useState<string | null>(null);
-  const [refundRef, setRefundRef] = useState('');
-  const [refundAmount, setRefundAmount] = useState('');
-  const [refundCategory, setRefundCategory] = useState('other');
-  const [refundDetail, setRefundDetail] = useState('');
-  const [refundVoidCodes, setRefundVoidCodes] = useState(true);
-  // คืนเป็นเครดิตเข้ากระเป๋าลูกค้าแทนการคืนผ่านเกตเวย์ (client ask 2026-11-13).
-  const [refundToCredit, setRefundToCredit] = useState(false);
   /** Newest load() wins: its AbortController supersedes any in-flight one. */
   const loadAbortRef = useRef<AbortController | null>(null);
   /** Draft inputs vs applied filters — search runs on Enter/ค้นหา only. */
@@ -168,29 +147,59 @@ export default function AdminOrdersPage(): React.JSX.Element {
       if (controller.signal.aborted || loadAbortRef.current !== controller) return;
       setOrders(data.orders);
       setStatusCounts(data.statusCounts);
+      setLoadError(null);
     } catch {
       // A superseded/aborted load is expected — only a live one is an error.
       if (controller.signal.aborted || loadAbortRef.current !== controller) return;
-      setActionError('โหลดคำสั่งซื้อไม่สำเร็จ');
+      // The table owns its own failure state; the action banner stays for
+      // mutations (verify / refund), so a failed read cannot look like a
+      // failed payment confirmation.
+      setLoadError('โหลดคำสั่งซื้อไม่สำเร็จ');
     } finally {
       if (loadAbortRef.current === controller) setLoading(false);
     }
   }, [statusFilter, emailFilter, orderNumberFilter]);
 
-  // Deep-link from a refused delete (…/management/orders?orderNumber=NK-…):
-  // prefill and apply the filter on mount so the blocking order is the list
-  // that loads. Draft inputs are client state only (no useSearchParams/Suspense).
+  // Deep links are applied BEFORE the first fetch: a refused delete arrives as
+  // `?orderNumber=NK-…`, and the pending-delivery KPI arrives as
+  // `?status=pending_manual_fulfilment`. The status value is validated against
+  // the real status set; an unknown value is reported and ignored (falling
+  // back to the unfiltered list) instead of sending a typo to the API and
+  // rendering a plausible "no pending orders" screen. Draft inputs and the
+  // filter are client state only (no useSearchParams/Suspense).
   useEffect(() => {
-    const initial = new URLSearchParams(window.location.search).get('orderNumber');
-    if (initial) {
-      setOrderNumberInput(initial);
-      setOrderNumberFilter(initial);
+    const params = new URLSearchParams(window.location.search);
+    const initialOrderNumber = params.get('orderNumber');
+    if (initialOrderNumber) {
+      setOrderNumberInput(initialOrderNumber);
+      setOrderNumberFilter(initialOrderNumber);
     }
+    const rawStatus = params.get('status');
+    if (rawStatus) {
+      if (Object.hasOwn(STATUS_LABELS, rawStatus)) setStatusFilter(rawStatus);
+      else setInvalidStatus(rawStatus);
+    }
+    setUrlReady(true);
   }, []);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (urlReady) void load();
+  }, [load, urlReady]);
+
+  /**
+   * Status is a canonical address, not just component state: `router.replace`
+   * semantics without pulling in the router (the page already reads the URL
+   * directly on mount). A filter change never stacks a history entry.
+   */
+  const applyStatus = (next: string) => {
+    setStatusFilter(next);
+    setInvalidStatus(null);
+    const params = new URLSearchParams(window.location.search);
+    if (next) params.set('status', next);
+    else params.delete('status');
+    const query = params.toString();
+    window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
+  };
 
   const applySearch = () => {
     setEmailFilter(emailInput.trim());
@@ -273,35 +282,32 @@ export default function AdminOrdersPage(): React.JSX.Element {
    * พร้อมหมายเลขอ้างอิงจากเกตเวย์ ระบบจะไม่ยิงไปเรียกเกตเวย์เอง
    * เพื่อไม่ให้กดซ้ำแล้วคืนเงินซ้ำ
    */
-  const submitRefund = async (id: string, totalAmountThb: number) => {
-    setRefundingId(id);
+  const submitRefund = async (order: OrderDetail, draft: RefundDraft) => {
+    setRefundingId(order.id);
     setActionMessage(null);
     setActionError(null);
     try {
       const res = await adminJson<{ data: { codesVoided: number } }>(
-        `/api/v1/admin/orders/${id}/refund`,
+        `/api/v1/admin/orders/${order.id}/refund`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            gatewayRefundReference: refundRef.trim(),
-            refundAmountThb: refundAmount.trim() === '' ? totalAmountThb : Number(refundAmount),
-            reasonCategory: refundCategory,
-            reasonDetail: refundDetail.trim() || undefined,
-            voidCodes: refundVoidCodes,
-            refundToCredit,
+            gatewayRefundReference: draft.gatewayRef.trim(),
+            refundAmountThb:
+              draft.amount.trim() === '' ? order.totalAmountThb : Number(draft.amount),
+            reasonCategory: draft.category,
+            reasonDetail: draft.detail.trim() || undefined,
+            voidCodes: draft.voidCodes,
+            refundToCredit: draft.toCredit,
           }),
         },
       );
       setActionMessage(
         `บันทึกการคืนเงินแล้ว — void โค้ด ${res.data.codesVoided} รายการ` +
-          (refundVoidCodes ? '' : ' (ไม่ได้ void โค้ด)') +
-          (refundToCredit ? ' · เพิ่มเครดิตเข้ากระเป๋าลูกค้าแล้ว' : ''),
+          (draft.voidCodes ? '' : ' (ไม่ได้ void โค้ด)') +
+          (draft.toCredit ? ' · เพิ่มเครดิตเข้ากระเป๋าลูกค้าแล้ว' : ''),
       );
-      setRefundToCredit(false);
-      setRefundRef('');
-      setRefundAmount('');
-      setRefundDetail('');
       setSelectedOrder(null);
       await load();
     } catch (e) {
@@ -310,7 +316,7 @@ export default function AdminOrdersPage(): React.JSX.Element {
         msg.includes('GATEWAY_REF_REQUIRED')
           ? 'ต้องกรอกหมายเลขอ้างอิงการคืนเงินจากเกตเวย์'
           : msg.includes('REFUND_AMOUNT_EXCEEDS_ORDER')
-            ? `ยอดคืนเงินต้องไม่เกินยอดรวม (${formatThb(totalAmountThb)})`
+            ? `ยอดคืนเงินต้องไม่เกินยอดรวม (${formatThb(order.totalAmountThb)})`
             : msg.includes('INVALID_REFUND_AMOUNT')
               ? 'ยอดคืนเงินต้องเป็นตัวเลขมากกว่า 0'
               : msg.includes('ALREADY_REFUNDED')
@@ -319,9 +325,9 @@ export default function AdminOrdersPage(): React.JSX.Element {
                   ? 'ออเดอร์นี้ไม่มีบัญชีลูกค้า — คืนเป็นเครดิตไม่ได้'
                   : msg.includes('NOT_REFUNDABLE')
                     ? 'คืนเงินได้เฉพาะออเดอร์ที่ส่งมอบสำเร็จแล้วเท่านั้น'
-                  : msg.includes('FORBIDDEN') || msg.includes('INSUFFICIENT_PERMISSIONS')
-                    ? 'ไม่มีสิทธิ์คืนเงิน'
-                    : 'บันทึกการคืนเงินไม่สำเร็จ กรุณาลองใหม่',
+                    : msg.includes('FORBIDDEN') || msg.includes('INSUFFICIENT_PERMISSIONS')
+                      ? 'ไม่มีสิทธิ์คืนเงิน'
+                      : 'บันทึกการคืนเงินไม่สำเร็จ กรุณาลองใหม่',
       );
     } finally {
       setRefundingId(null);
@@ -333,7 +339,9 @@ export default function AdminOrdersPage(): React.JSX.Element {
    * `orders:delivery:reveal` and writes an audit event per revealed code;
    * nothing is fetched until the staff member confirms here.
    */
-  const openDeliveryReveal = async (order: Pick<OrderRow, 'id' | 'orderNumber' | 'customerEmail'>) => {
+  const openDeliveryReveal = async (
+    order: Pick<OrderRow, 'id' | 'orderNumber' | 'customerEmail'>,
+  ) => {
     const ok = window.confirm(
       `เปิดเผยโค้ดส่งมอบสำหรับออเดอร์ ${order.orderNumber}\nลูกค้า: ${order.customerEmail}\n\nการเปิดเผยแต่ละครั้งจะถูกบันทึกใน audit log และต้องมีสิทธิ์ orders:delivery:reveal`,
     );
@@ -341,9 +349,7 @@ export default function AdminOrdersPage(): React.JSX.Element {
     setRevealBusy(true);
     setRevealError(null);
     try {
-      const data = await adminJson<DeliveryReveal>(
-        `/api/v1/admin/orders/${order.id}/delivery`,
-      );
+      const data = await adminJson<DeliveryReveal>(`/api/v1/admin/orders/${order.id}/delivery`);
       setRevealData(data);
     } catch (e) {
       const msg = e instanceof Error ? e.message : '';
@@ -362,88 +368,119 @@ export default function AdminOrdersPage(): React.JSX.Element {
   return (
     <AdminShell staffRole="super_admin" breadcrumbs={[{ label: 'คำสั่งซื้อ' }]}>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-fg">คำสั่งซื้อ</h1>
-          <button
-            onClick={() => void load()}
-            className="inline-flex items-center gap-1.5 rounded-md border border-line-subtle px-3 py-1.5 text-sm text-fg-secondary hover:bg-surface"
-          >
-            <RefreshCw size={14} className={cn(loading && 'animate-spin')} /> รีเฟรช
-          </button>
-        </div>
+        <ListHeader
+          title="คำสั่งซื้อ"
+          actions={
+            <>
+              <RowDensityToggle density={density} onToggle={toggleDensity} />
+              <button
+                onClick={() => void load()}
+                className="inline-flex items-center gap-1.5 rounded-md border border-line-subtle px-3 py-1.5 text-sm text-fg-secondary hover:bg-surface"
+              >
+                <RefreshCw size={14} className={cn(loading && 'animate-spin')} aria-hidden="true" />
+                รีเฟรช
+              </button>
+            </>
+          }
+        />
 
         {actionMessage && (
-          <div className="rounded-md border border-jade-500/40 bg-jade-500/10 px-4 py-3 text-sm text-jade-700">
-            {actionMessage}
-          </div>
+          <StatusBanner
+            tone="success"
+            title={actionMessage}
+            onDismiss={() => setActionMessage(null)}
+          />
         )}
         {actionError && (
-          <div className="border-error bg-error rounded-md border px-4 py-3 text-sm text-fg-error">
-            {actionError}
+          <StatusBanner
+            tone="error"
+            title={actionError}
+            onDismiss={() => setActionError(null)}
+          />
+        )}
+        {invalidStatus && (
+          <div
+            role="status"
+            className="rounded-md border border-line-subtle bg-surface px-4 py-3 text-sm text-fg-warning"
+          >
+            ไม่รู้จักตัวกรองสถานะ “{invalidStatus}” — แสดงคำสั่งซื้อทั้งหมด
+            <button
+              type="button"
+              onClick={() => setInvalidStatus(null)}
+              className="ml-3 text-xs font-semibold underline"
+            >
+              ปิด
+            </button>
           </div>
         )}
 
         {/* Email / order-number search — GET /api/v1/admin/orders/search */}
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex-1 md:max-w-xs">
-            <Search
-              size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-placeholder"
-            />
-            <input
-              type="text"
-              value={emailInput}
-              onChange={(e) => setEmailInput(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && applySearch()}
-              placeholder="ค้นหาอีเมลลูกค้า..."
-              className="w-full rounded-md border border-line-subtle bg-surface py-2 pl-9 pr-3 text-sm text-fg placeholder:text-clay-400 focus:border-line-brand"
-            />
-          </div>
-          <div className="relative flex-1 md:max-w-xs">
-            <Search
-              size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-placeholder"
-            />
-            <input
-              type="text"
-              value={orderNumberInput}
-              onChange={(e) => setOrderNumberInput(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && applySearch()}
-              placeholder="ค้นหาหมายเลขคำสั่งซื้อ..."
-              className="w-full rounded-md border border-line-subtle bg-surface py-2 pl-9 pr-3 text-sm text-fg placeholder:text-clay-400 focus:border-line-brand"
-            />
-          </div>
-          <button
-            onClick={applySearch}
-            disabled={loading}
-            className="rounded-md bg-peach-500 px-4 py-2 text-sm font-medium text-fg hover:bg-peach-400 disabled:opacity-50"
-          >
-            {loading ? 'กำลังค้นหา...' : 'ค้นหา'}
-          </button>
-          {(emailFilter || orderNumberFilter) && (
+        <ListToolbar label="ค้นหาคำสั่งซื้อ">
+          <ListToolbarGroup grow>
+            <div className="relative w-full sm:max-w-xs sm:flex-1">
+              <Search
+                size={16}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-placeholder"
+              />
+              <input
+                type="text"
+                value={emailInput}
+                onChange={(e) => setEmailInput(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && applySearch()}
+                placeholder="ค้นหาอีเมลลูกค้า..."
+                className="w-full rounded-md border border-line-subtle bg-surface py-2 pl-9 pr-3 text-sm text-fg placeholder:text-clay-400 focus:border-line-brand"
+              />
+            </div>
+            <div className="relative w-full sm:max-w-xs sm:flex-1">
+              <Search
+                size={16}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-placeholder"
+              />
+              <input
+                type="text"
+                value={orderNumberInput}
+                onChange={(e) => setOrderNumberInput(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && applySearch()}
+                placeholder="ค้นหาหมายเลขคำสั่งซื้อ..."
+                className="w-full rounded-md border border-line-subtle bg-surface py-2 pl-9 pr-3 text-sm text-fg placeholder:text-clay-400 focus:border-line-brand"
+              />
+            </div>
+          </ListToolbarGroup>
+          <ListToolbarGroup>
             <button
-              onClick={() => {
-                setEmailInput('');
-                setOrderNumberInput('');
-                setEmailFilter('');
-                setOrderNumberFilter('');
-              }}
-              className="rounded-md border border-line-subtle px-3 py-2 text-sm text-fg-secondary hover:bg-surface"
+              onClick={applySearch}
+              disabled={loading}
+              className="rounded-md bg-peach-500 px-4 py-2 text-sm font-medium text-fg hover:bg-peach-400 disabled:opacity-50"
             >
-              ล้างตัวกรอง
+              {loading ? 'กำลังค้นหา...' : 'ค้นหา'}
             </button>
-          )}
-        </div>
+            {(emailFilter || orderNumberFilter) && (
+              <button
+                onClick={() => {
+                  setEmailInput('');
+                  setOrderNumberInput('');
+                  setEmailFilter('');
+                  setOrderNumberFilter('');
+                }}
+                className="rounded-md border border-line-subtle px-3 py-2 text-sm text-fg-secondary hover:bg-surface"
+              >
+                ล้างตัวกรอง
+              </button>
+            )}
+          </ListToolbarGroup>
+        </ListToolbar>
 
-        {/* Status filter tabs */}
+        {/* Status filter tabs — `aria-pressed` carries the current one, so the
+            chip row is a filter, not a set of one-way buttons. */}
         <div className="flex flex-wrap gap-2">
           <button
-            onClick={() => setStatusFilter('')}
+            onClick={() => applyStatus('')}
+            aria-pressed={statusFilter === ''}
             className={cn(
               'rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
               statusFilter === ''
                 ? 'bg-peach-500 text-white'
-                : 'bg-surface text-fg-secondary hover:bg-clay-100',
+                : 'bg-surface text-fg-secondary hover:bg-surface-elevated',
             )}
           >
             ทั้งหมด
@@ -452,12 +489,13 @@ export default function AdminOrdersPage(): React.JSX.Element {
             (statusCounts[key] ?? 0) > 0 || statusFilter === key ? (
               <button
                 key={key}
-                onClick={() => setStatusFilter(key)}
+                onClick={() => applyStatus(key)}
+                aria-pressed={statusFilter === key}
                 className={cn(
                   'rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
                   statusFilter === key
                     ? 'bg-peach-500 text-white'
-                    : 'bg-surface text-fg-secondary hover:bg-clay-100',
+                    : 'bg-surface text-fg-secondary hover:bg-surface-elevated',
                 )}
               >
                 {label} ({statusCounts[key] ?? 0})
@@ -466,122 +504,133 @@ export default function AdminOrdersPage(): React.JSX.Element {
           )}
         </div>
 
-        {/* Orders table */}
-        <div className="overflow-x-auto rounded-md border border-line-subtle">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-line-subtle bg-surface">
-                <th className="px-4 py-3 text-left font-medium text-fg-muted">หมายเลข</th>
-                <th className="px-4 py-3 text-left font-medium text-fg-muted">อีเมล</th>
-                <th className="px-4 py-3 text-center font-medium text-fg-muted">สถานะ</th>
-                <th className="px-4 py-3 text-center font-medium text-fg-muted">ชำระผ่าน</th>
-                <th className="px-4 py-3 text-left font-medium text-fg-muted">สลิป (ref/ยอด)</th>
-                <th className="px-4 py-3 text-right font-medium text-fg-muted">ยอดรวม</th>
-                <th className="px-4 py-3 text-center font-medium text-fg-muted">วันที่</th>
-                <th className="px-4 py-3 text-right font-medium text-fg-muted">จัดการ</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-fg-muted">
-                    กำลังโหลด...
+        {/* Orders table — the shell owns column widths and the contained scroll. */}
+        <DataTable
+          label="รายการคำสั่งซื้อ"
+          density={density}
+          minWidth={1120}
+          columns={[
+            { key: 'number', label: 'หมายเลข', width: 132 },
+            { key: 'email', label: 'อีเมล', width: 210 },
+            { key: 'status', label: 'สถานะ', align: 'center', width: 140 },
+            { key: 'method', label: 'ชำระผ่าน', align: 'center', width: 112 },
+            { key: 'slip', label: 'สลิป (ref/ยอด)', width: 200 },
+            { key: 'total', label: 'ยอดรวม', align: 'right', width: 116 },
+            { key: 'date', label: 'วันที่', align: 'center', width: 104 },
+            { key: 'actions', label: 'จัดการ', align: 'right', width: 200 },
+          ]}
+        >
+          <tbody>
+            {loadError ? (
+              <TableRowState
+                colSpan={8}
+                kind="error"
+                title={loadError}
+                detail="การเชื่อมต่อหรือสิทธิ์อาจมีปัญหา — ลองโหลดใหม่"
+                onRetry={() => void load()}
+              />
+            ) : loading ? (
+              <TableRowState colSpan={8} kind="loading" title="กำลังโหลดคำสั่งซื้อ…" />
+            ) : orders.length === 0 ? (
+              <TableRowState
+                colSpan={8}
+                kind="empty"
+                title={
+                  statusFilter || emailFilter || orderNumberFilter
+                    ? 'ไม่พบคำสั่งซื้อที่ตรงกับตัวกรอง'
+                    : 'ยังไม่มีคำสั่งซื้อ'
+                }
+                detail={
+                  statusFilter || emailFilter || orderNumberFilter
+                    ? 'ล้างตัวกรองหรือเปลี่ยนสถานะเพื่อดูรายการอื่น'
+                    : undefined
+                }
+              />
+            ) : (
+              orders.map((order) => (
+                <tr key={order.id} className="border-b border-line-subtle hover:bg-surface">
+                  <td className="px-4 py-3 font-mono text-xs text-fg-secondary">
+                    {order.orderNumber}
                   </td>
-                </tr>
-              ) : orders.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-fg-muted">
-                    ไม่พบคำสั่งซื้อในสถานะนี้
-                  </td>
-                </tr>
-              ) : (
-                orders.map((order) => (
-                  <tr key={order.id} className="border-b border-line-subtle hover:bg-surface">
-                    <td className="px-4 py-3 font-mono text-xs text-fg-secondary">
-                      {order.orderNumber}
-                    </td>
-                    <td className="px-4 py-3 text-fg-secondary">{order.customerEmail}</td>
-                    <td className="px-4 py-3 text-center">
-                      <span
-                        className={cn('text-xs font-medium', STATUS_LABELS[order.status]?.color)}
-                      >
-                        {STATUS_LABELS[order.status]?.label ?? order.status}
+                  <td className="px-4 py-3 text-fg-secondary">{order.customerEmail}</td>
+                  <td className="px-4 py-3 text-center">
+                    <span className={cn('text-xs font-medium', STATUS_LABELS[order.status]?.color)}>
+                      {STATUS_LABELS[order.status]?.label ?? order.status}
+                    </span>
+                    {order.slipImageUrl && order.status === 'pending_payment' && (
+                      <span className="mt-1 block text-[10px] font-semibold text-sapphire-700">
+                        📎 ส่งสลิปแล้ว
                       </span>
-                      {order.slipImageUrl && order.status === 'pending_payment' && (
-                        <span className="mt-1 block text-[10px] font-semibold text-sapphire-700">
-                          📎 ส่งสลิปแล้ว
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-center text-xs text-fg-muted">
+                    {order.paymentMethod ? paymentMethodLabel(order.paymentMethod) : '—'}
+                  </td>
+                  <td className="px-4 py-3 text-left text-xs">
+                    {order.slip ? (
+                      <span
+                        className="inline-flex max-w-[200px] items-center gap-1 text-fg-success"
+                        title={`ตรวจสลิปอัตโนมัติ (${order.slip.by === 'slip2go:auto' ? 'Slip2Go' : order.slip.by === 'slipok:auto' ? 'SlipOK' : 'อัตโนมัติ'})${order.slip.verifiedAt ? ` เมื่อ ${new Date(order.slip.verifiedAt).toLocaleString('th-TH')}` : ''}`}
+                      >
+                        <ShieldCheck size={13} className="shrink-0" />
+                        <span className="truncate font-mono">{order.slip.ref}</span>
+                        <span className="whitespace-nowrap text-fg-muted">
+                          · {formatThb(order.slip.amountThb)}
                         </span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-center text-xs text-fg-muted">
-                      {order.paymentMethod ? paymentMethodLabel(order.paymentMethod) : '—'}
-                    </td>
-                    <td className="px-4 py-3 text-left text-xs">
-                      {order.slip ? (
-                        <span
-                          className="text-fg-success inline-flex max-w-[200px] items-center gap-1"
-                          title={`ตรวจสลิปอัตโนมัติ (${order.slip.by === 'slip2go:auto' ? 'Slip2Go' : order.slip.by === 'slipok:auto' ? 'SlipOK' : 'อัตโนมัติ'})${order.slip.verifiedAt ? ` เมื่อ ${new Date(order.slip.verifiedAt).toLocaleString('th-TH')}` : ''}`}
-                        >
-                          <ShieldCheck size={13} className="shrink-0" />
-                          <span className="truncate font-mono">{order.slip.ref}</span>
-                          <span className="whitespace-nowrap text-fg-muted">
-                            · {formatThb(order.slip.amountThb)}
-                          </span>
-                        </span>
-                      ) : order.slipCheck?.error ? (
-                        <span
-                          className="inline-flex max-w-[200px] items-center gap-1 text-amber-600 dark:text-amber-400"
-                          title={`ตรวจอัตโนมัติไม่ผ่าน: ${order.slipCheck.error}${order.slipCheck.provider ? ` · ${order.slipCheck.provider === 'slip2go' ? 'Slip2Go' : order.slipCheck.provider === 'slipok' ? 'SlipOK' : order.slipCheck.provider}` : ''}${order.slipCheck.checkedAt ? ` · ${new Date(order.slipCheck.checkedAt).toLocaleString('th-TH')}` : ''}`}
-                        >
-                          <XCircle size={13} className="shrink-0" />
-                          {/* Thai label in the row; the raw code stays in the tooltip
+                      </span>
+                    ) : order.slipCheck?.error ? (
+                      <span
+                        className="inline-flex max-w-[200px] items-center gap-1 text-amber-600 dark:text-amber-400"
+                        title={`ตรวจอัตโนมัติไม่ผ่าน: ${order.slipCheck.error}${order.slipCheck.provider ? ` · ${order.slipCheck.provider === 'slip2go' ? 'Slip2Go' : order.slipCheck.provider === 'slipok' ? 'SlipOK' : order.slipCheck.provider}` : ''}${order.slipCheck.checkedAt ? ` · ${new Date(order.slipCheck.checkedAt).toLocaleString('th-TH')}` : ''}`}
+                      >
+                        <XCircle size={13} className="shrink-0" />
+                        {/* Thai label in the row; the raw code stays in the tooltip
                               above — an admin should not read RECEIVER_UNCONFIGURED
                               as noise. */}
-                          <span className="truncate">
-                            {slipCheckLabel(order.slipCheck.error) ?? order.slipCheck.error}
-                          </span>
+                        <span className="truncate">
+                          {slipCheckLabel(order.slipCheck.error) ?? order.slipCheck.error}
                         </span>
-                      ) : (
-                        <span className="text-fg-placeholder">—</span>
-                      )}
-                    </td>
-                    <td className="tabular-nums px-4 py-3 text-right text-fg-secondary">
-                      {formatThb(order.totalThb)}
-                    </td>
-                    <td className="px-4 py-3 text-center text-xs text-fg-muted">
-                      {new Date(order.createdAt).toLocaleDateString('th-TH')}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        {(order.status === 'pending_payment' ||
-                          order.status === 'pending_manual_fulfilment') && (
-                          <button
-                            onClick={() => void verifyPayment(order.id)}
-                            disabled={verifyingId === order.id}
-                            className="bg-jade-700 inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-semibold text-white hover:bg-jade-500 disabled:opacity-60"
-                          >
-                            <CheckCircle size={12} />
-                            {verifyingId === order.id
-                              ? 'กำลังยืนยัน...'
-                              : order.status === 'pending_manual_fulfilment'
-                                ? 'ส่งโค้ดอีกครั้ง'
-                                : 'ยืนยันการชำระเงิน'}
-                          </button>
-                        )}
+                      </span>
+                    ) : (
+                      <span className="text-fg-placeholder">—</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-right tabular-nums text-fg-secondary">
+                    {formatThb(order.totalThb)}
+                  </td>
+                  <td className="px-4 py-3 text-center text-xs text-fg-muted">
+                    {new Date(order.createdAt).toLocaleDateString('th-TH')}
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <div className="flex items-center justify-end gap-1.5">
+                      {(order.status === 'pending_payment' ||
+                        order.status === 'pending_manual_fulfilment') && (
                         <button
-                          onClick={() => void openDetail(order.id)}
-                          className="inline-flex items-center gap-1 rounded bg-surface px-2 py-1 text-xs text-fg-muted hover:bg-clay-300 hover:text-fg"
+                          onClick={() => void verifyPayment(order.id)}
+                          disabled={verifyingId === order.id}
+                          className="inline-flex items-center gap-1 rounded bg-jade-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-jade-500 disabled:opacity-60"
                         >
-                          <Eye size={12} /> ดู
+                          <CheckCircle size={12} />
+                          {verifyingId === order.id
+                            ? 'กำลังยืนยัน...'
+                            : order.status === 'pending_manual_fulfilment'
+                              ? 'ส่งโค้ดอีกครั้ง'
+                              : 'ยืนยันการชำระเงิน'}
                         </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                      )}
+                      <button
+                        onClick={() => void openDetail(order.id)}
+                        className="inline-flex items-center gap-1 rounded bg-surface px-2 py-1 text-xs text-fg-muted hover:bg-clay-300 hover:text-fg"
+                      >
+                        <Eye size={12} /> ดู
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </DataTable>
 
         {/* Delivery reveal modal — shown only after an explicit, audited reveal */}
         {revealData && (
@@ -596,10 +645,7 @@ export default function AdminOrdersPage(): React.JSX.Element {
                     เปิดเผยด้วยสิทธิ์ orders:delivery:reveal · บันทึกใน audit log แล้ว
                   </p>
                 </div>
-                <button
-                  onClick={() => setRevealData(null)}
-                  className="text-fg-muted hover:text-fg"
-                >
+                <button onClick={() => setRevealData(null)} className="text-fg-muted hover:text-fg">
                   <XCircle size={20} />
                 </button>
               </div>
@@ -630,9 +676,7 @@ export default function AdminOrdersPage(): React.JSX.Element {
                               key={`${line.itemId}-${idx}`}
                               className="flex items-center justify-between rounded bg-surface px-2 py-1.5"
                             >
-                              <code className="font-mono text-xs text-fg break-all">
-                                {c.code}
-                              </code>
+                              <code className="break-all font-mono text-xs text-fg">{c.code}</code>
                               <span className="ml-2 shrink-0 text-[10px] text-fg-muted">
                                 {c.status ?? '—'}
                               </span>
@@ -656,382 +700,28 @@ export default function AdminOrdersPage(): React.JSX.Element {
           </div>
         )}
 
-        {/* Order detail modal */}
+        {/* Order detail workspace — T05. Same actions, same permissions as the
+            inline modal it replaces; the drawer now traps focus and Escape
+            closes it. */}
         {selectedOrder && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-line-subtle bg-surface-base p-6">
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-lg font-bold text-fg">
-                  คำสั่งซื้อ {selectedOrder.orderNumber}
-                </h2>
-                <button
-                  onClick={() => setSelectedOrder(null)}
-                  className="text-fg-muted hover:text-fg"
-                >
-                  <XCircle size={20} />
-                </button>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4 text-sm">
-                <div>
-                  <p className="text-fg-muted">อีเมล</p>
-                  <p className="text-fg">{selectedOrder.customerEmail}</p>
-                </div>
-                <div>
-                  <p className="text-fg-muted">สถานะ</p>
-                  <p className={cn('font-medium', STATUS_LABELS[selectedOrder.status]?.color)}>
-                    {STATUS_LABELS[selectedOrder.status]?.label ?? selectedOrder.status}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-fg-muted">ยอดรวม</p>
-                  <p className="text-fg">{formatThb(selectedOrder.totalAmountThb)}</p>
-                </div>
-                {selectedOrder.discountThb > 0 && (
-                  <div>
-                    <p className="text-fg-muted">ส่วนลด</p>
-                    <p className="text-fg-success">−{formatThb(selectedOrder.discountThb)}</p>
-                  </div>
-                )}
-              </div>
-
-              <div className="mt-4">
-                <p className="mb-2 text-sm font-medium text-fg-muted">สินค้า</p>
-                <div className="space-y-2">
-                  {selectedOrder.items.map((item) => (
-                    <div
-                      key={item.id}
-                      className="flex items-center justify-between rounded border border-line-subtle p-3 text-sm"
-                    >
-                      <div>
-                        <p className="text-fg">{item.productNameTh}</p>
-                        <p className="text-xs text-fg-muted">
-                          {formatOrderLineDetail(item.skuCode, item.quantity)} ·{' '}
-                          {item.deliveryStatus === 'delivered' ? (
-                            <span className="text-fg-success">
-                              ส่งแล้ว ({item.codesDelivered} โค้ด)
-                            </span>
-                          ) : (
-                            <span className="text-amber-600">ยังไม่ส่ง</span>
-                          )}
-                        </p>
-                      </div>
-                      <p className="text-fg-secondary">{formatThb(item.lineTotalThb)}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {selectedOrder.slipVerification && (
-                <div className="mt-5 flex items-start gap-2 rounded-md border border-jade-500/40 bg-jade-900/5 px-3 py-2.5 text-sm text-jade-700">
-                  <ShieldCheck size={16} className="mt-0.5 shrink-0" />
-                  <div>
-                    <p className="font-medium">
-                      ยืนยันอัตโนมัติด้วยสลิป (
-                      {selectedOrder.slipVerification.by === 'slip2go:auto'
-                        ? 'Slip2Go'
-                        : selectedOrder.slipVerification.by === 'slipok:auto'
-                          ? 'SlipOK'
-                          : 'อัตโนมัติ'}
-                      )
-                    </p>
-                    <p className="mt-0.5 text-xs">
-                      ref {selectedOrder.slipVerification.ref}
-                      {selectedOrder.slipVerification.receiverAccount
-                        ? ` · เข้าบัญชี ...${selectedOrder.slipVerification.receiverAccount.slice(-4)}`
-                        : ''}
-                      {selectedOrder.slipVerification.verifiedAt
-                        ? ` · ${new Date(selectedOrder.slipVerification.verifiedAt).toLocaleString('th-TH')}`
-                        : ''}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {!selectedOrder.slipVerification && selectedOrder.slipCheck?.error && (
-                <div className="mt-5 flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/5 px-3 py-2.5 text-sm text-amber-700 dark:text-amber-300">
-                  <XCircle size={16} className="mt-0.5 shrink-0" />
-                  <div>
-                    <p className="font-medium">
-                      ตรวจอัตโนมัติไม่ผ่าน — รอแอดมินยืนยัน
-                    </p>
-                    <p
-                      className="mt-0.5 text-xs"
-                      title={`รหัสจากระบบ: ${selectedOrder.slipCheck.error}`}
-                    >
-                      {slipCheckLabel(selectedOrder.slipCheck.error) ??
-                        selectedOrder.slipCheck.error}
-                      {selectedOrder.slipCheck.provider
-                        ? ` · ${selectedOrder.slipCheck.provider === 'slip2go' ? 'Slip2Go' : selectedOrder.slipCheck.provider === 'slipok' ? 'SlipOK' : selectedOrder.slipCheck.provider}`
-                        : ''}
-                      {selectedOrder.slipCheck.checkedAt
-                        ? ` · ${new Date(selectedOrder.slipCheck.checkedAt).toLocaleString('th-TH')}`
-                        : ''}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {selectedOrder.slipImageUrl && (
-                <div className="mt-5 rounded-md border border-sapphire-200 bg-sky-50 p-3 dark:border-sapphire-700/50 dark:bg-sapphire-400/15">
-                  <p className="text-sm font-semibold text-sapphire-700 dark:text-sapphire-200">
-                    📎 สลิปที่ลูกค้าส่งมา
-                    {selectedOrder.slipUploadedAt && (
-                      <span className="ml-2 text-xs font-normal text-fg-muted">
-                        {new Date(selectedOrder.slipUploadedAt).toLocaleString('th-TH')}
-                      </span>
-                    )}
-                  </p>
-                  <SlipImageView url={selectedOrder.slipImageUrl} />
-                  <p className="mt-1 text-xs text-fg-muted">
-                    สลิปถูกเก็บแบบส่วนตัว — เปิดได้เฉพาะแอดมินที่ล็อกอิน
-                  </p>
-                </div>
-              )}
-
-              {/* Delivery-code reveal — explicit, audited, permission-gated.
-                  No codes are fetched until the staff member clicks this. */}
-              <div className="mt-5 border-t border-line-subtle pt-4">
-                <p className="text-sm font-semibold text-fg">โค้ดส่งมอบ (Delivery codes)</p>
-                <p className="mt-1 text-xs text-fg-muted">
-                  ดูรหัสที่ส่งให้ลูกค้า — ต้องใช้สิทธิ์ orders:delivery:reveal และทุกครั้งถูกบันทึกใน
-                  audit log
-                </p>
-                <button
-                  onClick={() =>
-                    void openDeliveryReveal({
-                      id: selectedOrder.id,
-                      orderNumber: selectedOrder.orderNumber,
-                      customerEmail: selectedOrder.customerEmail,
-                    })
-                  }
-                  disabled={revealBusy}
-                  className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-md border border-line-subtle px-4 py-2.5 text-sm font-semibold text-fg-secondary hover:bg-surface disabled:opacity-60"
-                >
-                  <Eye size={16} />
-                  {revealBusy ? 'กำลังเปิดเผย...' : 'เปิดเผยโค้ดส่งมอบสำหรับออเดอร์นี้'}
-                </button>
-                {revealError && (
-                  <p className="mt-2 text-xs text-fg-error">{revealError}</p>
-                )}
-              </div>
-
-              {(selectedOrder.status === 'pending_payment' ||
-                selectedOrder.status === 'pending_manual_fulfilment') && (
-                <div className="mt-5 border-t border-line-subtle pt-4">
-                  <button
-                    onClick={() => void verifyPayment(selectedOrder.id)}
-                    disabled={verifyingId === selectedOrder.id}
-                    className="bg-jade-700 inline-flex w-full items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold text-white hover:bg-jade-500 disabled:opacity-60"
-                  >
-                    <CheckCircle size={16} />
-                    {verifyingId === selectedOrder.id
-                      ? 'กำลังยืนยัน...'
-                      : selectedOrder.status === 'pending_manual_fulfilment'
-                        ? 'ส่งโค้ดอีกครั้ง (หลังเติมสต๊อก)'
-                        : 'ยืนยันการชำระเงิน — ส่งโค้ดทันที'}
-                  </button>
-                  <p className="mt-2 text-center text-xs text-fg-muted">
-                    ระบบจะตัดสต๊อกและส่งโค้ดให้ลูกค้าอัตโนมัติทันทีที่ยืนยัน
-                  </p>
-                </div>
-              )}
-              {(selectedOrder.status === 'completed' || selectedOrder.status === 'refunded') && (
-                <div className="mt-5 border-t border-line-subtle pt-4">
-                  <button
-                    onClick={() => void resendEmail(selectedOrder.id)}
-                    disabled={resendingId === selectedOrder.id}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-line-subtle px-4 py-2.5 text-sm font-semibold text-fg-secondary hover:bg-surface disabled:opacity-60"
-                  >
-                    <RefreshCw size={16} />
-                    {resendingId === selectedOrder.id
-                      ? 'กำลังส่ง...'
-                      : 'ส่งอีเมลยืนยันซ้ำให้ลูกค้า'}
-                  </button>
-                </div>
-              )}
-
-              {selectedOrder.status === 'completed' && (
-                <div className="mt-5 border-t border-line-subtle pt-4">
-                  <p className="text-sm font-semibold text-fg">คืนเงิน</p>
-                  <div className="mt-2 rounded-md border border-amber-300 bg-amber-500/10 p-3 text-xs text-amber-800 dark:border-amber-700/50 dark:text-amber-200">
-                    <strong>ระบบนี้บันทึกเท่านั้น</strong> — กรุณากดคืนเงินที่ หน้าเกตเวย์ก่อน
-                    แล้วใส่หมายเลขอ้างอิงจากเกตเวย์ที่นี่ ระบบจะไม่ ยิงไปเรียกเกตเวย์เอง
-                    เพื่อไม่ให้กดซ้ำแล้วคืนเงินซ้ำ
-                  </div>
-
-                  <div className="mt-3 space-y-3">
-                    <label className="flex items-start gap-2 rounded-md border border-line-subtle p-3 text-xs text-fg-secondary">
-                      <input
-                        type="checkbox"
-                        checked={refundToCredit}
-                        onChange={(e) => setRefundToCredit(e.target.checked)}
-                        className="mt-0.5 h-4 w-4 accent-peach-600"
-                      />
-                      <span>
-                        <strong className="block text-fg">คืนเป็นเครดิตเข้ากระเป๋าลูกค้า</strong>
-                        ไม่ต้องคืนผ่านเกตเวย์ — ระบบจะเพิ่มเครดิตและบันทึกในประวัติการเดินเงินของลูกค้าให้เอง
-                      </span>
-                    </label>
-
-                    <div>
-                      <label
-                        htmlFor="refund-gateway-ref"
-                        className="mb-1 block text-xs font-medium text-fg-secondary"
-                      >
-                        {refundToCredit
-                          ? 'หมายเลขอ้างอิงจากเกตเวย์ (ไม่บังคับเมื่อคืนเป็นเครดิต)'
-                          : 'หมายเลขอ้างอิงจากเกตเวย์ (จำเป็น)'}
-                      </label>
-                      <input
-                        id="refund-gateway-ref"
-                        type="text"
-                        value={refundRef}
-                        onChange={(e) => setRefundRef(e.target.value)}
-                        placeholder={
-                          refundToCredit ? 'เว้นว่างได้' : 'เช่น re_test_xxxxxxxxxx'
-                        }
-                        className="w-full rounded-md border border-line bg-surface px-3 py-2.5 font-mono text-sm text-fg focus:ring-2 focus:ring-peach-500"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="refund-amount"
-                        className="mb-1 block text-xs font-medium text-fg-secondary"
-                      >
-                        ยอดคืนเงิน (บาท)
-                      </label>
-                      <input
-                        id="refund-amount"
-                        type="number"
-                        inputMode="decimal"
-                        min="0"
-                        step="0.01"
-                        value={refundAmount}
-                        onChange={(e) => setRefundAmount(e.target.value)}
-                        placeholder={String(selectedOrder.totalAmountThb)}
-                        className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm text-fg focus:ring-2 focus:ring-peach-500"
-                      />
-                      <p className="mt-1 text-xs text-fg-muted">
-                        เว้นว่างไว้ = ยอดรวม {formatThb(selectedOrder.totalAmountThb)}
-                      </p>
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="refund-category"
-                        className="mb-1 block text-xs font-medium text-fg-secondary"
-                      >
-                        หมวดเหตุผล
-                      </label>
-                      <select
-                        id="refund-category"
-                        value={refundCategory}
-                        onChange={(e) => setRefundCategory(e.target.value)}
-                        className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm text-fg focus:ring-2 focus:ring-peach-500"
-                      >
-                        <option value="other">อื่น ๆ</option>
-                        <option value="customer_request">ลูกค้าขอคืนเอง</option>
-                        <option value="duplicate">ชำระเงินซ้ำ</option>
-                        <option value="unable_to_fulfil">ส่งมอบไม่ได้</option>
-                        <option value="product_issue">สินค้ามีปัญหา</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="refund-detail"
-                        className="mb-1 block text-xs font-medium text-fg-secondary"
-                      >
-                        รายละเอียดเพิ่มเติม (ไม่บังคับ)
-                      </label>
-                      <textarea
-                        id="refund-detail"
-                        value={refundDetail}
-                        onChange={(e) => setRefundDetail(e.target.value)}
-                        rows={2}
-                        className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm text-fg focus:ring-2 focus:ring-peach-500"
-                      />
-                    </div>
-
-                    <label className="flex items-center gap-2 text-xs text-fg-secondary">
-                      <input
-                        type="checkbox"
-                        checked={refundVoidCodes}
-                        onChange={(e) => setRefundVoidCodes(e.target.checked)}
-                        className="h-4 w-4 accent-peach-600"
-                      />
-                      void โค้ดของออเดอร์นี้ (แนะนำ — โค้ดที่ส่งให้ลูกค้าไปแล้ว ดึงคืนไม่ได้)
-                    </label>
-
-                    <button
-                      onClick={() =>
-                        void submitRefund(selectedOrder.id, selectedOrder.totalAmountThb)
-                      }
-                      disabled={refundingId === selectedOrder.id}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-coral-300 bg-coral-500/15 px-4 py-2.5 text-sm font-semibold text-fg-error disabled:opacity-60"
-                    >
-                      <RefreshCw size={16} />
-                      {refundingId === selectedOrder.id ? 'กำลังบันทึก...' : 'บันทึกการคืนเงิน'}
-                    </button>
-                    <p className="text-center text-xs text-fg-muted">
-                      คืนเงินแล้วออเดอร์จะเป็น &quot;คืนเงิน&quot; และย้อนกลับไม่ได้
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
+          <OrderDetailWorkspace
+            order={selectedOrder}
+            statusClassName={STATUS_LABELS[selectedOrder.status]?.color}
+            statusLabel={STATUS_LABELS[selectedOrder.status]?.label ?? selectedOrder.status}
+            onClose={() => setSelectedOrder(null)}
+            onVerify={(id) => void verifyPayment(id)}
+            verifying={verifyingId === selectedOrder.id}
+            onResend={(id) => void resendEmail(id)}
+            resending={resendingId === selectedOrder.id}
+            onRefund={(order, draft) => void submitRefund(order, draft)}
+            refunding={refundingId === selectedOrder.id}
+            onReveal={(order) => void openDeliveryReveal(order)}
+            revealBusy={revealBusy}
+            revealError={revealError}
+          />
         )}
       </div>
     </AdminShell>
   );
 }
 
-/**
- * Slips are private (`slip:` namespace; the public image route refuses
- * them). Fetch the bytes with the admin's Bearer token via adminFetch and
- * render from a blob URL — no public URL is ever exposed.
- */
-function SlipImageView({ url }: { url: string }): React.JSX.Element {
-  const [src, setSrc] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    let revoke: string | null = null;
-    let alive = true;
-    (async () => {
-      try {
-        const res = await adminFetch(url);
-        if (!res.ok) throw new Error(String(res.status));
-        const blob = await res.blob();
-        revoke = URL.createObjectURL(blob);
-        if (alive) setSrc(revoke);
-      } catch {
-        if (alive) setFailed(true);
-      }
-    })();
-    return () => {
-      alive = false;
-      if (revoke) URL.revokeObjectURL(revoke);
-    };
-  }, [url]);
-
-  if (failed) {
-    return (
-      <p className="mt-2 text-xs text-fg-error">เปิดสลิปไม่สำเร็จ — ลองปิดแล้วเปิดรายการใหม่</p>
-    );
-  }
-  if (!src) {
-    return <p className="mt-2 text-xs text-fg-muted">กำลังโหลดสลิป...</p>;
-  }
-  return (
-    // eslint-disable-next-line @next/next/no-img-element -- fetched privately as a blob
-    <img
-      src={src}
-      alt="สลิปการโอนเงิน"
-      className="mt-2 max-h-72 rounded border border-line-subtle object-contain"
-    />
-  );
-}

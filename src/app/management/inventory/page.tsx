@@ -16,6 +16,12 @@ import {
 } from 'lucide-react';
 
 import { AdminShell } from '@/components/layout/AdminShell';
+import {
+  DataTable,
+  RowDensityToggle,
+  TableRowState,
+  useTableDensity,
+} from '@/components/admin/DataTable';
 import { useAdminIdentity } from '@/components/layout/useAdminIdentity';
 import { adminFetch, adminJson } from '@/lib/adminSession';
 import { LOW_STOCK_THRESHOLD } from '@/lib/lowStock';
@@ -126,6 +132,7 @@ export default function AdminInventoryPage(): React.JSX.Element {
   const [orphans, setOrphans] = useState<OrphanSummary | null>(null);
   const [retiringCode, setRetiringCode] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const { density, toggle: toggleDensity } = useTableDensity();
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [query, setQuery] = useState('');
@@ -156,8 +163,11 @@ export default function AdminInventoryPage(): React.JSX.Element {
   const canReveal = perms ? perms.includes('inventory:reveal') : true;
   const canVoid = perms ? perms.includes('inventory:void') : true;
 
+  const [loadFailed, setLoadFailed] = useState(false);
+
   const load = useCallback(async () => {
     setLoading(true);
+    setLoadFailed(false);
     try {
       const data = await adminJson<{
         items: InventoryItem[];
@@ -168,6 +178,7 @@ export default function AdminInventoryPage(): React.JSX.Element {
       setMoves(data.moves);
       setOrphans(data.orphans ?? null);
     } catch {
+      setLoadFailed(true);
       setErr('โหลดสต๊อกไม่สำเร็จ');
     } finally {
       setLoading(false);
@@ -374,6 +385,7 @@ export default function AdminInventoryPage(): React.JSX.Element {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <RowDensityToggle density={density} onToggle={toggleDensity} />
             {lowCount > 0 && (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-oat-200 bg-oat px-3 py-1.5 text-xs font-medium text-fg-warning">
                 <AlertTriangle size={13} /> สต๊อกใกล้หมด {lowCount} รายการ
@@ -466,7 +478,7 @@ export default function AdminInventoryPage(): React.JSX.Element {
 
         {/* ── Filters ── */}
         <div className="flex flex-wrap items-center gap-3">
-          <div className="relative">
+          <div className="relative w-full sm:w-72">
             <Search
               size={15}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-placeholder"
@@ -475,7 +487,7 @@ export default function AdminInventoryPage(): React.JSX.Element {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="ค้นหาชื่อ, SKU/Type ID, หมวดหมู่…"
-              className="w-72 rounded-lg border border-line-subtle bg-surface py-2 pl-9 pr-3 text-sm text-fg placeholder:text-fg-placeholder focus:border-line-brand"
+              className="w-full rounded-lg border border-line-subtle bg-surface py-2 pl-9 pr-3 text-sm text-fg placeholder:text-fg-placeholder focus:border-line-brand"
             />
           </div>
           <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-fg-secondary">
@@ -490,179 +502,175 @@ export default function AdminInventoryPage(): React.JSX.Element {
         </div>
 
         {/* ── Product table ── */}
-        <div className="overflow-hidden rounded-xl border border-line-subtle bg-surface">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[880px] text-sm">
-              <thead>
-                <tr className="border-b border-line-subtle bg-surface-elevated text-left">
-                  <th className="px-4 py-3 font-medium text-fg-secondary">SKU</th>
-                  <th className="px-4 py-3 font-medium text-fg-secondary">สินค้า</th>
-                  <th className="px-4 py-3 font-medium text-fg-secondary">หมวดหมู่</th>
-                  <th className="px-4 py-3 text-right font-medium text-fg-secondary">ราคา</th>
-                  <th className="px-4 py-3 text-center font-medium text-fg-secondary">สต๊อก</th>
-                  <th className="px-4 py-3 text-center font-medium text-fg-secondary">
-                    โค้ดพร้อมขาย
-                  </th>
-                  <th className="px-4 py-3 text-center font-medium text-fg-secondary">สถานะ</th>
-                  <th className="px-4 py-3 text-right font-medium text-fg-secondary">จัดการ</th>
-                </tr>
-              </thead>
-              <tbody>
-                {loading ? (
-                  <tr>
-                    <td colSpan={8} className="px-4 py-16 text-center text-fg-placeholder">
-                      <Loader2 size={22} className="mx-auto mb-2 animate-spin" />
-                      กำลังโหลด…
-                    </td>
-                  </tr>
-                ) : filtered.length === 0 ? (
-                  <tr>
-                    <td colSpan={8} className="px-4 py-16 text-center text-fg-placeholder">
-                      ไม่พบสินค้าที่ตรงกับการค้นหา
-                    </td>
-                  </tr>
-                ) : (
-                  filtered.map((item) => (
-                    <tr
-                      key={item.id}
+        <DataTable
+          label="รายการสินค้าในคลัง"
+          density={density}
+          minWidth={900}
+          columns={[
+            { key: 'sku', label: 'SKU', width: 140 },
+            { key: 'product', label: 'สินค้า', width: 260 },
+            { key: 'category', label: 'หมวดหมู่', width: 150 },
+            { key: 'price', label: 'ราคา', align: 'right', width: 110 },
+            { key: 'stock', label: 'สต๊อก', align: 'center', width: 100 },
+            { key: 'codes', label: 'โค้ดพร้อมขาย', align: 'center', width: 120 },
+            { key: 'status', label: 'สถานะ', align: 'center', width: 110 },
+            { key: 'actions', label: 'จัดการ', align: 'right', width: 170 },
+          ]}
+        >
+          <tbody>
+            {loadFailed ? (
+              <TableRowState
+                colSpan={8}
+                kind="error"
+                title="โหลดคลังสินค้าไม่สำเร็จ"
+                detail="การเชื่อมต่อหรือสิทธิ์อาจมีปัญหา — ตารางว่างนี้ไม่ใช่สต๊อกศูนย์"
+                onRetry={() => void load()}
+              />
+            ) : loading ? (
+              <TableRowState colSpan={8} kind="loading" title="กำลังโหลดคลังสินค้า…" />
+            ) : filtered.length === 0 ? (
+              <TableRowState
+                colSpan={8}
+                kind="empty"
+                title="ไม่พบสินค้าที่ตรงกับการค้นหา"
+                detail={query ? 'ลองล้างคำค้นหรือเปิด “แสดงสินค้าที่ซ่อนอยู่”' : undefined}
+              />
+            ) : (
+              filtered.map((item) => (
+                <tr
+                  key={item.id}
+                  className={cn(
+                    'border-b border-line-subtle transition-colors last:border-0 hover:bg-surface-elevated',
+                    !item.isActive && 'opacity-55',
+                  )}
+                >
+                  <td className="px-4 py-3 font-mono text-xs text-fg-secondary">
+                    {item.sku ?? '—'}
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-2.5">
+                      {item.imageUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={item.imageUrl}
+                          alt=""
+                          className="h-9 w-9 flex-shrink-0 rounded-lg border border-line-subtle object-cover"
+                        />
+                      )}
+                      <div>
+                        <p className="font-medium text-fg">{item.name}</p>
+                        {item.variantCount > 1 && (
+                          <p className="text-xs text-fg-placeholder">
+                            {item.variantCount} ตัวเลือก
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 text-fg-secondary">{item.categoryName}</td>
+                  <td className="px-4 py-3 text-right font-medium text-fg">
+                    {item.price === null ? '—' : `฿${item.price.toFixed(2)}`}
+                  </td>
+                  <td className="px-4 py-3 text-center">
+                    <span
                       className={cn(
-                        'border-b border-line-subtle transition-colors last:border-0 hover:bg-surface-elevated',
-                        !item.isActive && 'opacity-55',
+                        'font-semibold',
+                        item.stock === 0
+                          ? 'text-fg-error'
+                          : item.stock <= LOW_STOCK_THRESHOLD
+                            ? 'text-fg-warning'
+                            : 'text-fg',
                       )}
                     >
-                      <td className="px-4 py-3 font-mono text-xs text-fg-secondary">
-                        {item.sku ?? '—'}
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-2.5">
-                          {item.imageUrl && (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={item.imageUrl}
-                              alt=""
-                              className="h-9 w-9 flex-shrink-0 rounded-lg border border-line-subtle object-cover"
-                            />
-                          )}
-                          <div>
-                            <p className="font-medium text-fg">{item.name}</p>
-                            {item.variantCount > 1 && (
-                              <p className="text-xs text-fg-placeholder">
-                                {item.variantCount} ตัวเลือก
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-fg-secondary">{item.categoryName}</td>
-                      <td className="px-4 py-3 text-right font-medium text-fg">
-                        {item.price === null ? '—' : `฿${item.price.toFixed(2)}`}
-                      </td>
-                      <td className="px-4 py-3 text-center">
-                        <span
-                          className={cn(
-                            'font-semibold',
-                            item.stock === 0
-                              ? 'text-fg-error'
-                              : item.stock <= LOW_STOCK_THRESHOLD
-                                ? 'text-fg-warning'
-                                : 'text-fg',
-                          )}
-                        >
-                          {item.stock}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-center text-fg-secondary">
-                        {item.codesAvailable}
-                      </td>
-                      <td className="px-4 py-3 text-center">
-                        <span
-                          className={cn(
-                            'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium',
-                            item.isActive
-                              ? 'border-jade-500/40 bg-jade-500/15 text-fg-success'
-                              : 'bg-surface-sunken border-line-subtle text-fg-placeholder',
-                          )}
-                        >
-                          {item.isActive ? 'แสดงบนเว็บ' : 'ซ่อน'}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            onClick={() =>
-                              setStockTarget({
-                                id: item.id,
-                                name: item.name,
-                                variants: item.variants
-                                  .filter((v) => v.isActive)
-                                  .map((v) => ({ id: v.id, label: v.label })),
-                              })
-                            }
-                            aria-label={`จัดการบัญชี ${item.name}`}
-                            title="จัดการบัญชีสต๊อก"
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line-subtle text-fg-secondary transition-colors hover:border-line-brand hover:text-fg-brand"
-                          >
-                            <Users size={14} />
-                          </button>
-                          {/* Browse the stored accounts themselves — the "did my
+                      {item.stock}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-center text-fg-secondary">{item.codesAvailable}</td>
+                  <td className="px-4 py-3 text-center">
+                    <span
+                      className={cn(
+                        'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium',
+                        item.isActive
+                          ? 'border-jade-500/40 bg-jade-500/15 text-fg-success'
+                          : 'border-line-subtle bg-surface-sunken text-fg-placeholder',
+                      )}
+                    >
+                      {item.isActive ? 'แสดงบนเว็บ' : 'ซ่อน'}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center justify-end gap-1.5">
+                      <button
+                        onClick={() =>
+                          setStockTarget({
+                            id: item.id,
+                            name: item.name,
+                            variants: item.variants
+                              .filter((v) => v.isActive)
+                              .map((v) => ({ id: v.id, label: v.label })),
+                          })
+                        }
+                        aria-label={`จัดการบัญชี ${item.name}`}
+                        title="จัดการบัญชีสต๊อก"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line-subtle text-fg-secondary transition-colors hover:border-line-brand hover:text-fg-brand"
+                      >
+                        <Users size={14} />
+                      </button>
+                      {/* Browse the stored accounts themselves — the "did my
                               paste land?" view. Without this, an admin could
                               only ever see a COUNT (review 2026-10-05). The
                               existing จัดการบัญชี button opens the restock
                               dialog, which shows accounts only in its PREVIEW;
                               this one shows what is actually stored now. */}
-                          {item.variantId && (
-                            <button
-                              onClick={() =>
-                                setCodesTarget({
-                                  productId: item.id,
-                                  productName: item.name,
-                                  variants: item.variants.map((v) => ({
-                                    variantId: v.id,
-                                    label: v.label,
-                                  })),
-                                })
-                              }
-                              aria-label={`ดูบัญชีที่เก็บไว้ ${item.name}`}
-                              title="ดูบัญชีที่เก็บไว้"
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line-subtle text-fg-secondary transition-colors hover:border-line-brand hover:text-fg-brand"
-                            >
-                              <Eye size={14} />
-                            </button>
-                          )}
-                          <button
-                            onClick={() => setDraft(newDraft(item))}
-                            aria-label={`แก้ไข ${item.name}`}
-                            title="แก้ไขรายละเอียด"
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line-subtle text-fg-secondary transition-colors hover:border-line-brand hover:text-fg-brand"
-                          >
-                            <Edit2 size={14} />
-                          </button>
-                          <button
-                            onClick={() => void toggleActive(item)}
-                            disabled={toggling === item.id}
-                            aria-label={
-                              item.isActive ? `ซ่อน ${item.name}` : `เปิดขาย ${item.name}`
-                            }
-                            title={item.isActive ? 'ซ่อนจากหน้าเว็บ' : 'เปิดขาย'}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line-subtle text-fg-secondary transition-colors hover:border-line-brand hover:text-fg-brand disabled:opacity-50"
-                          >
-                            {toggling === item.id ? (
-                              <Loader2 size={14} className="animate-spin" />
-                            ) : item.isActive ? (
-                              <EyeOff size={14} />
-                            ) : (
-                              <Eye size={14} />
-                            )}
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+                      {item.variantId && (
+                        <button
+                          onClick={() =>
+                            setCodesTarget({
+                              productId: item.id,
+                              productName: item.name,
+                              variants: item.variants.map((v) => ({
+                                variantId: v.id,
+                                label: v.label,
+                              })),
+                            })
+                          }
+                          aria-label={`ดูบัญชีที่เก็บไว้ ${item.name}`}
+                          title="ดูบัญชีที่เก็บไว้"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line-subtle text-fg-secondary transition-colors hover:border-line-brand hover:text-fg-brand"
+                        >
+                          <Eye size={14} />
+                        </button>
+                      )}
+                      <button
+                        onClick={() => setDraft(newDraft(item))}
+                        aria-label={`แก้ไข ${item.name}`}
+                        title="แก้ไขรายละเอียด"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line-subtle text-fg-secondary transition-colors hover:border-line-brand hover:text-fg-brand"
+                      >
+                        <Edit2 size={14} />
+                      </button>
+                      <button
+                        onClick={() => void toggleActive(item)}
+                        disabled={toggling === item.id}
+                        aria-label={item.isActive ? `ซ่อน ${item.name}` : `เปิดขาย ${item.name}`}
+                        title={item.isActive ? 'ซ่อนจากหน้าเว็บ' : 'เปิดขาย'}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line-subtle text-fg-secondary transition-colors hover:border-line-brand hover:text-fg-brand disabled:opacity-50"
+                      >
+                        {toggling === item.id ? (
+                          <Loader2 size={14} className="animate-spin" />
+                        ) : item.isActive ? (
+                          <EyeOff size={14} />
+                        ) : (
+                          <Eye size={14} />
+                        )}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </DataTable>
 
         {/* Result count footer (reference: แสดงผลลัพธ์ X รายการ จากทั้งหมด Y รายการ) */}
         <p className="rounded-lg border border-line-subtle bg-surface px-4 py-2.5 text-sm text-fg-muted">
@@ -729,9 +737,7 @@ export default function AdminInventoryPage(): React.JSX.Element {
                               className="ml-2 inline-flex items-center gap-1 rounded-full border border-line-subtle bg-surface-elevated px-2 py-0.5 text-[11px] font-medium text-fg-muted transition-colors hover:border-fg-error hover:text-fg-error disabled:opacity-50"
                               title={`batch ${m.refId} — ยกเลิกการวางรหัสชุดนี้`}
                             >
-                              <span className="font-mono">
-                                #{m.refId.slice(-6)}
-                              </span>
+                              <span className="font-mono">#{m.refId.slice(-6)}</span>
                               {voidingBatch === m.id ? '…' : 'ยกเลิกชุดนี้'}
                             </button>
                           )}
@@ -786,7 +792,7 @@ export default function AdminInventoryPage(): React.JSX.Element {
       {/* ── Edit modal ── */}
       {draft && (
         <div
-          className="bg-surface-overlay fixed inset-0 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-surface-overlay p-4"
           onClick={() => !saving && setDraft(null)}
         >
           <div
@@ -801,7 +807,7 @@ export default function AdminInventoryPage(): React.JSX.Element {
                   value={draft.sku}
                   onChange={(e) => setDraft({ ...draft, sku: e.target.value.toUpperCase() })}
                   placeholder="เช่น NETFLIX_30_JO"
-                  className="bg-surface-elevated w-full rounded-lg border border-line-subtle px-3 py-2 font-mono text-sm text-fg placeholder:text-fg-placeholder focus:border-line-brand"
+                  className="w-full rounded-lg border border-line-subtle bg-surface-elevated px-3 py-2 font-mono text-sm text-fg placeholder:text-fg-placeholder focus:border-line-brand"
                 />
                 <p className="mt-1 text-xs text-fg-placeholder">
                   รหัสสินค้า (ต้องไม่ซ้ำกับสินค้าอื่น)
@@ -814,7 +820,7 @@ export default function AdminInventoryPage(): React.JSX.Element {
                 <input
                   value={draft.name}
                   onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                  className="bg-surface-elevated w-full rounded-lg border border-line-subtle px-3 py-2 text-sm text-fg focus:border-line-brand"
+                  className="w-full rounded-lg border border-line-subtle bg-surface-elevated px-3 py-2 text-sm text-fg focus:border-line-brand"
                 />
               </div>
               <div className="grid grid-cols-3 gap-3">
@@ -832,7 +838,7 @@ export default function AdminInventoryPage(): React.JSX.Element {
                     title={
                       draft.variantCount > 1 ? 'แก้ราคาตัวเลือกย่อยในหน้า "สินค้า" แทน' : undefined
                     }
-                    className="bg-surface-elevated w-full rounded-lg border border-line-subtle px-3 py-2 text-sm text-fg focus:border-line-brand disabled:opacity-50"
+                    className="w-full rounded-lg border border-line-subtle bg-surface-elevated px-3 py-2 text-sm text-fg focus:border-line-brand disabled:opacity-50"
                   />
                 </div>
                 <div>
@@ -845,7 +851,7 @@ export default function AdminInventoryPage(): React.JSX.Element {
                     step="0.01"
                     value={draft.cost}
                     onChange={(e) => setDraft({ ...draft, cost: e.target.value })}
-                    className="bg-surface-elevated w-full rounded-lg border border-line-subtle px-3 py-2 text-sm text-fg focus:border-line-brand"
+                    className="w-full rounded-lg border border-line-subtle bg-surface-elevated px-3 py-2 text-sm text-fg focus:border-line-brand"
                   />
                 </div>
                 <div>
@@ -859,7 +865,7 @@ export default function AdminInventoryPage(): React.JSX.Element {
                     value={draft.stock}
                     onChange={(e) => setDraft({ ...draft, stock: e.target.value })}
                     disabled={draft.variantCount > 1}
-                    className="bg-surface-elevated w-full rounded-lg border border-line-subtle px-3 py-2 text-sm text-fg focus:border-line-brand disabled:opacity-50"
+                    className="w-full rounded-lg border border-line-subtle bg-surface-elevated px-3 py-2 text-sm text-fg focus:border-line-brand disabled:opacity-50"
                   />
                 </div>
               </div>
@@ -876,7 +882,7 @@ export default function AdminInventoryPage(): React.JSX.Element {
                   value={draft.description}
                   onChange={(e) => setDraft({ ...draft, description: e.target.value })}
                   rows={3}
-                  className="bg-surface-elevated w-full resize-none rounded-lg border border-line-subtle px-3 py-2 text-sm text-fg focus:border-line-brand"
+                  className="w-full resize-none rounded-lg border border-line-subtle bg-surface-elevated px-3 py-2 text-sm text-fg focus:border-line-brand"
                 />
               </div>
               <div>
@@ -887,7 +893,7 @@ export default function AdminInventoryPage(): React.JSX.Element {
                   value={draft.imageUrl}
                   onChange={(e) => setDraft({ ...draft, imageUrl: e.target.value })}
                   placeholder="/products/example.png"
-                  className="bg-surface-elevated w-full rounded-lg border border-line-subtle px-3 py-2 text-sm text-fg placeholder:text-fg-placeholder focus:border-line-brand"
+                  className="w-full rounded-lg border border-line-subtle bg-surface-elevated px-3 py-2 text-sm text-fg placeholder:text-fg-placeholder focus:border-line-brand"
                 />
               </div>
             </div>

@@ -4,9 +4,23 @@ import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, MailWarning, RefreshCw, Send } from 'lucide-react';
 
 import { AdminShell } from '@/components/layout/AdminShell';
+import { DataTable, TableRowState } from '@/components/admin/DataTable';
+import { ListHeader, ListToolbar, ListToolbarGroup } from '@/components/admin/ListToolbar';
+import { StatusBanner, SummaryTile } from '@/components/admin/OperationalSurface';
 import { adminJson } from '@/lib/adminSession';
 import { cn } from '@/utils/cn';
 import { ORDER_STATUS_LABELS } from '@/lib/orderStatus';
+
+/**
+ * T05 · Reconciliation workspace.
+ *
+ * The queue, the counts and the two recovery actions (rerun fulfilment, drain
+ * the email outbox) are unchanged. What changed is the surface: the three
+ * hand-built tables now share the T02 DataTable (contained scroll, four
+ * distinct states, retry on a failed read), the header/tiles/banners come from
+ * the T05 operational primitives, and every colour is a semantic role so dark
+ * mode stops depending on `.text-clay-400`.
+ */
 
 /** Serialized payment row from GET /api/v1/admin/reconciliation. */
 interface PaymentRow {
@@ -150,84 +164,99 @@ export default function AdminReconciliationPage(): React.JSX.Element {
   const gaps = data?.webhookGaps ?? [];
   const openPayments = payments.filter((p) => !p.resolved);
 
+  /** Shared state row: the queue's own loading/failed read never reads as empty. */
+  const stateRow = (colSpan: number): React.JSX.Element | null => {
+    if (loading) return <TableRowState colSpan={colSpan} kind="loading" />;
+    if (error) {
+      return (
+        <TableRowState
+          colSpan={colSpan}
+          kind="error"
+          title="โหลดคิวงานไม่สำเร็จ"
+          detail="การเชื่อมต่อหรือสิทธิ์อาจมีปัญหา — ลองโหลดใหม่"
+          onRetry={() => void load()}
+        />
+      );
+    }
+    if (!data) return <TableRowState colSpan={colSpan} kind="not-loaded" />;
+    return null;
+  };
+
   return (
-    <AdminShell
-      staffRole="super_admin"
-      breadcrumbs={[{ label: 'Reconciliation' }]}
-    >
+    <AdminShell staffRole="super_admin" breadcrumbs={[{ label: 'Reconciliation' }]}>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-fg">Reconciliation</h1>
-            <p className="text-sm text-fg-placeholder">
-              รายการที่ต้องการการดำเนินการจากทีมงาน — เงินเข้าแล้วแต่ส่งมอบ/ส่งเมลยังไม่เสร็จ
-            </p>
-          </div>
-          <button
-            onClick={() => void load()}
-            disabled={loading}
-            className="inline-flex items-center gap-2 rounded-md border border-line-subtle px-4 py-2 text-sm text-fg-secondary hover:bg-surface disabled:opacity-50"
-          >
-            <RefreshCw size={14} className={loading ? 'animate-spin' : undefined} /> รีเฟรช
-          </button>
-        </div>
+        <ListHeader
+          title="Reconciliation"
+          description="รายการที่ต้องการการดำเนินการจากทีมงาน — เงินเข้าแล้วแต่ส่งมอบ/ส่งเมลยังไม่เสร็จ"
+          actions={
+            <button
+              type="button"
+              onClick={() => void load()}
+              disabled={loading}
+              className="inline-flex items-center gap-2 rounded-lg border border-line-subtle px-4 py-2 text-sm text-fg-secondary hover:bg-surface disabled:opacity-50"
+            >
+              <RefreshCw
+                size={14}
+                className={loading ? 'animate-spin' : undefined}
+                aria-hidden="true"
+              />
+              รีเฟรช
+            </button>
+          }
+        />
 
-        {error && (
-          <div className="flex items-center gap-2 rounded-md bg-coral-500/15 px-4 py-3 text-sm text-fg-error">
-            <AlertTriangle size={16} /> {error}
-          </div>
-        )}
+        {error && <StatusBanner tone="error" title={error} onDismiss={() => setError('')} />}
         {notice && !error && (
-          <div className="rounded-md bg-jade-500/15 px-4 py-3 text-sm text-jade-700 dark:text-jade-200">
-            {notice}
-          </div>
+          <StatusBanner tone="success" title={notice} onDismiss={() => setNotice('')} />
         )}
 
-        {/* Summary tiles */}
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-md border border-line-subtle bg-surface p-4">
-            <div className="text-xs text-fg-placeholder">การชำระเงินค้างยืนยัน</div>
-            <div className="mt-1 text-2xl font-bold text-fg">{openPayments.length}</div>
-          </div>
-          <div className="rounded-md border border-line-subtle bg-surface p-4">
-            <div className="text-xs text-fg-placeholder">อีเมลส่งไม่สำเร็จถาวร</div>
-            <div className="mt-1 text-2xl font-bold text-fg">{deadLetters.length}</div>
-          </div>
-          <div className="rounded-md border border-line-subtle bg-surface p-4">
-            <div className="text-xs text-fg-placeholder">เว็บฮุกค้าง (เงินเข้า-ออเดอร์ค้าง)</div>
-            <div className="mt-1 text-2xl font-bold text-fg">{gaps.length}</div>
-          </div>
+          <SummaryTile
+            label="การชำระเงินค้างยืนยัน"
+            value={openPayments.length}
+            tone={openPayments.length > 0 ? 'attention' : 'neutral'}
+            hint={loading ? 'กำลังโหลด…' : undefined}
+          />
+          <SummaryTile
+            label="อีเมลส่งไม่สำเร็จถาวร"
+            value={deadLetters.length}
+            tone={deadLetters.length > 0 ? 'attention' : 'neutral'}
+          />
+          <SummaryTile label="เว็บฮุกค้าง (เงินเข้า-ออเดอร์ค้าง)" value={gaps.length} />
         </div>
 
-        {/* Payment reconciliation rows */}
         <section className="space-y-3">
           <h2 className="text-lg font-semibold text-fg">การชำระเงินที่ต้องดำเนินการ</h2>
-          <div className="overflow-x-auto rounded-md border border-line-subtle">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-line-subtle bg-surface">
-                  <th className="px-4 py-3 text-left font-medium text-fg-muted">วันที่</th>
-                  <th className="px-4 py-3 text-left font-medium text-fg-muted">ออเดอร์</th>
-                  <th className="px-4 py-3 text-left font-medium text-fg-muted">สถานะ</th>
-                  <th className="px-4 py-3 text-left font-medium text-fg-muted">สาเหตุ</th>
-                  <th className="px-4 py-3 text-left font-medium text-fg-muted">ข้อผิดพลาด</th>
-                  <th className="px-4 py-3 text-left font-medium text-fg-muted">การดำเนินการ</th>
-                </tr>
-              </thead>
-              <tbody>
-                {payments.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center text-clay-400">
-                      {loading ? 'กำลังโหลด...' : 'ไม่มีรายการค้าง — ทุกการชำระเงินถูกส่งมอบแล้ว'}
-                    </td>
-                  </tr>
+          <DataTable
+            label="การชำระเงินที่ต้องดำเนินการ"
+            minWidth={960}
+            columns={[
+              { key: 'date', label: 'วันที่', width: 150 },
+              { key: 'order', label: 'ออเดอร์', width: 108 },
+              { key: 'status', label: 'สถานะ', width: 130 },
+              { key: 'trigger', label: 'สาเหตุ', width: 220 },
+              { key: 'error', label: 'ข้อผิดพลาด' },
+              { key: 'actions', label: 'การดำเนินการ', align: 'right', width: 150 },
+            ]}
+          >
+            <tbody>
+              {stateRow(6) ??
+                (payments.length === 0 ? (
+                  <TableRowState
+                    colSpan={6}
+                    kind="empty"
+                    title="ไม่มีรายการค้าง — ทุกการชำระเงินถูกส่งมอบแล้ว"
+                  />
                 ) : (
                   payments.map((row) => (
-                    <tr key={row.id} className="border-b border-line-subtle hover:bg-surface">
-                      <td className="whitespace-nowrap px-4 py-3 text-xs text-fg-placeholder">
+                    <tr
+                      key={row.id}
+                      className="border-b border-line-subtle last:border-0 hover:bg-surface-elevated"
+                    >
+                      <td className="whitespace-nowrap px-4 py-3 text-xs text-fg-muted">
                         {new Date(row.createdAt).toLocaleString('th-TH')}
                       </td>
-                      <td className="px-4 py-3 font-mono text-xs text-fg-placeholder">
+                      <td className="px-4 py-3 font-mono text-xs text-fg-muted">
                         {row.orderId.slice(0, 8)}…
                       </td>
                       <td className="px-4 py-3">
@@ -235,7 +264,7 @@ export default function AdminReconciliationPage(): React.JSX.Element {
                           className={cn(
                             'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium',
                             row.resolved
-                              ? 'bg-surface text-fg-muted'
+                              ? 'bg-surface-sunken text-fg-muted'
                               : 'bg-coral-500/15 text-fg-error',
                           )}
                         >
@@ -245,17 +274,21 @@ export default function AdminReconciliationPage(): React.JSX.Element {
                       <td className="px-4 py-3 text-xs text-fg-secondary">
                         {TRIGGER_LABELS[row.trigger] ?? row.trigger}
                       </td>
-                      <td className="max-w-[240px] truncate px-4 py-3 text-xs text-clay-400">
+                      <td
+                        className="max-w-[240px] truncate px-4 py-3 text-xs text-fg-muted"
+                        title={row.recoveryError || undefined}
+                      >
                         {row.recoveryError || '—'}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3 text-right">
                         {row.resolved ? (
-                          <span className="text-xs text-fg-placeholder">เสร็จสิ้นแล้ว</span>
+                          <span className="text-xs text-fg-muted">เสร็จสิ้นแล้ว</span>
                         ) : (
                           <button
+                            type="button"
                             onClick={() => void rerun(row.orderId)}
                             disabled={busyOrder === row.orderId}
-                            className="rounded-md bg-peach-500 px-3 py-1.5 text-xs font-medium text-fg hover:bg-peach-400 disabled:opacity-50"
+                            className="rounded-lg bg-peach-500 px-3 py-1.5 text-xs font-medium text-fg hover:bg-peach-400 disabled:opacity-50"
                           >
                             {busyOrder === row.orderId ? 'กำลังส่งมอบ...' : 'ส่งมอบอีกครั้ง'}
                           </button>
@@ -263,118 +296,134 @@ export default function AdminReconciliationPage(): React.JSX.Element {
                       </td>
                     </tr>
                   ))
-                )}
-              </tbody>
-            </table>
-          </div>
+                ))}
+            </tbody>
+          </DataTable>
         </section>
 
-        {/* Dead-letter emails */}
         <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-lg font-semibold text-fg">
-              <MailWarning size={18} /> อีเมลส่งไม่สำเร็จถาวร
-            </h2>
-            <button
-              onClick={() => void drain()}
-              disabled={draining}
-              className="inline-flex items-center gap-2 rounded-md border border-line-subtle px-4 py-2 text-sm text-fg-secondary hover:bg-surface disabled:opacity-50"
-            >
-              <Send size={14} /> {draining ? 'กำลังส่ง...' : 'ส่งใหม่ทั้งหมด'}
-            </button>
-          </div>
-          <div className="overflow-x-auto rounded-md border border-line-subtle">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-line-subtle bg-surface">
-                  <th className="px-4 py-3 text-left font-medium text-fg-muted">ผู้รับ</th>
-                  <th className="px-4 py-3 text-left font-medium text-fg-muted">ประเภท</th>
-                  <th className="px-4 py-3 text-left font-medium text-fg-muted">พยายามแล้ว</th>
-                  <th className="px-4 py-3 text-left font-medium text-fg-muted">
-                    ข้อผิดพลาดล่าสุด
-                  </th>
-                  <th className="px-4 py-3 text-left font-medium text-fg-muted">อัปเดตล่าสุด</th>
-                </tr>
-              </thead>
-              <tbody>
-                {deadLetters.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-clay-400">
-                      {loading ? 'กำลังโหลด...' : 'ไม่มีอีเมลค้างส่ง'}
-                    </td>
-                  </tr>
+          <ListToolbar label="อีเมลส่งไม่สำเร็จถาวร">
+            <ListToolbarGroup grow>
+              <h2 className="flex items-center gap-2 text-lg font-semibold text-fg">
+                <MailWarning size={18} aria-hidden="true" /> อีเมลส่งไม่สำเร็จถาวร
+              </h2>
+            </ListToolbarGroup>
+            <ListToolbarGroup>
+              <button
+                type="button"
+                onClick={() => void drain()}
+                disabled={draining}
+                className="inline-flex items-center gap-2 rounded-lg border border-line-subtle px-4 py-2 text-sm text-fg-secondary hover:bg-surface disabled:opacity-50"
+              >
+                <Send size={14} aria-hidden="true" /> {draining ? 'กำลังส่ง...' : 'ส่งใหม่ทั้งหมด'}
+              </button>
+            </ListToolbarGroup>
+          </ListToolbar>
+
+          <DataTable
+            label="อีเมลส่งไม่สำเร็จถาวร"
+            minWidth={820}
+            columns={[
+              { key: 'to', label: 'ผู้รับ', width: 220 },
+              { key: 'template', label: 'ประเภท', width: 170 },
+              { key: 'attempts', label: 'พยายามแล้ว', width: 110 },
+              { key: 'error', label: 'ข้อผิดพลาดล่าสุด' },
+              { key: 'updated', label: 'อัปเดตล่าสุด', width: 160 },
+            ]}
+          >
+            <tbody>
+              {stateRow(5) ??
+                (deadLetters.length === 0 ? (
+                  <TableRowState colSpan={5} kind="empty" title="ไม่มีอีเมลค้างส่ง" />
                 ) : (
                   deadLetters.map((row) => (
-                    <tr key={row.id} className="border-b border-line-subtle hover:bg-surface">
-                      <td className="px-4 py-3 text-xs text-fg-secondary">{row.toEmail}</td>
-                      <td className="px-4 py-3 font-mono text-xs text-fg-placeholder">
+                    <tr
+                      key={row.id}
+                      className="border-b border-line-subtle last:border-0 hover:bg-surface-elevated"
+                    >
+                      <td className="break-all px-4 py-3 text-xs text-fg-secondary">
+                        {row.toEmail}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-xs text-fg-muted">
                         {row.templateKey}
                       </td>
-                      <td className="px-4 py-3 text-xs text-fg-placeholder">{row.attempts}</td>
-                      <td className="max-w-[240px] truncate px-4 py-3 text-xs text-clay-400">
+                      <td className="px-4 py-3 text-xs tabular-nums text-fg-muted">
+                        {row.attempts}
+                      </td>
+                      <td
+                        className="max-w-[240px] truncate px-4 py-3 text-xs text-fg-muted"
+                        title={row.lastError ?? undefined}
+                      >
                         {row.lastError || '—'}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-xs text-fg-placeholder">
+                      <td className="whitespace-nowrap px-4 py-3 text-xs text-fg-muted">
                         {new Date(row.updatedAt).toLocaleString('th-TH')}
                       </td>
                     </tr>
                   ))
-                )}
-              </tbody>
-            </table>
-          </div>
+                ))}
+            </tbody>
+          </DataTable>
         </section>
 
-        {/* Webhook gaps: paid attempt but order still pending */}
         <section className="space-y-3">
           <h2 className="text-lg font-semibold text-fg">เงินเข้าแต่ออเดอร์ยังค้าง</h2>
-          <div className="overflow-x-auto rounded-md border border-line-subtle">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-line-subtle bg-surface">
-                  <th className="px-4 py-3 text-left font-medium text-fg-muted">เลขออเดอร์</th>
-                  <th className="px-4 py-3 text-left font-medium text-fg-muted">ลูกค้า</th>
-                  <th className="px-4 py-3 text-left font-medium text-fg-muted">ยอด (บาท)</th>
-                  <th className="px-4 py-3 text-left font-medium text-fg-muted">อัปเดตล่าสุด</th>
-                  <th className="px-4 py-3 text-left font-medium text-fg-muted">การดำเนินการ</th>
-                </tr>
-              </thead>
-              <tbody>
-                {gaps.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-clay-400">
-                      {loading ? 'กำลังโหลด...' : 'ไม่มีรายการค้าง'}
-                    </td>
-                  </tr>
+          <DataTable
+            label="เงินเข้าแต่ออเดอร์ยังค้าง"
+            minWidth={820}
+            columns={[
+              { key: 'order', label: 'เลขออเดอร์', width: 160 },
+              { key: 'customer', label: 'ลูกค้า', width: 220 },
+              { key: 'total', label: 'ยอด (บาท)', align: 'right', width: 120 },
+              { key: 'updated', label: 'อัปเดตล่าสุด', width: 160 },
+              { key: 'actions', label: 'การดำเนินการ', align: 'right', width: 150 },
+            ]}
+          >
+            <tbody>
+              {stateRow(5) ??
+                (gaps.length === 0 ? (
+                  <TableRowState colSpan={5} kind="empty" title="ไม่มีรายการค้าง" />
                 ) : (
                   gaps.map((row) => (
-                    <tr key={row.id} className="border-b border-line-subtle hover:bg-surface">
-                      <td className="px-4 py-3 font-mono text-xs text-fg-placeholder">
+                    <tr
+                      key={row.id}
+                      className="border-b border-line-subtle last:border-0 hover:bg-surface-elevated"
+                    >
+                      <td className="px-4 py-3 font-mono text-xs text-fg-muted">
                         {row.orderNumber}
                       </td>
-                      <td className="px-4 py-3 text-xs text-fg-secondary">{row.customerEmail}</td>
-                      <td className="px-4 py-3 text-xs text-fg-placeholder">
+                      <td className="break-all px-4 py-3 text-xs text-fg-secondary">
+                        {row.customerEmail}
+                      </td>
+                      <td className="px-4 py-3 text-right text-xs tabular-nums text-fg-secondary">
                         {Number(row.totalAmountThb).toLocaleString('th-TH')}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-xs text-fg-placeholder">
+                      <td className="whitespace-nowrap px-4 py-3 text-xs text-fg-muted">
                         {new Date(row.updatedAt).toLocaleString('th-TH')}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3 text-right">
                         <button
+                          type="button"
                           onClick={() => void rerun(row.id)}
                           disabled={busyOrder === row.id}
-                          className="rounded-md bg-peach-500 px-3 py-1.5 text-xs font-medium text-fg hover:bg-peach-400 disabled:opacity-50"
+                          className="rounded-lg bg-peach-500 px-3 py-1.5 text-xs font-medium text-fg hover:bg-peach-400 disabled:opacity-50"
                         >
                           {busyOrder === row.id ? 'กำลังส่งมอบ...' : 'ส่งมอบอีกครั้ง'}
                         </button>
                       </td>
                     </tr>
                   ))
-                )}
-              </tbody>
-            </table>
-          </div>
+                ))}
+            </tbody>
+          </DataTable>
         </section>
+
+        {!loading && !error && data && (
+          <p className="flex items-center gap-2 text-xs text-fg-muted">
+            <AlertTriangle size={12} aria-hidden="true" />
+            คิวงานทั้งหมด {data.total} รายการ · หน้านี้ {data.pageSize} แถว
+          </p>
+        )}
       </div>
     </AdminShell>
   );
