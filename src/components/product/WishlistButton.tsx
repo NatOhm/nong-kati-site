@@ -32,6 +32,11 @@ function mutateWishlistCache(productId: string, wished: boolean): void {
  * Wishlist heart — the client's รายการโปรด toggle (client ask: "ระบบนี้ทำได้ไหม" — yes).
  * Guest hearts bounce to login with ?next= back to this page. Optimistic flip,
  * reverted on API failure. Squishes like every clay control.
+ *
+ * PF-R1: the heart may sit on top of seasonal frame decoration, so it carries
+ * its own theme-aware matte backing (semantic surface in light, cocoa in dark)
+ * and a hairline edge. The 44 px hit area, hover/active squish, disabled state
+ * and the optimistic toggle are unchanged — this is paint, not behaviour.
  */
 export function WishlistButton({
   productId,
@@ -104,7 +109,12 @@ export function WishlistButton({
       title={wished ? 'เอาออกจากรายการโปรด' : 'เพิ่มในรายการโปรด'}
       className={cn(
         'clay-btn transition-smart flex h-11 min-h-[44px] w-11 min-w-[44px] cursor-pointer items-center justify-center rounded-full duration-interactive ease-spring hover:scale-110 active:scale-90',
-        wished ? 'text-coral-500' : 'text-fg-muted hover:text-coral-400',
+        // Matte backing: a consistent, theme-aware disc so the heart never sits
+        // directly on decoration. fg-error keeps the selected heart ≥ 4.5:1 on
+        // that disc in both themes (coral-500 was 2.9:1 on white).
+        'bg-surface/85 shadow-clay-xs ring-1 ring-clay-900/10 backdrop-blur-[2px] dark:bg-clay-950/70 dark:ring-clay-100/15',
+        'disabled:cursor-wait disabled:opacity-80',
+        wished ? 'text-fg-error' : 'text-fg-secondary hover:text-fg-error',
         className,
       )}
     >

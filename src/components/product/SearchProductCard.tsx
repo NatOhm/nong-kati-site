@@ -101,11 +101,18 @@ export function SearchProductCard({
           ) : (
             <ProductArt categorySlug={categorySlug} name={name} className="h-1/2 w-1/2" sizes="(min-width: 1280px) 210px, (min-width: 1024px) 25vw, 45vw" />
           )}
-          {/* Stock badge left, wishlist heart right — reference layout */}
-          <div className="absolute left-2 top-2">
-            <StockBadge stock={stock} />
+          {/* Stock badge left, wishlist heart right — reference layout.
+              z-10 keeps both controls above the decorative frame layer. */}
+          <div className="absolute left-2 top-2 z-10">
+            <StockBadge
+              stock={stock}
+              className="shadow-clay-xs ring-1 ring-clay-900/10 dark:ring-clay-100/15"
+            />
           </div>
-          <div className="absolute right-2 top-2" onClick={(e) => e.preventDefault()}>
+          <div
+            className="absolute right-2 top-2 z-10"
+            onClick={(e) => e.preventDefault()}
+          >
             <WishlistButton productId={id} />
           </div>
         </Link>

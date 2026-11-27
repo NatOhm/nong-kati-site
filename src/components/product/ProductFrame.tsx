@@ -101,7 +101,7 @@ function FrameOverlay({
       decoding="async"
       loading={priority ? 'eager' : 'lazy'}
       onError={onError}
-      className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+      className="pointer-events-none absolute inset-0 z-[2] h-full w-full object-contain"
     />
   );
 }
@@ -109,8 +109,9 @@ function FrameOverlay({
 /**
  * ProductFrame — four independent layers, in order:
  *
- *   1. theme-aware backing plate (CSS tokens, `dark:` pairs → no flash);
- *   2. optional neutral logo surface (kept subtle so it never becomes a
+ *   1. theme-aware, preset-specific backing plate (CSS `dark:` pairs → no
+ *      flash; each preset keeps its approved dark hue);
+ *   2. a soft neutral logo surface (kept subtle so it never becomes a
  *      second, competing card);
  *   3. the product's own image, contained inside the central 60% × 60% safe
  *      area, original colours and proportions untouched;
@@ -186,12 +187,20 @@ export function ProductFrame({
       data-product-frame={presetId}
       data-product-frame-theme={theme}
     >
-      {/* Layer 2 — neutral logo plate. 68% wide so it sits just inside the
-          frame's inner line and never crowds the central 60% safe area. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-[16%] rounded-[22%] bg-surface/70 dark:bg-clay-800/40" />
+      {/* Layer 2 — neutral logo plate. Geometry is unchanged (68% wide, so it
+          still sits just inside the frame's inner line and never crowds the
+          central 60% safe area); only its weight changed (PF-R2). At 70% the
+          light plate read as a second card behind the logo, and on dark the
+          40% clay-800 fill doubled the seasonal matte. Now the backing is a
+          soft neutral haze: enough to hold a transparent or dark logo, not
+          enough to become a tile of its own. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-[16%] z-0 rounded-[22%] bg-surface/45 dark:bg-clay-100/10"
+      />
 
       {/* Layer 3 — the product image, contained in the central 60% × 60%. */}
-      <div className="absolute inset-[20%] flex items-center justify-center">
+      <div className="absolute inset-[20%] z-[1] flex items-center justify-center">
         {/* eslint-disable-next-line @next/next/no-img-element -- admin-upload source; the frame must not re-encode the product's own artwork */}
         <img
           src={imageUrl}

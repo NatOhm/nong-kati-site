@@ -19,6 +19,7 @@ import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 
 import {
+  PRODUCT_FRAME_BACKGROUND_CLASS,
   PRODUCT_FRAME_INTRINSIC_SIZE,
   PRODUCT_FRAME_PRESETS,
   PRODUCT_FRAME_PRESET_IDS,
@@ -39,6 +40,24 @@ const EXPECTED_TOTAL_BY_WIDTH: Record<number, number> = {
   256: 145_066,
   512: 419_812,
 };
+
+/**
+ * Refinement 01 gate (PF-R3). Every preset used to inherit `dark:bg-clay-900`,
+ * so all four resolved to the same #4D371F cocoa and the approved seasonal
+ * distinction disappeared. A shared dark value is the regression, so the gate
+ * is distinctness, not a specific list of hexes: a future preset may change a
+ * hue, but it may not collapse two presets onto one matte.
+ */
+describe('product-frame surfaces (Refinement 01)', () => {
+  it('gives every preset its own dark matte', () => {
+    const mats = PRODUCT_FRAME_PRESET_IDS.map((id) => {
+      const match = /dark:bg-\[(#[0-9a-f]{6})\]/.exec(PRODUCT_FRAME_BACKGROUND_CLASS[id]);
+      expect(match, `${id}: dark matte`).not.toBeNull();
+      return match![1];
+    });
+    expect(new Set(mats).size).toBe(PRODUCT_FRAME_PRESET_IDS.length);
+  });
+});
 
 describe('product-frame registry (P1)', () => {
   it('declares exactly the four approved presets with their Thai and English names', () => {

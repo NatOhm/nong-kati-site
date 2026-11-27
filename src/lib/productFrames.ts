@@ -128,16 +128,31 @@ export const PRODUCT_FRAME_INTRINSIC_SIZE = 512;
 /**
  * Theme-aware backing plate behind a framed logo.
  *
- * Literal Tailwind classes (not built at runtime) so the JIT scanner sees them.
- * They are existing tokens only — the frame must not introduce a second palette
- * — and every one is a `dark:` pair, so the plate follows the theme in CSS and
- * cannot flash the wrong colour during hydration.
+ * Literal Tailwind classes (not built at runtime) so the JIT scanner sees them,
+ * and every one is a `light … dark:` pair, so the plate follows the theme in CSS
+ * and cannot flash the wrong colour during hydration.
+ *
+ * The four dark values are PRESET-SPECIFIC on purpose (PF-R3). They all used to
+ * inherit `dark:bg-clay-900`, which collapsed every preset to the same #4D371F
+ * cocoa and erased the approved seasonal distinction. Each value below is read
+ * from the approved V3 dark master for that preset and the Concept 01 palette
+ * direction (`product-frames-concepts-v1/README.md`), then held dark enough that
+ * a light or transparent logo keeps its contrast:
+ *
+ *   PF-01 Everyday     — warm cocoa       (master's terracotta/cocoa family)
+ *   PF-02 Christmas    — festive brown    (gingerbread + muted ochre)
+ *   PF-03 Songkran     — cool muted teal  (master's #359CA5 water family)
+ *   PF-04 Loy Krathong — deep muted plum  (petal pink and gold over night)
+ *
+ * These are frame-local arbitrary values rather than new global tokens: the
+ * refinement brief scopes colour changes to ProductFrame surfaces and asks that
+ * global dark-mode tokens stay untouched.
  */
 export const PRODUCT_FRAME_BACKGROUND_CLASS: Record<ProductFramePresetId, string> = {
-  'product-frame-pf-01': 'bg-peach-50 dark:bg-clay-900',
-  'product-frame-pf-02': 'bg-blush-50 dark:bg-clay-900',
-  'product-frame-pf-03': 'bg-mint dark:bg-clay-900',
-  'product-frame-pf-04': 'bg-peach-100 dark:bg-clay-900',
+  'product-frame-pf-01': 'bg-peach-50 dark:bg-[#4a3421]',
+  'product-frame-pf-02': 'bg-blush-50 dark:bg-[#4a2f26]',
+  'product-frame-pf-03': 'bg-mint dark:bg-[#213c3d]',
+  'product-frame-pf-04': 'bg-peach-100 dark:bg-[#3f2b3a]',
 };
 
 /* ------------------------------------------------------------------ *

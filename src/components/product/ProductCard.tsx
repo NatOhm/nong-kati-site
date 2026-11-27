@@ -102,13 +102,18 @@ export function ProductCard({
             ) : (
               <ProductArt categorySlug={categorySlug} name={name} className="h-1/2 w-1/2" sizes="(min-width: 1024px) 190px, (min-width: 640px) 30vw, 45vw" />
             )}
-            {/* Stock badge overlay */}
-            <div className="absolute right-2 top-2">
-              <StockBadge stock={stock} />
+            {/* Stock badge overlay — z-10 keeps functional controls above
+                the decorative frame layer; the hairline edge keeps the solid
+                badge crisp where upper-right decoration runs beneath it. */}
+            <div className="absolute right-2 top-2 z-10">
+              <StockBadge
+                stock={stock}
+                className="shadow-clay-xs ring-1 ring-clay-900/10 dark:ring-clay-100/15"
+              />
             </div>
             {/* Wishlist heart (รายการโปรด) — outside the link so taps
                 never navigate */}
-            <div className="absolute left-2 top-2">
+            <div className="absolute left-2 top-2 z-10">
               <WishlistButton productId={id} />
             </div>
           </div>
