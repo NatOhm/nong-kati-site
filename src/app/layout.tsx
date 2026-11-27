@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 
 import { MascotProvider } from '@/providers/MascotProvider';
+import { ProductFrameProvider } from '@/providers/ProductFrameProvider';
 import { ThemeProvider } from '@/providers/ThemeProvider';
 import { CartProvider } from '@/providers/CartProvider';
 import { CustomerProfileProvider } from '@/components/layout/CustomerProfileProvider';
@@ -10,7 +11,7 @@ import { MobileBottomNav } from '@/components/home/MobileBottomNav';
 import { RouteProgress } from '@/components/layout/RouteProgress';
 import { ThemeVars } from '@/components/layout/ThemeVars';
 import { ClayIconDefs } from '@/components/ui/ClayIconDefs';
-import { getAppearance } from '@/lib/data';
+import { getAppearance, getPublicProductFrameConfig } from '@/lib/data';
 import { publicOrigin } from '@/lib/siteConfig';
 import { ToastMount } from './ToastMount';
 
@@ -92,6 +93,16 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }): Promise<React.JSX.Element> {
+  // One read per request: the appearance accent and the product-frame campaign
+  // both come from SiteSetting, and neither may block the other's paint.
+  const [appearance, productFrameConfig] = await Promise.all([
+    getAppearance(),
+    getPublicProductFrameConfig(),
+  ]);
+  // Server request time, handed to the provider so the first client frame is
+  // identical to the server HTML (a campaign boundary cannot cause a mismatch).
+  const productFrameNow = Date.now();
+
   return (
     <html lang="th" suppressHydrationWarning>
       <head>
@@ -153,11 +164,13 @@ export default async function RootLayout({
         {/* Above the providers so the phone layout can render it in flow at the
             top of the document (it must not float over the product buy box). */}
         <CookieConsentBanner />
-        <MascotProvider mascotUrl={(await getAppearance()).mascotUrl}>
+        <MascotProvider mascotUrl={appearance.mascotUrl}>
           <ThemeProvider defaultTheme="light">
             <CustomerProfileProvider>
               <CartProvider>
-                {children}
+                <ProductFrameProvider config={productFrameConfig} initialNow={productFrameNow}>
+                  {children}
+                </ProductFrameProvider>
                 {/* Sitewide mobile taskbar (hidden on /management by the component itself) */}
                 <MobileBottomNav />
               </CartProvider>

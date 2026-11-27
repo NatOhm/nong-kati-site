@@ -18,6 +18,13 @@ import {
   parsePromoBanner,
   type PromoBannerSettings,
 } from '@/lib/promoBanner';
+import {
+  DEFAULT_PRODUCT_FRAME_SETTINGS,
+  parseProductFrameSettings,
+  toPublicProductFrameConfig,
+  type ProductFrameSettings,
+  type PublicProductFrameConfig,
+} from '@/lib/productFrames';
 import { normalizeTier, tierPrice, type PriceTier } from '@/lib/pricing';
 import { applyPromotionDiscount, getEligiblePromotions } from '@/lib/promotions';
 import { sellableStock } from '@/lib/stock';
@@ -1061,6 +1068,29 @@ export async function getPromoBannerSettings(): Promise<PromoBannerSettings> {
     console.error('[data] getPromoBannerSettings failed:', e instanceof Error ? e.message : e);
     return { ...DEFAULT_PROMO_BANNER };
   }
+}
+
+/**
+ * Read the product-frame settings (SiteSetting key 'productFrames').
+ *
+ * Off by default: no row, a malformed row or a read failure all answer the
+ * disabled default, so deploying this feature changes nothing on the
+ * storefront until an administrator turns it on.
+ */
+export async function getProductFrameSettings(): Promise<ProductFrameSettings> {
+  try {
+    const row = await prisma.siteSetting.findUnique({ where: { key: 'productFrames' } });
+    if (!row) return { ...DEFAULT_PRODUCT_FRAME_SETTINGS };
+    return parseProductFrameSettings(row.value);
+  } catch (e) {
+    console.error('[data] getProductFrameSettings failed:', e instanceof Error ? e.message : e);
+    return { ...DEFAULT_PRODUCT_FRAME_SETTINGS };
+  }
+}
+
+/** The storefront-safe subset the ProductFrameProvider hands to the browser. */
+export async function getPublicProductFrameConfig(): Promise<PublicProductFrameConfig> {
+  return toPublicProductFrameConfig(await getProductFrameSettings());
 }
 
 // ─── Share-preview copy (OG card + homepage link preview) ─────────────────

@@ -6,10 +6,12 @@ import { Check } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { formatThb } from '@/utils/format';
 import { useCardBuy } from '@/hooks/useCardBuy';
+import { useProductFramePreset } from '@/providers/ProductFrameProvider';
 import { QuickViewModal, type QuickViewVariant } from './QuickViewModal';
 import { StockBadge } from './StockBadge';
 import { WishlistButton } from './WishlistButton';
 import { ProductArt } from './ProductArt';
+import { ProductFrame } from './ProductFrame';
 
 export interface ProductCardProps {
   id: string;
@@ -65,6 +67,10 @@ export function ProductCard({
     stock,
   });
   const [quickViewOpen, setQuickViewOpen] = useState(false);
+  // Seasonal frame, if an administrator made this product eligible and a
+  // campaign is active. Null (the default, and always while the feature is
+  // off) means the card renders exactly the image treatment it always has.
+  const framePresetId = useProductFramePreset(id);
 
   const canQuickView = variantCount > 1 && stock > 0;
   const buyLabel = buyState === 'added' ? 'เพิ่มแล้ว' : canDirectAdd ? 'ซื้อสินค้า' : 'เลือกราคา';
@@ -86,12 +92,12 @@ export function ProductCard({
         >
           <div className="relative aspect-square overflow-hidden bg-surface">
             {imageUrl ? (
-// eslint-disable-next-line @next/next/no-img-element -- admin-upload/data-URL source: served immutable via /api/v1/images or inline QR; next/image optimizer has no remote pattern for these hosts
-              <img
-                src={imageUrl}
+              <ProductFrame
+                presetId={framePresetId}
+                imageUrl={imageUrl}
                 alt={name}
-                className="h-full w-full object-cover transition-transform duration-moderate ease-out-quart group-hover:scale-105"
-                loading="lazy"
+                sizes="(min-width: 1024px) 190px, (min-width: 640px) 30vw, 45vw"
+                imageClassName="group-hover:scale-105"
               />
             ) : (
               <ProductArt categorySlug={categorySlug} name={name} className="h-1/2 w-1/2" sizes="(min-width: 1024px) 190px, (min-width: 640px) 30vw, 45vw" />
