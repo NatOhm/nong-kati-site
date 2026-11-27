@@ -287,6 +287,14 @@ const ROUTE_COVERAGE: MatrixRow[] = [
     perm: 'settings:write',
     body: { enabled: false, headline: 'x' },
   },
+  // Product frames — seasonal overlays for logo products, disabled by default
+  { method: 'GET', path: '/settings/product-frames', perm: 'settings:read' },
+  {
+    method: 'PUT',
+    path: '/settings/product-frames',
+    perm: 'settings:write',
+    body: { enabled: false, defaultPresetId: 'product-frame-pf-01' },
+  },
   // Weblink (OG) share card + homepage link-preview copy (/management/og-share)
   { method: 'GET', path: '/settings/og-share', perm: 'settings:read' },
   {

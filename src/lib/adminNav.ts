@@ -17,6 +17,7 @@ import {
   Award,
   BarChart3,
   FileText,
+  Frame,
   Hash,
   HelpCircle,
   History,
@@ -188,6 +189,12 @@ export const ADMIN_NAV: AdminNavNode[] = [
         href: '/management/promo-banner',
         permission: 'settings:read',
         icon: Megaphone,
+      },
+      {
+        label: 'กรอบรูปสินค้า',
+        href: '/management/product-frames',
+        permission: 'settings:read',
+        icon: Frame,
       },
       {
         label: 'รูปแชร์ลิงก์ (OG)',
