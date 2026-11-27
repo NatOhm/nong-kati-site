@@ -12,6 +12,8 @@
 | ----- | ----------------------------------------------------- | ---------------------------------- | -------------------- | ---------------------- |
 | R1–R6 | Design-token / duplicate-ID (static source scan)      | `tests/design-token-gates.test.ts` | `npm test` (vitest)  | Unit Tests             |
 | CU    | Colour utilities resolve — ทุกคลาสสี (`bg-*` / `text-*` / `border-*` …) ใน `src/` ต้อง compile ออกมาเป็น CSS จริง ผ่่าน Tailwind config ของโปรเจกต์; คลาสที่ตาย (`bg-jade-600`, `bg-overlay`, `bg-surface-raised`) ทำให้ suite แดงทันที | `tests/colour-utilities-resolve.test.ts` | `npm test` (vitest) | Unit Tests |
+| SHELL-G | Admin shell geometry — 232 / 64 / 256 / 60 / 24 / 16 ต้องมีเจ้าของเดียวใน `[data-admin]` (tokens.css); `w-64` / `w-16` / `h-14` ใน AdminShell·AdminSidebar·AdminTopBar ทำให้ suite แดงทันที · accent ramp และ motion duration ถูก pin ใน scope เดียวกัน เพื่อไม่ให้ Appearance ของหน้าร้านเปลี่ยนหน้าตาแอดมิน | `tests/admin-shell-geometry.test.ts` | `npm test` (vitest) | Unit Tests |
+| DRAWER-A11Y | Admin mobile drawer — `role="dialog" aria-modal` ต้องทำงานจริง: focus เข้า drawer ตอนเปิด, `Tab`/`Shift+Tab` วนใน drawer, `Escape` ปิด, focus กลับไปที่ปุ่มที่เปิด, และ `body` ถูกล็อกการเลื่อนตลอดเวลาที่เปิด (คืนค่าเดิมเมื่อปิด/ถอด) · ก่อนหน้านี้ Tab หลุดออกไปหลังจอ และหน้าหลังจอเลื่อนตามนิ้ว | `tests/admin-drawer-a11y.test.tsx` | `npm test` (vitest + jsdom) | Unit Tests |
 | PV    | Slip provider verdicts ↔ route maps — every code the route maps is producible, every producible code has a status + message (a dead `SLIP_DELAYED` branch shipped silently for weeks) · ทุก verdict ที่แอดมินเห็นมีป้ายภาษาไทย (SC5) | `tests/slip-provider-code-coverage.test.ts` | `npm test` (vitest) | Unit Tests |
 | MW    | Manual-transfer settings — เตือนชัดเจนเมื่อเลขบัญชีรับเงินของร้านว่าง (auto-verify ปฏิเสธทุกสลิปจนกว่าจะกรอก) · normalize เป็นชุดตัวเลขเดียวกับ route (ช่องว่าง/ขีด = ว่าง) | `tests/manual-transfer-account-warning.test.tsx` | `npm test` (vitest) | Unit Tests |
 | SLIP-RECHECK | สลิปที่ธนาคารยังไม่พบต้องถูกตรวจซ้ำเอง (23 พ.ย. 2569) — BBL/GSB publish ช้า 2–3 นาที `SLIP_DELAYED` จึงเป็นคำตอบแรกปกติของสลิปจริง แต่ฝั่งเซิร์ฟเวอร์ไม่เคยลองซ้ำเลย (ปิดแท็บ = เงินค้างจนแอดมินเห็น) · `scheduleSlipRecheck()` ตั้ง timer 2.5 นาทีหลัง verdict และ sweep `internal/orders/slip-recheck` (ทุกรอบ 10 นาที) ตามเก็บ attempt ที่ timer หาย · ยืนยันผ่าน `confirmVerifiedSlip` ตัวเดียวกับ route ไม่ใช่ transaction ชุดที่สอง · ไม่มี schema change: `updatedAt` เป็น clock ของ backoff, `gatewayResponse.rechecks` นับครั้ง, ครบ 3 ครั้ง = attempt `failed` และหลุดจาก sweep · CAS บน `updatedAt` กัน timer กับ sweep จ่าย credit ซ้ำ · ไม่เรียก provider เมื่อออเดอร์ไม่ payable หรือไฟล์สลิปหาย · ปิดงานโดยไม่ยืนยันแจ้งแอดมินผ่าน `notifyPaymentPending` · resubmit พา `rechecks` เดิมไปต่อ ไม่รีเซ็ตเพดาน | `tests/slip-recheck.test.ts` | `npm test` (vitest) | Unit Tests |
@@ -1659,3 +1661,23 @@ A Bangkok Bank / GSB transfer is published to the provider 2–3 minutes after i
 **กฎ:** การข้ามต้องมีเหตุผลที่เขียนไว้ที่ `test.skip(...)` เสมอ และต้องมีที่มาของ coverage — ถ้าเพิ่มการข้ามใหม่
 ให้เพิ่มแถวในตารางนี้ในคอมมิตเดียวกัน มิฉะนั้นจำนวน skip จะกลายเป็นตัวเลขที่ไม่มีใครอธิบายได้ (ซึ่งคือสาเหตุที่
 เทสต์ cookie consent ถูกข้ามเงียบ ๆ มาหลายเดือนก่อนจะพบว่ามันซ่อนบั๊ก taskbar ไว้)
+
+---
+
+## Admin shell geometry — `tests/admin-shell-geometry.test.ts` (2026-11-27)
+
+- **enforce อะไร:** ตัวเลขเรขาคณิตของ admin shell มีเจ้าของเดียวคือบล็อก `[data-admin]` ใน `src/styles/tokens.css` — rail 232 / collapsed 64 / drawer 256 / bar และ brand header 60 / gutter เดสก์ท็อป 24 / gutter มือถือ 16. สแกน `AdminShell`, `AdminSidebar`, `AdminTopBar` แล้วห้ามมี `w-64`, `w-16`, `h-14` หลงเหลือ เพราะค่าพวกนี้เคยอยู่เป็น literal ในสามไฟล์ และมี token ตายสองชุด (`--sidebar-width`, `--nav-height`) ที่เสนอคำตอบที่สองโดยไม่มีใครใช้. ตรวจเพิ่มว่า scope เดียวกัน pin `--accent-ramp-*` และ `--duration-interactive` / `--animate-page-duration` ไว้จริง เพื่อไม่ให้ Appearance ของหน้าร้านเปลี่ยนสีหรือความเร็วแอนิเมชันของหลังบ้าน.
+- **อยู่ไฟล์ไหน:** `tests/admin-shell-geometry.test.ts`; ความจริงที่มันอ่านคือ `src/styles/tokens.css` และตัว components สามไฟล์นั้น.
+- **รันยังไง:** `npx vitest run tests/admin-shell-geometry.test.ts`
+- **แก้อย่างไรเมื่อแดง:** ถ้าแดงเพราะ literal โผล่กลับมา ให้เปลี่ยนเป็น `var(--admin-*)` ไม่ใช่แก้เทสต์. ถ้าแดงเพราะตัวเลขใน tokens ถูกแก้ ให้ยืนยันกับ decision record (Admin UI 2.0 §8.2) ก่อน — ตัวเลขชุดนี้เป็นมติ owner วันที่ 2026-11-27 ไม่ใช่ค่าที่ปรับได้ตามรสนิยม.
+- **negative control:** ใส่ `w-64` กลับเข้า `AdminSidebar` แล้วรันไฟล์เดียว → ต้องแดงที่ "carries no geometry literal"; ถอดออก → เขียว.
+
+---
+
+## Admin mobile drawer — modal จริง ไม่ใช่แค่ชื่อ — `tests/admin-drawer-a11y.test.tsx` (2026-11-27)
+
+- **enforce อะไร:** drawer ของหลังบ้าน (`< md`) ประกาศตัวเป็น `role="dialog"` + `aria-modal="true"` มาตั้งแต่ Batch 1 แต่ยังทำตัวเป็น modal ไม่ครบ: `Tab` เดินออกไปยังหน้า content ข้างหลังได้ และหน้าเบื้องหลังยังเลื่อนได้ใต้เมนูที่เปิดอยู่. เทสต์นี้ล็อกพฤติกรรมสี่อย่างที่ shell ต้องให้ผู้ใช้ — focus เข้า drawer, `Tab`/`Shift+Tab` วนอยู่ข้างใน (รวมกรณี focus อยู่ที่ panel เอง), `Escape` ปิดแล้วเรียก `onCloseMobile`, focus กลับไปยังปุ่มที่เปิด, `document.body.style.overflow` เป็น `hidden` ตลอดที่เปิดและคืนค่าเดิมเมื่อปิดหรือ unmount (ห้ามค้างล็อก)
+- **อยู่ไฟล์ไหน:** `tests/admin-drawer-a11y.test.tsx`; พฤติกรรมจริงอยู่ใน `DRAWER_FOCUSABLE` / `drawerFocusables` และ effect เดียวใน `src/components/layout/AdminSidebar.tsx`
+- **รันยังไง:** `npx vitest run tests/admin-drawer-a11y.test.tsx`
+- **แก้อย่างไรเมื่อแดง:** ถ้าแดงเพราะ selector ของ focusable ไม่ตรง ให้แก้ `DRAWER_FOCUSABLE` ไม่ใช่ผ่อน assertion; ถ้าแดงเพราะ scroll lock ค้าง ให้ตรวจ cleanup ของ effect — การล็อกต้องผูกกับ `mobileOpen` เท่านั้น ไม่ใช่กับ `shown` (ช่วงแอนิเมชันปิดต้องคืน scroll แล้ว)
+- **negative control:** ลบ `body.style.overflow = 'hidden'` ออก → "locks body scrolling" แดง; ลบ `onKey` ที่ดัก `Tab` ออก → "wraps Tab" แดง.

@@ -408,3 +408,131 @@
   --border-brand-rgb: 249 115 22;
   --fg-error-rgb: 243 163 168;
 }
+
+/* ── Admin scope (B01 / B02, closed 2026-11-27) ───────────────────────────
+   The admin chrome does NOT inherit its identity from the storefront. This is
+   the Professional Soft Clay palette, declared as its own scoped system: a
+   semantic role layer, an independent accent ramp, the alpha-channel triplets
+   those roles are consumed through, and the shell geometry.
+
+   1. Semantic roles. Canvas #f7f1e9, surface #fffdf9 and sidebar #f5e8d9 are
+      the approved review targets; fg and border roles are the clay ramp
+      re-solved against that canvas (each measured pair is noted inline).
+      Because every admin component already paints through `bg-surface*`,
+      `text-fg*` and `line*`, this block re-themes them with zero page edits.
+   2. Alpha channels. `bg-surface/80`, `bg-surface-base/95`, `border-line-subtle`,
+      `border-line-brand` and `text-fg-error` resolve through `rgb(var(--…-rgb))`,
+      so the five triplets are re-declared here. A theme-driven triplet would
+      keep painting storefront colour on every translucent admin surface.
+   3. Accent ramp. tailwind.config.ts paints every `peach-*` utility from
+      `rgb(var(--accent-ramp-N) / <alpha>)`, and ThemeVars writes that ramp
+      from the shop's Appearance settings on `:root`. Re-declaring the ramp
+      here pins the admin accent to the approved butterscotch default: a
+      declaration on the element beats an inherited value from `:root`
+      regardless of source order, so no `!important` and no specificity war.
+   4. Motion. The same `:root` block carries --duration-interactive and
+      --animate-page-duration. "Storefront appearance must not affect admin
+      styling" includes motion, so both are pinned to the design-system
+      values (180ms / 240ms) rather than the shop's speed preset.
+   5. Geometry. The shell's six numbers live here and nowhere else;
+      AdminShell/AdminSidebar/AdminTopBar read them via var(). Verified by
+      tests/admin-shell-geometry.test.ts.
+
+Declared unlayered, like the other admin rules at the end of globals.css. */
+[data-admin] {
+  /* Semantic roles — Professional Soft Clay, light. */
+  --bg-base: #f7f1e9;
+  --bg-surface: #fffdf9;
+  --bg-nav: #f5e8d9;
+  --bg-elevated: #ffffff;
+  --bg-sunken: #f0e6d6;
+  --bg-overlay: rgba(58, 42, 24, 0.45);
+
+  --fg-primary: #3a2a18; /* 12.3:1 on canvas */
+  --fg-secondary: #5a4229; /* 8.3:1 */
+  --fg-muted: #7a5b36; /* 5.5:1 — clay-700 is only 4.26:1 on this canvas */
+  --fg-placeholder: #856440; /* 4.8:1 */
+  --fg-inverse: #fafaf9;
+  --fg-brand: #c2410c; /* 4.6:1 */
+  --fg-brand-strong: #9a3412;
+  --fg-success: #1f6b44;
+  --fg-error: #b8404b; /* 4.8:1 */
+  --fg-warning: #8a5b12;
+  --fg-info: #3b5b9e;
+
+  --border-subtle: #e8dac4;
+  --border-default: #d9c4a5;
+  --border-strong: #c2a57f;
+  --border-brand: #fdba74;
+  --border-success: #9fd4b0;
+  --border-error: #f3a3a8;
+  --border-warning: #f0d48a;
+
+  /* Alpha-capable channels — must track the roles above (see note 2). */
+  --bg-base-rgb: 247 241 233;
+  --bg-surface-rgb: 255 253 249;
+  --border-subtle-rgb: 232 218 196;
+  --border-brand-rgb: 253 186 116;
+  --fg-error-rgb: 184 64 75;
+
+  --accent-ramp-50: 255 247 237;
+  --accent-ramp-100: 255 237 213;
+  --accent-ramp-200: 254 215 170;
+  --accent-ramp-300: 253 186 116;
+  --accent-ramp-400: 251 146 60;
+  --accent-ramp-500: 249 115 22;
+  --accent-ramp-600: 234 88 12;
+  --accent-ramp-700: 194 65 12;
+  --accent-ramp-800: 154 52 18;
+  --accent-ramp-900: 124 45 18;
+
+  --duration-interactive: 180ms;
+  --animate-page-duration: 240ms;
+
+  /* Final shell geometry — one source of truth (B02). */
+  --admin-rail-w: 232px;
+  --admin-rail-w-collapsed: 64px;
+  --admin-drawer-w: 256px;
+  --admin-bar-h: 60px;
+  --admin-gutter: 24px;
+  --admin-gutter-mobile: 16px;
+}
+
+/* Semantic roles — Professional Soft Clay, dark.
+   Two selectors on purpose: the theme attribute lives on <html>, while the
+   scope wrapper is its descendant. Higher specificity than [data-admin], so a
+   dark document wins regardless of source order. */
+[data-theme='dark'] [data-admin] {
+  --bg-base: #2b211d;
+  --bg-surface: #342923;
+  --bg-nav: #30251f;
+  --bg-elevated: #3d3029;
+  --bg-sunken: #241b17;
+  --bg-overlay: rgba(24, 17, 14, 0.8);
+
+  --fg-primary: #fdf8ee; /* 14.8:1 on canvas */
+  --fg-secondary: #eadcc3; /* 11.6:1 */
+  --fg-muted: #d9c4a5; /* 9.3:1 */
+  --fg-placeholder: #d9c4a5;
+  --fg-inverse: #3a2a18;
+  --fg-brand: #fed7aa; /* 11.6:1 */
+  --fg-brand-strong: #fed7aa;
+  --fg-success: #9fd4b0;
+  --fg-error: #f3a3a8;
+  --fg-warning: #f0d48a;
+  --fg-info: #b8cbf2;
+
+  --border-subtle: #443730;
+  --border-default: #55453a;
+  --border-strong: #6d5747;
+  --border-brand: #f97316;
+  --border-success: #2e7d4f;
+  --border-error: #b8404b;
+  --border-warning: #8a5b12;
+
+  --bg-base-rgb: 43 33 29;
+  --bg-surface-rgb: 52 41 35;
+  --border-subtle-rgb: 68 55 48;
+  --border-brand-rgb: 249 115 22;
+  --fg-error-rgb: 243 163 168;
+}

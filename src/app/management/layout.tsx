@@ -102,8 +102,9 @@ export default function ManagementLayout({
 
     let cancelled = false;
     void adminFetch('/api/v1/auth/admin/me', { cache: 'no-store' })
-      .then(async (r): Promise<{ mustChangePassword?: boolean } | null> =>
-        r.ok ? await r.json() : null,
+      .then(
+        async (r): Promise<{ mustChangePassword?: boolean } | null> =>
+          r.ok ? await r.json() : null,
       )
       .then((data) => {
         if (cancelled || !data?.mustChangePassword) return;
@@ -148,5 +149,11 @@ export default function ManagementLayout({
     );
   }
 
-  return <>{children}</>;
+  // Admin scope (B01): `data-admin` pins the admin accent ramp and motion
+  // durations so storefront Appearance settings cannot recolour admin chrome,
+  // and carries the shell geometry tokens (B02). It wraps the login page too,
+  // which is what gives authentication the same admin identity (B04). The
+  // class `.admin-shell` stays on AdminShell itself — that hook is the
+  // light-mode contrast override, a different concern.
+  return <div data-admin>{children}</div>;
 }

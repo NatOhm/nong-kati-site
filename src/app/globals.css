@@ -606,23 +606,11 @@ body {
   transform-origin: top center;
 }
 
-/* ── Admin chrome contrast (light mode) ──
-   fg-muted (clay-600, 3.02:1), fg-placeholder (clay-500, 2.2:1) and
-   fg-brand (peach-600, 3.35:1) all sit below 4.5:1 on the cream base.
-   Darken the tokens inside the admin shell only — the storefront keeps
-   its softer palette. Measured: clay-700 = 4.50:1 on --bg-base (#fff7ed);
-   placeholder jumps to clay-800 because the inventory chip pairs it with
-   --bg-sunken (#FEF3C7) where clay-700 is only 4.29:1 (clay-800 = 6.78:1
-   there, 7.11:1 on cream); peach-700 = 4.88:1 on cream and 4.52:1 on the
-   peach-100 active-nav fill. Dark mode already passes with its own token
-   values, so it's left untouched.
-   NOTE: declared unlayered on purpose — tokens.css is unlayered and
-   unlayered styles beat every @layer regardless of specificity. */
-[data-theme='light'] .admin-shell {
-  --fg-muted: var(--clay-700);
-  --fg-placeholder: var(--clay-800);
-  --fg-brand: var(--peach-700);
-}
+/* ── Admin chrome contrast ──
+   The light-mode fg overrides that used to live here now belong to the admin
+   scope in tokens.css (B01): that block declares its own canvas, so a second
+   owner for fg-muted/placeholder/brand could silently re-break contrast on a
+   colour the other one never saw. One owner: [data-admin]. */
 
 /* ── Status-color dark-mode remaps, round 2 ──
    Full-page composite scans (solid + translucent chip fills) caught more
@@ -737,10 +725,12 @@ body {
    on white). The peach-500/20 count badge pairs fg-brand (peach-700,
    4.07 composite) → peach-800 (5.9 composite). Dark values untouched. */
 [data-theme='light'] .admin-shell .text-clay-400 {
-  color: var(--clay-700);
+  /* clay-700 is 4.26:1 on the admin canvas (#f7f1e9); the admin muted role is
+     5.6:1 there and 6.0:1 on the surface card. */
+  color: var(--fg-muted);
 }
 [data-theme='light'] .admin-shell .placeholder\:text-clay-400::placeholder {
-  color: var(--clay-700);
+  color: var(--fg-placeholder);
 }
 [data-theme='light'] .admin-shell .text-sapphire-200 {
   color: var(--sapphire-700);
@@ -764,12 +754,6 @@ body {
 }
 [data-theme='dark'] .bg-peach-500\/15.text-peach-700 {
   color: var(--peach-300);
-}
-/* --fg-success (#2e7d4f) is 5.05 on white but only 4.11 on the jade-500/15
-   chip fill it's paired with in inventory (#d8ede1 composite). #1f6b44
-   clears every light admin bg: 5.28 tint, 6.47 white, 6.10 cream. */
-[data-theme='light'] .admin-shell {
-  --fg-success: #1f6b44;
 }
 
 /* ── Phone usability floor (measured at 390px, 2026-11-01) ────────────────

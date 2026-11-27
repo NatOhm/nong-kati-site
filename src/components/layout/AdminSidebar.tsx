@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, X, Store } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { ReleaseBadge } from './ReleaseBadge';
+import { BrandImage } from '@/components/brand/BrandImage';
 import { type AdminRole } from '@/types/auth';
 import {
   type AdminNavNode,
@@ -18,6 +19,30 @@ import {
   visibleNav,
 } from '@/lib/adminNav';
 
+/**
+ * Keyboard stops the drawer can hold. Deliberately explicit instead of a
+ * `*[tabindex]` sweep: the panel itself carries `tabIndex={-1}` only so it can
+ * receive the initial focus, and must never be a Tab stop.
+ */
+const DRAWER_FOCUSABLE = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled]):not([type="hidden"])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(',');
+
+function drawerFocusables(panel: HTMLElement): HTMLElement[] {
+  // `[hidden]` is how the nav's collapsed disclosure panels are removed from
+  // the flow; `checkVisibility` is the precise test in a real browser, and the
+  // attribute check keeps the same semantics where layout is not computable.
+  return [...panel.querySelectorAll<HTMLElement>(DRAWER_FOCUSABLE)].filter((el) => {
+    if (el.closest('[hidden]')) return false;
+    return typeof el.checkVisibility === 'function' ? el.checkVisibility() : true;
+  });
+}
+
 export interface AdminSidebarProps {
   role: AdminRole;
   collapsed: boolean;
@@ -28,15 +53,29 @@ export interface AdminSidebarProps {
   className?: string;
 }
 
-/** Brand header shared by the desktop rail and the mobile drawer. */
+/**
+ * Brand header shared by the desktop rail and the mobile drawer.
+ *
+ * B04: the canonical approved mascot-base (rev 3, via the registry) plus a
+ * typographic Mitr wordmark — no wordmark image exists, and the admin never
+ * reads the storefront's SiteMascot override, so shop customisation cannot
+ * change the admin identity. Height comes from the shell geometry token.
+ */
 function SidebarBrand({ collapsed = false }: { collapsed?: boolean }) {
   return (
-    <div className="flex h-14 shrink-0 items-center border-b border-line-subtle px-4">
-      {!collapsed && (
-        <Link href="/management/dashboard" className="text-lg font-bold text-fg-brand">
-          Nong-Kati
-        </Link>
-      )}
+    <div className="flex h-[var(--admin-bar-h)] shrink-0 items-center border-b border-line-subtle px-4">
+      <Link
+        href="/management/dashboard"
+        aria-label="Nong-Kati Admin"
+        className={cn('flex items-center gap-2 rounded-md', collapsed && 'mx-auto justify-center')}
+      >
+        <BrandImage asset="mascot-base" sizes="32px" className="h-8 w-8 shrink-0" priority />
+        {!collapsed && (
+          <span className="font-display text-[17px] font-semibold leading-none tracking-tight text-fg">
+            Nong-Kati
+          </span>
+        )}
+      </Link>
     </div>
   );
 }
@@ -374,14 +413,55 @@ export function AdminSidebar({
   const prevOpenRef = useRef(mobileOpen);
   const shown = mobileOpen || closing;
 
-  // Focus management + body scroll lock while the drawer is open.
+  // Focus management, focus trap and body scroll lock while the drawer is
+  // open. The drawer is `aria-modal`, so Tab must not walk into the page
+  // behind it, and the page behind it must not scroll — otherwise the open
+  // menu visibly drifts while the touch user scrolls a hidden layer.
   useEffect(() => {
     if (!mobileOpen) return;
     openerRef.current = document.activeElement as HTMLElement | null;
+
+    const body = document.body;
+    const previousBodyOverflow = body.style.overflow;
+    body.style.overflow = 'hidden';
+
     const raf = requestAnimationFrame(() => panelRef.current?.focus());
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return;
+      const panel = panelRef.current;
+      if (!panel) return;
+      const stops = drawerFocusables(panel);
+      if (stops.length === 0) {
+        e.preventDefault();
+        panel.focus();
+        return;
+      }
+      const first = stops[0];
+      const last = stops[stops.length - 1];
+      if (!first || !last) return;
+      const active = document.activeElement;
+      const outside = !active || !panel.contains(active) || active === panel;
+      if (e.shiftKey) {
+        if (outside || active === first) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (outside || active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+
     return () => {
       cancelAnimationFrame(raf);
-      openerRef.current?.focus?.();
+      document.removeEventListener('keydown', onKey);
+      body.style.overflow = previousBodyOverflow;
+      // The opener can be gone after a client-side navigation; `focus` on a
+      // detached node is a no-op, so guard the call rather than the ref.
+      const opener = openerRef.current;
+      if (opener?.isConnected) opener.focus();
     };
   }, [mobileOpen]);
 
@@ -424,8 +504,8 @@ export function AdminSidebar({
       {/* md+ — the classic collapsible rail, unchanged */}
       <aside
         className={cn(
-          'transition-smart hidden h-full flex-col border-r border-line-subtle bg-surface-base duration-200 md:flex',
-          collapsed ? 'w-16' : 'w-64',
+          'transition-smart hidden h-full flex-col border-r border-line-subtle bg-surface-nav duration-200 md:flex',
+          collapsed ? 'w-[var(--admin-rail-w-collapsed)]' : 'w-[var(--admin-rail-w)]',
           className,
         )}
       >
@@ -461,12 +541,17 @@ export function AdminSidebar({
               }
             }}
             className={cn(
-              'fixed left-0 top-0 z-50 flex h-full w-64 flex-col border-r border-line-subtle bg-surface-base shadow-clay-lg outline-none md:hidden',
+              'fixed left-0 top-0 z-50 flex h-full w-[var(--admin-drawer-w)] flex-col border-r border-line-subtle bg-surface-nav shadow-clay-lg outline-none md:hidden',
               closing ? 'drawer-panel-out' : 'drawer-panel',
             )}
           >
-            <div className="flex h-14 shrink-0 items-center justify-between border-b border-line-subtle px-4">
-              <span className="text-lg font-bold text-fg-brand">Nong-Kati</span>
+            <div className="flex h-[var(--admin-bar-h)] shrink-0 items-center justify-between gap-2 border-b border-line-subtle px-4">
+              <span className="flex items-center gap-2">
+                <BrandImage asset="mascot-base" sizes="32px" className="h-8 w-8" priority />
+                <span className="font-display text-[17px] font-semibold leading-none tracking-tight text-fg">
+                  Nong-Kati
+                </span>
+              </span>
               <button
                 onClick={onCloseMobile}
                 className="rounded p-2 text-fg-placeholder hover:bg-surface hover:text-fg"

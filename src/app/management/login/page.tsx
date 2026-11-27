@@ -3,7 +3,8 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Shield, Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
+import { BrandImage } from '@/components/brand/BrandImage';
 
 import { hasAdminSession, setAdminRemembered } from '@/lib/adminSession';
 import { cn } from '@/utils/cn';
@@ -205,12 +206,14 @@ export default function AdminLoginPage(): React.JSX.Element {
   return (
     <div className="flex min-h-screen items-center justify-center bg-surface-base p-4">
       <div className="w-full max-w-md">
-        {/* Logo */}
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-peach-100">
-            <Shield size={28} className="text-fg-brand" />
-          </div>
-          <h1 className="text-2xl font-bold text-fg">Nong-Kati Admin</h1>
+        {/* Brand (B04): the canonical mascot-base rev 3 and the typographic
+            Mitr wordmark — the same administration identity as the shell.
+            The storefront's mascot override is deliberately not read here. */}
+        <div className="mb-8 flex flex-col items-center text-center">
+          <BrandImage asset="mascot-base" sizes="64px" className="mb-3 h-16 w-16" priority />
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-fg">
+            Nong-Kati <span className="text-fg-brand">Admin</span>
+          </h1>
           <p className="text-sm text-fg-placeholder">ระบบจัดการหลังบ้าน</p>
         </div>
 
@@ -223,7 +226,7 @@ export default function AdminLoginPage(): React.JSX.Element {
             <h2 className="text-lg font-semibold text-fg">เข้าสู่ระบบ</h2>
 
             {error && (
-              <div className="border-error bg-error rounded-md border px-3 py-2 text-sm text-fg-error">
+              <div className="rounded-md border border-error bg-error px-3 py-2 text-sm text-fg-error">
                 {error}
               </div>
             )}
@@ -370,7 +373,7 @@ export default function AdminLoginPage(): React.JSX.Element {
             </p>
 
             {error && (
-              <div className="border-error bg-error rounded-md border px-3 py-2 text-sm text-fg-error">
+              <div className="rounded-md border border-error bg-error px-3 py-2 text-sm text-fg-error">
                 {error}
               </div>
             )}

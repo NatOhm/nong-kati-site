@@ -64,7 +64,7 @@ export function AdminTopBar({
   return (
     <header
       className={cn(
-        'flex h-14 items-center justify-between border-b border-line-subtle bg-surface-base px-4 md:px-6',
+        'flex h-[var(--admin-bar-h)] items-center justify-between border-b border-line-subtle bg-surface-base px-4 md:px-[var(--admin-gutter)]',
         className,
       )}
     >

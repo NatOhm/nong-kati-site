@@ -123,7 +123,11 @@ export function AdminShell({
         <main
           id="main-content"
           tabIndex={-1}
-          className={cn('flex-1 overflow-y-auto p-6 outline-none', className)}
+          className={cn(
+            // Shell gutter from the admin scope (B02): 16px on phones, 24px from md.
+            'flex-1 overflow-y-auto p-[var(--admin-gutter-mobile)] outline-none md:p-[var(--admin-gutter)]',
+            className,
+          )}
         >
           {children}
         </main>
