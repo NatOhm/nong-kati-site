@@ -13,6 +13,12 @@ import {
 } from 'lucide-react';
 
 import { AdminShell } from '@/components/layout/AdminShell';
+import {
+  DataTable,
+  RowDensityToggle,
+  TableRowState,
+  useTableDensity,
+} from '@/components/admin/DataTable';
 import { adminJson } from '@/lib/adminSession';
 import { cn } from '@/utils/cn';
 import type { AdminStaffListItem } from '@/api/adminStaff';
@@ -49,6 +55,8 @@ type StaffResponseItem = Omit<AdminStaffListItem, 'lastLoginAt' | 'createdAt'> &
 export default function AdminStaffPage(): React.JSX.Element {
   const [staff, setStaff] = useState<StaffResponseItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const { density, toggle: toggleDensity } = useTableDensity();
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   const [tempPassword, setTempPassword] = useState<string | null>(null);
@@ -69,8 +77,9 @@ export default function AdminStaffPage(): React.JSX.Element {
       setSelfId(me.id);
       const data = await adminJson<{ items: StaffResponseItem[] }>('/api/v1/admin/staff');
       setStaff(data.items);
-    } catch (e) {
-      setActionMessage(e instanceof Error ? e.message : 'โหลดรายชื่อไม่สำเร็จ');
+      setLoadError(false);
+    } catch {
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -194,9 +203,10 @@ export default function AdminStaffPage(): React.JSX.Element {
   return (
     <AdminShell staffRole="super_admin" breadcrumbs={[{ label: 'พนักงาน' }]}>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h1 className="text-2xl font-bold text-fg">พนักงาน</h1>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <RowDensityToggle density={density} onToggle={toggleDensity} />
             <button
               onClick={handleLoadStaff}
               disabled={loading}
@@ -297,111 +307,119 @@ export default function AdminStaffPage(): React.JSX.Element {
         )}
 
         {/* Staff Table */}
-        <div className="overflow-x-auto rounded-md border border-line-subtle">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-line-subtle bg-surface">
-                <th className="px-4 py-3 text-left font-medium text-fg-muted">อีเมล</th>
-                <th className="px-4 py-3 text-left font-medium text-fg-muted">ชื่อ</th>
-                <th className="px-4 py-3 text-center font-medium text-fg-muted">บทบาท</th>
-                <th className="px-4 py-3 text-center font-medium text-fg-muted">สถานะ</th>
-                <th className="px-4 py-3 text-center font-medium text-fg-muted">2FA</th>
-                <th className="px-4 py-3 text-center font-medium text-fg-muted">
-                  เข้าสู่ระบบล่าสุด
-                </th>
-                <th className="px-4 py-3 text-right font-medium text-fg-muted">จัดการ</th>
-              </tr>
-            </thead>
-            <tbody>
-              {staff.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-clay-400">
-                    {loading ? 'กำลังโหลด...' : 'กด "โหลดรายชื่อ" เพื่อแสดงข้อมูล'}
+        <DataTable
+          label="รายชื่อพนักงาน"
+          density={density}
+          minWidth={1040}
+          columns={[
+            { key: 'email', label: 'อีเมล', width: 230 },
+            { key: 'name', label: 'ชื่อ', width: 190 },
+            { key: 'role', label: 'บทบาท', align: 'center', width: 170 },
+            { key: 'status', label: 'สถานะ', align: 'center', width: 110 },
+            { key: 'totp', label: '2FA', align: 'center', width: 70 },
+            { key: 'lastLogin', label: 'เข้าสู่ระบบล่าสุด', align: 'center', width: 130 },
+            { key: 'actions', label: 'จัดการ', align: 'right', width: 260 },
+          ]}
+        >
+          <tbody>
+            {loadError ? (
+              <TableRowState
+                colSpan={7}
+                kind="error"
+                title="โหลดรายชื่อพนักงานไม่สำเร็จ"
+                onRetry={() => void handleLoadStaff()}
+              />
+            ) : loading ? (
+              <TableRowState colSpan={7} kind="loading" title="กำลังโหลดรายชื่อพนักงาน…" />
+            ) : staff.length === 0 ? (
+              <TableRowState
+                colSpan={7}
+                kind="empty"
+                title="ยังไม่มีพนักงาน"
+                detail="กด “เพิ่มพนักงาน” เพื่อสร้างบัญชีแรก"
+              />
+            ) : (
+              staff.map((member) => (
+                <tr key={member.id} className="border-b border-line-subtle hover:bg-surface">
+                  <td className="px-4 py-3 text-fg-secondary">{member.email}</td>
+                  <td className="px-4 py-3 text-fg-secondary">{member.fullName}</td>
+                  <td className="px-4 py-3 text-center">
+                    <select
+                      value={member.role}
+                      disabled={member.id === selfId}
+                      title={member.id === selfId ? 'บัญชีของคุณเอง' : undefined}
+                      onChange={(e) => handleChangeRole(member.id, e.target.value as AdminRole)}
+                      className="rounded border border-line-subtle bg-surface px-2 py-1 text-xs text-fg-secondary focus:border-line-brand disabled:opacity-50"
+                    >
+                      {ALL_ROLES.map((role) => (
+                        <option key={role} value={role}>
+                          {ROLE_LABELS[role]}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+                  <td className="px-4 py-3 text-center">
+                    <span
+                      className={cn(
+                        'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium',
+                        member.status === 'active'
+                          ? 'bg-jade-500/15 text-fg-success'
+                          : 'bg-coral-500/15 text-fg-error',
+                      )}
+                    >
+                      {member.status === 'active' ? 'ใช้งาน' : 'ปิดใช้งาน'}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-center text-xs text-fg-placeholder">
+                    {member.totpConfirmed ? '✓' : '✗'}
+                  </td>
+                  <td className="px-4 py-3 text-center text-xs text-fg-placeholder">
+                    {member.lastLoginAt
+                      ? new Date(member.lastLoginAt).toLocaleDateString('th-TH')
+                      : '—'}
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <div className="inline-flex items-center gap-1">
+                      {member.status === 'locked' && (
+                        <button
+                          onClick={() => handleUnlock(member.id)}
+                          className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-fg-warning hover:bg-surface-sunken"
+                        >
+                          <LockOpen size={12} /> ปลดล็อก
+                        </button>
+                      )}
+                      {member.id !== selfId && (
+                        <button
+                          onClick={() => handleResetPassword(member.id)}
+                          className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-fg-secondary hover:bg-surface"
+                        >
+                          <KeyRound size={12} /> รีเซ็ตรหัสผ่าน
+                        </button>
+                      )}
+                      {member.status === 'active' ? (
+                        member.id !== selfId && (
+                          <button
+                            onClick={() => handleDeactivate(member.id)}
+                            className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-fg-error hover:bg-error"
+                          >
+                            <UserMinus size={12} /> ปิดใช้งาน
+                          </button>
+                        )
+                      ) : (
+                        <button
+                          onClick={() => handleActivate(member.id)}
+                          className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-fg-success hover:bg-jade-900/20"
+                        >
+                          <UserCheck size={12} /> เปิดใช้งาน
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
-              ) : (
-                staff.map((member) => (
-                  <tr key={member.id} className="border-b border-line-subtle hover:bg-surface">
-                    <td className="px-4 py-3 text-fg-secondary">{member.email}</td>
-                    <td className="px-4 py-3 text-fg-secondary">{member.fullName}</td>
-                    <td className="px-4 py-3 text-center">
-                      <select
-                        value={member.role}
-                        disabled={member.id === selfId}
-                        title={member.id === selfId ? 'บัญชีของคุณเอง' : undefined}
-                        onChange={(e) => handleChangeRole(member.id, e.target.value as AdminRole)}
-                        className="rounded border border-line-subtle bg-surface px-2 py-1 text-xs text-fg-secondary focus:border-line-brand disabled:opacity-50"
-                      >
-                        {ALL_ROLES.map((role) => (
-                          <option key={role} value={role}>
-                            {ROLE_LABELS[role]}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      <span
-                        className={cn(
-                          'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium',
-                          member.status === 'active'
-                            ? 'text-fg-success bg-jade-500/15'
-                            : 'bg-coral-500/15 text-fg-error',
-                        )}
-                      >
-                        {member.status === 'active' ? 'ใช้งาน' : 'ปิดใช้งาน'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-center text-xs text-fg-placeholder">
-                      {member.totpConfirmed ? '✓' : '✗'}
-                    </td>
-                    <td className="px-4 py-3 text-center text-xs text-fg-placeholder">
-                      {member.lastLoginAt
-                        ? new Date(member.lastLoginAt).toLocaleDateString('th-TH')
-                        : '—'}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="inline-flex items-center gap-1">
-                        {member.status === 'locked' && (
-                          <button
-                            onClick={() => handleUnlock(member.id)}
-                            className="text-fg-warning hover:bg-surface-sunken inline-flex items-center gap-1 rounded px-2 py-1 text-xs"
-                          >
-                            <LockOpen size={12} /> ปลดล็อก
-                          </button>
-                        )}
-                        {member.id !== selfId && (
-                          <button
-                            onClick={() => handleResetPassword(member.id)}
-                            className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-fg-secondary hover:bg-surface"
-                          >
-                            <KeyRound size={12} /> รีเซ็ตรหัสผ่าน
-                          </button>
-                        )}
-                        {member.status === 'active' ? (
-                          member.id !== selfId && (
-                            <button
-                              onClick={() => handleDeactivate(member.id)}
-                              className="hover:bg-error inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-fg-error"
-                            >
-                              <UserMinus size={12} /> ปิดใช้งาน
-                            </button>
-                          )
-                        ) : (
-                          <button
-                            onClick={() => handleActivate(member.id)}
-                            className="text-fg-success inline-flex items-center gap-1 rounded px-2 py-1 text-xs hover:bg-jade-900/20"
-                          >
-                            <UserCheck size={12} /> เปิดใช้งาน
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+              ))
+            )}
+          </tbody>
+        </DataTable>
       </div>
     </AdminShell>
   );

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 
 import { AdminShell } from '@/components/layout/AdminShell';
+import { DataTable, TableRowState } from '@/components/admin/DataTable';
 import { DeleteConfirmDialog, useDeleteFlow } from '@/components/feedback/DeleteConfirmDialog';
 import {
   adminCreateCategory,
@@ -70,6 +71,7 @@ function deleteDescription(cat: AdminCategory): string {
 export default function AdminCategoriesPage(): React.JSX.Element {
   const [tree, setTree] = useState<AdminCategory[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
 
@@ -85,7 +87,8 @@ export default function AdminCategoriesPage(): React.JSX.Element {
    * refusal with blocking order links) — see DeleteConfirmDialog.
    */
   const categoryDelete = useDeleteFlow<AdminCategory>(
-    (cat) => adminDeleteCategory(cat.id, { cascade: cat.children.length > 0 || cat.productCount > 0 }),
+    (cat) =>
+      adminDeleteCategory(cat.id, { cascade: cat.children.length > 0 || cat.productCount > 0 }),
     () => reload(),
   );
   const deletingCat = categoryDelete.busy ? categoryDelete.target : null;
@@ -94,10 +97,13 @@ export default function AdminCategoriesPage(): React.JSX.Element {
     setLoading(true);
     try {
       const res = await adminFetch('/api/v1/admin/categories?view=tree', { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as { categories?: AdminCategory[] };
       setTree(data.categories ?? []);
+      setLoadError(null);
     } catch {
-      setTree([]);
+      // Keep the last good tree; a failed read is not an empty category set.
+      setLoadError('โหลดหมวดหมู่ไม่สำเร็จ');
     }
     setLoading(false);
   }, []);
@@ -226,8 +232,8 @@ export default function AdminCategoriesPage(): React.JSX.Element {
   return (
     <AdminShell staffRole="super_admin" breadcrumbs={[{ label: 'หมวดหมู่' }]}>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
             <h1 className="text-2xl font-bold text-fg">หมวดหมู่</h1>
             <p className="mt-1 text-sm text-fg-muted">
               จัดกลุ่มหมวดหมู่แบบประเภท (เช่น แอปดูหนัง/ซีรีส์) และย้ายหมวดย่อยระหว่างกลุ่มได้
@@ -235,14 +241,14 @@ export default function AdminCategoriesPage(): React.JSX.Element {
           </div>
           <button
             onClick={() => openCreate(null)}
-            className="flex items-center gap-2 rounded-md bg-peach-500 px-4 py-2 text-sm font-semibold text-fg transition-colors hover:bg-peach-400"
+            className="flex shrink-0 items-center justify-center gap-2 rounded-md bg-peach-500 px-4 py-2 text-sm font-semibold text-fg transition-colors hover:bg-peach-400"
           >
             <Plus size={16} />
             เพิ่มหมวดหมู่
           </button>
         </div>
 
-        <div className="relative max-w-md">
+        <div className="relative w-full max-w-md">
           <Search
             size={16}
             className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-placeholder"
@@ -256,153 +262,151 @@ export default function AdminCategoriesPage(): React.JSX.Element {
           />
         </div>
 
-        <div className="overflow-x-auto rounded-md border border-line-subtle">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-line-subtle bg-surface">
-                <th className="px-4 py-3 text-left font-medium text-fg-muted">หมวดหมู่</th>
-                <th className="px-4 py-3 text-left font-medium text-fg-muted">Slug</th>
-                <th className="px-4 py-3 text-center font-medium text-fg-muted">สินค้า</th>
-                <th className="px-4 py-3 text-center font-medium text-fg-muted">ลำดับ</th>
-                <th className="px-4 py-3 text-center font-medium text-fg-muted">สถานะ</th>
-                <th className="px-4 py-3 text-right font-medium text-fg-muted">จัดการ</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={6} className="px-4 py-12 text-center text-fg-placeholder">
-                    กำลังโหลด...
-                  </td>
-                </tr>
-              ) : visible.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-4 py-12 text-center text-fg-placeholder">
-                    <FolderOpen size={32} className="mx-auto mb-2 text-fg-placeholder" />
-                    ไม่พบหมวดหมู่
-                  </td>
-                </tr>
-              ) : (
-                visible.map((cat) => {
-                  const siblings = siblingsOf(cat);
-                  const idx = siblings.findIndex((s) => s.id === cat.id);
-                  const hasChildren = cat.children.length > 0;
-                  const isCollapsed = collapsed.has(cat.id);
-                  return (
-                    <tr key={cat.id} className="border-b border-line-subtle hover:bg-surface">
-                      <td className="px-4 py-3">
-                        <div
-                          className="flex items-center gap-2"
-                          style={{ paddingLeft: `${cat.depth * 24}px` }}
-                        >
-                          {hasChildren ? (
-                            <button
-                              onClick={() =>
-                                setCollapsed((prev) => {
-                                  const next = new Set(prev);
-                                  if (next.has(cat.id)) next.delete(cat.id);
-                                  else next.add(cat.id);
-                                  return next;
-                                })
-                              }
-                              className="rounded p-0.5 text-fg-placeholder hover:bg-surface-sunken hover:text-fg"
-                              aria-label={isCollapsed ? 'ขยาย' : 'ย่อ'}
-                            >
-                              {isCollapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
-                            </button>
-                          ) : (
-                            <span className="w-5" />
-                          )}
-                          <div>
-                            <p className="font-medium text-fg">
-                              {cat.icon && <span className="mr-1">{cat.icon}</span>}
-                              {cat.name}
+        <DataTable
+          label="รายการหมวดหมู่"
+          minWidth={860}
+          columns={[
+            { key: 'category', label: 'หมวดหมู่', width: 320 },
+            { key: 'slug', label: 'Slug', width: 180 },
+            { key: 'products', label: 'สินค้า', align: 'center', width: 90 },
+            { key: 'order', label: 'ลำดับ', align: 'center', width: 80 },
+            { key: 'status', label: 'สถานะ', align: 'center', width: 110 },
+            { key: 'actions', label: 'จัดการ', align: 'right', width: 190 },
+          ]}
+        >
+          <tbody>
+            {loading ? (
+              <TableRowState colSpan={6} kind="loading" title="กำลังโหลดหมวดหมู่…" />
+            ) : loadError && tree.length === 0 ? (
+              <TableRowState
+                colSpan={6}
+                kind="error"
+                title={loadError}
+                onRetry={() => void reload()}
+              />
+            ) : visible.length === 0 ? (
+              <TableRowState
+                colSpan={6}
+                kind="empty"
+                title={searching ? 'ไม่พบหมวดหมู่ที่ตรงกับคำค้น' : 'ยังไม่มีหมวดหมู่'}
+                icon={<FolderOpen size={32} className="text-fg-placeholder" aria-hidden="true" />}
+              />
+            ) : (
+              visible.map((cat) => {
+                const siblings = siblingsOf(cat);
+                const idx = siblings.findIndex((s) => s.id === cat.id);
+                const hasChildren = cat.children.length > 0;
+                const isCollapsed = collapsed.has(cat.id);
+                return (
+                  <tr key={cat.id} className="border-b border-line-subtle hover:bg-surface">
+                    <td className="px-4 py-3">
+                      <div
+                        className="flex items-center gap-2"
+                        style={{ paddingLeft: `${cat.depth * 24}px` }}
+                      >
+                        {hasChildren ? (
+                          <button
+                            onClick={() =>
+                              setCollapsed((prev) => {
+                                const next = new Set(prev);
+                                if (next.has(cat.id)) next.delete(cat.id);
+                                else next.add(cat.id);
+                                return next;
+                              })
+                            }
+                            className="rounded p-0.5 text-fg-placeholder hover:bg-surface-sunken hover:text-fg"
+                            aria-label={isCollapsed ? 'ขยาย' : 'ย่อ'}
+                          >
+                            {isCollapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
+                          </button>
+                        ) : (
+                          <span className="w-5" />
+                        )}
+                        <div>
+                          <p className="font-medium text-fg">
+                            {cat.icon && <span className="mr-1">{cat.icon}</span>}
+                            {cat.name}
+                          </p>
+                          {hasChildren && (
+                            <p className="text-xs text-fg-placeholder">
+                              {cat.children.length} หมวดหมู่ย่อย
                             </p>
-                            {hasChildren && (
-                              <p className="text-xs text-fg-placeholder">
-                                {cat.children.length} หมวดหมู่ย่อย
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 font-mono text-xs text-fg-placeholder">
-                        {cat.slug}
-                      </td>
-                      <td className="px-4 py-3 text-center text-fg-secondary">
-                        {cat.productCount}
-                      </td>
-                      <td className="px-4 py-3 text-center text-fg-placeholder">{cat.sortOrder}</td>
-                      <td className="px-4 py-3 text-center">
-                        <button
-                          onClick={() => void handleToggleActive(cat)}
-                          className={cn(
-                            'inline-flex cursor-pointer rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors',
-                            cat.isActive
-                              ? 'bg-jade-500/15 text-jade-700 hover:bg-jade-500/25'
-                              : 'bg-surface text-clay-400 hover:bg-surface-sunken',
                           )}
-                          title={cat.isActive ? 'กดเพื่อปิดใช้งาน' : 'กดเพื่อเปิดใช้งาน'}
-                        >
-                          {cat.isActive ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
-                        </button>
-                      </td>
-
-                      <td className="px-4 py-3 text-right">
-                        <div className="flex items-center justify-end gap-1">
-                          <button
-                            onClick={() => void handleMove(cat, -1)}
-                            disabled={idx <= 0}
-                            className="rounded p-1.5 text-fg-placeholder hover:bg-surface hover:text-fg disabled:cursor-not-allowed disabled:opacity-30"
-                            aria-label="ย้ายขึ้น"
-                          >
-                            <ArrowUp size={14} />
-                          </button>
-                          <button
-                            onClick={() => void handleMove(cat, 1)}
-                            disabled={idx < 0 || idx >= siblings.length - 1}
-                            className="rounded p-1.5 text-fg-placeholder hover:bg-surface hover:text-fg disabled:cursor-not-allowed disabled:opacity-30"
-                            aria-label="ย้ายลง"
-                          >
-                            <ArrowDown size={14} />
-                          </button>
-                          <button
-                            onClick={() => openCreate(cat.id)}
-                            className="rounded p-1.5 text-fg-placeholder hover:bg-surface hover:text-fg"
-                            aria-label={`เพิ่มหมวดย่อยใน ${cat.name}`}
-                            title="เพิ่มหมวดย่อย"
-                          >
-                            <Plus size={14} />
-                          </button>
-                          <button
-                            onClick={() => openEdit(cat)}
-                            className="rounded p-1.5 text-fg-placeholder hover:bg-surface hover:text-fg"
-                            aria-label="แก้ไข"
-                          >
-                            <Edit2 size={14} />
-                          </button>
-                          <button
-                            onClick={() => categoryDelete.open(cat)}
-                            disabled={deletingCat === cat}
-                            className="rounded p-1.5 text-fg-placeholder hover:bg-surface hover:text-fg-error disabled:opacity-50"
-                            aria-label={`ลบ ${cat.name}`}
-                            title="ลบหมวดหมู่"
-                          >
-                            {deletingCat === cat ? (
-                              <Loader2 size={14} className="animate-spin" />
-                            ) : (
-                              <Trash2 size={14} />
-                            )}
-                          </button>
                         </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 font-mono text-xs text-fg-placeholder">{cat.slug}</td>
+                    <td className="px-4 py-3 text-center text-fg-secondary">{cat.productCount}</td>
+                    <td className="px-4 py-3 text-center text-fg-placeholder">{cat.sortOrder}</td>
+                    <td className="px-4 py-3 text-center">
+                      <button
+                        onClick={() => void handleToggleActive(cat)}
+                        className={cn(
+                          'inline-flex cursor-pointer rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors',
+                          cat.isActive
+                            ? 'bg-jade-500/15 text-jade-700 hover:bg-jade-500/25'
+                            : 'bg-surface text-clay-400 hover:bg-surface-sunken',
+                        )}
+                        title={cat.isActive ? 'กดเพื่อปิดใช้งาน' : 'กดเพื่อเปิดใช้งาน'}
+                      >
+                        {cat.isActive ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
+                      </button>
+                    </td>
+
+                    <td className="px-4 py-3 text-right">
+                      <div className="flex items-center justify-end gap-1">
+                        <button
+                          onClick={() => void handleMove(cat, -1)}
+                          disabled={idx <= 0}
+                          className="rounded p-1.5 text-fg-placeholder hover:bg-surface hover:text-fg disabled:cursor-not-allowed disabled:opacity-30"
+                          aria-label="ย้ายขึ้น"
+                        >
+                          <ArrowUp size={14} />
+                        </button>
+                        <button
+                          onClick={() => void handleMove(cat, 1)}
+                          disabled={idx < 0 || idx >= siblings.length - 1}
+                          className="rounded p-1.5 text-fg-placeholder hover:bg-surface hover:text-fg disabled:cursor-not-allowed disabled:opacity-30"
+                          aria-label="ย้ายลง"
+                        >
+                          <ArrowDown size={14} />
+                        </button>
+                        <button
+                          onClick={() => openCreate(cat.id)}
+                          className="rounded p-1.5 text-fg-placeholder hover:bg-surface hover:text-fg"
+                          aria-label={`เพิ่มหมวดย่อยใน ${cat.name}`}
+                          title="เพิ่มหมวดย่อย"
+                        >
+                          <Plus size={14} />
+                        </button>
+                        <button
+                          onClick={() => openEdit(cat)}
+                          className="rounded p-1.5 text-fg-placeholder hover:bg-surface hover:text-fg"
+                          aria-label="แก้ไข"
+                        >
+                          <Edit2 size={14} />
+                        </button>
+                        <button
+                          onClick={() => categoryDelete.open(cat)}
+                          disabled={deletingCat === cat}
+                          className="rounded p-1.5 text-fg-placeholder hover:bg-surface hover:text-fg-error disabled:opacity-50"
+                          aria-label={`ลบ ${cat.name}`}
+                          title="ลบหมวดหมู่"
+                        >
+                          {deletingCat === cat ? (
+                            <Loader2 size={14} className="animate-spin" />
+                          ) : (
+                            <Trash2 size={14} />
+                          )}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </DataTable>
       </div>
 
       {modal && (

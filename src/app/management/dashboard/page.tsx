@@ -332,6 +332,7 @@ export default function AdminDashboardPage(): React.JSX.Element {
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
+                aria-pressed={activeTab === tab}
                 className={cn(
                   'transition-smart rounded-md px-3 py-1.5 text-xs font-medium',
                   activeTab === tab
@@ -368,6 +369,7 @@ export default function AdminDashboardPage(): React.JSX.Element {
             subtitle="ต้องดำเนินการด่วน"
             iconBg="bg-peach-200 text-peach-800"
             alert={sales.pendingManualFulfilment > 0}
+            href="/management/orders?status=pending_manual_fulfilment"
           />
           <KPICard
             icon={Users}
@@ -523,7 +525,7 @@ export default function AdminDashboardPage(): React.JSX.Element {
                     return (
                       <tr
                         key={order.id}
-                        className="border-line-subtle/30 border-b transition-colors hover:bg-surface"
+                        className="border-b border-line-subtle/30 transition-colors hover:bg-surface"
                       >
                         <td className="px-5 py-3">
                           <span className="font-mono text-xs text-fg-muted">{order.id}</span>
@@ -576,16 +578,18 @@ export default function AdminDashboardPage(): React.JSX.Element {
                 recentOrders.map((order) => (
                   <div
                     key={order.id}
-                    className="hover:bg-surface/30 flex gap-3 px-5 py-3 transition-colors"
+                    className="flex gap-3 px-5 py-3 transition-colors hover:bg-surface/30"
                   >
-                    <div className="text-fg-success mt-0.5 flex-shrink-0">
+                    <div className="mt-0.5 flex-shrink-0 text-fg-success">
                       <ShoppingCart size={14} />
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-xs leading-relaxed text-fg-secondary">
                         {order.customer} สั่งซื้อ {order.product}
                       </p>
-                      <p className="mt-0.5 text-[10px] text-clay-400">{formatOrderTime(order.time)}</p>
+                      <p className="mt-0.5 text-[10px] text-clay-400">
+                        {formatOrderTime(order.time)}
+                      </p>
                     </div>
                   </div>
                 ))
@@ -710,7 +714,7 @@ export default function AdminDashboardPage(): React.JSX.Element {
               {lowStockItems.map((item) => {
                 const pct = Math.round((item.stock / item.threshold) * 100);
                 return (
-                  <div key={item.id} className="hover:bg-surface/30 px-5 py-3 transition-colors">
+                  <div key={item.id} className="px-5 py-3 transition-colors hover:bg-surface/30">
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-xs font-medium text-fg-secondary">{item.name}</p>
@@ -812,9 +816,7 @@ function ReleaseCard(): React.JSX.Element | null {
   }, [copied]);
 
   if (failed) {
-    return (
-      <p className="mt-2 text-xs text-fg-placeholder">ดึงข้อมูลเวอร์ชันไม่สำเร็จ</p>
-    );
+    return <p className="mt-2 text-xs text-fg-placeholder">ดึงข้อมูลเวอร์ชันไม่สำเร็จ</p>;
   }
   // Silent while loading: an empty line is better than a flicker under the title.
   if (!release) return null;
@@ -882,6 +884,7 @@ function KPICard({
   subtitle,
   iconBg,
   alert = false,
+  href,
 }: {
   icon: React.ComponentType<Record<string, unknown>>;
   label: string;
@@ -889,14 +892,21 @@ function KPICard({
   subtitle: string;
   iconBg: string;
   alert?: boolean;
+  /**
+   * Present = the card is a link. B03: the pending-delivery KPI is all-time
+   * `pending_manual_fulfilment`, so the destination is the orders list
+   * filtered to exactly that status — never a period-scoped view and never an
+   * action. The card performs no write.
+   */
+  href?: string;
 }) {
-  return (
-    <div
-      className={cn(
-        'transition-smart group rounded-xl border bg-surface p-4 duration-200 hover:border-line',
-        alert ? 'border-line-brand shadow-brand-glow' : 'border-line-subtle',
-      )}
-    >
+  const className = cn(
+    'transition-smart group rounded-xl border bg-surface p-4 duration-200 hover:border-line',
+    alert ? 'border-line-brand shadow-brand-glow' : 'border-line-subtle',
+    href && 'block hover:border-line-brand',
+  );
+  const body = (
+    <>
       <div className="mb-3 flex items-center justify-between">
         <div className={cn('flex h-9 w-9 items-center justify-center rounded-lg', iconBg)}>
           <Icon size={18} strokeWidth={1.5} />
@@ -907,9 +917,17 @@ function KPICard({
         {/* tabular-nums: KPI digits must not reflow as values change */}
         <p className="text-2xl font-bold tabular-nums text-fg">{value}</p>
       </div>
-      <p className="mt-1 text-[11px] text-clay-400">{subtitle}</p>
-    </div>
+      <p className="mt-1 text-[11px] text-fg-placeholder">{subtitle}</p>
+    </>
   );
+  if (href) {
+    return (
+      <Link href={href} className={className}>
+        {body}
+      </Link>
+    );
+  }
+  return <div className={className}>{body}</div>;
 }
 
 function MiniStat({

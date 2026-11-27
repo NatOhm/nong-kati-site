@@ -13,6 +13,7 @@
 | R1–R6 | Design-token / duplicate-ID (static source scan)      | `tests/design-token-gates.test.ts` | `npm test` (vitest)  | Unit Tests             |
 | CU    | Colour utilities resolve — ทุกคลาสสี (`bg-*` / `text-*` / `border-*` …) ใน `src/` ต้อง compile ออกมาเป็น CSS จริง ผ่่าน Tailwind config ของโปรเจกต์; คลาสที่ตาย (`bg-jade-600`, `bg-overlay`, `bg-surface-raised`) ทำให้ suite แดงทันที | `tests/colour-utilities-resolve.test.ts` | `npm test` (vitest) | Unit Tests |
 | SHELL-G | Admin shell geometry — 232 / 64 / 256 / 60 / 24 / 16 ต้องมีเจ้าของเดียวใน `[data-admin]` (tokens.css); `w-64` / `w-16` / `h-14` ใน AdminShell·AdminSidebar·AdminTopBar ทำให้ suite แดงทันที · accent ramp และ motion duration ถูก pin ใน scope เดียวกัน เพื่อไม่ให้ Appearance ของหน้าร้านเปลี่ยนหน้าตาแอดมิน | `tests/admin-shell-geometry.test.ts` | `npm test` (vitest) | Unit Tests |
+| LIST-SURFACE | T02 data-table primitives — `DataTable` ต้องมีชื่อเข้าถึงได้, `colgroup` ที่กำหนดความกว้างคอลัมน์จริง, scroll อยู่ในกรอบ (ไม่ดันหน้า), และ four states ต้องไม่ถูกยุบเป็นประโยคเดียว: loading / empty / not-loaded / error · retry มีเฉพาะ error · density toggle เก็บค่าและประกาศ `aria-pressed` | `tests/admin-list-surface.test.tsx` | `npm test` (vitest + jsdom) | Unit Tests |
 | DRAWER-A11Y | Admin mobile drawer — `role="dialog" aria-modal` ต้องทำงานจริง: focus เข้า drawer ตอนเปิด, `Tab`/`Shift+Tab` วนใน drawer, `Escape` ปิด, focus กลับไปที่ปุ่มที่เปิด, และ `body` ถูกล็อกการเลื่อนตลอดเวลาที่เปิด (คืนค่าเดิมเมื่อปิด/ถอด) · ก่อนหน้านี้ Tab หลุดออกไปหลังจอ และหน้าหลังจอเลื่อนตามนิ้ว | `tests/admin-drawer-a11y.test.tsx` | `npm test` (vitest + jsdom) | Unit Tests |
 | PV    | Slip provider verdicts ↔ route maps — every code the route maps is producible, every producible code has a status + message (a dead `SLIP_DELAYED` branch shipped silently for weeks) · ทุก verdict ที่แอดมินเห็นมีป้ายภาษาไทย (SC5) | `tests/slip-provider-code-coverage.test.ts` | `npm test` (vitest) | Unit Tests |
 | MW    | Manual-transfer settings — เตือนชัดเจนเมื่อเลขบัญชีรับเงินของร้านว่าง (auto-verify ปฏิเสธทุกสลิปจนกว่าจะกรอก) · normalize เป็นชุดตัวเลขเดียวกับ route (ช่องว่าง/ขีด = ว่าง) | `tests/manual-transfer-account-warning.test.tsx` | `npm test` (vitest) | Unit Tests |
@@ -1681,3 +1682,13 @@ A Bangkok Bank / GSB transfer is published to the provider 2–3 minutes after i
 - **รันยังไง:** `npx vitest run tests/admin-drawer-a11y.test.tsx`
 - **แก้อย่างไรเมื่อแดง:** ถ้าแดงเพราะ selector ของ focusable ไม่ตรง ให้แก้ `DRAWER_FOCUSABLE` ไม่ใช่ผ่อน assertion; ถ้าแดงเพราะ scroll lock ค้าง ให้ตรวจ cleanup ของ effect — การล็อกต้องผูกกับ `mobileOpen` เท่านั้น ไม่ใช่กับ `shown` (ช่วงแอนิเมชันปิดต้องคืน scroll แล้ว)
 - **negative control:** ลบ `body.style.overflow = 'hidden'` ออก → "locks body scrolling" แดง; ลบ `onKey` ที่ดัก `Tab` ออก → "wraps Tab" แดง.
+
+---
+
+## T02 list surfaces — ตารางเดียว ความหมายเดียว — `tests/admin-list-surface.test.tsx` (2026-11-27)
+
+- **enforce อะไร:** ตารางรายการหลังบ้านทุกหน้าเคยตัดสินใจซ้ำกันเองหกเรื่อง (ความกว้างคอลัมน์, การจัดแนวหัวตาราง, ที่อยู่ของ horizontal scroll, ความต่างระหว่าง loading/empty/not-loaded/error, retry และความหนาแน่นของแถว) จนเพี้ยนกัน — orders ใช้สปินเนอร์เป็น empty state, customers ขึ้น "ไม่พบลูกค้า" ก่อนกดค้นหา และแถว action ของ products ล้นขวา 23px ที่ 320px. เทสต์นี้ล็อกว่า `DataTable` มีชื่อเข้าถึงได้ + `colgroup` ความกว้างจริง + scroll อยู่ในกรอบตัวเอง, `TableRowState` แยก loading / empty / error เป็นข้อความคนละประโยค, ปุ่ม retry มีเฉพาะ error, `CardState` แยก not-loaded จาก empty, `ListToolbar` มี `role=group` และ `ListHeader` stack ที่ 320 แทนการ clip
+- **อยู่ไฟล์ไหน:** `tests/admin-list-surface.test.tsx`; primitives อยู่ที่ `src/components/admin/DataTable.tsx` และ `src/components/admin/ListToolbar.tsx`; padding ของ compact มาจากกฎ `[data-table-density='compact']` ใน `src/app/globals.css`
+- **รันยังไง:** `npx vitest run tests/admin-list-surface.test.tsx`
+- **แก้อย่างไรเมื่อแดง:** ถ้าแดงเพราะสถานะถูกยุบกลับเป็นข้อความเดียว ให้คืน state ใน `TableRowState`/`CardState` และแก้หน้าที่เรียก ไม่ใช่ผ่อน assertion; การเพิ่มคอลัมน์ในหน้าใดต้องส่ง `width` เข้า `columns` ไม่ใช่ปล่อยให้ browser เดา
+- **negative control:** ลบ `onRetry` branch ออกจาก `TableRowState` → "offers retry only for a failed read" แดง; ลบ `flex-col` ออกจาก `ListHeader` → "stacks the page header" แดง.

@@ -4,6 +4,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshCw, Wallet, Clock, Loader2, CheckCircle, XCircle, Receipt } from 'lucide-react';
 
 import { AdminShell } from '@/components/layout/AdminShell';
+import {
+  DataTable,
+  RowDensityToggle,
+  TableRowState,
+  useTableDensity,
+} from '@/components/admin/DataTable';
+import { ListToolbar } from '@/components/admin/ListToolbar';
 import { adminFetch, adminJson } from '@/lib/adminSession';
 import { cn } from '@/utils/cn';
 
@@ -38,6 +45,7 @@ const STATUS_TH: Record<string, string> = {
 export default function AdminTopupsPage(): React.JSX.Element {
   const [data, setData] = useState<TopupResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const { density, toggle: toggleDensity } = useTableDensity();
   const [err, setErr] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState('all');
   // Money in vs wallet debits — the mixed table read as "top-ups" while it
@@ -102,19 +110,19 @@ export default function AdminTopupsPage(): React.JSX.Element {
   }, [load]);
 
   return (
-    <AdminShell
-      staffRole="super_admin"
-      breadcrumbs={[{ label: 'ประวัติเติมเงิน' }]}
-    >
+    <AdminShell staffRole="super_admin" breadcrumbs={[{ label: 'ประวัติเติมเงิน' }]}>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h1 className="text-2xl font-bold text-fg">ประวัติเติมเงิน</h1>
-          <button
-            onClick={() => void load()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-line-subtle bg-surface px-3 py-1.5 text-sm text-fg-secondary transition-colors hover:bg-surface-elevated"
-          >
-            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> รีเฟรช
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <RowDensityToggle density={density} onToggle={toggleDensity} />
+            <button
+              onClick={() => void load()}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-line-subtle bg-surface px-3 py-1.5 text-sm text-fg-secondary transition-colors hover:bg-surface-elevated"
+            >
+              <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> รีเฟรช
+            </button>
+          </div>
         </div>
 
         {data && (
@@ -141,7 +149,7 @@ export default function AdminTopupsPage(): React.JSX.Element {
           </div>
         )}
 
-        <div className="flex flex-wrap gap-3">
+        <ListToolbar label="ตัวกรองประวัติเติมเงิน">
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
@@ -153,6 +161,7 @@ export default function AdminTopupsPage(): React.JSX.Element {
             <option value="failed">ไม่สำเร็จ</option>
           </select>
           <select
+            aria-label="ประเภทรายการ"
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as 'all' | 'credit' | 'spend')}
             className="rounded-lg border border-line-subtle bg-surface px-3 py-2 text-sm text-fg-secondary focus:ring-2 focus:ring-peach-500"
@@ -161,7 +170,7 @@ export default function AdminTopupsPage(): React.JSX.Element {
             <option value="spend">การใช้เครดิต (เงินออก)</option>
             <option value="all">ทั้งเงินเข้าและเงินออก</option>
           </select>
-        </div>
+        </ListToolbar>
 
         {reviewMsg && (
           <div className="rounded-lg border border-jade-500/40 bg-jade-500/10 px-4 py-3 text-sm text-jade-700">
@@ -169,13 +178,13 @@ export default function AdminTopupsPage(): React.JSX.Element {
           </div>
         )}
         {reviewErr && (
-          <div className="border-error bg-error rounded-lg border px-4 py-3 text-sm text-fg-error">
+          <div className="rounded-lg border border-error bg-error px-4 py-3 text-sm text-fg-error">
             {reviewErr}
           </div>
         )}
 
         {err && (
-          <div className="border-error bg-error rounded-lg border px-4 py-3 text-sm text-fg-error">
+          <div className="rounded-lg border border-error bg-error px-4 py-3 text-sm text-fg-error">
             {err}
             <button onClick={() => void load()} className="ml-2 font-semibold underline">
               ลองอีกครั้ง
@@ -183,101 +192,104 @@ export default function AdminTopupsPage(): React.JSX.Element {
           </div>
         )}
 
-        <div className="overflow-x-auto rounded-xl border border-line-subtle bg-surface">
-          <table className="w-full min-w-[720px] text-sm">
-            <thead>
-              <tr className="border-b border-line-subtle bg-surface-elevated text-left">
-                <th className="px-4 py-3 font-medium text-fg-secondary">วันที่</th>
-                <th className="px-4 py-3 font-medium text-fg-secondary">ลูกค้า</th>
-                <th className="px-4 py-3 text-right font-medium text-fg-secondary">จำนวนเงิน</th>
-                <th className="px-4 py-3 font-medium text-fg-secondary">ช่องทาง</th>
-                <th className="px-4 py-3 font-medium text-fg-secondary">อ้างอิง</th>
-                <th className="px-4 py-3 text-center font-medium text-fg-secondary">สถานะ</th>
-                <th className="px-4 py-3 text-center font-medium text-fg-secondary">ตรวจสอบ</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={7} className="px-4 py-16 text-center text-fg-placeholder">
-                    <Loader2 size={22} className="mx-auto mb-2 animate-spin" /> กำลังโหลด…
+        <DataTable
+          label="ประวัติเติมเงิน"
+          density={density}
+          minWidth={900}
+          columns={[
+            { key: 'date', label: 'วันที่', width: 150 },
+            { key: 'customer', label: 'ลูกค้า', width: 220 },
+            { key: 'amount', label: 'จำนวนเงิน', align: 'right', width: 130 },
+            { key: 'method', label: 'ช่องทาง', width: 140 },
+            { key: 'reference', label: 'อ้างอิง', width: 220 },
+            { key: 'status', label: 'สถานะ', align: 'center', width: 110 },
+            { key: 'review', label: 'ตรวจสอบ', align: 'center', width: 190 },
+          ]}
+        >
+          <tbody>
+            {err && !data ? (
+              <TableRowState colSpan={7} kind="error" title={err} onRetry={() => void load()} />
+            ) : loading ? (
+              <TableRowState colSpan={7} kind="loading" title="กำลังโหลดประวัติเติมเงิน…" />
+            ) : !data || data.logs.length === 0 ? (
+              <TableRowState
+                colSpan={7}
+                kind="empty"
+                title="ยังไม่มีรายการเติมเงิน"
+                detail={
+                  statusFilter !== 'all' || typeFilter !== 'all'
+                    ? 'ลองเปลี่ยนตัวกรองสถานะหรือประเภทรายการ'
+                    : undefined
+                }
+              />
+            ) : (
+              data.logs.map((t) => (
+                <tr
+                  key={t.id}
+                  className="border-b border-line-subtle last:border-0 hover:bg-surface-elevated"
+                >
+                  <td className="px-4 py-3 text-fg-secondary">
+                    {new Date(t.createdAt).toLocaleDateString('th-TH', {
+                      day: 'numeric',
+                      month: 'short',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
                   </td>
-                </tr>
-              ) : !data || data.logs.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="px-4 py-16 text-center text-fg-placeholder">
-                    ยังไม่มีรายการเติมเงิน
+                  <td className="px-4 py-3">
+                    <p className="font-medium text-fg">{t.customerName ?? '—'}</p>
+                    <p className="text-xs text-fg-placeholder">{t.customerEmail}</p>
                   </td>
-                </tr>
-              ) : (
-                data.logs.map((t) => (
-                  <tr
-                    key={t.id}
-                    className="border-b border-line-subtle last:border-0 hover:bg-surface-elevated"
-                  >
-                    <td className="px-4 py-3 text-fg-secondary">
-                      {new Date(t.createdAt).toLocaleDateString('th-TH', {
-                        day: 'numeric',
-                        month: 'short',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </td>
-                    <td className="px-4 py-3">
-                      <p className="font-medium text-fg">{t.customerName ?? '—'}</p>
-                      <p className="text-xs text-fg-placeholder">{t.customerEmail}</p>
-                    </td>
-                    <td className="px-4 py-3 text-right font-semibold text-fg">
-                      ฿{t.amount.toLocaleString('th-TH')}
-                    </td>
-                    <td className="px-4 py-3 text-fg-secondary">{t.methodLabel}</td>
-                    <td className="max-w-[220px] px-4 py-3 text-xs text-fg-placeholder">
-                      <ReferenceCell reference={t.reference} />
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      <span
-                        className={cn(
-                          'inline-flex rounded-full px-2 py-0.5 text-xs font-medium',
-                          t.status === 'completed'
-                            ? 'bg-jade-500/15 text-jade-700'
-                            : t.status === 'pending'
-                              ? 'bg-peach-500/15 text-peach-700'
-                              : 'bg-coral-500/15 text-fg-error',
-                        )}
-                      >
-                        {STATUS_TH[t.status] ?? t.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      {t.status === 'pending' ? (
-                        <div className="flex items-center justify-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => void review(t.id, 'approve')}
-                            disabled={reviewingId === t.id}
-                            className="inline-flex items-center gap-1 rounded-md border border-jade-500/50 bg-jade-500/15 px-2.5 py-1 text-xs font-semibold text-jade-700 disabled:opacity-50"
-                          >
-                            <CheckCircle size={13} /> อนุมัติ
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void review(t.id, 'reject')}
-                            disabled={reviewingId === t.id}
-                            className="inline-flex items-center gap-1 rounded-md border border-line-subtle px-2.5 py-1 text-xs font-semibold text-fg-secondary disabled:opacity-50"
-                          >
-                            <XCircle size={13} /> ปฏิเสธ
-                          </button>
-                        </div>
-                      ) : (
-                        <span className="block text-center text-xs text-fg-placeholder">—</span>
+                  <td className="px-4 py-3 text-right font-semibold text-fg">
+                    ฿{t.amount.toLocaleString('th-TH')}
+                  </td>
+                  <td className="px-4 py-3 text-fg-secondary">{t.methodLabel}</td>
+                  <td className="max-w-[220px] px-4 py-3 text-xs text-fg-placeholder">
+                    <ReferenceCell reference={t.reference} />
+                  </td>
+                  <td className="px-4 py-3 text-center">
+                    <span
+                      className={cn(
+                        'inline-flex rounded-full px-2 py-0.5 text-xs font-medium',
+                        t.status === 'completed'
+                          ? 'bg-jade-500/15 text-jade-700'
+                          : t.status === 'pending'
+                            ? 'bg-peach-500/15 text-peach-700'
+                            : 'bg-coral-500/15 text-fg-error',
                       )}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                    >
+                      {STATUS_TH[t.status] ?? t.status}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">
+                    {t.status === 'pending' ? (
+                      <div className="flex items-center justify-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => void review(t.id, 'approve')}
+                          disabled={reviewingId === t.id}
+                          className="inline-flex items-center gap-1 rounded-md border border-jade-500/50 bg-jade-500/15 px-2.5 py-1 text-xs font-semibold text-jade-700 disabled:opacity-50"
+                        >
+                          <CheckCircle size={13} /> อนุมัติ
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void review(t.id, 'reject')}
+                          disabled={reviewingId === t.id}
+                          className="inline-flex items-center gap-1 rounded-md border border-line-subtle px-2.5 py-1 text-xs font-semibold text-fg-secondary disabled:opacity-50"
+                        >
+                          <XCircle size={13} /> ปฏิเสธ
+                        </button>
+                      </div>
+                    ) : (
+                      <span className="block text-center text-xs text-fg-placeholder">—</span>
+                    )}
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </DataTable>
       </div>
     </AdminShell>
   );

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Loader2, Pencil, Plus, Tag as TagIcon, Trash2, X } from 'lucide-react';
 
 import { AdminShell } from '@/components/layout/AdminShell';
+import { CardState } from '@/components/admin/DataTable';
 import { adminJson } from '@/lib/adminSession';
 import { cn } from '@/utils/cn';
 
@@ -23,6 +24,7 @@ type TagRow = {
 export default function TagsPage(): React.JSX.Element {
   const [tags, setTags] = useState<TagRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [newName, setNewName] = useState('');
   const [creating, setCreating] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -33,8 +35,9 @@ export default function TagsPage(): React.JSX.Element {
     try {
       const d = await adminJson<{ tags: TagRow[] }>('/api/v1/admin/tags');
       setTags(d.tags);
+      setLoadError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'โหลดแท็กไม่สำเร็จ');
+      setLoadError(e instanceof Error ? e.message : 'โหลดแท็กไม่สำเร็จ');
     } finally {
       setLoading(false);
     }
@@ -104,8 +107,8 @@ export default function TagsPage(): React.JSX.Element {
         </p>
 
         {/* Create */}
-        <div className="mb-5 flex gap-2">
-          <div className="relative flex-1">
+        <div className="mb-5 flex flex-col gap-2 sm:flex-row">
+          <div className="relative w-full sm:flex-1">
             <TagIcon
               size={15}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-placeholder"
@@ -129,17 +132,30 @@ export default function TagsPage(): React.JSX.Element {
           </button>
         </div>
 
-        {error && <p className="mb-4 text-sm text-fg-error">{error}</p>}
+        {error && (
+          <p role="alert" className="mb-4 text-sm text-fg-error">
+            {error}
+          </p>
+        )}
 
         {/* List */}
         {loading ? (
-          <div className="flex justify-center py-16">
-            <Loader2 size={22} className="animate-spin text-fg-placeholder" />
-          </div>
+          <CardState kind="loading" title="กำลังโหลดแท็ก…" />
+        ) : loadError && tags.length === 0 ? (
+          <CardState
+            kind="error"
+            title={loadError}
+            onRetry={() => {
+              setLoadError(null);
+              void load();
+            }}
+          />
         ) : tags.length === 0 ? (
-          <div className="rounded-2xl border border-line bg-surface p-10 text-center text-sm text-fg-muted">
-            ยังไม่มีแท็ก — เพิ่มแท็กแรกได้เลย
-          </div>
+          <CardState
+            kind="empty"
+            title="ยังไม่มีแท็ก"
+            detail="เพิ่มแท็กแรกได้เลย — ผูกกับสินค้าได้ที่หน้าสินค้า"
+          />
         ) : (
           <ul className="space-y-2">
             {tags.map((tag) => (

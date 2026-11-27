@@ -756,6 +756,18 @@ body {
   color: var(--peach-300);
 }
 
+/* ── T02 table density (2026-11-27) ───────────────────────────────────────
+   One toggle, applied by the shared DataTable through `data-table-density`.
+   Only vertical rhythm changes: the horizontal cell padding, borders and
+   type size stay as designed, so a compact row is still the same row.
+   Unlayered and scoped to the admin surface, so an existing `py-3` utility
+   cannot outrank it. */
+[data-admin] [data-table-density='compact'] th,
+[data-admin] [data-table-density='compact'] td {
+  padding-top: 0.375rem;
+  padding-bottom: 0.375rem;
+}
+
 /* ── Phone usability floor (measured at 390px, 2026-11-01) ────────────────
    Two problems a phone user feels immediately:
    1. The density utilities (text-[10px] / text-[11px]) looked fine on a

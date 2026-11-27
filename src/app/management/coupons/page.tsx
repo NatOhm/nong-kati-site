@@ -4,6 +4,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { RefreshCw, Plus, Trash2, Power } from 'lucide-react';
 
 import { AdminShell } from '@/components/layout/AdminShell';
+import {
+  DataTable,
+  RowDensityToggle,
+  TableRowState,
+  useTableDensity,
+} from '@/components/admin/DataTable';
 import { adminJson } from '@/lib/adminSession';
 import { cn } from '@/utils/cn';
 import { formatThb } from '@/lib/pricing';
@@ -32,6 +38,8 @@ interface CouponRow {
 export default function AdminCouponsPage(): React.JSX.Element {
   const [coupons, setCoupons] = useState<CouponRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const { density, toggle: toggleDensity } = useTableDensity();
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
@@ -51,8 +59,9 @@ export default function AdminCouponsPage(): React.JSX.Element {
     try {
       const data = await adminJson<{ coupons: CouponRow[] }>('/api/v1/admin/coupons');
       setCoupons(data.coupons);
+      setLoadError(false);
     } catch {
-      setErr('โหลดคูปองไม่สำเร็จ');
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -137,14 +146,12 @@ export default function AdminCouponsPage(): React.JSX.Element {
     'h-9 w-full rounded-md border border-line bg-surface px-2.5 text-sm text-fg placeholder:text-fg-placeholder focus:border-line-brand';
 
   return (
-    <AdminShell
-      staffRole="super_admin"
-      breadcrumbs={[{ label: 'คูปองส่วนลด' }]}
-    >
+    <AdminShell staffRole="super_admin" breadcrumbs={[{ label: 'คูปองส่วนลด' }]}>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h1 className="text-2xl font-bold text-fg">คูปองส่วนลด</h1>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <RowDensityToggle density={density} onToggle={toggleDensity} />
             <button
               onClick={() => setCreating((v) => !v)}
               className="inline-flex items-center gap-1.5 rounded-md bg-peach-500 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-peach-400"
@@ -166,7 +173,7 @@ export default function AdminCouponsPage(): React.JSX.Element {
           </div>
         )}
         {err && (
-          <div className="border-error bg-error rounded-md border px-4 py-3 text-sm text-fg-error">
+          <div className="rounded-md border border-error bg-error px-4 py-3 text-sm text-fg-error">
             {err}
           </div>
         )}
@@ -248,7 +255,7 @@ export default function AdminCouponsPage(): React.JSX.Element {
               <button
                 onClick={() => void create()}
                 disabled={saving}
-                className="bg-jade-700 rounded-md px-4 py-2 text-sm font-semibold text-white hover:bg-jade-500 disabled:opacity-60"
+                className="rounded-md bg-jade-700 px-4 py-2 text-sm font-semibold text-white hover:bg-jade-500 disabled:opacity-60"
               >
                 {saving ? 'กำลังบันทึก...' : 'บันทึกคูปอง'}
               </button>
@@ -263,104 +270,107 @@ export default function AdminCouponsPage(): React.JSX.Element {
         )}
 
         {/* Coupon list */}
-        <div className="overflow-x-auto rounded-md border border-line-subtle">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-line-subtle bg-surface">
-                <th className="px-4 py-3 text-left font-medium text-fg-muted">โค้ด</th>
-                <th className="px-4 py-3 text-left font-medium text-fg-muted">ส่วนลด</th>
-                <th className="px-4 py-3 text-right font-medium text-fg-muted">ขั้นต่ำ</th>
-                <th className="px-4 py-3 text-center font-medium text-fg-muted">ใช้ไป</th>
-                <th className="px-4 py-3 text-center font-medium text-fg-muted">หมดอายุ</th>
-                <th className="px-4 py-3 text-center font-medium text-fg-muted">สถานะ</th>
-                <th className="px-4 py-3 text-right font-medium text-fg-muted">จัดการ</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-fg-muted">
-                    กำลังโหลด...
-                  </td>
-                </tr>
-              ) : coupons.length === 0 ? (
-                <tr>
-                  {' '}
-                  <td colSpan={7} className="px-4 py-8 text-center text-fg-muted">
-                    ยังไม่มีคูปอง — กด สร้างคูปอง ด้านบนเพื่อเริ่ม
-                  </td>
-                </tr>
-              ) : (
-                coupons.map((c) => {
-                  const expired = c.expiresAt !== null && new Date(c.expiresAt) < new Date();
-                  return (
-                    <tr key={c.id} className="border-b border-line-subtle hover:bg-surface">
-                      <td className="px-4 py-3">
-                        <p className="font-mono font-semibold text-fg">{c.code}</p>
-                        {c.description && <p className="text-xs text-fg-muted">{c.description}</p>}
-                      </td>
-                      <td className="px-4 py-3 text-fg-secondary">
-                        {c.discountType === 'percent'
-                          ? `${c.discountValue}%`
-                          : formatThb(c.discountValue)}
-                      </td>
-                      <td className="px-4 py-3 text-right text-fg-muted">
-                        {c.minSpendThb === null ? '—' : formatThb(c.minSpendThb)}
-                      </td>
-                      <td className="px-4 py-3 text-center text-fg-secondary">
-                        {c.usageCount}
-                        {c.usageLimit !== null ? ` / ${c.usageLimit}` : ''}
-                      </td>
-                      <td className="px-4 py-3 text-center text-xs">
-                        {c.expiresAt === null ? (
-                          <span className="text-fg-muted">ไม่มี</span>
-                        ) : expired ? (
-                          <span className="text-fg-error">
-                            {new Date(c.expiresAt).toLocaleDateString('th-TH')} (หมดแล้ว)
-                          </span>
-                        ) : (
-                          <span className="text-fg-secondary">
-                            {new Date(c.expiresAt).toLocaleDateString('th-TH')}
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-center">
-                        <span
-                          className={cn(
-                            'rounded-full px-2 py-0.5 text-xs font-medium',
-                            c.isActive && !expired
-                              ? 'bg-jade-500/15 text-jade-700'
-                              : 'bg-surface-sunken text-fg-muted',
-                          )}
-                        >
-                          {expired ? 'หมดอายุ' : c.isActive ? 'ใช้งาน' : 'ปิด'}
+        <DataTable
+          label="รายการคูปอง"
+          density={density}
+          minWidth={960}
+          columns={[
+            { key: 'code', label: 'โค้ด', width: 220 },
+            { key: 'discount', label: 'ส่วนลด', width: 140 },
+            { key: 'min', label: 'ขั้นต่ำ', align: 'right', width: 130 },
+            { key: 'uses', label: 'ใช้ไป', align: 'center', width: 120 },
+            { key: 'expiry', label: 'หมดอายุ', align: 'center', width: 180 },
+            { key: 'status', label: 'สถานะ', align: 'center', width: 120 },
+            { key: 'actions', label: 'จัดการ', align: 'right', width: 140 },
+          ]}
+        >
+          <tbody>
+            {loadError ? (
+              <TableRowState
+                colSpan={7}
+                kind="error"
+                title="โหลดคูปองไม่สำเร็จ"
+                onRetry={() => void load()}
+              />
+            ) : loading ? (
+              <TableRowState colSpan={7} kind="loading" title="กำลังโหลดคูปอง…" />
+            ) : coupons.length === 0 ? (
+              <TableRowState
+                colSpan={7}
+                kind="empty"
+                title="ยังไม่มีคูปอง"
+                detail="กด “สร้างคูปอง” ด้านบนเพื่อเริ่ม"
+              />
+            ) : (
+              coupons.map((c) => {
+                const expired = c.expiresAt !== null && new Date(c.expiresAt) < new Date();
+                return (
+                  <tr key={c.id} className="border-b border-line-subtle hover:bg-surface">
+                    <td className="px-4 py-3">
+                      <p className="font-mono font-semibold text-fg">{c.code}</p>
+                      {c.description && <p className="text-xs text-fg-muted">{c.description}</p>}
+                    </td>
+                    <td className="px-4 py-3 text-fg-secondary">
+                      {c.discountType === 'percent'
+                        ? `${c.discountValue}%`
+                        : formatThb(c.discountValue)}
+                    </td>
+                    <td className="px-4 py-3 text-right text-fg-muted">
+                      {c.minSpendThb === null ? '—' : formatThb(c.minSpendThb)}
+                    </td>
+                    <td className="px-4 py-3 text-center text-fg-secondary">
+                      {c.usageCount}
+                      {c.usageLimit !== null ? ` / ${c.usageLimit}` : ''}
+                    </td>
+                    <td className="px-4 py-3 text-center text-xs">
+                      {c.expiresAt === null ? (
+                        <span className="text-fg-muted">ไม่มี</span>
+                      ) : expired ? (
+                        <span className="text-fg-error">
+                          {new Date(c.expiresAt).toLocaleDateString('th-TH')} (หมดแล้ว)
                         </span>
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            onClick={() => void toggle(c)}
-                            className="inline-flex items-center gap-1 rounded bg-surface px-2 py-1 text-xs text-fg-muted hover:bg-clay-300 hover:text-fg"
-                            title={c.isActive ? 'ปิดใช้งาน' : 'เปิดใช้งาน'}
-                          >
-                            <Power size={12} /> {c.isActive ? 'ปิด' : 'เปิด'}
-                          </button>
-                          <button
-                            onClick={() => void remove(c)}
-                            className="hover:bg-error inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-fg-error"
-                            title="ลบ"
-                          >
-                            <Trash2 size={12} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+                      ) : (
+                        <span className="text-fg-secondary">
+                          {new Date(c.expiresAt).toLocaleDateString('th-TH')}
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-center">
+                      <span
+                        className={cn(
+                          'rounded-full px-2 py-0.5 text-xs font-medium',
+                          c.isActive && !expired
+                            ? 'bg-jade-500/15 text-jade-700'
+                            : 'bg-surface-sunken text-fg-muted',
+                        )}
+                      >
+                        {expired ? 'หมดอายุ' : c.isActive ? 'ใช้งาน' : 'ปิด'}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          onClick={() => void toggle(c)}
+                          className="inline-flex items-center gap-1 rounded bg-surface px-2 py-1 text-xs text-fg-muted hover:bg-clay-300 hover:text-fg"
+                          title={c.isActive ? 'ปิดใช้งาน' : 'เปิดใช้งาน'}
+                        >
+                          <Power size={12} /> {c.isActive ? 'ปิด' : 'เปิด'}
+                        </button>
+                        <button
+                          onClick={() => void remove(c)}
+                          className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-fg-error hover:bg-error"
+                          title="ลบ"
+                        >
+                          <Trash2 size={12} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </DataTable>
       </div>
     </AdminShell>
   );

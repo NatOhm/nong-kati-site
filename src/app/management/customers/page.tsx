@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Search, Eye, ShieldOff, ShieldCheck, XCircle, Tag, Wallet } from 'lucide-react';
 
 import { AdminShell } from '@/components/layout/AdminShell';
+import { DataTable, TableRowState } from '@/components/admin/DataTable';
 import { adminFetch } from '@/lib/adminSession';
 import { TIER_LABELS, type PriceTier } from '@/lib/pricing';
 import { cn } from '@/utils/cn';
@@ -114,6 +115,9 @@ export default function AdminCustomersPage(): React.JSX.Element {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  /** False until the mount read settles — “not loaded” is not “empty”. */
+  const [loaded, setLoaded] = useState(false);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   const customerSelectionRequest = useRef(0);
   const [history, setHistory] = useState<CustomerHistory | null>(null);
@@ -122,6 +126,7 @@ export default function AdminCustomersPage(): React.JSX.Element {
 
   const handleSearch = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     setActionMessage(null);
     try {
       const params = new URLSearchParams();
@@ -136,20 +141,29 @@ export default function AdminCustomersPage(): React.JSX.Element {
       }
       const result = (await res.json()) as { data: CustomerListItem[] };
       setCustomers(result.data);
+      setLoaded(true);
     } catch (e) {
-      setActionMessage(e instanceof Error ? e.message : 'โหลดลูกค้าไม่สำเร็จ');
+      setLoadError(e instanceof Error ? e.message : 'โหลดลูกค้าไม่สำเร็จ');
     } finally {
       setLoading(false);
     }
   }, [searchQuery, statusFilter]);
 
-  // Load the full list once on mount.
+  // Load the full list once on mount. A failed read is an error, never an
+  // empty customer base.
   useEffect(() => {
     setLoading(true);
     adminFetch('/api/v1/admin/customers', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : { data: [] }))
-      .then((d: { data?: CustomerListItem[] }) => setCustomers(d.data ?? []))
-      .catch(() => setCustomers([]))
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json() as Promise<{ data?: CustomerListItem[] }>;
+      })
+      .then((d) => {
+        setCustomers(d.data ?? []);
+        setLoadError(null);
+        setLoaded(true);
+      })
+      .catch(() => setLoadError('โหลดรายชื่อลูกค้าไม่สำเร็จ'))
       .finally(() => setLoading(false));
   }, []);
 
@@ -185,7 +199,8 @@ export default function AdminCustomersPage(): React.JSX.Element {
     } catch (e) {
       if (requestId === customerSelectionRequest.current) {
         setHistoryError(
-          e instanceof Error && (e.message === 'FORBIDDEN' || e.message === 'INSUFFICIENT_PERMISSIONS')
+          e instanceof Error &&
+            (e.message === 'FORBIDDEN' || e.message === 'INSUFFICIENT_PERMISSIONS')
             ? 'ไม่มีสิทธิ์ดูประวัติคำสั่งซื้อ'
             : 'โหลดประวัติคำสั่งซื้อไม่สำเร็จ',
         );
@@ -248,9 +263,7 @@ export default function AdminCustomersPage(): React.JSX.Element {
           note: creditNote || undefined,
         }),
       });
-      const data = await safeJson<{ error?: string; balanceThb?: number; emailed?: boolean }>(
-        res,
-      );
+      const data = await safeJson<{ error?: string; balanceThb?: number; emailed?: boolean }>(res);
       if (!res.ok) {
         setActionMessage(
           data.error === 'INSUFFICIENT_BALANCE'
@@ -309,10 +322,25 @@ export default function AdminCustomersPage(): React.JSX.Element {
             {actionMessage}
           </div>
         )}
+        {loadError && (
+          <div
+            role="alert"
+            className="rounded-md border border-error bg-error px-4 py-3 text-sm text-fg-error"
+          >
+            {loadError}
+            <button
+              type="button"
+              onClick={() => void handleSearch()}
+              className="ml-3 font-semibold underline"
+            >
+              ลองอีกครั้ง
+            </button>
+          </div>
+        )}
 
         {/* Filters */}
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex-1 md:max-w-md">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+          <div className="relative w-full sm:flex-1 md:max-w-md">
             <Search
               size={16}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-placeholder"
@@ -329,7 +357,8 @@ export default function AdminCustomersPage(): React.JSX.Element {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-md border border-line-subtle bg-surface px-3 py-2 text-sm text-fg-secondary focus:border-line-brand"
+            className="w-full rounded-md border border-line-subtle bg-surface px-3 py-2 text-sm text-fg-secondary focus:border-line-brand sm:w-auto"
+            aria-label="กรองตามสถานะลูกค้า"
           >
             <option value="">ทุกสถานะ</option>
             <option value="active">ใช้งาน</option>
@@ -352,10 +381,7 @@ export default function AdminCustomersPage(): React.JSX.Element {
                 <h2 className="text-lg font-bold text-fg">
                   {selectedCustomer.fullName || selectedCustomer.email}
                 </h2>
-                <button
-                  onClick={closeCustomerDetail}
-                  className="text-fg-placeholder hover:text-fg"
-                >
+                <button onClick={closeCustomerDetail} className="text-fg-placeholder hover:text-fg">
                   <XCircle size={20} />
                 </button>
               </div>
@@ -554,8 +580,8 @@ export default function AdminCustomersPage(): React.JSX.Element {
                     className={cn(
                       'inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm',
                       selectedCustomer.status === 'blocked'
-                        ? 'text-fg-success border-jade-500/40 hover:bg-jade-900/20'
-                        : 'hover:bg-error border-coral-300 text-fg-error',
+                        ? 'border-jade-500/40 text-fg-success hover:bg-jade-900/20'
+                        : 'border-coral-300 text-fg-error hover:bg-error',
                     )}
                   >
                     {selectedCustomer.status === 'blocked' ? (
@@ -575,76 +601,90 @@ export default function AdminCustomersPage(): React.JSX.Element {
         )}
 
         {/* Customers Table */}
-        <div className="overflow-x-auto rounded-md border border-line-subtle">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-line-subtle bg-surface">
-                <th className="px-4 py-3 text-left font-medium text-fg-muted">อีเมล</th>
-                <th className="px-4 py-3 text-left font-medium text-fg-muted">ชื่อ</th>
-                <th className="px-4 py-3 text-center font-medium text-fg-muted">สถานะ</th>
-                <th className="px-4 py-3 text-center font-medium text-fg-muted">ระดับราคา</th>
-                <th className="px-4 py-3 text-center font-medium text-fg-muted">คำสั่งซื้อ</th>
-                <th className="px-4 py-3 text-right font-medium text-fg-muted">เครดิตคงเหลือ</th>
-                <th className="px-4 py-3 text-right font-medium text-fg-muted">จัดการ</th>
-              </tr>
-            </thead>
-            <tbody>
-              {customers.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-clay-400">
-                    {loading ? 'กำลังโหลด...' : 'ไม่พบลูกค้า — กด "ค้นหา" เพื่อแสดงทั้งหมด'}
-                  </td>
-                </tr>
-              ) : (
-                customers.map((customer) => (
-                  <tr key={customer.id} className="border-b border-line-subtle hover:bg-surface">
-                    <td className="px-4 py-3 text-fg-secondary">{customer.email}</td>
-                    <td className="px-4 py-3 text-fg-secondary">{customer.fullName || '—'}</td>
-                    <td className="px-4 py-3 text-center">
-                      <span
-                        className={cn(
-                          'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium',
-                          customer.status === 'blocked'
-                            ? 'bg-coral-500/15 text-fg-error'
-                            : 'text-fg-success bg-jade-500/15',
-                        )}
-                      >
-                        {customer.status === 'blocked' ? 'บล็อค' : 'ใช้งาน'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      <span
-                        className={cn(
-                          'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium',
-                          TIER_BADGE[customer.tier],
-                        )}
-                      >
-                        {TIER_LABELS[customer.tier]}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-center text-fg-muted">{customer.totalOrders}</td>
-                    <td
+        <DataTable
+          label="รายชื่อลูกค้า"
+          minWidth={1000}
+          columns={[
+            { key: 'email', label: 'อีเมล', width: 240 },
+            { key: 'name', label: 'ชื่อ', width: 180 },
+            { key: 'status', label: 'สถานะ', align: 'center', width: 110 },
+            { key: 'tier', label: 'ระดับราคา', align: 'center', width: 120 },
+            { key: 'orders', label: 'คำสั่งซื้อ', align: 'center', width: 110 },
+            { key: 'wallet', label: 'เครดิตคงเหลือ', align: 'right', width: 140 },
+            { key: 'actions', label: 'จัดการ', align: 'right', width: 100 },
+          ]}
+        >
+          <tbody>
+            {!loaded && loading ? (
+              <TableRowState colSpan={7} kind="loading" title="กำลังโหลดลูกค้า…" />
+            ) : !loaded ? (
+              <TableRowState
+                colSpan={7}
+                kind="error"
+                title={loadError ?? 'ยังไม่ได้โหลดรายชื่อลูกค้า'}
+                detail="กดค้นหาเพื่อลองอีกครั้ง"
+                onRetry={() => void handleSearch()}
+              />
+            ) : customers.length === 0 ? (
+              <TableRowState
+                colSpan={7}
+                kind="empty"
+                title="ไม่พบลูกค้า"
+                detail={
+                  searchQuery || statusFilter
+                    ? 'ลองล้างตัวกรองหรือเปลี่ยนคำค้น'
+                    : 'ยังไม่มีลูกค้าในระบบ'
+                }
+              />
+            ) : (
+              customers.map((customer) => (
+                <tr key={customer.id} className="border-b border-line-subtle hover:bg-surface">
+                  <td className="px-4 py-3 text-fg-secondary">{customer.email}</td>
+                  <td className="px-4 py-3 text-fg-secondary">{customer.fullName || '—'}</td>
+                  <td className="px-4 py-3 text-center">
+                    <span
                       className={cn(
-                        'px-4 py-3 text-right font-medium',
-                        customer.walletBalanceThb > 0 ? 'text-fg-success' : 'text-fg-muted',
+                        'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium',
+                        customer.status === 'blocked'
+                          ? 'bg-coral-500/15 text-fg-error'
+                          : 'bg-jade-500/15 text-fg-success',
                       )}
                     >
-                      {formatThb(customer.walletBalanceThb)}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <button
-                        onClick={() => handleViewCustomer(customer.id)}
-                        className="inline-flex items-center gap-1 rounded bg-surface px-2 py-1 text-xs text-fg-muted hover:bg-clay-300 hover:text-fg"
-                      >
-                        <Eye size={12} /> ดู
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                      {customer.status === 'blocked' ? 'บล็อค' : 'ใช้งาน'}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-center">
+                    <span
+                      className={cn(
+                        'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium',
+                        TIER_BADGE[customer.tier],
+                      )}
+                    >
+                      {TIER_LABELS[customer.tier]}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-center text-fg-muted">{customer.totalOrders}</td>
+                  <td
+                    className={cn(
+                      'px-4 py-3 text-right font-medium',
+                      customer.walletBalanceThb > 0 ? 'text-fg-success' : 'text-fg-muted',
+                    )}
+                  >
+                    {formatThb(customer.walletBalanceThb)}
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <button
+                      onClick={() => handleViewCustomer(customer.id)}
+                      className="inline-flex items-center gap-1 rounded bg-surface px-2 py-1 text-xs text-fg-muted hover:bg-clay-300 hover:text-fg"
+                    >
+                      <Eye size={12} /> ดู
+                    </button>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </DataTable>
       </div>
 
       {/* Credit receipt — copyable summary, plus the truth about the email. */}
