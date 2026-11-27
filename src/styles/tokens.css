@@ -276,13 +276,19 @@
   --border-error: var(--coral-300);
   --border-warning: #f0d48a;
 
-  /* ── Footer surface (docs/design-system.md §2) ──
-     A warm dark-brown finish, not a black slab: the shop's chocolate tone.
-     Contrast on clay-950: clay-100 13.0:1, clay-300 (muted) 10.2:1. */
-  --bg-footer: var(--clay-950);
-  --fg-footer: var(--clay-100);
-  --fg-footer-muted: var(--clay-300);
-  --border-footer: var(--clay-800);
+  /* ── Footer surface (docs/design-system.md §2, R9 warm daytime) ──
+     The light footer is the warm PEACH surface, not the old dark-brown slab:
+     page → hill → footer reads cream → apricot → peach. Measured on #F8DEC1:
+     primary #65412C 7.5:1, muted #7A5236 5.7:1, brand #903B1D 6.2:1, divider
+     #D5A87E 1.8:1 (same quiet weight the cocoa divider had). */
+  --bg-footer: #f8dec1;
+  --fg-footer: #65412c;
+  --fg-footer-muted: #7a5236;
+  --fg-footer-brand: #903b1d;
+  --border-footer: #d3a67c;
+  /* The single page→footer hill crest. One owner per theme, read by
+     `.footer-hill` in globals.css — never a second hardcoded colour. */
+  --footer-hill: #f4d0ab;
 
   /* ── Polka texture (docs/design-system.md §2, spec nk-00 §7.1) ──
      The gradient stop is a RADIUS, not a diameter: 2px → 4px dots on a
@@ -360,13 +366,17 @@
   --border-error: var(--coral-700);
   --border-warning: #8a5b12;
 
-  /* Dark footer: the sunken step, so the footer sits BELOW the page rather
-     than floating on it. clay-100 is 15.2:1 here and clay-400 9.5:1 — every
-     pairing in the footer is stronger in dark than in light. */
-  --bg-footer: var(--bg-sunken);
-  --fg-footer: var(--clay-100);
-  --fg-footer-muted: var(--clay-400);
+  /* Dark footer (R9 cozy nighttime): the sunken step, so the footer sits
+     BELOW the page rather than floating on it. Measured on #2B2018: primary
+     #FFF0DA 14.2:1, muted #D9C4A5 9.4:1, gold brand #DCBA80 8.6:1, divider
+     clay-700 3.3:1. */
+  --bg-footer: #2b2018;
+  --fg-footer: #fff0da;
+  --fg-footer-muted: #d9c4a5;
+  --fg-footer-brand: #dcba80;
   --border-footer: var(--clay-700);
+  /* One step of raised cocoa between the page and the footer. */
+  --footer-hill: #503b2b;
 
   /* Dark polka dot: peach-400 at 8% composites to 1.16:1 on clay-950, matching
      the light theme. The old 12% measured 1.26:1 and made dark mode's dots

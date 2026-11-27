@@ -31,6 +31,9 @@ const config: Config = {
       textColor: {
         footer: 'var(--fg-footer)',
         'footer-muted': 'var(--fg-footer-muted)',
+        // Wordmark/emphasis tone inside the footer (R9): terracotta by day,
+        // gold by night. Both are ≥6:1 on their own footer surface.
+        'footer-brand': 'var(--fg-footer-brand)',
       },
       colors: {
         clay: {

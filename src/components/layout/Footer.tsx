@@ -42,10 +42,12 @@ const LEGAL_LINKS = [
 ];
 
 /**
- * Storefront footer — the warm dark-brown finish from the client mockup, not
- * a black slab. Colours come from the footer token family (`bg-footer`,
- * `text-footer`, `text-footer-muted`, `border-footer`) so light and dark each
- * keep their own measured pairing; every link stays a 44px target.
+ * Storefront footer — the theme's own surface, not one fixed slab. Light mode
+ * is the warm daytime peach (#F8DEC1, cocoa text) and dark mode is the cozy
+ * sunken cocoa (#2B2018, warm-white text); both come from the footer token
+ * family (`bg-footer`, `text-footer`, `text-footer-muted`, `text-footer-brand`,
+ * `border-footer`) so the swap is a token edit, never a component rewrite.
+ * Every link stays a 44px target.
  */
 export async function Footer(): Promise<React.JSX.Element> {
   const store = await getStoreInfo();
@@ -63,7 +65,12 @@ export async function Footer(): Promise<React.JSX.Element> {
           Decorative only: `aria-hidden` + `pointer-events-none`, so it can
           never take a tap meant for a link or announce itself to a screen
           reader. The paw is only shown from `md`; the approved narrow layout
-          keeps the blobs and the acorn. */}
+          keeps the blobs, the acorn and the sky.
+
+          R9 adds the sky: a CSS sun by day and a crescent moon + two gold
+          stars by night (`.footer-orb` / `.footer-stars` in globals.css).
+          Both are paint-only, so a theme switch changes colours and never
+          geometry. */}
       <div
         aria-hidden="true"
         className="footer-transition pointer-events-none relative h-14 overflow-hidden md:h-20"
@@ -95,6 +102,14 @@ export async function Footer(): Promise<React.JSX.Element> {
           className="absolute right-4 top-1 h-8 w-8 md:right-10 md:top-2 md:h-10 md:w-10"
           sizes="(min-width: 768px) 40px, 32px"
         />
+        {/* Sky group (R9): the orb sits in the open crest a third in from the
+            right, clear of the acorn cluster at the edge. Stars and orb are one
+            flex row whose geometry is identical in both themes (the stars hide
+            by opacity), so switching cannot slide the sun. */}
+        <span className="absolute right-1/3 top-1 flex items-center gap-2 md:top-2">
+          <span className="footer-stars" />
+          <span className="footer-orb" />
+        </span>
       </div>
 
       <div className="border-t border-footer py-12">
@@ -102,10 +117,10 @@ export async function Footer(): Promise<React.JSX.Element> {
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="block rounded-full bg-peach-100/10 p-0.5 shadow-clay-sm">
+              <span className="block rounded-full bg-peach-200/70 p-0.5 shadow-clay-sm dark:bg-peach-100/10">
                 <SiteMascot size={40} />
               </span>
-              <span className="font-display text-xl font-bold text-footer">Nong-Kati</span>
+              <span className="font-display text-xl font-bold text-footer-brand">Nong-Kati</span>
             </div>
             <p className="mt-3 text-sm text-footer-muted">
               {store.description ?? 'ซื้อง่าย จ่ายเร็ว โค้ดถึงมือหลังทีมงานยืนยันการชำระเงิน'}

@@ -936,25 +936,70 @@ html[data-consent-open='1'] nav[data-mobile-taskbar] {
   background-color: #40354a;
 }
 
-/* ── Phase E · footer transition (D15 / R4) ───────────────────────────────
+/* ── Phase E · footer transition (D15 / R4 / R9) ─────────────────────────
    ONE shallow warm band between the page and the footer. The strip keeps the
    page's own base colour at the top so the crest reads as the page ending;
-   the hill silhouette in the SVG is the warm step between base and footer
-   (peach in light, raised cocoa in dark), so the eye crosses three tones
-   instead of jumping from cream to brown. */
+   the hill silhouette in the SVG is the warm step between base and footer,
+   so the eye crosses three tones instead of jumping between two.
+
+   Both sides now follow the theme (R9): by day cream → apricot → peach, by
+   night page cocoa → raised cocoa → sunken cocoa. Colour comes from the
+   `--footer-hill` token only — a second hardcoded value is what would drift. */
 .footer-transition {
   background-color: var(--bg-base);
 }
 
 .footer-hill {
-  /* One step deeper than the page cream: peach-100 measured indistinguishable
-     from --bg-base in the first capture, so the crest read as a rendering
-     seam instead of a hill. peach-200 keeps it warm and quiet but visible. */
-  color: var(--peach-200);
+  color: var(--footer-hill);
 }
 
-[data-theme='dark'] .footer-hill {
-  color: #4a3626;
+/* ── Phase G · footer sky (R9) ────────────────────────────────────────────
+   Day: a soft sun. Night: a crescent moon and two restrained gold stars.
+   CSS only — no artwork, nothing to keep in sync with the bundle — and the
+   band they sit in is already `aria-hidden` + `pointer-events-none`.
+
+   The crescent is a transparent disc whose inset shadow paints the lit limb,
+   so it needs no second element and no mask. Both are pure paint: theme
+   switching swaps colours and never geometry, so there is no layout shift. */
+.footer-orb {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+}
+
+[data-theme='light'] .footer-orb {
+  background: radial-gradient(circle at 34% 30%, #ffe3b4 0%, #f3b980 58%, #e8a468 100%);
+  box-shadow: 0 0 16px 4px rgb(232 164 104 / 0.42);
+}
+
+[data-theme='dark'] .footer-orb {
+  background-color: transparent;
+  box-shadow: inset -7px -3px 0 0 #e9cf9e;
+}
+
+/* Two dots of gold, night only (a daytime sky keeps the sun alone). Hidden by
+   OPACITY, not `display:none`: the stars share a flex row with the orb, and
+   removing them from flow would slide the sun sideways on every theme switch. */
+.footer-stars {
+  width: 36px;
+  height: 22px;
+  background-image:
+    radial-gradient(circle at 22% 62%, #e9cf9e 0 1.4px, transparent 1.9px),
+    radial-gradient(circle at 68% 22%, #e9cf9e 0 1px, transparent 1.5px);
+}
+
+[data-theme='light'] .footer-stars {
+  opacity: 0;
+}
+
+@media (min-width: 768px) {
+  .footer-orb {
+    width: 36px;
+    height: 36px;
+  }
+  [data-theme='dark'] .footer-orb {
+    box-shadow: inset -9px -4px 0 0 #e9cf9e;
+  }
 }
 
 /* ── Phase F · promo banner surfaces (D16) ────────────────────────────────
