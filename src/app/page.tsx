@@ -274,9 +274,15 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                 aria-hidden="true"
                 className="hero-oval pointer-events-none absolute inset-x-0 top-1/2 h-[78%] -translate-y-1/2 rounded-[50%] md:-inset-x-[14%]"
               />
+              {/* R8: the bundled Hero V2 mascot turns to face the headline and
+                  CTA to its left. The mirror is presentation only and lands on
+                  the inner `<img>` (see MascotArt), so the 274/120px boxes, the
+                  `mascot-wave` animation and reduced-motion behaviour are all
+                  unchanged — and an admin-uploaded mascot never gets it. */}
               <MascotArt
                 asset="hero"
                 priority
+                mirrored
                 fallbackSize={150}
                 sizes="(min-width: 768px) 274px, (min-width: 640px) 160px, 120px"
                 className="mascot-wave relative z-10 block !h-[120px] !w-[120px] drop-shadow-[0_6px_10px_rgba(147,107,73,0.26)] sm:!h-40 sm:!w-40 md:!h-[274px] md:!w-[274px]"

@@ -43,6 +43,7 @@ export function MascotArt({
   sizes,
   priority = false,
   fallbackSize = 64,
+  mirrored = false,
 }: {
   asset: BrandAssetId;
   /** Box + animation classes. The box must be sized here; the image fills it. */
@@ -53,6 +54,15 @@ export function MascotArt({
   priority?: boolean;
   /** Size for the SVG fallback / admin override. */
   fallbackSize?: number;
+  /**
+   * Presentation-only horizontal mirror (R8): the hero mascot turns to face
+   * the left-side headline and CTA. Applied to the raster `<img>`, NOT to the
+   * sized `<picture>` wrapper — that wrapper carries `mascot-wave`, and its
+   * keyframes own `transform`, which would erase a scale there on every frame.
+   * The admin override below never receives it: the owner's upload stays
+   * exactly as uploaded.
+   */
+  mirrored?: boolean;
 }): React.JSX.Element {
   const [failed, setFailed] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
@@ -101,7 +111,7 @@ export function MascotArt({
         decoding="async"
         loading={priority ? 'eager' : 'lazy'}
         {...priorityProps}
-        className="h-full w-full object-contain"
+        className={cn('h-full w-full object-contain', mirrored && '-scale-x-100')}
         onError={() => setFailed(true)}
       />
     </picture>
