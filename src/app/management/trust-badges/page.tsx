@@ -6,10 +6,8 @@ import {
   Gift,
   GripVertical,
   Headphones,
-  Loader2,
   Lock,
   Plus,
-  Save,
   Shield,
   Trash2,
   Truck,
@@ -37,7 +35,14 @@ import { CSS } from '@dnd-kit/utilities';
 
 import { AdminShell } from '@/components/layout/AdminShell';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { Toggle } from '@/components/ui/Toggle';
+import {
+  EditorFeedback,
+  EditorPage,
+  EditorSaveButton,
+  EditorState,
+  EnableField,
+  type EditorSavePhase,
+} from '@/components/admin/VisualEditor';
 import { adminJson } from '@/lib/adminSession';
 import {
   DEFAULT_TRUST_BADGES,
@@ -127,7 +132,7 @@ function SortableBadgeCard({
           >
             <GripVertical size={16} />
           </button>
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-peach-50 text-fg-brand dark:bg-peach-900/20">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-brand-subtle text-fg-brand">
             <PreviewIcon size={18} />
           </span>
           <span className="text-xs font-semibold uppercase tracking-wider text-fg-placeholder">
@@ -276,6 +281,7 @@ export default function AdminTrustBadgesPage(): React.JSX.Element {
   }
 
   const canSave = heading.trim().length > 0 && form.every((item) => item.title.trim().length > 0);
+  const phase: EditorSavePhase = saving ? 'saving' : saved ? 'saved' : 'idle';
 
   async function handleSave() {
     setSaving(true);
@@ -314,51 +320,30 @@ export default function AdminTrustBadgesPage(): React.JSX.Element {
         { label: 'ป้ายความน่าเชื่อถือ' },
       ]}
     >
-      <div className="mx-auto max-w-2xl space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-fg">ป้ายความน่าเชื่อถือ</h1>
-            <p className="mt-1 text-sm text-fg-placeholder">
-              ส่วน &quot;ทำไมต้อง Nong-Kati?&quot; ในหน้าแรก — ลากเพื่อจัดลำดับ แก้ไขแล้วบันทึกทันที
-            </p>
-          </div>
-          <button
-            onClick={() => void handleSave()}
-            disabled={!canSave || saving}
-            className={cn(
-              'flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors',
-              canSave && !saving
-                ? 'bg-peach-500 text-white hover:bg-peach-400'
-                : 'cursor-not-allowed bg-surface text-fg-placeholder',
-            )}
-          >
-            {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-            {saving ? 'กำลังบันทึก…' : saved ? 'บันทึกแล้ว!' : 'บันทึกป้าย'}
-          </button>
-        </div>
-
-        {error && (
-          <div className="border-error bg-error flex items-center gap-2 rounded-lg border px-4 py-3 text-sm text-fg-error">
-            {error}
-          </div>
-        )}
+      <EditorPage
+        title="ป้ายความน่าเชื่อถือ"
+        description={'ส่วน "ทำไมต้อง Nong-Kati?" ในหน้าแรก — ลากเพื่อจัดลำดับ แก้ไขแล้วบันทึกทันที'}
+        actions={
+          <EditorSaveButton
+            onSave={() => void handleSave()}
+            phase={phase}
+            disabled={!canSave}
+            label="บันทึกป้าย"
+          />
+        }
+      >
+        <EditorFeedback error={error} onRetry={() => void load()} />
 
         {/* Section master switch — off hides the whole block on the storefront
             while keeping every saved badge intact. */}
-        <div className="flex items-center justify-between gap-4 rounded-xl border border-line-subtle bg-surface px-4 py-3">
-          <div>
-            <p className="text-sm font-medium text-fg">แสดงป้ายในหน้าแรก</p>
-            <p className="mt-0.5 text-xs text-fg-placeholder">
-              ปิดเพื่อซ่อนทั้งส่วน — ป้ายที่บันทึกไว้ยังอยู่ กดบันทึกเพื่อให้มีผล
-            </p>
-          </div>
-          <Toggle
-            checked={enabled}
-            onChange={setEnabled}
-            label="แสดงป้ายความน่าเชื่อถือในหน้าแรก"
-            disabled={loading || saving}
-          />
-        </div>
+        <EnableField
+          label="แสดงป้ายในหน้าแรก"
+          description="ปิดเพื่อซ่อนทั้งส่วน — ป้ายที่บันทึกไว้ยังอยู่ กดบันทึกเพื่อให้มีผล"
+          checked={enabled}
+          onChange={setEnabled}
+          disabled={loading || saving}
+          switchLabel="แสดงป้ายความน่าเชื่อถือในหน้าแรก"
+        />
 
         <div className="rounded-xl border border-line-subtle bg-surface px-4 py-3">
           <label className="mb-1 block text-sm font-medium text-fg-secondary">
@@ -409,9 +394,11 @@ export default function AdminTrustBadgesPage(): React.JSX.Element {
             ))}
           </div>
         ) : form.length === 0 ? (
-          <div className="rounded-2xl border border-line bg-surface p-8 text-center text-sm text-fg-muted">
-            ยังไม่มีป้าย — เพิ่มป้ายแรกได้เลย (หรือกดบันทึกเพื่อใช้ชุดเริ่มต้นเดิม)
-          </div>
+          <EditorState
+            kind="empty"
+            title="ยังไม่มีป้าย"
+            detail="เพิ่มป้ายแรกได้เลย — กดบันทึกเพื่อใช้ชุดเริ่มต้นเดิมหากยังไม่อยากแก้"
+          />
         ) : (
           <DndContext
             sensors={sensors}
@@ -456,7 +443,7 @@ export default function AdminTrustBadgesPage(): React.JSX.Element {
             เพิ่มป้าย
           </button>
         </div>
-      </div>
+      </EditorPage>
     </AdminShell>
   );
 }

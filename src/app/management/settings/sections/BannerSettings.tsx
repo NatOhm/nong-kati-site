@@ -3,6 +3,12 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Trash2, Image as ImageIcon, Plus, ArrowUp, ArrowDown, Loader2, Tag } from 'lucide-react';
 
+import {
+  EditorFeedback,
+  EditorSection,
+  EditorState,
+  PreviewChip,
+} from '@/components/admin/VisualEditor';
 import { adminFetch } from '@/lib/adminSession';
 import { safeJson } from '@/lib/json';
 
@@ -192,36 +198,40 @@ export function BannerSettings(): React.JSX.Element {
   }
 
   if (loading) {
-    return (
-      <div className="clay-card rounded-2xl p-8 text-center text-sm text-fg-placeholder">
-        กำลังโหลด…
-      </div>
-    );
+    return <EditorState kind="loading" title="กำลังโหลดสไลด์…" />;
   }
 
   return (
     <div className="space-y-4">
-      <div className="clay-card rounded-2xl p-5">
-        <h2 className="text-base font-bold text-fg">แบนเนอร์หน้าแรก (Carousel)</h2>
-        <p className="mt-1 text-sm text-fg-muted">
-          อัปโหลดภาพโปรโมชั่น ใส่ลิงก์เมื่อกดภาพ และจัดลำดับการแสดงผล — ภาพแนะนำขนาดกว้าง
-          อัตราส่วนประมาณ 21:8 (สูงสุด 5MB ต่อภาพ) หรือเพิ่มเป็นข้อความโปรโมชั่นล้วนก็ได้
+      <EditorSection
+        title="แบนเนอร์หน้าแรก (Carousel)"
+        description="อัปโหลดภาพโปรโมชั่น ใส่ลิงก์เมื่อกดภาพ และจัดลำดับการแสดงผล — ภาพแนะนำอัตราส่วนประมาณ 21:8 (สูงสุด 5MB ต่อภาพ) หรือเพิ่มเป็นข้อความโปรโมชั่นล้วนก็ได้"
+        badge={
+          <span className="rounded-full border border-line bg-surface-sunken px-2 py-0.5 text-[11px] text-fg-muted">
+            {slides.length} สไลด์
+          </span>
+        }
+      >
+        <p className="text-xs text-fg-muted">
+          แต่ละสไลด์บันทึกเองทันทีเมื่อแก้ไข (per-slide save) — ไม่มีปุ่มบันทึกกลางสำหรับส่วนนี้
         </p>
-        {error && (
-          <p className="bg-error mt-3 rounded-lg px-3 py-2 text-sm text-fg-error dark:bg-coral-900/20 dark:text-coral-300">
-            {error}
-          </p>
-        )}
-      </div>
+        {error && <EditorFeedback error={error} onRetry={() => void load()} />}
+      </EditorSection>
 
       {slides.length === 0 && (
-        <div className="clay-card rounded-2xl p-8 text-center text-sm text-fg-placeholder">
-          ยังไม่มีแบนเนอร์ — กด “เพิ่มสไลด์” เพื่อเริ่ม
-        </div>
+        <EditorState
+          kind="empty"
+          title="ยังไม่มีแบนเนอร์"
+          detail="กด “เพิ่มสไลด์” เพื่อเริ่ม — หน้าร้านจะใช้แบนเนอร์เริ่มต้นของระบบจนกว่าจะมีสไลด์ที่เปิดใช้งาน"
+        />
       )}
 
       {slides.map((slide, i) => (
         <div key={slide.id} className="clay-card rounded-2xl p-4">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-fg-muted">สไลด์ที่ {i + 1}</span>
+            <PreviewChip badge={slide.isActive ? 'live' : 'preview'} />
+          </div>
           <div className="flex flex-col gap-4 sm:flex-row">
             {/* Image preview / upload */}
             <div className="relative shrink-0">

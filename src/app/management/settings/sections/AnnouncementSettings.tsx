@@ -1,12 +1,19 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Save, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Save, CheckCircle2 } from 'lucide-react';
 
+import {
+  EditorFeedback,
+  EnableField,
+  PreviewFrame,
+} from '@/components/admin/VisualEditor';
 import { adminFetch } from '@/lib/adminSession';
 import { safeJson } from '@/lib/json';
 
-import { useSettingsSaver, type RegisterSaver, Section, Field, ToggleSwitch } from '../shared';
+import { cn } from '@/utils/cn';
+
+import { useSettingsSaver, type RegisterSaver, Section, Field } from '../shared';
 
 // ─── Announcement Bar Settings ────────────────────────
 export interface AnnouncementContent {
@@ -23,6 +30,8 @@ export function AnnouncementSettings({
   const [message, setMessage] = useState('');
   const [href, setHref] = useState('');
   const [enabled, setEnabled] = useState(true);
+  /** Last loaded values — what the storefront renders right now. */
+  const [baseline, setBaseline] = useState({ message: '', href: '', enabled: true });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -40,6 +49,7 @@ export function AnnouncementSettings({
         setMessage(data.message);
         setHref(data.href ?? '');
         setEnabled(data.enabled);
+        setBaseline({ message: data.message, href: data.href ?? '', enabled: data.enabled });
       })
       .catch((e: Error) => {
         if (!cancelled) setError(e.message);
@@ -81,6 +91,9 @@ export function AnnouncementSettings({
     }
   }
 
+  const dirty =
+    message !== baseline.message || href !== baseline.href || enabled !== baseline.enabled;
+
   return (
     <Section
       title="แถบประกาศหน้าเว็บ"
@@ -95,7 +108,7 @@ export function AnnouncementSettings({
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="เช่น 🎉 โปรโมชั่นพิเศษ! HBO Max 7 วัน ลดเหลือ ฿25"
-              className="w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-fg placeholder:text-clay-400 focus:ring-2 focus:ring-peach-500"
+              className="w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-fg placeholder:text-fg-placeholder focus:ring-2 focus:ring-peach-500"
             />
           </Field>
           <Field label="ลิงก์ (ไม่บังคับ) — เช่น /product/hbo-max-7-4k-4">
@@ -106,20 +119,31 @@ export function AnnouncementSettings({
               className="w-full rounded-lg border border-line bg-surface px-3 py-2.5 font-mono text-sm text-fg placeholder:text-clay-400 focus:ring-2 focus:ring-peach-500"
             />
           </Field>
-          <div className="flex items-center justify-between rounded-lg border border-line-subtle bg-surface px-4 py-3">
-            <div>
-              <p className="text-sm font-medium text-fg-secondary">แสดงแถบประกาศ</p>
-              <p className="text-xs text-clay-400">ปิดเพื่อซ่อนแถบทั้งหมดชั่วคราว</p>
-            </div>
-            <ToggleSwitch enabled={enabled} onChange={setEnabled} />
-          </div>
+          <EnableField
+            label="แสดงแถบประกาศ"
+            description="ปิดเพื่อซ่อนแถบทั้งหมดชั่วคราว — ข้อความที่บันทึกไว้ยังอยู่"
+            checked={enabled}
+            onChange={setEnabled}
+            switchLabel="แสดงแถบประกาศหน้าเว็บ"
+          />
 
-          {/* Live preview */}
-          <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-fg-placeholder">
-              ตัวอย่าง
-            </p>
-            <div className="rounded-lg bg-gradient-to-r from-peach-400 via-peach-300 to-peach-400 px-4 py-2 text-center">
+          <PreviewFrame
+            label="ตัวอย่างแถบประกาศ"
+            badge={enabled ? (dirty ? 'edited' : 'live') : 'preview'}
+            note={
+              enabled
+                ? dirty
+                  ? 'ยังไม่บันทึก — หน้าร้านยังแสดงข้อความเดิม'
+                  : 'ตรงกับแถบที่หน้าร้านแสดงตอนนี้'
+                : 'ปิดอยู่ — ตัวอย่างนี้จะไม่แสดงบนหน้าร้าน'
+            }
+          >
+            <div
+              className={cn(
+                'rounded-lg bg-gradient-to-r from-peach-400 via-peach-300 to-peach-400 px-4 py-2 text-center',
+                !enabled && 'opacity-50',
+              )}
+            >
               <p className="text-sm font-medium text-fg">
                 {message || <span className="opacity-60">(ข้อความว่าง)</span>}
                 {href && (
@@ -130,13 +154,9 @@ export function AnnouncementSettings({
                 )}
               </p>
             </div>
-          </div>
+          </PreviewFrame>
 
-          {error && (
-            <div className="border-error bg-error flex items-center gap-2 rounded-lg border px-4 py-3 text-sm text-fg-error">
-              <AlertTriangle size={16} /> {error}
-            </div>
-          )}
+          <EditorFeedback error={error} />
 
           <div className="flex justify-end">
             <button

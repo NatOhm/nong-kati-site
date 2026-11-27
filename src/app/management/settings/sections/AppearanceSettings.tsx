@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
-import { Save, CheckCircle2, AlertTriangle, Trash2, Image as ImageIcon, Loader2 } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Save, CheckCircle2 } from 'lucide-react';
 
+import { EditorFeedback, ImageField, PreviewFrame } from '@/components/admin/VisualEditor';
 import { adminFetch } from '@/lib/adminSession';
 import { cn } from '@/utils/cn';
 import { safeJson } from '@/lib/json';
@@ -36,7 +37,8 @@ export function AppearanceSettings({
   const [speed, setSpeed] = useState('normal');
   const [mascotUrl, setMascotUrl] = useState<string | null>(null);
   const [mascotBusy, setMascotBusy] = useState(false);
-  const mascotInput = useRef<HTMLInputElement>(null);
+  /** Last loaded values — what the storefront renders right now. */
+  const [baseline, setBaseline] = useState({ accent: '#F97316', speed: 'normal' });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -58,6 +60,10 @@ export function AppearanceSettings({
         if (data.accent) setAccent(data.accent);
         if (data.speed) setSpeed(data.speed);
         if (data.mascotUrl !== undefined) setMascotUrl(data.mascotUrl);
+        setBaseline({
+          accent: data.accent ?? '#F97316',
+          speed: data.speed ?? 'normal',
+        });
       })
       .catch((e: Error) => {
         if (!cancelled) setError(e.message);
@@ -155,6 +161,8 @@ export function AppearanceSettings({
     }
   }
 
+  const dirty = accent !== baseline.accent || speed !== baseline.speed;
+
   return (
     <Section
       title="ธีมและแอนิเมชัน"
@@ -174,7 +182,7 @@ export function AppearanceSettings({
                   className={cn(
                     'h-10 w-10 rounded-full border-2 transition-transform hover:scale-110',
                     accent.toLowerCase() === p.hex.toLowerCase()
-                      ? 'border-fg shadow-md ring-2 ring-peach-300 ring-offset-2'
+                      ? 'border-fg shadow-md ring-2 ring-line-brand ring-offset-2'
                       : 'border-line-subtle',
                   )}
                   style={{ backgroundColor: p.hex }}
@@ -186,7 +194,7 @@ export function AppearanceSettings({
                 className={cn(
                   'flex h-10 cursor-pointer items-center gap-2 rounded-full border px-3 text-xs text-fg-secondary hover:bg-surface',
                   !ACCENT_PRESETS.some((p) => p.hex.toLowerCase() === accent.toLowerCase())
-                    ? 'border-fg ring-2 ring-peach-300 ring-offset-2'
+                    ? 'border-fg ring-2 ring-line-brand ring-offset-2'
                     : 'border-line-subtle',
                 )}
               >
@@ -214,7 +222,7 @@ export function AppearanceSettings({
                   className={cn(
                     'transition-smart rounded-lg border px-3 py-3 text-left',
                     speed === opt.value
-                      ? 'border-peach-500 bg-peach-50 ring-1 ring-peach-500'
+                      ? 'border-line-brand bg-surface-brand-subtle ring-1 ring-line-brand'
                       : 'border-line-subtle hover:bg-surface',
                   )}
                   aria-pressed={speed === opt.value}
@@ -227,81 +235,50 @@ export function AppearanceSettings({
           </Field>
 
           <Field label="มาสคอตของเว็บ (แฮมสเตอร์)">
-            <div className="flex flex-wrap items-center gap-4">
-              {/* Current mascot preview */}
-              <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl border border-line-subtle bg-surface">
-                {mascotUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={mascotUrl}
-                    alt="มาสคอตปัจจุบัน"
-                    className="h-full w-full object-contain p-1"
-                  />
-                ) : (
-                  <span className="text-3xl" aria-hidden="true">
-                    🐹
-                  </span>
-                )}
-              </div>
-              <div className="min-w-0 flex-1 space-y-2">
-                <p className="text-xs text-fg-placeholder">
-                  {mascotUrl
-                    ? 'ใช้รูปที่อัปโหลดแล้ว — โลโก้บนแถบเมนูและแฮมสเตอร์ทุกจุด (หน้าแรก, ตะกร้า, ชำระเงิน, toast)'
-                    : 'ยังใช้แฮมสเตอร์ตัวเดิม — อัปโหลดรูป PNG/JPG/WebP/GIF (สูงสุด 5MB) เพื่อเปลี่ยนโลโก้และมาสคอต'}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => mascotInput.current?.click()}
-                    disabled={mascotBusy}
-                    className="flex items-center gap-2 rounded-lg border border-line-subtle bg-surface px-3 py-2 text-sm font-semibold text-fg transition-colors hover:bg-surface-brand-subtle disabled:opacity-50"
-                  >
-                    {mascotBusy ? (
-                      <Loader2 size={15} className="animate-spin" />
-                    ) : (
-                      <ImageIcon size={15} />
-                    )}
-                    {mascotUrl ? 'เปลี่ยนรูป' : 'อัปโหลดรูปมาสคอต'}
-                  </button>
-                  {mascotUrl && (
-                    <button
-                      type="button"
-                      onClick={() => void removeMascot()}
-                      disabled={mascotBusy}
-                      className="hover:bg-error flex items-center gap-2 rounded-lg border border-coral-300 px-3 py-2 text-sm font-semibold text-fg-error transition-colors disabled:opacity-50 dark:border-coral-700 dark:text-coral-300 dark:hover:bg-coral-900/20"
-                    >
-                      <Trash2 size={15} /> ใช้แฮมสเตอร์เดิม
-                    </button>
-                  )}
-                </div>
-              </div>
-              <input
-                ref={mascotInput}
-                type="file"
+            <div className="space-y-2">
+              <p className="text-xs text-fg-placeholder">
+                {mascotUrl
+                  ? 'ใช้รูปที่อัปโหลดแล้ว — โลโก้บนแถบเมนูและแฮมสเตอร์ทุกจุด (หน้าแรก, ตะกร้า, ชำระเงิน, toast)'
+                  : 'ยังใช้แฮมสเตอร์ตัวเดิม — รองรับ PNG/JPG/WebP/GIF (สูงสุด 5MB) เพื่อเปลี่ยนโลโก้และมาสคอต'}
+              </p>
+              <ImageField
+                label="รูปมาสคอต"
+                value={mascotUrl}
+                alt="มาสคอตปัจจุบัน"
+                emptyLabel="🐹 ใช้แฮมสเตอร์เดิม"
+                onFile={(file) => void uploadMascot(file)}
+                onRemove={() => void removeMascot()}
+                removeLabel="ใช้แฮมสเตอร์เดิม"
+                uploadLabel="อัปโหลดรูปมาสคอต"
+                busy={mascotBusy}
                 accept="image/png,image/jpeg,image/webp,image/gif"
-                className="sr-only"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  e.target.value = '';
-                  if (f) void uploadMascot(f);
-                }}
+                aspectClassName="aspect-square"
+                thumbnailClassName="w-24"
               />
+              <p className="text-xs text-fg-placeholder">
+                การเปลี่ยนรูปบันทึกทันที — เป็น image op แยกจากการกด “บันทึกธีม”
+              </p>
             </div>
           </Field>
 
-          {/* Live preview */}
-          <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-fg-placeholder">
-              ตัวอย่าง
-            </p>
-            <div className="flex flex-wrap items-center gap-4 rounded-xl border border-line-subtle bg-surface p-4">
+          <PreviewFrame
+            label="ตัวอย่างสีและความเร็ว"
+            badge={dirty ? 'edited' : 'live'}
+            note={
+              dirty
+                ? 'ค่าที่เห็นคือฉบับที่ยังไม่บันทึก — กด “บันทึกธีม” เพื่อให้มีผลกับหน้าร้าน'
+                : 'ค่าที่เห็นตรงกับหน้าร้านตอนนี้'
+            }
+          >
+            <div className="flex flex-wrap items-center gap-4">
               <button
+                type="button"
                 className="rounded-full px-5 py-2 text-sm font-semibold text-white shadow-clay-brand transition-transform hover:scale-[1.03] active:scale-95"
                 style={{ backgroundColor: accent }}
               >
                 ปุ่มซื้อสินค้า
               </button>
-              <div className="h-4 w-32 overflow-hidden rounded-full bg-surface">
+              <div className="h-4 w-32 overflow-hidden rounded-full bg-surface-sunken">
                 <div
                   className="transition-smart h-full rounded-full duration-700"
                   style={{ width: '72%', backgroundColor: accent }}
@@ -311,13 +288,9 @@ export function AppearanceSettings({
                 ฿25 ลดเหลือ ฿19
               </span>
             </div>
-          </div>
+          </PreviewFrame>
 
-          {error && (
-            <div className="border-error bg-error flex items-center gap-2 rounded-lg border px-4 py-3 text-sm text-fg-error">
-              <AlertTriangle size={16} /> {error}
-            </div>
-          )}
+          <EditorFeedback error={error} />
 
           <div className="flex justify-end">
             <button

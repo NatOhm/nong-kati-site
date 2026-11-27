@@ -1,11 +1,21 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Loader2, Plus, Save, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 
 import { AdminShell } from '@/components/layout/AdminShell';
-import { Toggle } from '@/components/ui/Toggle';
 import { ProductFrame } from '@/components/product/ProductFrame';
+import {
+  EditorFeedback,
+  EditorPage,
+  EditorSaveButton,
+  EditorSection,
+  EditorState,
+  EnableField,
+  PreviewChip,
+  PreviewFrame,
+  type EditorSavePhase,
+} from '@/components/admin/VisualEditor';
 import { adminJson } from '@/lib/adminSession';
 import { BRAND_ILLUSTRATIONS } from '@/lib/brandIllustrations';
 import { brandFallback } from '@/lib/brandAssets';
@@ -73,6 +83,8 @@ export default function AdminProductFramesPage(): React.JSX.Element {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** The last value read back from the API — the live storefront config. */
+  const [baseline, setBaseline] = useState<ProductFrameSettings | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -81,7 +93,13 @@ export default function AdminProductFramesPage(): React.JSX.Element {
       const settings = await adminJson<ProductFrameSettings>(
         '/api/v1/admin/settings/product-frames',
       );
-      setForm({ ...DEFAULT_PRODUCT_FRAME_SETTINGS, ...settings, overrides: settings.overrides ?? {} });
+      const loaded = {
+        ...DEFAULT_PRODUCT_FRAME_SETTINGS,
+        ...settings,
+        overrides: settings.overrides ?? {},
+      };
+      setForm(loaded);
+      setBaseline(loaded);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'โหลดการตั้งค่าไม่สำเร็จ');
     } finally {
@@ -167,6 +185,30 @@ export default function AdminProductFramesPage(): React.JSX.Element {
   }, [form.overrides]);
 
   const effective = activeCampaignPreset({ ...form, overrides: overridesToSave }, Date.now());
+  // What the storefront shows right now is computed from the last saved row.
+  const baselineOverrides = baseline?.overrides ?? {};
+  const live = baseline
+    ? activeCampaignPreset({ ...baseline, overrides: baselineOverrides }, Date.now())
+    : null;
+  const dirty =
+    baseline === null ||
+    JSON.stringify({
+      enabled: form.enabled,
+      defaultPresetId: form.defaultPresetId,
+      activation: form.activation,
+      manualPresetId: form.manualPresetId,
+      schedules: form.schedules,
+      overrides: overridesToSave,
+    }) !==
+      JSON.stringify({
+        enabled: baseline.enabled,
+        defaultPresetId: baseline.defaultPresetId,
+        activation: baseline.activation,
+        manualPresetId: baseline.manualPresetId,
+        schedules: baseline.schedules,
+        overrides: baselineOverrides,
+      });
+  const phase: EditorSavePhase = saving ? 'saving' : saved ? 'saved' : 'idle';
   const previewPreset: ProductFramePresetId =
     effective?.presetId ?? form.defaultPresetId;
 
@@ -216,78 +258,81 @@ export default function AdminProductFramesPage(): React.JSX.Element {
       staffRole="super_admin"
       breadcrumbs={[{ label: 'ตั้งค่า', href: '/management/settings' }, { label: 'กรอบรูปสินค้า' }]}
     >
-      <div className="mx-auto max-w-4xl space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-fg">กรอบรูปสินค้า</h1>
-            <p className="mt-1 text-sm text-fg-placeholder">
-              กรอบเทศกาลสำหรับภาพโลโก้สินค้า — ปิดไว้เป็นค่าเริ่มต้น เปิดแล้วหน้าเว็บจะแสดงกรอบตามธีมที่เลือก
-              (สว่าง/มืด) และเปลี่ยนตามช่วงเวลาแคมเปญ
-            </p>
-          </div>
-          <button
-            onClick={() => void handleSave()}
+      <EditorPage
+        wide
+        title="กรอบรูปสินค้า"
+        description="กรอบเทศกาลสำหรับภาพโลโก้สินค้า — ปิดไว้เป็นค่าเริ่มต้น เปิดแล้วหน้าเว็บจะแสดงกรอบตามธีมที่เลือก (สว่าง/มืด) และเปลี่ยนตามช่วงเวลาแคมเปญ"
+        actions={
+          <EditorSaveButton
+            onSave={() => void handleSave()}
+            phase={phase}
             disabled={!canSave}
-            className={cn(
-              'flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors',
-              canSave
-                ? 'bg-peach-500 text-white hover:bg-peach-400'
-                : 'cursor-not-allowed bg-surface text-fg-placeholder',
-            )}
-          >
-            {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-            {saving ? 'กำลังบันทึก…' : saved ? 'บันทึกแล้ว!' : 'บันทึกการตั้งค่า'}
-          </button>
-        </div>
-
-        {error && (
-          <div className="border-error bg-error rounded-lg border px-4 py-3 text-sm text-fg-error">
-            {error}
-          </div>
-        )}
+            label="บันทึกการตั้งค่า"
+          />
+        }
+      >
+        <EditorFeedback error={error} onRetry={() => void load()} />
 
         {loading ? (
-          <div className="flex items-center gap-2 text-sm text-fg-muted">
-            <Loader2 size={16} className="animate-spin" /> กำลังโหลด…
-          </div>
+          <EditorState kind="loading" title="กำลังโหลดการตั้งค่า…" />
         ) : (
           <>
-            {/* Master switch + current state */}
-            <section className="space-y-3 rounded-xl border border-line-subtle bg-surface p-4">
-              <div className="flex items-center justify-between gap-4">
+            <EditorSection
+              title="การเปิดใช้งาน"
+              description="สวิตช์หลัก — ปิดแล้วไม่มีกรอบบนหน้าเว็บเลย ไม่ว่าสินค้าจะตั้งค่าไว้อย่างไร"
+              badge={<PreviewChip badge={dirty ? 'edited' : 'live'} />}
+            >
+              <EnableField
+                label="เปิดใช้งานกรอบสินค้า"
+                description="ค่าเริ่มต้นคือปิด — ต้องเปิดและบันทึกก่อนกรอบจะขึ้นหน้าเว็บ"
+                checked={form.enabled}
+                onChange={(next) => set('enabled', next)}
+                switchLabel="เปิดใช้งานกรอบสินค้า"
+              />
+              <dl className="space-y-1 rounded-lg bg-surface-sunken px-3 py-2 text-xs text-fg-muted">
                 <div>
-                  <p className="text-sm font-semibold text-fg">เปิดใช้งานกรอบสินค้า</p>
-                  <p className="text-xs text-fg-placeholder">
-                    สวิตช์หลัก — ปิดแล้วไม่มีกรอบบนหน้าเว็บเลย ไม่ว่าสินค้าจะตั้งค่าไว้อย่างไร
-                  </p>
+                  <dt className="inline font-semibold text-fg">ใช้งานจริง: </dt>
+                  <dd className="inline">
+                    {live ? presetLabel(live.presetId) : 'ปิดใช้งาน — ไม่มีกรอบ'}
+                    {live?.source
+                      ? ` (${live.source === 'schedule' ? 'ช่วงเวลาแคมเปญ' : live.source === 'manual' ? 'เลือกด้วยตนเอง' : 'ธีมเริ่มต้น'})`
+                      : ''}
+                  </dd>
                 </div>
-                <Toggle
-                  checked={form.enabled}
-                  onChange={(next) => set('enabled', next)}
-                  label="เปิดใช้งานกรอบสินค้า"
-                />
-              </div>
-              <div className="rounded-lg bg-surface-sunken px-3 py-2 text-xs text-fg-muted">
-                <p>
-                  สถานะที่ใช้อยู่ตอนนี้:{' '}
-                  <span className="font-semibold text-fg">
+                <div>
+                  <dt className="inline font-semibold text-fg">ฉบับแก้ไข: </dt>
+                  <dd className="inline">
                     {effective ? presetLabel(effective.presetId) : 'ปิดใช้งาน — ไม่มีกรอบ'}
-                  </span>
-                </p>
-                <p className="mt-1">
-                  ที่มา: {effective?.source === 'schedule' ? 'ช่วงเวลาแคมเปญ' : effective?.source === 'manual' ? 'เลือกด้วยตนเอง' : 'ธีมเริ่มต้น'}
-                  {effective?.schedule && (
-                    <> · {toBangkokDateTime(effective.schedule.startAt)} ถึง {toBangkokDateTime(effective.schedule.endAt)} (เวลาไทย)</>
-                  )}
-                </p>
-                <p className="mt-1 text-fg-placeholder">
-                  สินค้าที่เข้าเกณฑ์ใส่กรอบ: {eligibleCount} รายการ
-                </p>
-              </div>
-            </section>
+                    {dirty ? ' · ยังไม่บันทึก' : ''}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="inline font-semibold text-fg">ที่มา: </dt>
+                  <dd className="inline">
+                    {effective?.source === 'schedule'
+                      ? 'ช่วงเวลาแคมเปญ'
+                      : effective?.source === 'manual'
+                        ? 'เลือกด้วยตนเอง'
+                        : 'ธีมเริ่มต้น'}
+                    {effective?.schedule && (
+                      <>
+                        {' '}· {toBangkokDateTime(effective.schedule.startAt)} ถึง{' '}
+                        {toBangkokDateTime(effective.schedule.endAt)} (เวลาไทย)
+                      </>
+                    )}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="inline font-semibold text-fg">สินค้าที่เข้าเกณฑ์ใส่กรอบ: </dt>
+                  <dd className="inline">{eligibleCount} รายการ</dd>
+                </div>
+              </dl>
+            </EditorSection>
 
-            {/* Preset + activation */}
-            <section className="space-y-4 rounded-xl border border-line-subtle bg-surface p-4">
+            <EditorSection
+              title="ธีมและโหมดการทำงาน"
+              description="ธีมเริ่มต้นใช้เมื่อไม่มีแคมเปญทำงาน — ธีมที่เลือกด้วยตนเองใช้เฉพาะโหมด manual"
+            >
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="space-y-1.5">
                   <span className="text-sm font-semibold text-fg">ธีมเทศกาลเริ่มต้น</span>
@@ -348,18 +393,14 @@ export default function AdminProductFramesPage(): React.JSX.Element {
                   </label>
                 ))}
               </div>
-            </section>
+            </EditorSection>
 
             {/* Schedules */}
-            <section className="space-y-3 rounded-xl border border-line-subtle bg-surface p-4">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm font-semibold text-fg">ตั้งเวลาแคมเปญ</p>
-                  <p className="text-xs text-fg-placeholder">
-                    วันที่เป็นเวลาไทย · วันเริ่มรวมวันนั้นทั้งวัน และวันสิ้นสุดรวมวันนั้นทั้งวัน ·
-                    ช่วงเวลาต้องไม่ทับกัน · เทศกาลที่วันเปลี่ยนทุกปี (เช่น ลอยกระทง) ต้องตั้งใหม่ทุกปี
-                  </p>
-                </div>
+            <EditorSection
+              title="ตั้งเวลาแคมเปญ"
+              description="วันที่เป็นเวลาไทย · วันเริ่มรวมวันนั้นทั้งวัน และวันสิ้นสุดรวมวันนั้นทั้งวัน · ช่วงเวลาต้องไม่ทับกัน · เทศกาลที่วันเปลี่ยนทุกปี (เช่น ลอยกระทง) ต้องตั้งใหม่ทุกปี"
+            >
+              <div className="flex items-center justify-end gap-3">
                 <button
                   type="button"
                   onClick={addSchedule}
@@ -433,50 +474,59 @@ export default function AdminProductFramesPage(): React.JSX.Element {
                   })}
                 </div>
               )}
-            </section>
+            </EditorSection>
 
-            {/* Preview — real overlays, both themes */}
-            <section className="space-y-3 rounded-xl border border-line-subtle bg-surface p-4">
-              <div>
-                <p className="text-sm font-semibold text-fg">ตัวอย่างกรอบจริง</p>
-                <p className="text-xs text-fg-placeholder">
-                  ใช้ไฟล์กรอบที่อนุมัติแล้วทั้งสองธีม — ธีมปัจจุบัน: {presetLabel(previewPreset)}
-                </p>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                {(['light', 'dark'] as const).map((theme) => (
-                  <div key={theme} className="space-y-1.5">
-                    <div
-                      data-theme={theme}
-                      className="overflow-hidden rounded-xl border border-line-subtle bg-surface"
-                    >
-                      <div className="aspect-square w-full">
-                        <ProductFrame
-                          presetId={previewPreset}
-                          imageUrl={PREVIEW_LOGO}
-                          alt="ตัวอย่างกรอบสินค้า"
-                          sizes="200px"
-                          themeOverride={theme}
-                        />
+            {/* Preview — the real approved overlays, both themes */}
+            <EditorSection
+              title="ตัวอย่างกรอบจริง"
+              description="ไฟล์กรอบชุดที่อนุมัติแล้ว (V3) ถูกโหลดผ่าน ProductFrame ตัวเดียวกับหน้าร้าน"
+              badge={<PreviewChip badge={dirty ? 'edited' : 'live'} />}
+            >
+              <PreviewFrame
+                label={`ธีมที่พรีวิว: ${presetLabel(previewPreset)}`}
+                badge={dirty ? 'edited' : 'live'}
+                note={
+                  dirty
+                    ? 'นี่คือค่าที่แก้ไว้แต่ยังไม่บันทึก — หน้าร้านยังใช้ค่าที่บันทึกไว้ล่าสุด'
+                    : 'ตรงกับค่าที่หน้าร้านใช้อยู่ในขณะนี้'
+                }
+              >
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {(['light', 'dark'] as const).map((theme) => (
+                    <div key={theme} className="space-y-1.5">
+                      <div
+                        data-theme={theme}
+                        className="overflow-hidden rounded-xl border border-line-subtle bg-surface"
+                      >
+                        <div className="aspect-square w-full">
+                          <ProductFrame
+                            presetId={previewPreset}
+                            imageUrl={PREVIEW_LOGO}
+                            alt="ตัวอย่างกรอบสินค้า"
+                            sizes="200px"
+                            themeOverride={theme}
+                          />
+                        </div>
                       </div>
+                      <p className="text-center text-xs text-fg-muted">
+                        {theme === 'light' ? 'โหมดสว่าง' : 'โหมดมืด'}
+                      </p>
                     </div>
-                    <p className="text-center text-xs text-fg-placeholder">
-                      {theme === 'light' ? 'โหมดสว่าง' : 'โหมดมืด'}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
+                  ))}
+                </div>
+              </PreviewFrame>
+            </EditorSection>
 
             {/* Product overrides */}
-            <section className="space-y-3 rounded-xl border border-line-subtle bg-surface p-4">
-              <div>
-                <p className="text-sm font-semibold text-fg">กรอบเฉพาะสินค้า</p>
-                <p className="text-xs text-fg-placeholder">
-                  สินค้าจะใส่กรอบได้ต้องทำเครื่องหมาย “ภาพนี้เป็นโลโก้” ก่อน — ระบบไม่เดาจากชื่อไฟล์ ขนาด
-                  หรือสี · สินค้าที่ไม่อยู่ในรายการใช้ภาพเดิมของร้าน
-                </p>
-              </div>
+            <EditorSection
+              title="กรอบเฉพาะสินค้า"
+              description="สินค้าจะใส่กรอบได้ต้องทำเครื่องหมาย “ภาพนี้เป็นโลโก้” ก่อน — ระบบไม่เดาจากชื่อไฟล์ ขนาด หรือสี · สินค้าที่ไม่อยู่ในรายการใช้ภาพเดิมของร้าน"
+              badge={
+                <span className="rounded-full border border-line bg-surface-sunken px-2 py-0.5 text-[11px] text-fg-muted">
+                  {eligibleCount} รายการที่อนุญาต
+                </span>
+              }
+            >
               <input
                 type="search"
                 className={inputClass}
@@ -560,10 +610,10 @@ export default function AdminProductFramesPage(): React.JSX.Element {
                   })
                 )}
               </div>
-            </section>
+            </EditorSection>
           </>
         )}
-      </div>
+      </EditorPage>
     </AdminShell>
   );
 }

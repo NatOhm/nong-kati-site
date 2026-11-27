@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Bold, GripVertical, Link, Loader2, Plus, Save, Trash2 } from 'lucide-react';
+import { Bold, GripVertical, Link, Plus, Loader2, Trash2 } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { escapeFaqText, faqHtmlToText, sanitizeFaqHtml } from '@/lib/faqRichText';
 import {
@@ -23,7 +23,14 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 
 import { AdminShell } from '@/components/layout/AdminShell';
-import { Toggle } from '@/components/ui/Toggle';
+import {
+  EditorFeedback,
+  EditorPage,
+  EditorSaveButton,
+  EditorState,
+  EnableField,
+  type EditorSavePhase,
+} from '@/components/admin/VisualEditor';
 import { adminJson } from '@/lib/adminSession';
 import { cn } from '@/utils/cn';
 import type { FaqItem } from '@/app/api/v1/admin/settings/faq/route';
@@ -283,6 +290,7 @@ export default function AdminFaqPage(): React.JSX.Element {
   const canSave = form.every(
     (item) => item.question.trim().length > 0 && faqHtmlToText(item.answer).length > 0,
   );
+  const phase: EditorSavePhase = saving ? 'saving' : saved ? 'saved' : 'idle';
 
   async function handleSave() {
     setSaving(true);
@@ -321,60 +329,39 @@ export default function AdminFaqPage(): React.JSX.Element {
         { label: 'คำถามที่พบบ่อย' },
       ]}
     >
-      <div className="mx-auto max-w-2xl space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-fg">คำถามที่พบบ่อย</h1>
-            <p className="mt-1 text-sm text-fg-placeholder">
-              ลากเพื่อจัดลำดับ — แก้ไขคำถามและคำตอบ — บันทึกแล้วเปลี่ยนทันที
-            </p>
-          </div>
-          <button
-            onClick={() => void handleSave()}
-            disabled={!canSave || saving}
-            className={cn(
-              'flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors',
-              canSave && !saving
-                ? 'bg-peach-500 text-white hover:bg-peach-400'
-                : 'cursor-not-allowed bg-surface text-fg-placeholder',
-            )}
-          >
-            {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-            {saving ? 'กำลังบันทึก…' : saved ? 'บันทึกแล้ว!' : 'บันทึกคำถาม'}
-          </button>
-        </div>
-
-        {error && (
-          <div className="border-error bg-error flex items-center gap-2 rounded-lg border px-4 py-3 text-sm text-fg-error">
-            {error}
-          </div>
-        )}
+      <EditorPage
+        title="คำถามที่พบบ่อย"
+        description="ลากเพื่อจัดลำดับ — แก้ไขคำถามและคำตอบ — บันทึกแล้วเปลี่ยนทันที"
+        actions={
+          <EditorSaveButton
+            onSave={() => void handleSave()}
+            phase={phase}
+            disabled={!canSave}
+            label="บันทึกคำถาม"
+          />
+        }
+      >
+        <EditorFeedback error={error} onRetry={() => void load()} />
 
         {/* Section master switch — off hides the whole FAQ block on the
             storefront while keeping every saved question intact. */}
-        <div className="flex items-center justify-between gap-4 rounded-xl border border-line-subtle bg-surface px-4 py-3">
-          <div>
-            <p className="text-sm font-medium text-fg">แสดงคำถามที่พบบ่อยในหน้าแรก</p>
-            <p className="mt-0.5 text-xs text-fg-placeholder">
-              ปิดเพื่อซ่อนทั้งส่วน — คำถามที่บันทึกไว้ยังอยู่ กดบันทึกเพื่อให้มีผล
-            </p>
-          </div>
-          <Toggle
-            checked={enabled}
-            onChange={setEnabled}
-            label="แสดงคำถามที่พบบ่อยในหน้าแรก"
-            disabled={loading || saving}
-          />
-        </div>
+        <EnableField
+          label="แสดงคำถามที่พบบ่อยในหน้าแรก"
+          description="ปิดเพื่อซ่อนทั้งส่วน — คำถามที่บันทึกไว้ยังอยู่ กดบันทึกเพื่อให้มีผล"
+          checked={enabled}
+          onChange={setEnabled}
+          disabled={loading || saving}
+          switchLabel="แสดงคำถามที่พบบ่อยในหน้าแรก"
+        />
 
         {loading ? (
-          <div className="flex items-center justify-center py-16 text-sm text-fg-placeholder">
-            <Loader2 size={22} className="animate-spin text-fg-placeholder" />
-          </div>
+          <EditorState kind="loading" title="กำลังโหลดคำถาม…" />
         ) : form.length === 0 ? (
-          <div className="rounded-2xl border border-line bg-surface p-8 text-center text-sm text-fg-muted">
-            ยังไม่มีคำถาม — เพิ่มคำถามแรกได้เลย
-          </div>
+          <EditorState
+            kind="empty"
+            title="ยังไม่มีคำถาม"
+            detail="เพิ่มคำถามแรกได้เลย — หน้าร้านจะไม่แสดงส่วนนี้จนกว่าจะมีอย่างน้อยหนึ่งข้อ"
+          />
         ) : (
           <DndContext
             sensors={sensors}
@@ -410,7 +397,7 @@ export default function AdminFaqPage(): React.JSX.Element {
             เพิ่มคำถาม
           </button>
         </div>
-      </div>
+      </EditorPage>
     </AdminShell>
   );
 }
