@@ -4,6 +4,17 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download, Loader2, RefreshCw, Search } from 'lucide-react';
 
 import { AdminShell } from '@/components/layout/AdminShell';
+import { DataTable, TableRowState } from '@/components/admin/DataTable';
+import { StatusBanner } from '@/components/admin/OperationalSurface';
+import {
+  CountValue,
+  MetricGrid,
+  MetricTile,
+  MoneyValue,
+  PeriodTabs,
+  ReportControls,
+  ReportPageHeader,
+} from '@/components/admin/ReportSurface';
 import { adminFetch } from '@/lib/adminSession';
 import { cn } from '@/utils/cn';
 import { safeJson } from '@/lib/json';
@@ -14,6 +25,11 @@ import { safeJson } from '@/lib/json';
  * (revenue-recognized orders) by spend, with profit where cost data exists.
  * Spec confirmed with the client: all customers, all-time + this-month toggle,
  * CSV export.
+ *
+ * T06 presentation: the period sits above the filters, money columns share one
+ * right-aligned tabular formatter, and profit without cost data renders as
+ * "ไม่มีข้อมูล" instead of a ฿0.00 that reads like a measured zero. The fetch,
+ * the PII masking and the server-side export boundary are unchanged.
  */
 
 interface Row {
@@ -42,9 +58,10 @@ const TIER_LABEL: Record<string, string> = {
   dealer: 'ตัวแทนจำหน่าย',
 };
 
-function formatThb(n: number): string {
-  return `฿${n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
+const PERIODS = [
+  { value: 'all', label: 'ทั้งหมด' },
+  { value: 'month', label: 'เดือนนี้' },
+] as const;
 
 export default function CustomerSalesReportPage(): React.JSX.Element {
   const [rows, setRows] = useState<Row[]>([]);
@@ -136,192 +153,182 @@ export default function CustomerSalesReportPage(): React.JSX.Element {
       breadcrumbs={[{ label: 'รายงาน' }, { label: 'ยอดซื้อรายคน' }]}
     >
       <div className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold text-fg">ยอดซื้อรายคน (ตัวแทน/สมาชิก)</h1>
-            <p className="mt-1 text-sm text-fg-muted">
-              จัดอันดับลูกค้าตามยอดที่ซื้อจากร้าน — นับเฉพาะออเดอร์ที่ชำระเงินแล้ว
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <div
-              className="flex rounded-full bg-surface p-1 shadow-clay-sm"
-              role="tablist"
-              aria-label="ช่วงเวลา"
-            >
-              {(
-                [
-                  ['all', 'ทั้งหมด'],
-                  ['month', 'เดือนนี้'],
-                ] as const
-              ).map(([v, label]) => (
-                <button
-                  key={v}
-                  type="button"
-                  role="tab"
-                  aria-selected={period === v}
-                  onClick={() => setPeriod(v)}
-                  className={cn(
-                    'transition-smart rounded-full px-4 py-1.5 text-sm font-semibold duration-fast ease-out-quart',
-                    period === v
-                      ? 'bg-peach-500 text-white shadow-clay-sm'
-                      : 'text-fg-muted hover:text-fg',
-                  )}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={() => void load(period)}
-              className="rounded-full bg-surface p-2.5 text-fg-muted shadow-clay-sm transition-transform duration-fast ease-out-quart hover:scale-105 active:scale-90"
-              aria-label="รีเฟรช"
-            >
-              <RefreshCw size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={() => void exportCsv()}
-              disabled={exporting || rows.length === 0}
-              className="flex items-center gap-2 rounded-full bg-peach-500 px-4 py-2.5 text-sm font-semibold text-white shadow-clay-sm transition-transform duration-fast ease-out-quart hover:scale-105 active:scale-90 disabled:opacity-50"
-            >
-              {exporting ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
-              {exporting ? 'กำลังส่งออก…' : 'CSV'}
-            </button>
-          </div>
-        </div>
+        <ReportPageHeader
+          title="ยอดซื้อรายคน (ตัวแทน/สมาชิก)"
+          description="จัดอันดับลูกค้าตามยอดที่ซื้อจากร้าน — นับเฉพาะออเดอร์ที่ชำระเงินแล้ว"
+          actions={
+            <>
+              <button
+                type="button"
+                onClick={() => void load(period)}
+                className="shrink-0 rounded-lg bg-surface p-2.5 text-fg-muted shadow-clay-sm transition-colors hover:text-fg"
+                aria-label="รีเฟรช"
+              >
+                <RefreshCw size={16} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => void exportCsv()}
+                disabled={exporting || rows.length === 0}
+                className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-peach-500 px-4 py-2.5 text-sm font-semibold text-fg shadow-clay-sm transition-colors hover:bg-peach-400 disabled:opacity-50"
+              >
+                {exporting ? (
+                  <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+                ) : (
+                  <Download size={16} aria-hidden="true" />
+                )}
+                {exporting ? 'กำลังส่งออก…' : 'CSV'}
+              </button>
+            </>
+          }
+        />
 
-        {/* Totals */}
+        <ReportControls label="ช่วงเวลารายงาน">
+          <PeriodTabs
+            value={period}
+            options={PERIODS}
+            onChange={(next) => setPeriod(next)}
+            disabled={loading}
+          />
+          <span className="text-xs text-fg-muted">ทั้งหมด = ทุกออเดอร์ · เดือนนี้ = ตั้งแต่ต้นเดือน</span>
+        </ReportControls>
+
         {totals && !loading && (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {(
-              [
-                ['ยอดรวม', formatThb(totals.spendThb)],
-                ['กำไร (เฉพาะที่มีต้นทุน)', formatThb(totals.profitThb)],
-                ['ออเดอร์', totals.orders.toLocaleString('th-TH')],
-                ['ชิ้น', totals.units.toLocaleString('th-TH')],
-              ] as const
-            ).map(([label, value]) => (
-              <div key={label} className="clay-card rounded-2xl p-4">
-                <p className="text-xs text-fg-placeholder">{label}</p>
-                <p className="mt-1 font-display text-lg font-bold text-fg">{value}</p>
-              </div>
-            ))}
-          </div>
+          <MetricGrid columns={4}>
+            <MetricTile
+              label="ยอดรวม"
+              tone="positive"
+              value={<MoneyValue amount={totals.spendThb} tone="positive" />}
+            />
+            <MetricTile
+              label="กำไร (เฉพาะที่มีต้นทุน)"
+              value={<MoneyValue amount={totals.profitThb} />}
+              hint="ไม่รวมรายการที่ยังไม่มีข้อมูลต้นทุน"
+            />
+            <MetricTile label="ออเดอร์" value={<CountValue value={totals.orders} />} />
+            <MetricTile label="ชิ้น" value={<CountValue value={totals.units} />} />
+          </MetricGrid>
         )}
 
         {error && (
-          <p className="bg-error rounded-lg px-3 py-2 text-sm text-fg-error dark:bg-coral-900/20 dark:text-coral-300">
-            {error}
-          </p>
+          <StatusBanner tone="error" title={error} onRetry={() => void load(period)} />
         )}
 
-        {exportError && (
-          <div
-            role="alert"
-            className="flex items-start gap-2 rounded-lg border border-coral-300 bg-coral-500/10 px-4 py-3 text-sm text-fg-error dark:border-coral-700 dark:bg-coral-900/20 dark:text-coral-300"
-          >
-            <Download size={16} className="mt-0.5 shrink-0" />
-            <span>{exportError}</span>
+        {exportError && <StatusBanner tone="error" title={exportError} />}
+
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative w-full sm:max-w-sm">
+            <Search
+              size={16}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-fg-placeholder"
+              aria-hidden="true"
+            />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="ค้นหาชื่อหรืออีเมล…"
+              aria-label="ค้นหาลูกค้า"
+              className="w-full rounded-lg border border-line bg-surface py-2.5 pl-10 pr-4 text-sm text-fg placeholder:text-fg-placeholder focus:border-peach-400"
+            />
           </div>
-        )}
-
-        {/* Search */}
-        <div className="relative">
-          <Search
-            size={16}
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-fg-placeholder"
-          />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="ค้นหาชื่อหรืออีเมล…"
-            className="w-full rounded-full border border-line bg-surface py-2.5 pl-10 pr-4 text-sm text-fg placeholder:text-fg-placeholder focus:border-peach-400"
-          />
+          <p className="text-xs tabular-nums text-fg-muted">
+            แสดง {filtered.length.toLocaleString('th-TH')} / {rows.length.toLocaleString('th-TH')}{' '}
+            ราย
+          </p>
         </div>
 
-        {/* Table */}
-        <div className="clay-card overflow-x-auto rounded-2xl">
-          {loading ? (
-            <div className="flex items-center justify-center gap-2 p-10 text-sm text-fg-placeholder">
-              <Loader2 size={16} className="animate-spin" /> กำลังโหลด…
-            </div>
-          ) : filtered.length === 0 ? (
-            <p className="p-10 text-center text-sm text-fg-placeholder">
-              {rows.length === 0
-                ? 'ยังไม่มีข้อมูล — รายงานจะแสดงเมื่อมีออเดอร์ที่ชำระเงินแล้วจากลูกค้าที่ลงทะเบียน'
-                : 'ไม่พบลูกค้าที่ค้นหา'}
-            </p>
-          ) : (
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-line text-left text-xs text-fg-muted">
-                  <th className="px-4 py-3">#</th>
-                  <th className="px-4 py-3">ลูกค้า</th>
-                  <th className="px-4 py-3">ระดับ</th>
-                  <th className="px-4 py-3 text-right">ออเดอร์</th>
-                  <th className="px-4 py-3 text-right">ชิ้น</th>
-                  <th className="px-4 py-3 text-right">ยอดซื้อ</th>
-                  <th className="px-4 py-3 text-right">กำไร</th>
-                  <th className="px-4 py-3 text-right">วอลเล็ต</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((r, i) => (
-                  <tr key={r.customerId} className="border-b border-line-subtle last:border-0">
-                    <td className="px-4 py-3 text-fg-placeholder">{i + 1}</td>
-                    <td className="px-4 py-3">
-                      <p className="font-medium text-fg">{r.fullName || '—'}</p>
-                      <p className="text-xs text-fg-muted">{r.email}</p>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={cn(
-                          'rounded-full px-2.5 py-0.5 text-xs font-semibold',
-                          r.tier === 'dealer'
-                            ? 'bg-jade-500/15 text-jade-700'
-                            : r.tier === 'member'
-                              ? 'bg-peach-500/15 text-fg-brand'
-                              : 'bg-surface-base text-fg-muted',
-                        )}
-                      >
-                        {TIER_LABEL[r.tier] ?? r.tier}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right tabular-nums text-fg-secondary">
-                      {r.orders}
-                    </td>
-                    <td className="px-4 py-3 text-right tabular-nums text-fg-secondary">
-                      {r.units}
-                    </td>
-                    <td className="px-4 py-3 text-right font-semibold tabular-nums text-fg">
-                      {formatThb(r.spendThb)}
-                    </td>
-                    <td className="px-4 py-3 text-right tabular-nums">
-                      <span
-                        className={cn(
-                          'font-medium',
-                          r.profitCoveragePct === 0 && 'text-fg-placeholder',
-                        )}
-                      >
-                        {formatThb(r.profitThb)}
-                        {r.profitCoveragePct > 0 && r.profitCoveragePct < 100 && (
-                          <span className="ml-1 text-xs text-fg-placeholder">
+        <DataTable
+          label="ยอดซื้อรายคน"
+          minWidth={880}
+          density="comfortable"
+          columns={[
+            { key: 'rank', label: '#', width: 56, align: 'right' },
+            { key: 'customer', label: 'ลูกค้า' },
+            { key: 'tier', label: 'ระดับ' },
+            { key: 'orders', label: 'ออเดอร์', align: 'right', width: 100 },
+            { key: 'units', label: 'ชิ้น', align: 'right', width: 90 },
+            { key: 'spend', label: 'ยอดซื้อ', align: 'right', width: 150 },
+            { key: 'profit', label: 'กำไร', align: 'right', width: 160 },
+            { key: 'wallet', label: 'วอลเล็ต', align: 'right', width: 140 },
+          ]}
+        >
+          <tbody>
+            {loading ? (
+              <TableRowState colSpan={8} kind="loading" />
+            ) : filtered.length === 0 ? (
+              <TableRowState
+                colSpan={8}
+                kind="empty"
+                title={rows.length === 0 ? 'ยังไม่มีข้อมูล' : 'ไม่พบลูกค้าที่ค้นหา'}
+                detail={
+                  rows.length === 0
+                    ? 'รายงานจะแสดงเมื่อมีออเดอร์ที่ชำระเงินแล้วจากลูกค้าที่ลงทะเบียน'
+                    : 'ลองแก้คำค้นหาหรือล้างช่องค้นหา'
+                }
+              />
+            ) : (
+              filtered.map((r, i) => (
+                <tr
+                  key={r.customerId}
+                  className="border-b border-line-subtle last:border-0 hover:bg-surface-sunken"
+                >
+                  <td className="px-4 py-3 text-right text-xs tabular-nums text-fg-placeholder">
+                    {i + 1}
+                  </td>
+                  <td className="px-4 py-3">
+                    <p className="font-medium text-fg">{r.fullName || '—'}</p>
+                    <p className="text-xs text-fg-muted">{r.email}</p>
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3">
+                    <span
+                      className={cn(
+                        'rounded-full px-2.5 py-0.5 text-xs font-semibold',
+                        r.tier === 'dealer'
+                          ? 'bg-jade-500/15 text-fg-success'
+                          : r.tier === 'member'
+                            ? 'bg-peach-500/15 text-fg-brand'
+                            : 'bg-surface-sunken text-fg-muted',
+                      )}
+                    >
+                      {TIER_LABEL[r.tier] ?? r.tier}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-right tabular-nums text-fg-secondary">
+                    {r.orders.toLocaleString('th-TH')}
+                  </td>
+                  <td className="px-4 py-3 text-right tabular-nums text-fg-secondary">
+                    {r.units.toLocaleString('th-TH')}
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-right">
+                    <MoneyValue amount={r.spendThb} className="font-semibold" />
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-right">
+                    {r.profitCoveragePct === 0 ? (
+                      <MoneyValue amount={null} />
+                    ) : (
+                      <>
+                        <MoneyValue amount={r.profitThb} />
+                        {r.profitCoveragePct < 100 && (
+                          <span className="ml-1 text-xs tabular-nums text-fg-placeholder">
                             ({r.profitCoveragePct}%)
                           </span>
                         )}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right tabular-nums text-fg-secondary">
-                      {formatThb(r.walletBalanceThb)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
+                      </>
+                    )}
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-right">
+                    <MoneyValue amount={r.walletBalanceThb} tone="muted" />
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </DataTable>
+
+        <p className="text-xs text-fg-muted">
+          กำไรจะแสดงเมื่อรายการนั้นมีข้อมูลต้นทุน — เครื่องหมาย — คือ “ยังไม่มีข้อมูลต้นทุน”
+          ไม่ใช่กำไร 0 บาท
+        </p>
       </div>
     </AdminShell>
   );

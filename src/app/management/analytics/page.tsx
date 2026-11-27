@@ -6,12 +6,30 @@
  * page rendered synchronous mock figures — fabricated numbers that looked
  * authoritative). Explicit loading/error states; never falls back to sample
  * data on failure.
+ *
+ * T06 presentation: the same payload through the shared report primitives —
+ * one money formatter (tabular, never wrapped), a 7-day revenue chart that is
+ * contained on a 320px screen, and breakdown rows whose figures align with the
+ * tiles above them. No metric was added, removed or re-derived.
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { TrendingUp, Users, ShoppingBag, DollarSign, RefreshCw } from 'lucide-react';
+import { DollarSign, RefreshCw, ShoppingBag, TrendingUp, Users } from 'lucide-react';
 
 import { AdminShell } from '@/components/layout/AdminShell';
+import { StatusBanner } from '@/components/admin/OperationalSurface';
+import {
+  BarChart,
+  BarList,
+  BreakdownRow,
+  ChartFrame,
+  CountValue,
+  MetricGrid,
+  MetricTile,
+  MoneyValue,
+  ReportCard,
+  ReportPageHeader,
+} from '@/components/admin/ReportSurface';
 import { adminJson } from '@/lib/adminSession';
 import { formatThb } from '@/lib/pricing';
 import { paymentMethodLabel } from '@/lib/paymentMethods';
@@ -32,6 +50,7 @@ type DashboardResponse = {
     refundAmount: number;
     discountAmount: number;
     averageOrderValue: number;
+    revenueByDay: { date: string; revenue: number; isToday: boolean }[];
     revenueByPaymentMethod: { method: string; count: number; total: number }[];
   };
   products: {
@@ -72,200 +91,168 @@ export default function AdminAnalyticsPage(): React.JSX.Element {
 
   return (
     <AdminShell staffRole="super_admin" breadcrumbs={[{ label: 'Analytics' }]}>
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-fg">Analytics</h1>
-          <button
-            onClick={() => void load()}
-            disabled={loading}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-line-brand px-4 text-sm font-semibold text-fg-brand transition-colors hover:bg-peach-500/10 disabled:opacity-50"
-          >
-            <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
-            ลองใหม่
-          </button>
-        </div>
+      <div className="space-y-5">
+        <ReportPageHeader
+          title="Analytics"
+          description="ยอดขาย ลูกค้า และช่องทางชำระเงิน — ตัวเลขเดียวกันกับแดชบอร์ด"
+          actions={
+            <button
+              type="button"
+              onClick={() => void load()}
+              disabled={loading}
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-line-brand px-4 text-sm font-semibold text-fg-brand transition-colors hover:bg-peach-500/10 disabled:opacity-50"
+            >
+              <RefreshCw size={15} className={loading ? 'animate-spin' : ''} aria-hidden="true" />
+              รีเฟรช
+            </button>
+          }
+        />
 
-        {error && (
-          <div
-            className="border-error bg-error rounded-lg border px-4 py-3 text-sm text-fg-error"
-            role="alert"
-          >
-            {error}
-          </div>
-        )}
+        {error && <StatusBanner tone="error" title={error} onRetry={() => void load()} />}
 
         {loading && !data && (
-          <div className="grid gap-4 md:grid-cols-4">
-            {[...Array(4)].map((_, i) => (
-              <div
-                key={i}
-                className="h-20 animate-pulse rounded-md border border-line-subtle bg-surface"
-              />
-            ))}
+          <div className="space-y-4">
+            <MetricGrid columns={4}>
+              {[0, 1, 2, 3].map((i) => (
+                <div
+                  key={i}
+                  className="h-[92px] animate-pulse rounded-xl border border-line-subtle bg-surface"
+                />
+              ))}
+            </MetricGrid>
+            <div className="h-40 animate-pulse rounded-xl border border-line-subtle bg-surface" />
           </div>
         )}
 
         {data && (
           <>
-            {/* Sales Overview */}
-            <div className="grid gap-4 md:grid-cols-4">
-              <div className="rounded-md border border-line-subtle bg-surface p-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-md bg-peach-100 text-fg-brand">
-                    <ShoppingBag size={20} />
-                  </div>
-                  <div>
-                    <p className="text-xs text-fg-placeholder">คำสั่งซื้อเดือนนี้</p>
-                    <p className="text-xl font-bold text-fg">{data.sales.monthOrders}</p>
-                  </div>
-                </div>
-              </div>
-              <div className="rounded-md border border-line-subtle bg-surface p-4">
-                <div className="flex items-center gap-3">
-                  <div className="text-fg-success flex h-10 w-10 items-center justify-center rounded-md bg-jade-500/15">
-                    <DollarSign size={20} />
-                  </div>
-                  <div>
-                    <p className="text-xs text-fg-placeholder">รายได้เดือนนี้</p>
-                    <p className="text-xl font-bold text-fg">
-                      {formatThb(data.sales.monthRevenue)}
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="rounded-md border border-line-subtle bg-surface p-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-md bg-sapphire-400/15 text-sapphire-700">
-                    <TrendingUp size={20} />
-                  </div>
-                  <div>
-                    <p className="text-xs text-fg-placeholder">มูลค่าเฉลี่ย</p>
-                    <p className="text-xl font-bold text-fg">
-                      {formatThb(data.revenue.averageOrderValue)}
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="rounded-md border border-line-subtle bg-surface p-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-md bg-topaz-400/20 text-peach-800">
-                    <Users size={20} />
-                  </div>
-                  <div>
-                    <p className="text-xs text-fg-placeholder">ลูกค้าทั้งหมด</p>
-                    <p className="text-xl font-bold text-fg">{data.customers.totalCustomers}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
+            {/* Sales overview */}
+            <MetricGrid columns={4}>
+              <MetricTile
+                label="คำสั่งซื้อเดือนนี้"
+                value={<CountValue value={data.sales.monthOrders} />}
+                icon={<ShoppingBag size={13} aria-hidden="true" />}
+                hint={`วันนี้ ${data.sales.todayOrders.toLocaleString('th-TH')} รายการ`}
+              />
+              <MetricTile
+                label="รายได้เดือนนี้"
+                tone="positive"
+                value={<MoneyValue amount={data.sales.monthRevenue} tone="positive" />}
+                icon={<DollarSign size={13} aria-hidden="true" />}
+                hint={`วันนี้ ${formatThb(data.sales.todayRevenue)}`}
+              />
+              <MetricTile
+                label="มูลค่าเฉลี่ยต่อออเดอร์"
+                tone="brand"
+                value={<MoneyValue amount={data.revenue.averageOrderValue} tone="brand" />}
+                icon={<TrendingUp size={13} aria-hidden="true" />}
+              />
+              <MetricTile
+                label="ลูกค้าทั้งหมด"
+                value={<CountValue value={data.customers.totalCustomers} />}
+                icon={<Users size={13} aria-hidden="true" />}
+                hint={`ใหม่เดือนนี้ +${data.customers.newCustomersThisMonth.toLocaleString('th-TH')}`}
+              />
+            </MetricGrid>
 
-            {/* Revenue Breakdown */}
+            {/* 7-day revenue chart */}
+            <ChartFrame
+              title="รายได้ 7 วันล่าสุด"
+              description="แท่งสีส้มคือวันนี้ — แกนเป็นวันที่ของเขตเวลาไทย"
+              footnote="วันที่ไม่มีออเดอร์คือ 0 บาท (วัดแล้ว) ไม่ใช่ข้อมูลที่ขาดหาย"
+            >
+              <BarChart
+                points={data.revenue.revenueByDay.map((d) => ({
+                  label: d.date.slice(5),
+                  value: d.revenue,
+                  emphasis: d.isToday,
+                }))}
+                ariaLabel="รายได้ 7 วันล่าสุด"
+              />
+            </ChartFrame>
+
             <div className="grid gap-4 md:grid-cols-2">
-              <div className="rounded-md border border-line-subtle bg-surface p-6">
-                <h2 className="mb-4 text-lg font-semibold text-fg">รายได้</h2>
+              <ReportCard title="รายได้" description="ยอดรวมถึงสุทธิ พร้อม VAT และส่วนลด">
                 <div className="space-y-3">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-fg-placeholder">รายได้รวม</span>
-                    <span className="text-fg">{formatThb(data.revenue.grossRevenue)}</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-fg-placeholder"> VAT ที่จัดเก็บ</span>
-                    <span className="text-fg">{formatThb(data.revenue.vatCollected)}</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-fg-placeholder">ส่วนลด</span>
-                    <span className="text-fg-error">-{formatThb(data.revenue.discountAmount)}</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-fg-placeholder">คืนเงิน</span>
-                    <span className="text-fg-error">-{formatThb(data.revenue.refundAmount)}</span>
-                  </div>
-                  <div className="border-t border-line-subtle pt-3">
-                    <div className="flex justify-between text-sm font-medium">
-                      <span className="text-fg-secondary">รายได้สุทธิ</span>
-                      <span className="text-fg-success">{formatThb(data.revenue.netRevenue)}</span>
-                    </div>
-                  </div>
+                  <BreakdownRow label="รายได้รวม" value={<MoneyValue amount={data.revenue.grossRevenue} />} />
+                  <BreakdownRow label="VAT ที่จัดเก็บ" value={<MoneyValue amount={data.revenue.vatCollected} />} />
+                  <BreakdownRow
+                    label="ส่วนลด"
+                    tone="negative"
+                    value={
+                      <>
+                        <span aria-hidden="true">-</span>
+                        <MoneyValue amount={data.revenue.discountAmount} tone="negative" />
+                      </>
+                    }
+                  />
+                  <BreakdownRow
+                    label="คืนเงิน"
+                    tone="negative"
+                    value={
+                      <>
+                        <span aria-hidden="true">-</span>
+                        <MoneyValue amount={data.revenue.refundAmount} tone="negative" />
+                      </>
+                    }
+                  />
+                  <BreakdownRow
+                    label="รายได้สุทธิ"
+                    strong
+                    divided
+                    tone="positive"
+                    value={<MoneyValue amount={data.revenue.netRevenue} tone="positive" />}
+                  />
                 </div>
-              </div>
+              </ReportCard>
 
-              <div className="rounded-md border border-line-subtle bg-surface p-6">
-                <h2 className="mb-4 text-lg font-semibold text-fg">ชำระเงินผ่าน</h2>
-                <div className="space-y-3">
-                  {data.revenue.revenueByPaymentMethod.length === 0 ? (
-                    <p className="text-sm text-fg-placeholder">ยังไม่มีคำสั่งซื้อที่ชำระแล้ว</p>
-                  ) : (
-                    data.revenue.revenueByPaymentMethod.map((method) => (
-                      <div key={method.method} className="flex justify-between text-sm">
-                        <span className="text-fg-placeholder">
-                          {paymentMethodLabel(method.method)}
-                        </span>
-                        <span className="text-fg">
-                          {method.count} รายการ · {formatThb(method.total)}
-                        </span>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
+              <ReportCard title="ชำระเงินผ่าน" description="จำนวนออเดอร์และยอดรวมต่อช่องทาง">
+                <BarList
+                  ariaLabel="สัดส่วนช่องทางชำระเงิน"
+                  format="money"
+                  rows={data.revenue.revenueByPaymentMethod.map((method) => ({
+                    key: method.method,
+                    label: paymentMethodLabel(method.method),
+                    value: method.total,
+                    caption: `${method.count.toLocaleString('th-TH')} รายการ · ${formatThb(method.total)}`,
+                  }))}
+                />
+              </ReportCard>
             </div>
 
-            {/* Customer Analytics */}
-            <div className="rounded-md border border-line-subtle bg-surface p-6">
-              <h2 className="mb-4 text-lg font-semibold text-fg">ลูกค้า</h2>
-              <div className="grid gap-4 md:grid-cols-4">
-                <div>
-                  <p className="text-xs text-fg-placeholder">ลูกค้าใหม่เดือนนี้</p>
-                  <p className="text-lg font-bold text-fg">
-                    {data.customers.newCustomersThisMonth}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-fg-placeholder">อัตราลูกค้ากลับมา</p>
-                  <p className="text-lg font-bold text-fg">
-                    {data.customers.returningCustomerRate}%
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-fg-placeholder">คำสั่งซื้อเฉลี่ย/ลูกค้า</p>
-                  <p className="text-lg font-bold text-fg">
-                    {data.customers.averageOrdersPerCustomer}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-fg-placeholder">มูลค่าเฉลี่ย/ลูกค้า</p>
-                  <p className="text-lg font-bold text-fg">
-                    {formatThb(data.customers.averageCustomerLifetimeValue)}
-                  </p>
-                </div>
-              </div>
-            </div>
+            <ReportCard title="ลูกค้า" description="ช่วงเวลาเดียวกับตัวเลขด้านบน">
+              <MetricGrid columns={4}>
+                <MetricTile
+                  label="ลูกค้าใหม่เดือนนี้"
+                  value={<CountValue value={data.customers.newCustomersThisMonth} />}
+                />
+                <MetricTile
+                  label="อัตราลูกค้ากลับมา"
+                  value={<CountValue value={data.customers.returningCustomerRate} suffix="%" />}
+                />
+                <MetricTile
+                  label="คำสั่งซื้อเฉลี่ย/ลูกค้า"
+                  value={<CountValue value={data.customers.averageOrdersPerCustomer} />}
+                />
+                <MetricTile
+                  label="มูลค่าเฉลี่ย/ลูกค้า"
+                  value={<MoneyValue amount={data.customers.averageCustomerLifetimeValue} />}
+                />
+              </MetricGrid>
+            </ReportCard>
 
-            {/* Top Products */}
-            <div className="rounded-md border border-line-subtle bg-surface p-6">
-              <h2 className="mb-4 text-lg font-semibold text-fg">สินค้ายอดนิยม</h2>
-              <div className="space-y-3">
-                {data.products.topProducts.length === 0 ? (
-                  <p className="text-sm text-fg-placeholder">ยังไม่มีสถิติการขาย</p>
-                ) : (
-                  data.products.topProducts.map((product, idx) => (
-                    <div
-                      key={product.productId}
-                      className="flex items-center justify-between text-sm"
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="text-clay-400">{idx + 1}.</span>
-                        <span className="text-fg-secondary">{product.name}</span>
-                      </div>
-                      <div className="flex items-center gap-4">
-                        <span className="text-fg-placeholder">{product.totalSold} ขาย</span>
-                        <span className="text-fg">{formatThb(product.totalRevenue)}</span>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
+            <ReportCard title="สินค้ายอดนิยม" description="เรียงตามยอดขาย">
+              <BarList
+                ariaLabel="ยอดขายสินค้ายอดนิยม"
+                format="money"
+                rows={data.products.topProducts.map((product) => ({
+                  key: product.productId,
+                  label: product.name,
+                  value: product.totalRevenue,
+                  caption: `${product.totalSold.toLocaleString('th-TH')} ชิ้น · ${formatThb(product.totalRevenue)}`,
+                }))}
+              />
+            </ReportCard>
           </>
         )}
       </div>

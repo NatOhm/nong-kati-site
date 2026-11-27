@@ -3,50 +3,85 @@
 /**
  * Admin Reports Page — 11-admin.md §13.
  * Report catalogue with export functionality.
+ *
+ * T06 presentation: each report is a card that states, before it is clicked,
+ * whether a file can be produced today and which detail page exists. The
+ * supported exports are unchanged — customer sales and slow-moving stock read
+ * their existing report APIs; every other report still says it is not open for
+ * export instead of offering a button that cannot work.
  */
 
 import { useState } from 'react';
-import { AlertCircle, Download, FileText } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowUpRight,
+  Boxes,
+  CreditCard,
+  Download,
+  FileText,
+  Package,
+  RotateCcw,
+  Users,
+  Wallet,
+} from 'lucide-react';
+import Link from 'next/link';
 
 import { AdminShell } from '@/components/layout/AdminShell';
+import { ReportCard, ReportPageHeader } from '@/components/admin/ReportSurface';
 import { adminFetchJson } from '@/lib/adminSession';
+import { cn } from '@/utils/cn';
 
-const REPORTS = [
+interface ReportEntry {
+  id: string;
+  name: string;
+  description: string;
+  icon: typeof Wallet;
+  /** Existing JSON report route; presence = CSV is supported today. */
+  endpoint?: string;
+  /** Existing detail page for the same report. */
+  href?: string;
+}
+
+const REPORTS: ReportEntry[] = [
   {
     id: 'revenue',
     name: 'รายงานรายได้',
     description: 'รายได้รวม สุทธิ VAT คืนเงิน แยกตามวัน',
-    icon: '💰',
+    icon: Wallet,
   },
   {
     id: 'products',
     name: 'รายงานสินค้า',
     description: 'สินค้าขายดี กำไรต่อสินค้า ยอดขายแยกตามหมวด',
-    icon: '📦',
+    icon: Package,
   },
   {
     id: 'payments',
     name: 'รายงานการชำระเงิน',
     description: 'PromptPay vs บัตรเครดิต สำเร็จ vs ล้มเหลว',
-    icon: '💳',
+    icon: CreditCard,
   },
   {
     id: 'inventory',
     name: 'รายงานคลังสินค้า',
-    description: 'Stock levels, codes remaining, low stock alerts',
-    icon: '🔑',
+    description: 'ระดับสต๊อก โค้ดคงเหลือ และสินค้าค้างสต๊อก',
+    icon: Boxes,
+    endpoint: '/api/v1/admin/reports/slow-stock',
+    href: '/management/reports/slow-stock',
   },
   {
     id: 'refunds',
     name: 'รายงานการคืนเงิน',
     description: 'จำนวน ยอดรวม สาเหตุ แยกตามช่วงเวลา',
-    icon: '↩️',
+    icon: RotateCcw,
   },
   {
     id: 'customers',
     name: 'รายงานลูกค้า',
     description: 'ลูกค้าใหม่ vs กลับมา ยอดซื้อเฉลี่ย CLV',
-    icon: '👤',
+    icon: Users,
+    endpoint: '/api/v1/admin/reports/customer-sales',
+    href: '/management/reports/customer-sales',
   },
 ];
 
@@ -56,11 +91,7 @@ export default function AdminReportsPage(): React.JSX.Element {
 
   // Review: real CSV export from the live report APIs (reports:read gated).
   const handleExport = async (reportId: string) => {
-    const endpoints: Record<string, string> = {
-      customers: '/api/v1/admin/reports/customer-sales',
-      inventory: '/api/v1/admin/reports/slow-stock',
-    };
-    const endpoint = endpoints[reportId];
+    const endpoint = REPORTS.find((report) => report.id === reportId)?.endpoint;
     if (!endpoint) {
       setExportError('รายงานนี้ยังไม่เปิดให้ส่งออก');
       return;
@@ -108,47 +139,81 @@ export default function AdminReportsPage(): React.JSX.Element {
 
   return (
     <AdminShell staffRole="super_admin" breadcrumbs={[{ label: 'รายงาน' }]}>
-      <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-fg">รายงาน</h1>
+      <div className="space-y-5">
+        <ReportPageHeader
+          title="รายงาน"
+          description="ส่งออกข้อมูลจริงจากรายงานที่เปิดใช้งาน — รายงานละหนึ่งไฟล์ CSV"
+        />
 
         {exportError && (
           <div
             role="alert"
-            className="border-error bg-error flex items-center gap-2 rounded-md border px-4 py-2.5 text-sm text-fg-error"
+            className="border-error bg-error flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm text-fg-error"
           >
-            <AlertCircle size={15} /> {exportError}
+            <AlertCircle size={15} aria-hidden="true" /> {exportError}
           </div>
         )}
 
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {REPORTS.map((report) => (
-            <div
-              key={report.id}
-              className="rounded-md border border-line-subtle bg-surface p-6 transition-colors hover:border-line-brand"
-            >
-              <div className="mb-3 text-2xl">{report.icon}</div>
-              <h3 className="mb-1 text-sm font-semibold text-fg">{report.name}</h3>
-              <p className="mb-4 text-xs text-fg-placeholder">{report.description}</p>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => void handleExport(report.id)}
-                  disabled={exporting === report.id}
-                  className="inline-flex items-center gap-1 rounded-md border border-line-subtle px-3 py-1.5 text-xs text-fg-muted hover:bg-surface disabled:opacity-50"
-                >
-                  <Download size={12} />
-                  {exporting === report.id ? 'กำลังส่งออก…' : 'CSV'}
-                </button>
-                {exporting === report.id && null}
-                <button
-                  disabled
-                  title="ยังไม่รองรับ — ใช้ปุ่ม CSV ก่อนได้เลย"
-                  className="inline-flex cursor-not-allowed items-center gap-1 rounded-md border border-line-subtle px-3 py-1.5 text-xs text-fg-placeholder opacity-60"
-                >
-                  <FileText size={12} /> PDF
-                </button>
-              </div>
-            </div>
-          ))}
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {REPORTS.map((report) => {
+            const Icon = report.icon;
+            const supported = Boolean(report.endpoint);
+            return (
+              <ReportCard
+                key={report.id}
+                className="flex h-full flex-col"
+                title={
+                  <span className="flex items-center gap-2">
+                    <Icon size={16} className="text-fg-muted" aria-hidden="true" />
+                    {report.name}
+                  </span>
+                }
+                description={report.description}
+                footer={
+                  supported ? (
+                    'ดึงจากรายงานจริงของร้าน — ตัวเลขเดียวกับหน้า detail'
+                  ) : (
+                    'ยังไม่เปิดให้ส่งออกในรอบนี้ — หน้านี้จะบอกเมื่อเปิด'
+                  )
+                }
+              >
+                <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => void handleExport(report.id)}
+                    disabled={!supported || exporting === report.id}
+                    title={supported ? 'ส่งออก CSV' : 'ยังไม่รองรับการส่งออกสำหรับรายงานนี้'}
+                    className={cn(
+                      'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors',
+                      supported
+                        ? 'border-line bg-surface text-fg-secondary hover:border-line-brand hover:text-fg-brand'
+                        : 'cursor-not-allowed border-line-subtle text-fg-placeholder',
+                      exporting === report.id && 'opacity-50',
+                    )}
+                  >
+                    <Download size={12} aria-hidden="true" />
+                    {exporting === report.id ? 'กำลังส่งออก…' : 'CSV'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled
+                    title="ยังไม่รองรับ — ใช้ CSV แทน"
+                    className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-lg border border-line-subtle px-3 py-1.5 text-xs text-fg-placeholder opacity-60"
+                  >
+                    <FileText size={12} aria-hidden="true" /> PDF
+                  </button>
+                  {report.href && (
+                    <Link
+                      href={report.href}
+                      className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-fg-brand hover:underline"
+                    >
+                      ดูรายละเอียด <ArrowUpRight size={12} aria-hidden="true" />
+                    </Link>
+                  )}
+                </div>
+              </ReportCard>
+            );
+          })}
         </div>
       </div>
     </AdminShell>

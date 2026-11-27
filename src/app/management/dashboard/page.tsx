@@ -35,6 +35,7 @@ import {
 import { formatThb } from '@/lib/pricing';
 import { paymentMethodLabel } from '@/lib/paymentMethods';
 import { adminJson } from '@/lib/adminSession';
+import { MetricGrid, MetricTile, MoneyValue } from '@/components/admin/ReportSurface';
 import { withStatusColors } from '@/lib/orderStatus';
 import { cn } from '@/utils/cn';
 
@@ -388,38 +389,39 @@ export default function AdminDashboardPage(): React.JSX.Element {
               {new Date().toLocaleDateString('th-TH', { month: 'long', year: 'numeric' })}
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
+          {/* 5 figures: 3-up at 768 (5-up made ฿1,234.56 wrap), 5-up at 1280. */}
+          <MetricGrid columns={5}>
             <MiniStat
               label="รายได้รวม"
-              value={formatThb(revenue.revenueThisMonth.grossRevenue)}
+              value={revenue.revenueThisMonth.grossRevenue}
               icon={DollarSign}
-              color="text-fg-success"
+              tone="positive"
             />
             <MiniStat
               label="รายได้สุทธิ"
-              value={formatThb(revenue.revenueThisMonth.netRevenue)}
+              value={revenue.revenueThisMonth.netRevenue}
               icon={TrendingUp}
-              color="text-fg-brand"
+              tone="brand"
             />
             <MiniStat
-              label=" VAT"
-              value={formatThb(revenue.revenueThisMonth.vatCollected)}
+              label="VAT"
+              value={revenue.revenueThisMonth.vatCollected}
               icon={BarChart3}
-              color="text-fg-muted"
+              tone="muted"
             />
             <MiniStat
               label="ส่วนลด"
-              value={formatThb(revenue.revenueThisMonth.discountAmount)}
+              value={revenue.revenueThisMonth.discountAmount}
               icon={Zap}
-              color="text-sapphire-700"
+              tone="muted"
             />
             <MiniStat
               label="คืนเงิน"
-              value={formatThb(revenue.revenueThisMonth.refundAmount)}
+              value={revenue.revenueThisMonth.refundAmount}
               icon={RotateCcw}
-              color="text-fg-error"
+              tone="negative"
             />
-          </div>
+          </MetricGrid>
         </div>
 
         {/* ── Charts Row ── */}
@@ -465,7 +467,9 @@ export default function AdminDashboardPage(): React.JSX.Element {
                       max={paymentMax}
                       color={pm.method === 'promptpay' ? 'bg-peach-500' : 'bg-sapphire-400'}
                     />
-                    <p className="mt-1 text-right text-xs text-clay-400">{formatThb(pm.total)}</p>
+                    <p className="mt-1 text-right text-xs tabular-nums text-fg-placeholder">
+                      {formatThb(pm.total)}
+                    </p>
                   </div>
                 );
               })}
@@ -537,7 +541,7 @@ export default function AdminDashboardPage(): React.JSX.Element {
                             <span className="text-xs text-fg-secondary">{order.product}</span>
                           </div>
                         </td>
-                        <td className="px-5 py-3 text-right font-mono text-xs text-fg-secondary">
+                        <td className="whitespace-nowrap px-5 py-3 text-right text-xs tabular-nums text-fg-secondary">
                           {formatThb(order.amount)}
                         </td>
                         <td className="px-5 py-3 text-center">
@@ -644,7 +648,7 @@ export default function AdminDashboardPage(): React.JSX.Element {
                     </div>
                     <div className="mt-1.5 flex items-center gap-2">
                       <HBar value={p.totalRevenue} max={maxRevenue} color="bg-peach-500" />
-                      <span className="flex-shrink-0 text-right text-[10px] text-clay-400">
+                      <span className="flex-shrink-0 whitespace-nowrap text-right text-[10px] tabular-nums text-fg-placeholder">
                         {formatThb(p.totalRevenue)}
                       </span>
                     </div>
@@ -915,7 +919,7 @@ function KPICard({
       <p className="text-xs font-medium text-fg-placeholder">{label}</p>
       <div className="mt-1 flex items-baseline gap-2">
         {/* tabular-nums: KPI digits must not reflow as values change */}
-        <p className="text-2xl font-bold tabular-nums text-fg">{value}</p>
+        <p className="whitespace-nowrap text-2xl font-bold tabular-nums text-fg">{value}</p>
       </div>
       <p className="mt-1 text-[11px] text-fg-placeholder">{subtitle}</p>
     </>
@@ -934,21 +938,20 @@ function MiniStat({
   label,
   value,
   icon: Icon,
-  color,
+  tone,
 }: {
   label: string;
-  value: string;
+  value: number;
   icon: React.ComponentType<Record<string, unknown>>;
-  color: string;
+  tone: 'neutral' | 'muted' | 'brand' | 'positive' | 'negative';
 }) {
   return (
-    <div className="rounded-lg bg-surface p-3">
-      <div className="flex items-center gap-1.5">
-        <Icon size={12} className={color} />
-        <span className="text-[10px] text-fg-placeholder">{label}</span>
-      </div>
-      <p className={cn('mt-1 font-mono text-sm font-bold', color)}>{value}</p>
-    </div>
+    <MetricTile
+      label={label}
+      tone={tone}
+      icon={<Icon size={12} aria-hidden="true" />}
+      value={<MoneyValue amount={value} tone={tone === 'negative' ? 'negative' : tone} />}
+    />
   );
 }
 
@@ -969,7 +972,7 @@ function MetricRow({
       <div className="flex items-center gap-1.5">
         <span
           className={cn(
-            'font-mono text-sm font-semibold',
+            'tabular-nums whitespace-nowrap text-sm font-semibold',
             highlight ? 'text-fg-success' : 'text-fg-secondary',
           )}
         >

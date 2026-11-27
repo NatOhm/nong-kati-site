@@ -1,9 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { Search, Download, Filter } from 'lucide-react';
+import { Download, Filter, Search } from 'lucide-react';
 
 import { AdminShell } from '@/components/layout/AdminShell';
+import { DataTable, TableRowState } from '@/components/admin/DataTable';
+import { ReportControls, ReportPageHeader } from '@/components/admin/ReportSurface';
 import { adminJson } from '@/lib/adminSession';
 import { cn } from '@/utils/cn';
 
@@ -44,6 +46,18 @@ const ACTOR_TYPE_LABELS: Record<string, string> = {
   system: 'ระบบ',
 };
 
+const FILTER_INPUT =
+  'w-full rounded-lg border border-line-subtle bg-surface px-2.5 py-2 text-sm text-fg-secondary placeholder:text-fg-placeholder focus:border-line-brand';
+
+/**
+ * Audit Log — read-only trail from GET /api/v1/admin/audit-log.
+ *
+ * T06 touched presentation only: the toolbar, table and pagination now use the
+ * shared list/report primitives, and the action chips use semantic tones. The
+ * known F1 defect — a failed search is caught into the same empty table as "no
+ * results", with no error surfaced — is deliberately NOT fixed here; it belongs
+ * to its own batch, and changing it would alter audit semantics.
+ */
 export default function AdminAuditPage(): React.JSX.Element {
   const [entries, setEntries] = useState<AuditLogRow[]>([]);
   const [total, setTotal] = useState(0);
@@ -75,6 +89,7 @@ export default function AdminAuditPage(): React.JSX.Element {
       setEntries(result.entries);
       setTotal(result.total);
     } catch {
+      // F1, preserved on purpose (see header comment): no error state here yet.
       setEntries([]);
       setTotal(0);
     } finally {
@@ -113,29 +128,39 @@ export default function AdminAuditPage(): React.JSX.Element {
 
   return (
     <AdminShell staffRole="super_admin" breadcrumbs={[{ label: 'Audit Log' }]}>
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-fg">Audit Log</h1>
-          <button
-            onClick={handleExport}
-            className="inline-flex items-center gap-2 rounded-md border border-line-subtle px-4 py-2 text-sm text-fg-secondary hover:bg-surface"
-          >
-            <Download size={14} /> ส่งออก CSV
-          </button>
-        </div>
+      <div className="space-y-5">
+        <ReportPageHeader
+          title="Audit Log"
+          description="บันทึกการกระทำของผู้ดูแลและระบบ — อ่านย้อนหลังได้ตามช่วงวันที่และตาราง"
+          actions={
+            <button
+              type="button"
+              onClick={() => void handleExport()}
+              className="inline-flex items-center gap-2 rounded-lg border border-line-subtle bg-surface px-4 py-2 text-sm text-fg-secondary transition-colors hover:border-line-brand hover:text-fg"
+            >
+              <Download size={14} aria-hidden="true" /> ส่งออก CSV
+            </button>
+          }
+        />
 
-        {/* Filters */}
-        <div className="rounded-md border border-line-subtle bg-surface p-4">
-          <div className="mb-3 flex items-center gap-2 text-sm text-fg-muted">
-            <Filter size={14} /> ตัวกรอง
+        {/* Filters: period first, then the narrowing fields. */}
+        <section className="rounded-xl border border-line-subtle bg-surface p-4">
+          <div className="mb-3 flex items-center gap-2 text-sm font-medium text-fg-secondary">
+            <Filter size={14} aria-hidden="true" /> ตัวกรอง
           </div>
-          <div className="grid gap-3 md:grid-cols-5">
-            <div>
-              <label className="mb-1 block text-xs text-fg-placeholder">การกระทำ</label>
+          <ReportControls label="ตัวกรองบันทึก">
+            <div className="min-w-0 flex-1">
+              <label
+                htmlFor="audit-action"
+                className="mb-1 block text-xs text-fg-placeholder"
+              >
+                การกระทำ
+              </label>
               <select
+                id="audit-action"
                 value={actionFilter}
                 onChange={(e) => setActionFilter(e.target.value)}
-                className="w-full rounded border border-line-subtle bg-surface px-2 py-1.5 text-sm text-fg-secondary focus:border-line-brand"
+                className={FILTER_INPUT}
               >
                 <option value="">ทั้งหมด</option>
                 {Object.entries(ACTION_LABELS).map(([key, label]) => (
@@ -145,22 +170,34 @@ export default function AdminAuditPage(): React.JSX.Element {
                 ))}
               </select>
             </div>
-            <div>
-              <label className="mb-1 block text-xs text-fg-placeholder">ตาราง</label>
+            <div className="min-w-0 flex-1">
+              <label
+                htmlFor="audit-table"
+                className="mb-1 block text-xs text-fg-placeholder"
+              >
+                ตาราง
+              </label>
               <input
+                id="audit-table"
                 type="text"
                 value={tableFilter}
                 onChange={(e) => setTableFilter(e.target.value)}
                 placeholder="store.orders"
-                className="w-full rounded border border-line-subtle bg-surface px-2 py-1.5 text-sm text-fg-secondary placeholder:text-clay-400 focus:border-line-brand"
+                className={cn(FILTER_INPUT, 'font-mono')}
               />
             </div>
-            <div>
-              <label className="mb-1 block text-xs text-fg-placeholder">ผู้กระทำ</label>
+            <div className="min-w-0 flex-1">
+              <label
+                htmlFor="audit-actor"
+                className="mb-1 block text-xs text-fg-placeholder"
+              >
+                ผู้กระทำ
+              </label>
               <select
+                id="audit-actor"
                 value={actorTypeFilter}
                 onChange={(e) => setActorTypeFilter(e.target.value)}
-                className="w-full rounded border border-line-subtle bg-surface px-2 py-1.5 text-sm text-fg-secondary focus:border-line-brand"
+                className={FILTER_INPUT}
               >
                 <option value="">ทั้งหมด</option>
                 <option value="admin">Admin</option>
@@ -168,131 +205,154 @@ export default function AdminAuditPage(): React.JSX.Element {
                 <option value="system">ระบบ</option>
               </select>
             </div>
-            <div>
-              <label className="mb-1 block text-xs text-fg-placeholder">จากวันที่</label>
+            <div className="min-w-0 flex-1">
+              <label htmlFor="audit-from" className="mb-1 block text-xs text-fg-placeholder">
+                จากวันที่
+              </label>
               <input
+                id="audit-from"
                 type="date"
                 value={dateFrom}
                 onChange={(e) => setDateFrom(e.target.value)}
-                className="w-full rounded border border-line-subtle bg-surface px-2 py-1.5 text-sm text-fg-secondary focus:border-line-brand"
+                className={FILTER_INPUT}
               />
             </div>
-            <div>
-              <label className="mb-1 block text-xs text-fg-placeholder">ถึงวันที่</label>
+            <div className="min-w-0 flex-1">
+              <label htmlFor="audit-to" className="mb-1 block text-xs text-fg-placeholder">
+                ถึงวันที่
+              </label>
               <input
+                id="audit-to"
                 type="date"
                 value={dateTo}
                 onChange={(e) => setDateTo(e.target.value)}
-                className="w-full rounded border border-line-subtle bg-surface px-2 py-1.5 text-sm text-fg-secondary focus:border-line-brand"
+                className={FILTER_INPUT}
               />
             </div>
-          </div>
-          <div className="mt-3">
-            <button
-              onClick={() => handleSearch(1)}
-              disabled={loading}
-              className="rounded-md bg-peach-500 px-4 py-2 text-sm font-medium text-fg hover:bg-peach-400 disabled:opacity-50"
-            >
-              {loading ? 'กำลังโหลด...' : 'ค้นหา'}
-            </button>
-          </div>
-        </div>
+            <div className="self-end">
+              <button
+                type="button"
+                onClick={() => handleSearch(1)}
+                disabled={loading}
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-peach-500 px-4 py-2 text-sm font-semibold text-fg transition-colors hover:bg-peach-400 disabled:opacity-50"
+              >
+                <Search size={14} aria-hidden="true" />
+                {loading ? 'กำลังโหลด...' : 'ค้นหา'}
+              </button>
+            </div>
+          </ReportControls>
+        </section>
 
-        {/* Results */}
-        <div className="text-sm text-fg-placeholder">พบ {total} รายการ</div>
+        <p className="text-sm tabular-nums text-fg-muted">พบ {total.toLocaleString('th-TH')} รายการ</p>
 
-        {/* Audit Log Table */}
-        <div className="overflow-x-auto rounded-md border border-line-subtle">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-line-subtle bg-surface">
-                <th className="px-4 py-3 text-left font-medium text-fg-muted">วันที่</th>
-                <th className="px-4 py-3 text-left font-medium text-fg-muted">ผู้กระทำ</th>
-                <th className="px-4 py-3 text-left font-medium text-fg-muted">การกระทำ</th>
-                <th className="px-4 py-3 text-left font-medium text-fg-muted">ตาราง</th>
-                <th className="px-4 py-3 text-left font-medium text-fg-muted">Record ID</th>
-                <th className="px-4 py-3 text-left font-medium text-fg-muted">รายละเอียด</th>
-                <th className="px-4 py-3 text-left font-medium text-fg-muted">IP</th>
-              </tr>
-            </thead>
-            <tbody>
-              {entries.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-clay-400">
-                    {loading ? 'กำลังโหลด...' : 'กด "ค้นหา" เพื่อแสดง Audit Log'}
+        <DataTable
+          label="บันทึกการดูแลระบบ"
+          minWidth={1040}
+          columns={[
+            { key: 'time', label: 'วันที่', width: 160 },
+            { key: 'actor', label: 'ผู้กระทำ', width: 200 },
+            { key: 'action', label: 'การกระทำ', width: 150 },
+            { key: 'table', label: 'ตาราง', width: 160 },
+            { key: 'record', label: 'Record ID', width: 120 },
+            { key: 'detail', label: 'รายละเอียด', width: 180 },
+            { key: 'ip', label: 'IP', width: 130 },
+          ]}
+        >
+          <tbody>
+            {loading ? (
+              <TableRowState colSpan={7} kind="loading" />
+            ) : entries.length === 0 ? (
+              <TableRowState
+                colSpan={7}
+                kind="not-loaded"
+                title='กด "ค้นหา" เพื่อแสดง Audit Log'
+              />
+            ) : (
+              entries.map((entry) => (
+                <tr
+                  key={entry.id}
+                  className="border-b border-line-subtle last:border-0 hover:bg-surface-sunken"
+                >
+                  <td className="whitespace-nowrap px-4 py-3 text-xs tabular-nums text-fg-placeholder">
+                    {new Date(entry.createdAt).toLocaleString('th-TH')}
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="max-w-[200px] truncate text-xs text-fg-secondary">
+                      {entry.actorEmail}
+                    </div>
+                    <div className="text-[10px] text-fg-placeholder">
+                      {ACTOR_TYPE_LABELS[entry.actorType] ?? entry.actorType}
+                    </div>
+                  </td>
+                  <td className="px-4 py-3">
+                    <span
+                      className={cn(
+                        'inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium',
+                        entry.action.includes('refund')
+                          ? 'border-coral-300 bg-coral-500/10 text-fg-error'
+                          : entry.action.includes('block')
+                            ? 'border-peach-300 bg-peach-500/10 text-fg-brand'
+                            : 'border-line-subtle bg-surface-sunken text-fg-muted',
+                      )}
+                    >
+                      {ACTION_LABELS[entry.action] ?? entry.action}
+                    </span>
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-fg-placeholder">
+                    {entry.tableName}
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-fg-placeholder">
+                    {entry.recordId.slice(0, 8)}...
+                  </td>
+                  <td className="px-4 py-3 text-xs text-fg-placeholder">
+                    {entry.diff ? (
+                      <span
+                        className="inline-flex items-center gap-1"
+                        title={`before: ${entry.diff.before ? 'มี' : 'ไม่มี'} · after: ${entry.diff.after ? 'มี' : 'ไม่มี'}`}
+                      >
+                        {entry.diff.before && (
+                          <span className="font-mono text-fg-error">−</span>
+                        )}
+                        {entry.diff.after && (
+                          <span className="font-mono text-fg-success">+</span>
+                        )}
+                        <span>เปลี่ยนแปลง</span>
+                      </span>
+                    ) : entry.metadata ? (
+                      <span className="block max-w-[180px] truncate font-mono">
+                        {JSON.stringify(entry.metadata)}
+                      </span>
+                    ) : (
+                      '—'
+                    )}
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-fg-placeholder">
+                    {entry.ipAddress ?? '—'}
                   </td>
                 </tr>
-              ) : (
-                entries.map((entry) => (
-                  <tr key={entry.id} className="border-b border-line-subtle hover:bg-surface">
-                    <td className="whitespace-nowrap px-4 py-3 text-xs text-fg-placeholder">
-                      {new Date(entry.createdAt).toLocaleString('th-TH')}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="text-xs text-fg-muted">{entry.actorEmail}</div>
-                      <div className="text-[10px] text-clay-400">
-                        {ACTOR_TYPE_LABELS[entry.actorType] ?? entry.actorType}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={cn(
-                          'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium',
-                          entry.action.includes('refund')
-                            ? 'bg-coral-500/15 text-fg-error'
-                            : entry.action.includes('block')
-                              ? 'bg-peach-100 text-fg-brand'
-                              : 'bg-surface text-fg-muted',
-                        )}
-                      >
-                        {ACTION_LABELS[entry.action] ?? entry.action}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 font-mono text-xs text-fg-placeholder">
-                      {entry.tableName}
-                    </td>
-                    <td className="px-4 py-3 font-mono text-xs text-fg-placeholder">
-                      {entry.recordId.slice(0, 8)}...
-                    </td>
-                    <td className="px-4 py-3 text-xs text-fg-placeholder">
-                      {entry.diff ? (
-                        <span>
-                          {entry.diff.before && <span className="text-fg-error/70">-</span>}
-                          {entry.diff.after && <span className="text-fg-success">+</span>}
-                        </span>
-                      ) : entry.metadata ? (
-                        <span className="text-clay-400">
-                          {JSON.stringify(entry.metadata).slice(0, 50)}...
-                        </span>
-                      ) : (
-                        '—'
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-xs text-clay-400">{entry.ipAddress ?? '—'}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+              ))
+            )}
+          </tbody>
+        </DataTable>
 
-        {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             <button
+              type="button"
               onClick={() => handleSearch(page - 1)}
-              disabled={page <= 1}
-              className="rounded border border-line-subtle px-3 py-1 text-sm text-fg-muted hover:bg-surface disabled:opacity-50"
+              disabled={page <= 1 || loading}
+              className="rounded-lg border border-line-subtle px-3 py-1.5 text-sm text-fg-muted hover:bg-surface-elevated disabled:opacity-50"
             >
               ก่อนหน้า
             </button>
-            <span className="text-sm text-fg-placeholder">
+            <span className="text-sm tabular-nums text-fg-placeholder">
               หน้า {page} / {totalPages}
             </span>
             <button
+              type="button"
               onClick={() => handleSearch(page + 1)}
-              disabled={page >= totalPages}
-              className="rounded border border-line-subtle px-3 py-1 text-sm text-fg-muted hover:bg-surface disabled:opacity-50"
+              disabled={page >= totalPages || loading}
+              className="rounded-lg border border-line-subtle px-3 py-1.5 text-sm text-fg-muted hover:bg-surface-elevated disabled:opacity-50"
             >
               ถัดไป
             </button>
