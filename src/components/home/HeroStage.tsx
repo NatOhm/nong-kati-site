@@ -2,8 +2,8 @@ import Link from 'next/link';
 import { ArrowRight, ShoppingCart, Sparkles } from 'lucide-react';
 
 import { BrandImage } from '@/components/brand/BrandImage';
-import { MascotArt } from '@/components/brand/MascotArt';
 import { PolkaBackdrop } from '@/components/ui/PolkaBackdrop';
+import { HeroMascotPoke } from '@/components/home/HeroMascotPoke';
 
 /**
  * Homepage stage — Immersive Storefront Composition 02, IS-02/IS-03.
@@ -91,14 +91,9 @@ export function HeroStage({ price }: { price: number | null }): React.JSX.Elemen
             className="stage-disc pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[86%] -translate-x-1/2 -translate-y-1/2 rounded-full"
           />
 
-          <MascotArt
-            asset="hero"
-            priority
-            mirrored
-            fallbackSize={150}
-            sizes="(min-width: 768px) 364px, (min-width: 640px) 200px, 140px"
-            className="mascot-wave relative z-10 block !h-[140px] !w-[140px] drop-shadow-[0_6px_10px_rgba(147,107,73,0.26)] sm:!h-[200px] sm:!w-[200px] md:!h-[364px] md:!w-[364px]"
-          />
+          {/* The art slot is one interactive region (IS-06): the approved art
+              plus the three opt-in easter eggs, kept out of the copy column. */}
+          <HeroMascotPoke />
 
           {/* Approved decorative marks, outside every hit area. Phones keep the
               two clouds only (IS-03): popcorn, confetti and the high star are

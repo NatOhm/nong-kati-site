@@ -1120,3 +1120,27 @@ html[data-consent-open='1'] nav[data-mobile-taskbar] {
   border-color: var(--stage-terrain-edge);
 }
 
+/* ── Poke Kati (IS-06) ────────────────────────────────────────────────────
+   One deliberate press: a 220ms squish that returns to rest. `1` fill, never
+   `both`/`forwards` — a retained transform would make this element the
+   containing block for any fixed descendant (tests/fixed-positioning-guard).
+   Reduced motion is handled twice over: the caller skips the class and the
+   global rule clamps the duration. */
+@keyframes mascot-poke {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  35% {
+    transform: translateY(-6px) scale(1.04);
+  }
+  70% {
+    transform: translateY(0) scale(0.985);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+.mascot-poke {
+  animation: mascot-poke 220ms var(--ease-spring) 1;
+}
