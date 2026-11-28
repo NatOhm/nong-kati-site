@@ -335,3 +335,27 @@ Consolidated from:
    (every lookup errored); now a proper API route (browser-verified)
 7. **next 14.2.5 → 14.2.35** — clears the critical cache-poisoning and
    RSC-deserialization advisories
+
+---
+
+## Nong Kati 2.0 redesign closure — release-preparation gates (2026-11-28)
+
+The redesign workstream is closed at `4c0369f`; the accepted appearance is
+frozen (see `docs/review/premium-integration-03-implementation.md` §13). Before
+release preparation is signed off, the following remain open — they are not
+redesign work and none has been executed:
+
+- [ ] **RP-01 Physical handset verification** — real iOS Safari + Android
+      Chrome: hero framing, safe-area insets, collapsing URL bar, on-screen
+      keyboard, HEIC photo upload, touch targets. Emulation is not sufficient.
+- [ ] **RP-02 Media-storage isolation enforcement** — any upload/delete
+      verification must run with `NK_MEDIA_DIR` set to a throwaway directory,
+      asserting `mediaDir()` and comparing file listings before/after, per the
+      2026-11-28 test-isolation incident (`docs/quality-gates.md`, PI-R01).
+- [ ] **RP-03 Repository security review** — secrets/credential scan, dependency
+      advisories, auth and permission boundaries, API input handling and rate
+      limits; findings fixed or explicitly accepted and recorded.
+- [ ] **RP-04 Collaboration reconciliation** — merge/reconcile the redesign
+      branch with the concurrent worktrees and the certification stash, prove
+      nothing was lost or duplicated, and re-run the full gates on the
+      reconciled head.

@@ -669,3 +669,54 @@ Gates at `349cd20` (unchanged by this documentation-only closeout): `tsc` 0,
 lint 0, vitest **1,519 passed / 5 skipped / 0 failed**, `next build` success,
 full Playwright **256 passed / 10 skipped / 0 failed**. Physical handset
 verification remains outstanding.
+
+---
+
+## 13. Workstream closure — 2026-11-28
+
+**Accepted checkpoint: `4c0369f`.** PI-R01 is accepted and the client's hero
+orientation correction is complete (§12.1). The appearance at this checkpoint is
+frozen: this closure changes documentation only, not a byte of UI, CSS or
+artwork.
+
+**Status: the redesign implementation workstream is closed.** No further
+implementation, redesign, artwork, feature work, push or deployment is in
+scope. Codex's nine-point visual refinement proposal stays closed and is not
+reopened.
+
+### 13.1 Preservation record
+
+Everything below was present and untouched at the moment of closure:
+
+| Item | State |
+| --- | --- |
+| Branch | `redesign/nong-kati-2.0` at `4c0369f` |
+| Commits | `1f1a983`, `38497b8`, `349cd20`, `8759f19`, `4c0369f` (plus the history behind them) — never rewritten, rebased or squashed |
+| Approved assets | `assets-source/brand/provenance/design-references/premium-art-direction-03/` incl. `02-hero/hero-{light,dark}.png` and `01-reference/original-is02-pa03.png`; no derivative or master was re-exported during closure |
+| Capture guard | `scripts/capture-review-screenshots.mjs` and `docs/review/sprint-01-integrated/capture.mjs` — unchanged; the latter remains the one uncommitted file, exactly as before |
+| Stash | `stash@{0}` "On release/1.2.6-slip-recheck: certification work (2dfe5af)" — untouched |
+| Worktrees | all eight checkouts left in place: `monitor-housekeeping-master`, `feature/claymorphism`, `corrective-commit` (detached), `feature/hero-redesign`, `feature/navbar-buttons`, `fix/payment-duplicate-hotfix`, `feedback-ci-fix` (detached), and this branch |
+
+No production database was written and no fixture data was changed by this
+closure.
+
+### 13.2 Release-preparation requirements
+
+These are **not** redesign work and were not executed here. They are the gates
+the owner must clear before release preparation can be authorised and signed
+off. Each is recorded with its acceptance evidence so it cannot be closed on an
+assumption.
+
+| ID | Requirement | Acceptance evidence |
+| --- | --- | --- |
+| **RP-01** | **Physical handset verification** | Real iOS Safari and Android Chrome runs at the frozen checkpoint: hero art and framing, notch/safe-area insets, collapsing URL bar, on-screen keyboard on search/cart/checkout, photo (HEIC) upload for mascot/product images, and touch targets. Emulation (Chromium DPR 2, Playwright WebKit) is supporting evidence only and cannot close this item. |
+| **RP-02** | **Media-storage isolation enforcement** | Upload/delete verification runs with `NK_MEDIA_DIR` pointed at a per-run throwaway directory, with `mediaDir()` asserted before the first upload and a before/after file listing proving no shared fixture media was pruned. Recorded as a policy in `docs/quality-gates.md` (PI-R01); enforcement must exist as code or harness check before any upload test is run again — see the 2026-11-28 test-isolation incident (§12.2). |
+| **RP-03** | **Repository security review** | A scoped review of the branch before release: secret/credential scan of tracked files and history, dependency advisories, auth and permission boundaries (admin session, 2FA, uploads), API route input handling and rate limits, and confirmation that no environment values entered the tree. Findings either fixed or explicitly accepted by the owner, with the review recorded. |
+| **RP-04** | **Collaboration reconciliation** | Reconcile `redesign/nong-kati-2.0` with the concurrent lines of work still checked out (`feature/claymorphism`, `feature/hero-redesign`, `feature/navbar-buttons`, `fix/payment-duplicate-hotfix`, `corrective-commit`, `feedback-ci-fix`, `monitor-housekeeping-master`) and the `stash@{0}` certification work. Confirm nothing is lost, duplicated or silently reverted, then re-run the full gates on the reconciled head. |
+
+### 13.3 Standby
+
+Work stops here. The next action is the owner's separate release-preparation
+authorization; until then this branch remains at `4c0369f`, unpushed and
+undeployed, with the working tree holding only the pre-existing
+`docs/review/sprint-01-integrated/capture.mjs` modification.
