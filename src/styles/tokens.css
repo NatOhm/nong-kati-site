@@ -565,10 +565,6 @@ Declared unlayered, like the other admin rules at the end of globals.css. */
   --stage-disc: rgb(244 173 171 / 0.5);
   --stage-disc-ring: rgb(255 255 255 / 0.55);
   --stage-glow: rgb(255 236 214 / 0.8);
-  --stage-nav-btn: rgb(255 250 241 / 0.9);
-  /* The concept outlines every navbar control; on cream the line has to be a
-     real step, not a tint (measured 1.09:1 at #ecd6c1 — invisible). */
-  --stage-nav-line: #dfc0a1;
   --stage-caption: #6b4f2e;
 }
 
@@ -582,8 +578,6 @@ Declared unlayered, like the other admin rules at the end of globals.css. */
   --stage-disc: rgb(126 74 78 / 0.5);
   --stage-disc-ring: rgb(255 244 228 / 0.2);
   --stage-glow: rgb(120 78 48 / 0.42);
-  --stage-nav-btn: rgb(71 49 35 / 0.6);
-  --stage-nav-line: #573e2b;
   --stage-caption: #fdf8ee;
 }
 
@@ -598,4 +592,25 @@ Declared unlayered, like the other admin rules at the end of globals.css. */
 [data-theme='dark'] .storefront-stage,
 [data-theme='dark'] .stage-faq {
   --stage-faq: #33241d;
+}
+
+/* ── Composition 02 · homepage navbar surface (D2) ────────────────────────
+   The sticky bar is LAYOUT chrome and therefore a sibling of
+   `.storefront-stage`, not a descendant: a custom property declared on the
+   stage is not inherited here, so the three values the bar reads are declared
+   for it directly. Same fixed scene colours, same two themes, still scoped to
+   the attribute only the homepage sets.
+
+   The outline is a real step on cream — the first pass used #ecd6c1, which
+   measured 1.09:1 against the bar and rendered as no border at all. */
+[data-nav-surface='stage'] {
+  --bg-nav: #fdf3e6;
+  --stage-nav-btn: rgb(255 250 241 / 0.9);
+  --stage-nav-line: #dfc0a1;
+}
+
+[data-theme='dark'] [data-nav-surface='stage'] {
+  --bg-nav: #33251d;
+  --stage-nav-btn: rgb(71 49 35 / 0.6);
+  --stage-nav-line: #573e2b;
 }

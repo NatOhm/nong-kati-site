@@ -1095,7 +1095,6 @@ html[data-consent-open='1'] nav[data-mobile-taskbar] {
    continues the stage's top tone. Scoped by the attribute the layout sets, so
    every other route keeps the existing chrome untouched. */
 [data-nav-surface='stage'] {
-  --bg-nav: var(--stage-sky-top);
   border-bottom-color: transparent;
 }
 

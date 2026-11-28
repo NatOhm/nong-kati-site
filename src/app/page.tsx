@@ -421,7 +421,14 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                         key={group.id}
                         href={`/category/${group.slug}`}
                         className={cn(
-                          'category-tile group relative flex min-h-[104px] flex-col justify-center overflow-hidden rounded-3xl border border-line-subtle p-4 shadow-clay transition-transform duration-fast ease-out-quart',
+                          // IS-03: phone tiles are dense two-up. `p-2.5` on
+                          // phones buys the 8px that lets the container query
+                          // reveal the approved illustration at 390 (139px of
+                          // content on a 171px tile was just under the 148px
+                          // threshold); md keeps the approved p-4. Below 390
+                          // the art still stays hidden — IS-08 only shows it
+                          // when the width supports it.
+                          'category-tile group relative flex min-h-[104px] flex-col justify-center overflow-hidden rounded-3xl border border-line-subtle p-2.5 shadow-clay transition-transform duration-fast ease-out-quart md:p-4',
                           'hover:-translate-y-0.5 hover:shadow-clay-lg active:scale-[0.98] active:shadow-clay-press',
                           tint,
                         )}

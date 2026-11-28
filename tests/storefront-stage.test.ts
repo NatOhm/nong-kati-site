@@ -87,6 +87,22 @@ describe('storefront stage environment (IS-02…IS-07, D1)', () => {
     expect(block).toMatch(/animation:\s*mascot-poke[^;]*\s1;/);
   });
 
+  it('declares the bar values on the bar itself, not on its stage sibling', () => {
+    // The navbar is layout chrome and a SIBLING of .storefront-stage, so a
+    // token declared on the stage is never inherited by it. The first pass
+    // read `var(--stage-sky-top)` here and painted a transparent bar with no
+    // control outlines at all.
+    const light = TOKENS.match(/\[data-nav-surface='stage'\]\s*\{[^}]*\}/)?.[0] ?? '';
+    const dark = TOKENS.match(/\[data-theme='dark'\]\s+\[data-nav-surface='stage'\]\s*\{[^}]*\}/)?.[0] ?? '';
+    expect(light).toContain('--bg-nav');
+    expect(light).toContain('--stage-nav-line');
+    expect(dark).toContain('--bg-nav');
+    expect(dark).toContain('--stage-nav-line');
+    // And the stage block no longer pretends to own them.
+    const stage = TOKENS.match(/\n\.storefront-stage\s*\{[^}]*\}/)?.[0] ?? '';
+    expect(stage).not.toContain('--stage-nav-line');
+  });
+
   it('scopes the matte navbar surface to the homepage attribute only', () => {
     expect(GLOBALS).toContain("[data-nav-surface='stage']");
     expect(read('src/components/layout/FacebookLayout.tsx')).toContain("surface?: 'stage'");
