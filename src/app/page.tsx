@@ -36,7 +36,7 @@ import {
 } from '@/lib/data';
 import { DEFAULT_TRUST_BADGES } from '@/lib/trustBadges';
 import { DEFAULT_PROMO_BANNER } from '@/lib/promoBanner';
-import { featureAppGroupId, filterEmptyAppGroups, splitAppGroups } from '@/lib/appGroups';
+import { filterEmptyAppGroups, splitAppGroups } from '@/lib/appGroups';
 import { publicOrigin } from '@/lib/siteConfig';
 import { cn } from '@/utils/cn';
 
@@ -168,8 +168,10 @@ export default async function HomePage(): Promise<React.JSX.Element> {
 
   // The bento's wide tile: the group with the most products. Loose apps join
   // the grid after the groups so a flat catalogue still renders.
+  // IS-03: the phone grid is dense two-up — no tile spans both columns, so
+  // the four categories form a 2×2 block instead of a full-width tile plus an
+  // orphan row. Desktop already rendered every tile one-up.
   const bentoTiles = [...appGroups, ...looseApps];
-  const featureId = featureAppGroupId(appGroups);
 
   // Hero v2: a price anchor is the one thing the old hero never said, and it
   // needs no extra query — the featured variants are already awaited above.
@@ -407,7 +409,6 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                   )}
                 >
                   {bentoTiles.map((group, i) => {
-                    const featured = group.id === featureId;
                     // Administrator imagery keeps the slot and keeps winning;
                     // the approved decorative mapping is only for tiles with
                     // no admin image. Unknown groups fall back to no art.
@@ -423,7 +424,6 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                           'category-tile group relative flex min-h-[104px] flex-col justify-center overflow-hidden rounded-3xl border border-line-subtle p-4 shadow-clay transition-transform duration-fast ease-out-quart',
                           'hover:-translate-y-0.5 hover:shadow-clay-lg active:scale-[0.98] active:shadow-clay-press',
                           tint,
-                          featured && 'col-span-2 md:col-span-1',
                         )}
                       >
                         <div className="category-copy relative z-10 min-w-0">

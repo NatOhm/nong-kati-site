@@ -110,7 +110,7 @@ export function HeroMascotPoke(): React.JSX.Element {
       {greeting && (
         <p
           role="status"
-          className="absolute inset-x-0 -bottom-2 mx-auto w-fit max-w-full rounded-full bg-surface/95 px-3 py-1 text-center text-[11px] font-semibold text-fg shadow-clay-xs md:text-xs"
+          className="absolute inset-x-0 -bottom-4 mx-auto w-fit max-w-full rounded-full bg-surface/95 px-3 py-1 text-center text-[11px] font-semibold text-fg shadow-clay-xs md:text-xs"
         >
           <span className="dark:hidden">อรุณสวัสดิ์นะคะ ☀️</span>
           <span className="hidden dark:inline">ราตรีสวัสดิ์นะคะ 🌙</span>

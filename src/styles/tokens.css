@@ -565,8 +565,10 @@ Declared unlayered, like the other admin rules at the end of globals.css. */
   --stage-disc: rgb(244 173 171 / 0.5);
   --stage-disc-ring: rgb(255 255 255 / 0.55);
   --stage-glow: rgb(255 236 214 / 0.8);
-  --stage-nav-btn: rgb(255 251 244 / 0.72);
-  --stage-nav-line: #ecd6c1;
+  --stage-nav-btn: rgb(255 250 241 / 0.9);
+  /* The concept outlines every navbar control; on cream the line has to be a
+     real step, not a tint (measured 1.09:1 at #ecd6c1 — invisible). */
+  --stage-nav-line: #dfc0a1;
   --stage-caption: #6b4f2e;
 }
 
