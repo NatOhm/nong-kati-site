@@ -30,7 +30,13 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { ORDER_STATUS_LABELS, orderStatusLabel, withStatusColors } from '@/lib/orderStatus';
+import {
+  ORDER_STATUS_LABELS,
+  orderFulfillmentLabel,
+  orderPaymentLabel,
+  orderStatusLabel,
+  withStatusColors,
+} from '@/lib/orderStatus';
 
 const ROOT = path.join(__dirname, '..');
 const MANAGEMENT_DIR = path.join(ROOT, 'src', 'app', 'management');
@@ -147,5 +153,19 @@ describe('order-status label consolidation', () => {
     expect(orderStatusLabel('brand_new_status')).toBe('brand_new_status');
     const joined = withStatusColors({ pending_payment: 'text-amber-600' });
     expect(joined).toEqual({ pending_payment: { label: 'รอชำระเงิน', color: 'text-amber-600' } });
+  });
+
+  it('projects payment and fulfilment from the one stored status', () => {
+    // The orders list shows both dimensions side by side; neither is a second
+    // database field and no new status is introduced.
+    expect(orderPaymentLabel('pending_payment')).toBe('ยังไม่ชำระ');
+    expect(orderPaymentLabel('pending_manual_fulfilment')).toBe('ชำระแล้ว');
+    expect(orderPaymentLabel('refunded')).toBe('คืนเงิน');
+    expect(orderFulfillmentLabel('pending_manual_fulfilment')).toBe('รอส่งโค้ด');
+    expect(orderFulfillmentLabel('code_delivered')).toBe('ส่งโค้ดแล้ว');
+    expect(orderFulfillmentLabel('refunded')).toBe('ไม่ต้องส่ง');
+    // Unknown statuses are never guessed into a phase.
+    expect(orderPaymentLabel('brand_new_status')).toBe('brand_new_status');
+    expect(orderFulfillmentLabel('brand_new_status')).toBe('brand_new_status');
   });
 });

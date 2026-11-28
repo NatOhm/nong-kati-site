@@ -568,12 +568,13 @@ export default function AdminInventoryPage(): React.JSX.Element {
                     </div>
                   </td>
                   <td className="px-4 py-3 text-fg-secondary">{item.categoryName}</td>
-                  <td className="px-4 py-3 text-right font-medium text-fg">
+                  <td className="whitespace-nowrap px-4 py-3 text-right font-medium tabular-nums text-fg">
                     {item.price === null ? '—' : `฿${item.price.toFixed(2)}`}
                   </td>
                   <td className="px-4 py-3 text-center">
                     <span
                       className={cn(
+                        'tabular-nums',
                         'font-semibold',
                         item.stock === 0
                           ? 'text-fg-error'
@@ -585,11 +586,15 @@ export default function AdminInventoryPage(): React.JSX.Element {
                       {item.stock}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-center text-fg-secondary">{item.codesAvailable}</td>
+                  <td className="px-4 py-3 text-center tabular-nums text-fg-secondary">
+                    {item.codesAvailable}
+                  </td>
                   <td className="px-4 py-3 text-center">
                     <span
                       className={cn(
-                        'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium',
+                        // `whitespace-nowrap` (6B): "แสดงบนเว็บ" wrapped to two
+                        // lines in the 110px status column at 768.
+                        'inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium',
                         item.isActive
                           ? 'border-jade-500/40 bg-jade-500/15 text-fg-success'
                           : 'border-line-subtle bg-surface-sunken text-fg-placeholder',

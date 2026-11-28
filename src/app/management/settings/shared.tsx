@@ -1,6 +1,15 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import {
+  cloneElement,
+  isValidElement,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type HTMLAttributes,
+  type ReactElement,
+} from 'react';
 import { Store, CreditCard, Mail, Shield, Bell, Megaphone, Palette, Banknote, CheckCircle2, Copy, Image as ImageIcon } from 'lucide-react';
 
 import { cn } from '@/utils/cn';
@@ -15,12 +24,21 @@ export type RegisterSaver = (fn: SettingsSaver) => () => void;
 
 /** Registers `save` with the header button while keeping the values it reads
  *  fresh — read `ref.current`, not the state, inside `save`. */
-export function useSettingsSaver<T>(registerSaver: RegisterSaver, values: T, save: () => Promise<void>) {
+export function useSettingsSaver<T>(
+  registerSaver: RegisterSaver,
+  values: T,
+  save: () => Promise<void>,
+  /** A panel that cannot read its settings must not offer the header save. */
+  enabled = true,
+) {
   const valuesRef = useRef(values);
   valuesRef.current = values;
   const saveRef = useRef(save);
   saveRef.current = save;
-  useEffect(() => registerSaver(() => saveRef.current()), [registerSaver]);
+  useEffect(() => {
+    if (!enabled) return;
+    return registerSaver(() => saveRef.current());
+  }, [registerSaver, enabled]);
   return valuesRef;
 }
 
@@ -69,11 +87,64 @@ export function Section({
   );
 }
 
-export function Field({ label, children }: { label: string; children: React.ReactNode }) {
+/**
+ * One labelled form field, with the label genuinely associated to its control.
+ *
+ * The previous version rendered a bare `<label>` next to the input: screen
+ * readers heard an unlabelled edit box, and a click on "รหัสผ่านปัจจุบัน" did
+ * not focus anything. The id, hint and error wiring now live here so every
+ * settings panel inherits it, including fields that add their own error after
+ * the server answers. `hint`/`error` are announced through `aria-describedby`;
+ * an error is also `role="alert"` so it is not silent.
+ */
+export function Field({
+  label,
+  hint,
+  error,
+  required = false,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  error?: string | null;
+  required?: boolean;
+  children: React.ReactNode;
+}) {
+  const reactId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const id = `settings-field-${reactId}`;
+  const hintId = `${id}-hint`;
+  const errorId = `${id}-error`;
+  const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ');
+
+  const control = isValidElement(children)
+    ? cloneElement(children as ReactElement<HTMLAttributes<HTMLElement>>, {
+        id,
+        ...(describedBy ? { 'aria-describedby': describedBy } : {}),
+        ...(error ? { 'aria-invalid': true } : {}),
+      })
+    : children;
+
   return (
-    <div>
-      <label className="mb-1.5 block text-sm font-medium text-fg-muted">{label}</label>
-      {children}
+    <div className="min-w-0">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-fg-muted">
+        {label}
+        {required && (
+          <span className="ml-1 text-fg-error" aria-hidden="true">
+            *
+          </span>
+        )}
+      </label>
+      {control}
+      {hint && (
+        <p id={hintId} className="mt-1 text-xs text-fg-placeholder">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={errorId} role="alert" className="mt-1 text-xs text-fg-error">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

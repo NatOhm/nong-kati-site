@@ -611,7 +611,7 @@ export default function AdminCustomersPage(): React.JSX.Element {
             { key: 'tier', label: 'ระดับราคา', align: 'center', width: 120 },
             { key: 'orders', label: 'คำสั่งซื้อ', align: 'center', width: 110 },
             { key: 'wallet', label: 'เครดิตคงเหลือ', align: 'right', width: 140 },
-            { key: 'actions', label: 'จัดการ', align: 'right', width: 100 },
+            { key: 'actions', label: 'จัดการ', align: 'right', width: 130 },
           ]}
         >
           <tbody>
@@ -666,7 +666,7 @@ export default function AdminCustomersPage(): React.JSX.Element {
                   <td className="px-4 py-3 text-center text-fg-muted">{customer.totalOrders}</td>
                   <td
                     className={cn(
-                      'px-4 py-3 text-right font-medium',
+                      'whitespace-nowrap px-4 py-3 text-right font-medium tabular-nums',
                       customer.walletBalanceThb > 0 ? 'text-fg-success' : 'text-fg-muted',
                     )}
                   >

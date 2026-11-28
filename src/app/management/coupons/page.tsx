@@ -338,9 +338,9 @@ export default function AdminCouponsPage(): React.JSX.Element {
                     <td className="px-4 py-3 text-center">
                       <span
                         className={cn(
-                          'rounded-full px-2 py-0.5 text-xs font-medium',
+                          'whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium',
                           c.isActive && !expired
-                            ? 'bg-jade-500/15 text-jade-700'
+                            ? 'bg-jade-500/15 text-fg-success'
                             : 'bg-surface-sunken text-fg-muted',
                         )}
                       >
@@ -351,17 +351,19 @@ export default function AdminCouponsPage(): React.JSX.Element {
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => void toggle(c)}
-                          className="inline-flex items-center gap-1 rounded bg-surface px-2 py-1 text-xs text-fg-muted hover:bg-clay-300 hover:text-fg"
+                          className="inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-surface px-2 py-1.5 text-xs font-semibold text-fg-muted hover:bg-surface-elevated hover:text-fg"
                           title={c.isActive ? 'ปิดใช้งาน' : 'เปิดใช้งาน'}
+                          aria-label={`${c.isActive ? 'ปิดใช้งาน' : 'เปิดใช้งาน'}คูปอง ${c.code}`}
                         >
-                          <Power size={12} /> {c.isActive ? 'ปิด' : 'เปิด'}
+                          <Power size={12} aria-hidden="true" /> {c.isActive ? 'ปิด' : 'เปิด'}
                         </button>
                         <button
                           onClick={() => void remove(c)}
-                          className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-fg-error hover:bg-error"
+                          className="inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-1.5 text-xs font-semibold text-fg-error hover:bg-error"
                           title="ลบ"
+                          aria-label={`ลบคูปอง ${c.code}`}
                         >
-                          <Trash2 size={12} />
+                          <Trash2 size={12} aria-hidden="true" /> ลบ
                         </button>
                       </div>
                     </td>

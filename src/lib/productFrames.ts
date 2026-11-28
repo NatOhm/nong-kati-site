@@ -158,6 +158,27 @@ export const PRODUCT_FRAME_BACKGROUND_CLASS: Record<ProductFramePresetId, string
   'product-frame-pf-04': 'bg-peach-100 dark:bg-[#352d38]',
 };
 
+/**
+ * The same four plates, resolved per theme.
+ *
+ * The storefront keeps using the `light … dark:` pair above so the plate is
+ * correct in CSS before hydration and cannot flash. The admin preview renders
+ * BOTH themes side by side, so it cannot use the page's `dark` class at all —
+ * PF-R05: a dark preview inside a light admin showed a light plate behind the
+ * dark overlay. `ProductFrame` selects from this map only when a
+ * `themeOverride` is supplied; the values are literal so the JIT scanner keeps
+ * all eight classes.
+ */
+export const PRODUCT_FRAME_BACKGROUND_THEME_CLASS: Record<
+  ProductFramePresetId,
+  Record<ProductFrameTheme, string>
+> = {
+  'product-frame-pf-01': { light: 'bg-peach-50', dark: 'bg-[#493326]' },
+  'product-frame-pf-02': { light: 'bg-blush-50', dark: 'bg-[#39332a]' },
+  'product-frame-pf-03': { light: 'bg-mint', dark: 'bg-[#293d40]' },
+  'product-frame-pf-04': { light: 'bg-peach-100', dark: 'bg-[#352d38]' },
+};
+
 /* ------------------------------------------------------------------ *
  * Time helpers — Bangkok wall clock ⇄ UTC instant
  * ------------------------------------------------------------------ */

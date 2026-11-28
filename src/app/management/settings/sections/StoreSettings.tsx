@@ -38,16 +38,22 @@ export function StoreSettings({
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** 403 is a permission boundary, not an empty store: render no form. */
+  const [denied, setDenied] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     adminFetch('/api/v1/admin/settings/store-info')
       .then(async (r) => {
+        if (r.status === 403) {
+          if (!cancelled) setDenied(true);
+          return null;
+        }
         if (!r.ok) throw new Error((await safeJson<{ error?: string }>(r)).error ?? `HTTP ${r.status}`);
         return r.json() as Promise<Partial<StoreInfoForm>>;
       })
       .then((data) => {
-        if (cancelled) return;
+        if (cancelled || !data) return;
         setForm((f) => ({
           ...f,
           name: data.name ?? f.name,
@@ -74,7 +80,7 @@ export function StoreSettings({
     setForm((f) => ({ ...f, [field]: value }));
   }
 
-  const formRef = useSettingsSaver(registerSaver, form, saveToApi);
+  const formRef = useSettingsSaver(registerSaver, form, saveToApi, !denied);
 
   async function saveToApi(): Promise<void> {
     const res = await adminFetch('/api/v1/admin/settings/store-info', {
@@ -107,7 +113,18 @@ export function StoreSettings({
       title="การตั้งค่าร้านค้า"
       subtitle="ข้อมูลที่แสดงในฟุตเตอร์และหน้าติดต่อ — เว้นว่างเพื่อใช้ค่าเริ่มต้น"
     >
-      {loading ? (
+      {denied ? (
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-lg border border-error bg-error px-4 py-3 text-sm text-fg-error"
+        >
+          <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <span>
+            บัญชีนี้ไม่มีสิทธิ์ดูหรือแก้ไขการตั้งค่าร้านค้า — ขอสิทธิ์ <code>settings:read</code>{' '}
+            และ <code>settings:write</code> จากผู้ดูแลระบบ
+          </span>
+        </div>
+      ) : loading ? (
         <p className="py-6 text-center text-sm text-fg-placeholder">กำลังโหลด…</p>
       ) : (
         <>

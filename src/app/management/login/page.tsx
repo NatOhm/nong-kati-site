@@ -3,7 +3,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Eye, EyeOff } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { BrandImage } from '@/components/brand/BrandImage';
 
 import { hasAdminSession, setAdminRemembered } from '@/lib/adminSession';
@@ -214,20 +214,33 @@ export default function AdminLoginPage(): React.JSX.Element {
           <h1 className="font-display text-2xl font-semibold tracking-tight text-fg">
             Nong-Kati <span className="text-fg-brand">Admin</span>
           </h1>
-          <p className="text-sm text-fg-placeholder">ระบบจัดการหลังบ้าน</p>
+          <p className="text-sm text-fg-muted">ระบบจัดการหลังบ้าน · การยืนยันสองขั้นตอน</p>
         </div>
 
         {/* Step 1: Credentials */}
         {step === 'credentials' && (
           <form
             onSubmit={handleCredentialsSubmit}
-            className="space-y-4 rounded-md border border-line-subtle bg-surface p-6"
+            aria-labelledby="login-heading"
+            className="space-y-4 rounded-xl border border-line-subtle bg-surface p-6"
           >
-            <h2 className="text-lg font-semibold text-fg">เข้าสู่ระบบ</h2>
+            <div>
+              <p className="text-xs font-semibold tracking-wide text-fg-muted">
+                ขั้นที่ 1 จาก 2 · บัญชีผู้ดูแล
+              </p>
+              <h2 id="login-heading" className="mt-0.5 text-lg font-semibold text-fg">
+                เข้าสู่ระบบ
+              </h2>
+            </div>
 
             {error && (
-              <div className="rounded-md border border-error bg-error px-3 py-2 text-sm text-fg-error">
-                {error}
+              <div
+                id="login-error"
+                role="alert"
+                className="flex items-start gap-2 rounded-lg border border-error bg-error px-3 py-2 text-sm text-fg-error"
+              >
+                <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+                <span>{error}</span>
               </div>
             )}
 
@@ -268,46 +281,68 @@ export default function AdminLoginPage(): React.JSX.Element {
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
-                  className="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-fg-placeholder hover:text-fg-secondary"
+                  aria-pressed={showPassword}
+                  className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-fg-placeholder hover:text-fg-secondary focus-visible:ring-2 focus-visible:ring-peach-500"
                 >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  {showPassword ? (
+                    <EyeOff size={16} aria-hidden="true" />
+                  ) : (
+                    <Eye size={16} aria-hidden="true" />
+                  )}
                 </button>
               </div>
             </div>
 
             {/* Remember me — unchecked: session ends with the browser tab
                 (12h server cap); checked: stays logged in for 30 days. */}
-            <label className="flex cursor-pointer select-none items-center gap-2 text-sm text-fg-muted">
+            <div className="flex items-start gap-2">
               <input
+                id="admin-remember"
                 type="checkbox"
                 checked={remember}
                 onChange={(e) => setRemember(e.target.checked)}
-                className="h-4 w-4 rounded border-line accent-peach-500"
+                className="mt-0.5 h-4 w-4 flex-shrink-0 rounded border-line accent-peach-500"
               />
-              จดจำการเข้าสู่ระบบไว้ในเครื่องนี้ (30 วัน)
-            </label>
+              <label
+                htmlFor="admin-remember"
+                className="cursor-pointer select-none text-sm text-fg-muted"
+              >
+                จดจำการเข้าสู่ระบบไว้ในเครื่องนี้ (30 วัน)
+              </label>
+            </div>
 
             <button
               type="submit"
               disabled={loading}
+              aria-busy={loading}
               className={cn(
-                'w-full rounded-md px-5 py-2.5 text-sm font-semibold transition-colors',
+                'min-h-[44px] w-full rounded-lg px-5 text-sm font-semibold transition-colors',
                 loading
                   ? 'bg-clay-300 text-fg-placeholder'
                   : 'bg-peach-500 text-white shadow-clay-sm hover:bg-peach-400',
               )}
             >
-              {loading ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}
+              {loading ? 'กำลังเข้าสู่ระบบ…' : 'เข้าสู่ระบบ'}
             </button>
           </form>
         )}
 
         {/* Step 2: 2FA Setup */}
         {step === '2fa-setup' && setupData && (
-          <div className="space-y-4 rounded-md border border-line-subtle bg-surface p-6">
-            <h2 className="text-lg font-semibold text-fg">ตั้งค่า 2FA</h2>
-            <p className="text-sm text-fg-placeholder">
-              สแกน QR Code ด้วย Google Authenticator หรือ Authy
+          <div
+            aria-labelledby="setup-heading"
+            className="space-y-4 rounded-xl border border-line-subtle bg-surface p-6"
+          >
+            <div>
+              <p className="text-xs font-semibold tracking-wide text-fg-muted">
+                ขั้นที่ 2 จาก 2 · ตั้งค่าครั้งแรก
+              </p>
+              <h2 id="setup-heading" className="mt-0.5 text-lg font-semibold text-fg">
+                ตั้งค่า 2FA
+              </h2>
+            </div>
+            <p className="text-sm text-fg-muted">
+              สแกน QR Code ด้วย Google Authenticator หรือ Authy แล้วกรอกรหัสเพื่อยืนยัน
             </p>
 
             <div className="flex justify-center">
@@ -341,21 +376,41 @@ export default function AdminLoginPage(): React.JSX.Element {
             </div>
 
             <form onSubmit={handleTotpSubmit} className="space-y-3">
-              <input
-                type="text"
-                value={totpCode}
-                onChange={(e) => setTotpCode(e.target.value)}
-                placeholder="รหัส 6 หลัก หรือรหัสสำรอง XXXX-XXXX"
-                maxLength={9}
-                className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-center font-mono text-lg tracking-widest text-fg focus:ring-2 focus:ring-peach-500"
-              />
-              {error && <p className="text-sm text-fg-error">{error}</p>}
+              <div>
+                <label
+                  htmlFor="setup-code"
+                  className="mb-1 block text-sm font-medium text-fg-muted"
+                >
+                  รหัสยืนยัน
+                </label>
+                <input
+                  id="setup-code"
+                  name="code"
+                  type="text"
+                  value={totpCode}
+                  onChange={(e) => setTotpCode(e.target.value)}
+                  placeholder="รหัส 6 หลัก หรือรหัสสำรอง XXXX-XXXX"
+                  maxLength={9}
+                  autoComplete="one-time-code"
+                  aria-describedby="setup-code-help"
+                  className="w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-center font-mono text-lg tracking-widest text-fg focus:ring-2 focus:ring-peach-500"
+                />
+                <p id="setup-code-help" className="mt-1 text-xs text-fg-placeholder">
+                  ใช้รหัส 6 หลักจากแอป หรือรหัสสำรองหนึ่งรหัส (ใช้ได้ครั้งเดียว)
+                </p>
+              </div>
+              {error && (
+                <p role="alert" className="text-sm text-fg-error">
+                  {error}
+                </p>
+              )}
               <button
                 type="submit"
                 disabled={loading || totpCode.trim().length < 6}
-                className="w-full rounded-md bg-peach-500 px-5 py-2.5 text-sm font-semibold text-fg hover:bg-peach-400 disabled:opacity-50"
+                aria-busy={loading}
+                className="min-h-[44px] w-full rounded-lg bg-peach-500 px-5 text-sm font-semibold text-white hover:bg-peach-400 disabled:opacity-50"
               >
-                {loading ? 'กำลังยืนยัน...' : 'ยืนยัน'}
+                {loading ? 'กำลังยืนยัน…' : 'ยืนยัน'}
               </button>
             </form>
           </div>
@@ -365,42 +420,65 @@ export default function AdminLoginPage(): React.JSX.Element {
         {step === '2fa' && (
           <form
             onSubmit={handleTotpSubmit}
-            className="space-y-4 rounded-md border border-line-subtle bg-surface p-6"
+            aria-labelledby="verify-heading"
+            className="space-y-4 rounded-xl border border-line-subtle bg-surface p-6"
           >
-            <h2 className="text-lg font-semibold text-fg">ยืนยันตัวตน</h2>
-            <p className="text-sm text-fg-placeholder">
+            <div>
+              <p className="text-xs font-semibold tracking-wide text-fg-muted">
+                ขั้นที่ 2 จาก 2 · ยืนยันตัวตน
+              </p>
+              <h2 id="verify-heading" className="mt-0.5 text-lg font-semibold text-fg">
+                ยืนยันตัวตน
+              </h2>
+            </div>
+            <p className="text-sm text-fg-muted">
               กรอกรหัส 6 หลักจาก Authenticator App หรือรหัสสำรอง (XXXX-XXXX)
             </p>
 
             {error && (
-              <div className="rounded-md border border-error bg-error px-3 py-2 text-sm text-fg-error">
-                {error}
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-lg border border-error bg-error px-3 py-2 text-sm text-fg-error"
+              >
+                <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+                <span>{error}</span>
               </div>
             )}
 
-            <input
-              type="text"
-              value={totpCode}
-              onChange={(e) => setTotpCode(e.target.value)}
-              placeholder="รหัส 6 หลัก หรือรหัสสำรอง XXXX-XXXX"
-              maxLength={9}
-              autoFocus
-              autoComplete="one-time-code"
-              aria-label="รหัสยืนยัน 2FA"
-              className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-center font-mono text-lg tracking-widest text-fg focus:ring-2 focus:ring-peach-500"
-            />
+            <div>
+              <label htmlFor="verify-code" className="mb-1 block text-sm font-medium text-fg-muted">
+                รหัสยืนยัน 2FA
+              </label>
+              <input
+                id="verify-code"
+                name="code"
+                type="text"
+                value={totpCode}
+                onChange={(e) => setTotpCode(e.target.value)}
+                placeholder="รหัส 6 หลัก หรือรหัสสำรอง XXXX-XXXX"
+                maxLength={9}
+                autoFocus
+                autoComplete="one-time-code"
+                aria-describedby="verify-code-help"
+                className="w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-center font-mono text-lg tracking-widest text-fg focus:ring-2 focus:ring-peach-500"
+              />
+              <p id="verify-code-help" className="mt-1 text-xs text-fg-placeholder">
+                รหัสมีอายุ 30 วินาที · หากใช้ผิด ระบบจะเริ่มเข้าสู่ระบบใหม่เพื่อความปลอดภัย
+              </p>
+            </div>
 
             <button
               type="submit"
               disabled={loading || totpCode.trim().length < 6}
+              aria-busy={loading}
               className={cn(
-                'w-full rounded-md px-5 py-2.5 text-sm font-semibold transition-colors',
+                'min-h-[44px] w-full rounded-lg px-5 text-sm font-semibold transition-colors',
                 loading
                   ? 'bg-clay-300 text-fg-placeholder'
                   : 'bg-peach-500 text-white shadow-clay-sm hover:bg-peach-400',
               )}
             >
-              {loading ? 'กำลังยืนยัน...' : 'ยืนยัน'}
+              {loading ? 'กำลังยืนยัน…' : 'ยืนยัน'}
             </button>
           </form>
         )}

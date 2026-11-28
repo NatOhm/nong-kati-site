@@ -22,7 +22,11 @@ import { cn } from '@/utils/cn';
 import { formatThb } from '@/lib/pricing';
 import { formatOrderLineDetail, orderLineOptionLabel } from '@/lib/orderLineLabel';
 import { paymentMethodLabel } from '@/lib/paymentMethods';
-import { withStatusColors } from '@/lib/orderStatus';
+import {
+  orderFulfillmentLabel,
+  orderPaymentLabel,
+  withStatusColors,
+} from '@/lib/orderStatus';
 import { slipCheckLabel } from '@/lib/slipCheckReason';
 
 /**
@@ -510,14 +514,18 @@ export default function AdminOrdersPage(): React.JSX.Element {
           density={density}
           minWidth={1120}
           columns={[
-            { key: 'number', label: 'หมายเลข', width: 132 },
-            { key: 'email', label: 'อีเมล', width: 210 },
-            { key: 'status', label: 'สถานะ', align: 'center', width: 140 },
-            { key: 'method', label: 'ชำระผ่าน', align: 'center', width: 112 },
-            { key: 'slip', label: 'สลิป (ref/ยอด)', width: 200 },
-            { key: 'total', label: 'ยอดรวม', align: 'right', width: 116 },
-            { key: 'date', label: 'วันที่', align: 'center', width: 104 },
-            { key: 'actions', label: 'จัดการ', align: 'right', width: 200 },
+            // 1115px total: fits the 1440 content track (lg:px-8 leaves ~1144)
+            // without shrinking a column into a wrap, while 1280 and below
+            // keep the contained local scroll. The status cell's two meta
+            // lines must stay separate or its min-content blows this budget.
+            { key: 'number', label: 'หมายเลข', width: 148 },
+            { key: 'email', label: 'อีเมล', width: 228 },
+            { key: 'status', label: 'สถานะ', align: 'center', width: 146 },
+            { key: 'method', label: 'ชำระผ่าน', align: 'center', width: 116 },
+            { key: 'slip', label: 'สลิป (ref/ยอด)', width: 130 },
+            { key: 'total', label: 'ยอดรวม', align: 'right', width: 109 },
+            { key: 'date', label: 'วันที่', align: 'center', width: 102 },
+            { key: 'actions', label: 'จัดการ', align: 'right', width: 136 },
           ]}
         >
           <tbody>
@@ -549,21 +557,40 @@ export default function AdminOrdersPage(): React.JSX.Element {
             ) : (
               orders.map((order) => (
                 <tr key={order.id} className="border-b border-line-subtle hover:bg-surface">
-                  <td className="px-4 py-3 font-mono text-xs text-fg-secondary">
+                  <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-fg-secondary">
                     {order.orderNumber}
                   </td>
-                  <td className="px-4 py-3 text-fg-secondary">{order.customerEmail}</td>
+                  <td className="whitespace-nowrap px-4 py-3 text-xs text-fg-secondary">
+                    {order.customerEmail}
+                  </td>
                   <td className="px-4 py-3 text-center">
-                    <span className={cn('text-xs font-medium', STATUS_LABELS[order.status]?.color)}>
+                    <span
+                      className={cn(
+                        'block whitespace-nowrap text-xs font-medium',
+                        STATUS_LABELS[order.status]?.color,
+                      )}
+                    >
                       {STATUS_LABELS[order.status]?.label ?? order.status}
                     </span>
+                    {/* Two dimensions from one stored status: the money side
+                        and the delivery side. Neither is inferred from a
+                        field the order does not have. */}
+                    {/* Separate lines, not one 180px sentence: as a single
+                        nowrap line this cell set the table's minimum width and
+                        pushed the action column past the card at 1440. */}
+                    <span className="mt-0.5 block whitespace-nowrap text-[10px] text-fg-muted">
+                      ชำระ: {orderPaymentLabel(order.status)}
+                    </span>
+                    <span className="block whitespace-nowrap text-[10px] text-fg-muted">
+                      ส่ง: {orderFulfillmentLabel(order.status)}
+                    </span>
                     {order.slipImageUrl && order.status === 'pending_payment' && (
-                      <span className="mt-1 block text-[10px] font-semibold text-sapphire-700">
+                      <span className="mt-1 block whitespace-nowrap text-[10px] font-semibold text-fg-brand">
                         📎 ส่งสลิปแล้ว
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-center text-xs text-fg-muted">
+                  <td className="whitespace-nowrap px-4 py-3 text-center text-xs text-fg-muted">
                     {order.paymentMethod ? paymentMethodLabel(order.paymentMethod) : '—'}
                   </td>
                   <td className="px-4 py-3 text-left text-xs">
@@ -580,7 +607,7 @@ export default function AdminOrdersPage(): React.JSX.Element {
                       </span>
                     ) : order.slipCheck?.error ? (
                       <span
-                        className="inline-flex max-w-[200px] items-center gap-1 text-amber-600 dark:text-amber-400"
+                        className="inline-flex max-w-[200px] items-center gap-1 text-fg-warning"
                         title={`ตรวจอัตโนมัติไม่ผ่าน: ${order.slipCheck.error}${order.slipCheck.provider ? ` · ${order.slipCheck.provider === 'slip2go' ? 'Slip2Go' : order.slipCheck.provider === 'slipok' ? 'SlipOK' : order.slipCheck.provider}` : ''}${order.slipCheck.checkedAt ? ` · ${new Date(order.slipCheck.checkedAt).toLocaleString('th-TH')}` : ''}`}
                       >
                         <XCircle size={13} className="shrink-0" />
@@ -595,10 +622,10 @@ export default function AdminOrdersPage(): React.JSX.Element {
                       <span className="text-fg-placeholder">—</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums text-fg-secondary">
+                  <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-fg-secondary">
                     {formatThb(order.totalThb)}
                   </td>
-                  <td className="px-4 py-3 text-center text-xs text-fg-muted">
+                  <td className="whitespace-nowrap px-4 py-3 text-center text-xs text-fg-muted">
                     {new Date(order.createdAt).toLocaleDateString('th-TH')}
                   </td>
                   <td className="px-4 py-3 text-right">
@@ -608,7 +635,7 @@ export default function AdminOrdersPage(): React.JSX.Element {
                         <button
                           onClick={() => void verifyPayment(order.id)}
                           disabled={verifyingId === order.id}
-                          className="inline-flex items-center gap-1 rounded bg-jade-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-jade-500 disabled:opacity-60"
+                          className="inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-jade-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-jade-500 disabled:opacity-60"
                         >
                           <CheckCircle size={12} />
                           {verifyingId === order.id
@@ -620,9 +647,9 @@ export default function AdminOrdersPage(): React.JSX.Element {
                       )}
                       <button
                         onClick={() => void openDetail(order.id)}
-                        className="inline-flex items-center gap-1 rounded bg-surface px-2 py-1 text-xs text-fg-muted hover:bg-clay-300 hover:text-fg"
+                        className="inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-surface px-2 py-1.5 text-xs font-semibold text-fg-muted hover:bg-surface-elevated hover:text-fg"
                       >
-                        <Eye size={12} /> ดู
+                        <Eye size={12} aria-hidden="true" /> ดูรายละเอียด
                       </button>
                     </div>
                   </td>

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useTheme } from '@/providers/ThemeProvider';
 import {
   PRODUCT_FRAME_BACKGROUND_CLASS,
+  PRODUCT_FRAME_BACKGROUND_THEME_CLASS,
   PRODUCT_FRAME_INTRINSIC_SIZE,
   frameFallbackSource,
   frameSrcSet,
@@ -177,13 +178,16 @@ export function ProductFrame({
   const showOverlay = mounted && !overlayFailed;
   const fallbackSource = frameFallbackSource(presetId, theme);
 
+  // PF-R05: a preview pins the plate to the theme it is showing. Without an
+  // override we keep the CSS `dark:` pair, which is correct before hydration;
+  // with one, the `dark` class belongs to the admin page, not the preview.
+  const backgroundClass = themeOverride
+    ? PRODUCT_FRAME_BACKGROUND_THEME_CLASS[presetId][themeOverride]
+    : PRODUCT_FRAME_BACKGROUND_CLASS[presetId];
+
   return (
     <div
-      className={cn(
-        'relative h-full w-full overflow-hidden',
-        PRODUCT_FRAME_BACKGROUND_CLASS[presetId],
-        className,
-      )}
+      className={cn('relative h-full w-full overflow-hidden', backgroundClass, className)}
       data-product-frame={presetId}
       data-product-frame-theme={theme}
     >
@@ -196,7 +200,14 @@ export function ProductFrame({
           enough to become a tile of its own. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-[16%] z-0 rounded-[22%] bg-surface/45 dark:bg-clay-100/10"
+        className={cn(
+          'pointer-events-none absolute inset-[16%] z-0 rounded-[22%]',
+          themeOverride === 'dark'
+            ? 'bg-clay-100/10'
+            : themeOverride === 'light'
+              ? 'bg-surface/45'
+              : 'bg-surface/45 dark:bg-clay-100/10',
+        )}
       />
 
       {/* Layer 3 — the product image, contained in the central 60% × 60%. */}

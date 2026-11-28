@@ -480,25 +480,28 @@ export default function AdminPromotionsPage(): React.JSX.Element {
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => void toggle(p)}
-                          className="inline-flex items-center gap-1 rounded bg-surface px-2 py-1 text-xs text-fg-muted hover:bg-clay-300 hover:text-fg"
+                          className="inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-surface px-2 py-1.5 text-xs font-semibold text-fg-muted hover:bg-surface-elevated hover:text-fg"
                           title={p.isActive ? 'ปิดใช้งาน' : 'เปิดใช้งาน'}
+                          aria-label={`${p.isActive ? 'ปิดใช้งาน' : 'เปิดใช้งาน'}โปรโมชัน ${p.name}`}
                         >
-                          <Power size={12} /> {p.isActive ? 'ปิด' : 'เปิด'}
+                          <Power size={12} aria-hidden="true" /> {p.isActive ? 'ปิด' : 'เปิด'}
                         </button>
                         <button
                           onClick={() => void startEdit(p)}
-                          className="inline-flex items-center gap-1 rounded bg-surface px-2 py-1 text-xs text-fg-muted hover:bg-clay-300 hover:text-fg"
+                          className="inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-surface px-2 py-1.5 text-xs font-semibold text-fg-muted hover:bg-surface-elevated hover:text-fg"
                           title="แก้ไข"
+                          aria-label={`แก้ไขโปรโมชัน ${p.name}`}
                         >
-                          <Edit2 size={12} />
+                          <Edit2 size={12} aria-hidden="true" /> แก้ไข
                         </button>
                         <button
                           onClick={() => void remove(p.id, p.name)}
                           disabled={deleting === p.id}
-                          className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-fg-error hover:bg-error disabled:opacity-50"
+                          className="inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-1.5 text-xs font-semibold text-fg-error hover:bg-error disabled:opacity-50"
                           title="ลบ"
+                          aria-label={`ลบโปรโมชัน ${p.name}`}
                         >
-                          <Trash2 size={12} />
+                          <Trash2 size={12} aria-hidden="true" /> ลบ
                         </button>
                       </div>
                     </td>
