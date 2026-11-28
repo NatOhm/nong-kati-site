@@ -619,23 +619,25 @@ viewer's right, which is the PA03 direction (and the owner target's).
 | Approved PA03 hero study (`02-hero/hero-light.png`) | **+93 px** | remote-right |
 | Shipped source art (`hero-960…webp`) | **+58 px** | remote-right |
 | Same art mirrored (the old R8 state) | **−58 px** | remote-left |
-| Current build, 1440 light | **+103 px** | remote-right |
-| Current build, 390 light | **+35 px** | remote-right |
+| Current build, 1440 light (screen) | **+97…+103 px** | remote-right |
+| Current build, 390 light (screen) | **+35 px** | remote-right |
 | Owner target sheet (`original-is02-pa03.png`, left panel) | **+123 px** | remote-right |
 
-The PA03 study, the source file, the owner target and the current build all
-agree. The mirrored control is the only one that disagrees — it is the
-direction the build had before `349cd20`. `tmp/pir01/direction-comparison.png`
-shows the study, the source art and the current render side by side.
+For the rendered builds the script also measures the **decoded art itself** on
+a canvas, so the theme's stage colour cannot reach the centroids:
 
-The metric needs a light background (dark neutral pixels are the remote); on
-the dark-theme render the cocoa stage defeats the threshold. Dark is therefore
-verified structurally instead, which is stronger for this question: the art is
-theme-independent (one `<img>`, one srcset), the computed transform is `none`
-at 390 and 1440, and the requested file is the same `hero-960…webp` — so the
-direction is identical to light. Screenshots of both themes at both widths are
-in `tmp/pir01/` (`viewport-390-{light,dark}.png`,
-`viewport-1440-{light,dark}.png`).
+| Width | Theme | Art delta | Direction | CSS transform |
+| ---: | --- | ---: | --- | --- |
+| 390 | light | **+21 px** | remote-right | none |
+| 390 | dark | **+21 px** | remote-right | none |
+| 1440 | light | **+52 px** | remote-right | none |
+| 1440 | dark | **+52 px** | remote-right | none |
+
+The PA03 study, the source file, the owner target and both rendered themes at
+both widths agree. The mirrored control is the only one that disagrees — it is
+the direction the build had before `349cd20`. `tmp/pir01/direction-comparison.png`
+shows the study, the source art and the current render side by side; viewport
+screenshots for all four combinations are in `tmp/pir01/`.
 
 **Administrator uploads are untouched:** with a real upload the hero renders
 the uploaded file with an identity matrix (`matrix(1, 0, 0, 1, 0, 0)`), so the
