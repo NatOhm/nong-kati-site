@@ -48,9 +48,13 @@ export const BRAND_ASSETS: Record<BrandAssetId, BrandAsset> = {
       { format: 'avif', width: 96, height: 109, path: '/brand/hero-96.dbbe6b54b9bf.avif', bytes: 2908 },
       { format: 'avif', width: 208, height: 236, path: '/brand/hero-208.b130b53691b6.avif', bytes: 7082 },
       { format: 'avif', width: 352, height: 400, path: '/brand/hero-352.a2f3b0e6473e.avif', bytes: 13410 },
+      { format: 'avif', width: 480, height: 546, path: '/brand/hero-480.a5da4f290308.avif', bytes: 19213 },
+      { format: 'avif', width: 960, height: 1092, path: '/brand/hero-960.2a4e630e74d6.avif', bytes: 42050 },
       { format: 'webp', width: 96, height: 109, path: '/brand/hero-96.0d8eb2b06ced.webp', bytes: 5796 },
       { format: 'webp', width: 208, height: 236, path: '/brand/hero-208.9da13741fca8.webp', bytes: 14460 },
       { format: 'webp', width: 352, height: 400, path: '/brand/hero-352.2a152d6bb69f.webp', bytes: 26266 },
+      { format: 'webp', width: 480, height: 546, path: '/brand/hero-480.b514755d758a.webp', bytes: 38296 },
+      { format: 'webp', width: 960, height: 1092, path: '/brand/hero-960.4f7cf2324888.webp', bytes: 100448 },
     ],
   },
   shopping: {

@@ -536,3 +536,51 @@ Declared unlayered, like the other admin rules at the end of globals.css. */
   --border-brand-rgb: 249 115 22;
   --fg-error-rgb: 243 163 168;
 }
+
+/* ── Immersive Storefront Composition 02 · scene environment ──────────────
+   IS-02…IS-07. One scoped block, three rules:
+
+   1. FIXED, not configurable (decision D1). These are the scene's own
+      colours — sky, rose, terrain, disc. They read `--coral-*`, `--blush-*`
+      and `--lavender-*`, never `--accent-ramp-*`/`bg-peach-*`, so a shop that
+      picks a green accent does not repaint the whole stage green. The accent
+      keeps owning CTAs, links and the wordmark.
+   2. SCOPED to `.storefront-stage`. Nothing here reaches the admin surface,
+      cart, checkout or any other public page.
+   3. Paint only. No text or status role is re-declared, so every semantic
+      pair (fg/bg, error, success) keeps its measured value on this ground.
+
+   Contrast: `--stage-base` is the LIGHTEST value the gradient can composite
+   to at the copy column's height, and it is what `background-color` reports to
+   the contrast gate. Measured against it: fg clay-900 11.4:1, body clay-800
+   6.7:1, brand-strong peach-800 5.8:1, muted clay-700 4.9:1. Dark cocoa base
+   keeps fg clay-100 12.9:1, clay-300 8.2:1. */
+.storefront-stage {
+  --stage-base: #fbe3d7;
+  --stage-sky-top: #fdf3e6;
+  --stage-sky-mid: #fbe2d4;
+  --stage-rose: #f6cfca;
+  --stage-terrain: #fbe7d7;
+  --stage-terrain-edge: #f1d3bf;
+  --stage-disc: rgb(244 173 171 / 0.5);
+  --stage-disc-ring: rgb(255 255 255 / 0.55);
+  --stage-glow: rgb(255 236 214 / 0.8);
+  --stage-nav-btn: rgb(255 251 244 / 0.72);
+  --stage-nav-line: #ecd6c1;
+  --stage-caption: #6b4f2e;
+}
+
+[data-theme='dark'] .storefront-stage {
+  --stage-base: #3b2a21;
+  --stage-sky-top: #33251d;
+  --stage-sky-mid: #3d2b22;
+  --stage-rose: #4a2f2b;
+  --stage-terrain: #33241c;
+  --stage-terrain-edge: #4a3628;
+  --stage-disc: rgb(126 74 78 / 0.5);
+  --stage-disc-ring: rgb(255 244 228 / 0.2);
+  --stage-glow: rgb(120 78 48 / 0.42);
+  --stage-nav-btn: rgb(71 49 35 / 0.6);
+  --stage-nav-line: #573e2b;
+  --stage-caption: #fdf8ee;
+}

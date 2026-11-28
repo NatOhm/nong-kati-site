@@ -1015,3 +1015,100 @@ html[data-consent-open='1'] nav[data-mobile-taskbar] {
 [data-theme='dark'] .promo-peach {
   background-color: #42301f;
 }
+
+/* ── Immersive Storefront Composition 02 · stage, bands and transitions ────
+   The scene is built from LAYERS, not one painted image: a fixed-colour sky
+   gradient, its texture and glow, a rose disc behind the art, the approved
+   decorative marks, and a terrain band that hands the stage to the trust row.
+   Environment tokens live in tokens.css (.storefront-stage) and never read the
+   admin accent (D1).
+
+   Every rule below paints only. None sets `transform`, `filter` or
+   `will-change` on an ancestor of fixed chrome — that is the containing-block
+   hazard `tests/fixed-positioning-guard.test.ts` exists for (the sticky navbar
+   and the phone taskbar must anchor to the viewport).
+
+   Modular on purpose, for Premium Art Direction 03: `.stage-*` names are the
+   seams — a new sky is a token edit, a new mark is one element, a new band is
+   one background, and none of them requires moving the copy or the CTA. */
+
+.storefront-stage {
+  background-color: var(--stage-base);
+  background-image: linear-gradient(
+    to bottom,
+    var(--stage-sky-top) 0%,
+    var(--stage-sky-mid) 52%,
+    var(--stage-rose) 100%
+  );
+}
+
+/* Warm light behind the art column. Paint only, and clipped by the stage. */
+.stage-glow {
+  position: absolute;
+  top: -16%;
+  right: -10%;
+  width: 30rem;
+  height: 30rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--stage-glow) 0%, transparent 66%);
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .stage-glow {
+    top: -12%;
+    right: -24%;
+    width: 16rem;
+    height: 16rem;
+  }
+}
+
+/* The approved soft disc the mascot sits on. The ring is the 1px lighter
+   outline the concept draws around it; box-shadow keeps it out of layout. */
+.stage-disc {
+  background-color: var(--stage-disc);
+  box-shadow: 0 0 0 1px var(--stage-disc-ring);
+}
+
+/* Terrain: the wave the stage ends on. `color` is the only value the SVG
+   reads (fill="currentColor"), so light/dark is a token swap. */
+.stage-terrain {
+  color: var(--stage-terrain);
+}
+
+/* The band the trust row rides: same ground as the terrain, so the wave above
+   it reads as the stage continuing rather than as two stacked sections. */
+.stage-band {
+  background-color: var(--stage-terrain);
+  border-color: var(--stage-terrain-edge);
+}
+
+/* Where the stage tint gives way to the page. The underlay stays --bg-base so
+   the contrast scanner (and any composited fallback) sees the real colour. */
+.stage-recede {
+  background-color: var(--bg-base);
+  background-image: linear-gradient(to bottom, var(--stage-terrain) 0%, var(--bg-base) 64%);
+}
+
+/* Homepage-only navbar surface (D2). The bar keeps its own background and its
+   sticky behaviour — no DOM move, no new containing block — and simply
+   continues the stage's top tone. Scoped by the attribute the layout sets, so
+   every other route keeps the existing chrome untouched. */
+[data-nav-surface='stage'] {
+  --bg-nav: var(--stage-sky-top);
+  border-bottom-color: transparent;
+}
+
+[data-nav-surface='stage'] [data-nav-actions] :is(button, a) {
+  border: 1px solid var(--stage-nav-line);
+  background-color: var(--stage-nav-btn);
+  box-shadow: none;
+}
+
+/* The menu target is the one control the concept draws explicitly: matte,
+   outlined, still 44×44. */
+[data-nav-surface='stage'] .nav-matte {
+  border: 1px solid var(--stage-nav-line);
+  background-color: var(--stage-nav-btn);
+  box-shadow: none;
+}
