@@ -99,10 +99,11 @@ describe('brand asset registry', () => {
 
 const ILLUSTRATION_IDS = Object.keys(BRAND_ILLUSTRATIONS) as BrandIllustrationId[];
 
-describe('brand illustration registry (the sixteen assets outside Sprint 01)', () => {
-  it('covers every approved asset: 4 mascots + base + sleep + 4 categories + 10 decor = 20', () => {
+describe('brand illustration registry (the assets outside Sprint 01)', () => {
+  it('covers every approved asset: 4 mascots + base + sleep + 4 categories + 10 decor + the PA-03 bank = 21', () => {
     expect(ILLUSTRATION_IDS.sort()).toEqual(
       [
+        'cloud-bank-v3',
         'category-editing',
         'category-music',
         'category-streaming',
@@ -121,7 +122,7 @@ describe('brand illustration registry (the sixteen assets outside Sprint 01)', (
         'sleep',
       ].sort(),
     );
-    expect(IDS.length + ILLUSTRATION_IDS.length).toBe(20);
+    expect(IDS.length + ILLUSTRATION_IDS.length).toBe(21);
   });
 
   it('every source file exists, weighs what the registry says, and decodes at its declared size', async () => {

@@ -23,6 +23,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { BRAND_ASSETS } from '@/lib/brandAssets';
+import { BRAND_ILLUSTRATIONS } from '@/lib/brandIllustrations';
 
 const ROOT = process.cwd();
 const read = (p: string): string => readFileSync(join(ROOT, p), 'utf8');
@@ -140,6 +141,102 @@ describe('hero stage composition', () => {
     expect(widths).toContain(480);
     expect(widths).toContain(960);
     expect(Math.max(...widths)).toBeLessThanOrEqual(BRAND_ASSETS.hero.crop.width);
+  });
+});
+
+describe('Premium Art Direction 03 · hero, polka layers and brand signature', () => {
+  const NAVBAR = read('src/components/layout/FacebookNavbar.tsx');
+
+  it('declares both polka layers and the headline stroke as fixed scene values', () => {
+    // The block list also contains the `.storefront-stage, .stage-faq` pair;
+    // only the two scene blocks carry the environment tokens.
+    for (const block of stageTokenBlocks().filter((b) => b.includes('--stage-base'))) {
+      for (const key of [
+        '--stage-dot',
+        '--stage-texture-dot',
+        '--stage-dot-opacity',
+        '--stage-halo-opacity',
+        '--stage-texture-opacity',
+        '--stage-headline-stroke',
+      ]) {
+        expect(block, `${key} in the scoped stage block`).toContain(key);
+      }
+    }
+    // PA-R01/PA-R02 are scene colours: the concept's own values, never the
+    // administrator's accent ramp (the same rule D1 protects for the sky).
+    const light = TOKENS.match(/\n\.storefront-stage\s*\{[^}]*\}/)?.[0] ?? '';
+    expect(light).toContain('--stage-dot: #fff1d4');
+    expect(light).toContain('--stage-texture-dot: #f0d5ae');
+    const dark = TOKENS.match(/\[data-theme='dark'\]\s+\.storefront-stage\s*\{[^}]*\}/)?.[0] ?? '';
+    expect(dark).toContain('--stage-dot: #e8c79b');
+    expect(dark).toContain('--stage-headline-stroke: #5a3f2c');
+  });
+
+  it('paints two independent dot layers, both behind the art', () => {
+    // PA-R02 field, PA-R01 halo and PA-R01 disc pattern are three separate
+    // rules: none of them is derived from another, and the halo is desktop
+    // only because the phone shows the disc pattern alone.
+    expect(GLOBALS).toMatch(/\.stage-texture\s*\{[^}]*radial-gradient/);
+    expect(GLOBALS).toMatch(/\.stage-halo\s*\{[^}]*radial-gradient/);
+    expect(GLOBALS).toMatch(/\.stage-disc::before\s*\{[^}]*radial-gradient/);
+    expect(HERO_STAGE).toContain('className="stage-texture"');
+    expect(HERO_STAGE).toContain('className="stage-halo"');
+    // The phone mask keeps the halo out entirely.
+    expect(GLOBALS).toMatch(/@media \(max-width: 767px\)[\s\S]*?\.stage-halo\s*\{\s*display: none;/);
+  });
+
+  it('strokes the headline behind the fill and tilts only the second line', () => {
+    expect(HERO_STAGE).toContain('stage-headline ');
+    expect(HERO_STAGE).toContain('stage-headline-line2');
+    expect(GLOBALS).toMatch(/paint-order:\s*stroke fill/);
+    // A tilt with `rotate`, not `transform`: the containing-block guard reads
+    // `transform:` declarations, and this element is not an ancestor of the
+    // sticky bar anyway.
+    const tilt = GLOBALS.match(/\.stage-headline-line2\s*\{([^}]*)\}/)?.[1] ?? '';
+    expect(tilt).toContain('rotate: -2deg');
+    expect(tilt).not.toMatch(/(^|\s)transform:/);
+  });
+
+  it('integrates Cloud Bank V3 as a reserved, phone-free foreground layer', () => {
+    const bank = BRAND_ILLUSTRATIONS['cloud-bank-v3'];
+    expect(bank.revision).toBe(3);
+    expect(bank.master).toBe('pa03-hero-cloudbank-v3.png');
+    expect(bank.sources.filter((s) => s.format === 'avif').map((s) => s.width)).toEqual([320, 640, 960]);
+    expect(bank.sources.filter((s) => s.format === 'webp').map((s) => s.width)).toEqual([320, 640, 960]);
+    // The handoff's budget: ≤35 KB of additional above-fold decoration.
+    const avif960 = bank.sources.find((s) => s.format === 'avif' && s.width === 960);
+    expect(avif960?.bytes ?? Infinity).toBeLessThanOrEqual(35 * 1024);
+    // Phones keep the approved Cloud Vol. 1 pair, so the bank is hidden there.
+    expect(GLOBALS).toMatch(/@media \(max-width: 767px\)[\s\S]*?\.stage-bank\s*\{\s*display: none;/);
+    // Absolutely positioned => a failed decode cannot move the hero.
+    expect(GLOBALS).toMatch(/\.stage-bank\s*\{[^}]*position: absolute/);
+    expect(HERO_STAGE).toContain('asset="cloud-bank-v3"');
+  });
+
+  it('never renders a starting price without real data', () => {
+    expect(HERO_STAGE).toContain('hasPrice');
+    expect(HERO_STAGE).toMatch(/Number\.isFinite\(price\)/);
+    expect(HERO_STAGE).toMatch(/\{hasPrice && \(/);
+    expect(HERO_STAGE).not.toContain('เริ่ม ฿—');
+  });
+
+  it('grows the header mark and drops its circular plate (PA-R03)', () => {
+    expect(GLOBALS).toMatch(/\.nav-brand-mark\s*\{[^}]*width: 31px/);
+    expect(GLOBALS).toMatch(/@media \(min-width: 768px\)[\s\S]*?\.nav-brand-mark\s*\{\s*width: 38px/);
+    expect(NAVBAR).toContain('nav-brand-mark');
+    expect(NAVBAR).toContain('nav-brand-lockup');
+    // No plate, no ring, no drop shadow on the logo mark's container.
+    const logo = NAVBAR.slice(NAVBAR.indexOf('aria-label="Nong-Kati หน้าหลัก"'));
+    const lockup = logo.slice(0, logo.indexOf('</Link>'));
+    expect(lockup).not.toContain('rounded-full');
+    expect(lockup).not.toContain('shadow-clay');
+  });
+
+  it('adds no new easter egg beyond the approved three', () => {
+    // Exactly one labelled control and one live region in the interaction.
+    expect(POKE.match(/<button/g)?.length).toBe(1);
+    expect(POKE.match(/role="status"/g)?.length).toBe(1);
+    expect(POKE).not.toMatch(/confetti|sparkle|coin|slot/i);
   });
 });
 
