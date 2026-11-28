@@ -38,7 +38,9 @@ export function PromoBanner({ settings }: { settings: PromoBannerSettings }): Re
     <section className="px-4 py-3 md:px-8 md:py-7">
       <div
         className={cn(
-          'mx-auto max-w-5xl overflow-hidden rounded-3xl border border-line-subtle p-4 shadow-clay md:p-8',
+          // IS-04: the banner shares the stage's 1200px content width so the
+          // lower page does not narrow after the product grid.
+          'mx-auto max-w-[1200px] overflow-hidden rounded-3xl border border-line-subtle p-4 shadow-clay md:p-8',
           settings.tone === 'peach' ? 'promo-peach' : 'promo-coral',
         )}
       >

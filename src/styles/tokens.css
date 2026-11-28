@@ -584,3 +584,16 @@ Declared unlayered, like the other admin rules at the end of globals.css. */
   --stage-nav-line: #573e2b;
   --stage-caption: #fdf8ee;
 }
+
+/* The FAQ's closing ground: one warm step up from the page base so the last
+   section reads as part of the scene rather than a card floating on cream.
+   Fixed like the rest of the environment (D1). */
+.storefront-stage,
+.stage-faq {
+  --stage-faq: #fceee7;
+}
+
+[data-theme='dark'] .storefront-stage,
+[data-theme='dark'] .stage-faq {
+  --stage-faq: #33241d;
+}

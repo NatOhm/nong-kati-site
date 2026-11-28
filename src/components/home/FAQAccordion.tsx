@@ -19,7 +19,7 @@ import type { FaqItem } from '@/lib/faqSettings';
  */
 function FaqHeading(): React.JSX.Element {
   return (
-    <h2 className="mb-6 flex items-center justify-center gap-2 text-lg font-bold text-fg">
+    <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-fg md:mb-6 md:text-xl">
       <BrandImage asset="decor-vol2-02" className="h-6 w-6" sizes="24px" />
       คำถามที่พบบ่อย
     </h2>
@@ -29,33 +29,37 @@ function FaqHeading(): React.JSX.Element {
 export function FAQAccordion({ items }: { items: FaqItem[] }): React.JSX.Element {
   if (items.length === 0) {
     return (
-      <section className="px-4 py-8 md:px-8">
-        <FaqHeading />
-        {/* Empty state: the resting pose belongs where there is nothing to read,
-            and the acorn keeps the brand language on an otherwise blank card. */}
-        <div className="clay-card mx-auto flex max-w-2xl flex-col items-center gap-3 rounded-2xl border border-line-subtle bg-surface p-6 text-center text-sm text-fg-placeholder">
-          <BrandImage asset="sleep" className="h-24 w-auto sm:h-28" sizes="(min-width: 640px) 112px, 96px" />
-          <span className="flex items-center gap-1.5">
-            <BrandImage asset="decor-vol2-01" className="h-5 w-5" sizes="20px" />
-            ยังไม่มีคำถาม
-          </span>
+      <section className="stage-faq border-y px-4 py-8 md:px-8">
+        <div className="mx-auto max-w-[1200px]">
+          <FaqHeading />
+          {/* Empty state: the resting pose belongs where there is nothing to
+              read, and the acorn keeps the brand language on a blank card. */}
+          <div className="clay-card flex max-w-2xl flex-col items-center gap-3 rounded-2xl border border-line-subtle bg-surface p-6 text-center text-sm text-fg-placeholder">
+            <BrandImage asset="sleep" className="h-24 w-auto sm:h-28" sizes="(min-width: 640px) 112px, 96px" />
+            <span className="flex items-center gap-1.5">
+              <BrandImage asset="decor-vol2-01" className="h-5 w-5" sizes="20px" />
+              ยังไม่มีคำถาม
+            </span>
+          </div>
         </div>
       </section>
     );
   }
 
   return (
-    <section className="px-4 py-8 md:px-8">
-      <FaqHeading />
-      <div className="clay-card mx-auto max-w-2xl rounded-2xl">
-        {items.map((item, i) => (
-          <FAQItem
-            key={`${item.question}-${i}`}
-            id={`faq-${i + 1}`}
-            q={item.question}
-            a={item.answer}
-          />
-        ))}
+    <section className="stage-faq border-y px-4 py-8 md:px-8">
+      <div className="mx-auto max-w-[1200px]">
+        <FaqHeading />
+        <div className="clay-card max-w-3xl rounded-2xl">
+          {items.map((item, i) => (
+            <FAQItem
+              key={`${item.question}-${i}`}
+              id={`faq-${i + 1}`}
+              q={item.question}
+              a={item.answer}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );

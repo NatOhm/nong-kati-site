@@ -1112,3 +1112,11 @@ html[data-consent-open='1'] nav[data-mobile-taskbar] {
   background-color: var(--stage-nav-btn);
   box-shadow: none;
 }
+
+/* FAQ closing ground (IS-04): the last light band before the footer, one step
+   warmer than the page. Rows keep their own surfaces; only the ground moves. */
+.stage-faq {
+  background-color: var(--stage-faq);
+  border-color: var(--stage-terrain-edge);
+}
+
