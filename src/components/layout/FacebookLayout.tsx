@@ -14,6 +14,12 @@ interface FacebookLayoutProps {
    * advertise itself as the current page while the grid shows one category.
    */
   searchCategory?: string | undefined;
+  /**
+   * Chrome surface variant. Only the homepage passes `stage`: it continues the
+   * Immersive Storefront environment into the navbar (decision D2 — a surface,
+   * not a DOM move) and leaves every other route on the existing chrome.
+   */
+  surface?: 'stage' | undefined;
 }
 
 /**
@@ -30,7 +36,7 @@ interface FacebookLayoutProps {
  * render <AnnouncementBar initial={...}> server-side pass the DB value down
  * through context-free duplication (the bar ignores a second mount's fetch).
  */
-export function FacebookLayout({ children, searchCategory }: FacebookLayoutProps) {
+export function FacebookLayout({ children, searchCategory, surface }: FacebookLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
@@ -51,6 +57,7 @@ export function FacebookLayout({ children, searchCategory }: FacebookLayoutProps
       <FacebookNavbar
         onMenuToggle={() => setSidebarOpen(true)}
         searchCategory={searchCategory}
+        surface={surface}
       />
 
       {/* Main content area with sidebar */}

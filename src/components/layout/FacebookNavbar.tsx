@@ -27,6 +27,13 @@ interface FacebookNavbarProps {
    * aria-current="page" — the selected chip owns that state (search/page.tsx).
    */
   searchCategory?: string | undefined;
+  /**
+   * Homepage-only surface treatment (decision D2). The bar keeps its own
+   * background, its sticky offset and every action; it merely continues the
+   * stage's top tone and paints its controls matte, as the approved concept
+   * draws them. No structural move, so fixed descendants are unaffected.
+   */
+  surface?: 'stage' | undefined;
 }
 
 interface SearchSuggestion {
@@ -43,7 +50,7 @@ const NAV_ITEMS = [
   { href: '/account/orders', label: 'คำสั่งซื้อ' },
 ];
 
-export function FacebookNavbar({ onMenuToggle, searchCategory }: FacebookNavbarProps) {
+export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: FacebookNavbarProps) {
   const pathname = usePathname();
   // Real session state — the support desk and profile links depend on it
   const sessionState = useCustomerSession();
@@ -122,6 +129,7 @@ export function FacebookNavbar({ onMenuToggle, searchCategory }: FacebookNavbarP
       {/* Sticky offset clears the status bar in an installed/standalone shell;
           0 in a normal browser, so nothing moves on desktop or Android. */}
       <nav
+        data-nav-surface={surface}
         className="sticky top-0 z-50 border-b border-line bg-surface-nav shadow-clay-sm backdrop-blur-md"
         style={{ top: 'var(--nk-safe-top)' }}
       >
@@ -135,7 +143,7 @@ export function FacebookNavbar({ onMenuToggle, searchCategory }: FacebookNavbarP
                 Audit #8: ≥44×44 hit area (icon stays 22px). */}
             <button
               onClick={onMenuToggle}
-              className="clay-btn transition-smart flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-fg-muted duration-interactive ease-ease-out hover:-translate-y-0.5 hover:text-fg-brand active:translate-y-0 active:scale-95 active:shadow-clay-press xl:hidden"
+              className="clay-btn nav-matte transition-smart flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-fg-muted duration-interactive ease-ease-out hover:-translate-y-0.5 hover:text-fg-brand active:translate-y-0 active:scale-95 active:shadow-clay-press xl:hidden"
               aria-label="เปิดเมนู"
             >
               <Menu size={22} />
@@ -303,7 +311,7 @@ export function FacebookNavbar({ onMenuToggle, searchCategory }: FacebookNavbarP
               notifications and support live in the sidebar + bottom taskbar,
               so the bar doesn't crowd. From md up everything fits. shrink-0 so
               the action cluster never gives up width to the nav (see above). */}
-          <div className="flex shrink-0 items-center gap-1">
+          <div data-nav-actions className="flex shrink-0 items-center gap-1">
             {/* Cart — opens cart drawer */}
             <CartIcon count={itemCount} onClick={() => setCartOpen(true)} />
 

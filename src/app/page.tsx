@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, Crown, ShoppingCart, Sparkles } from 'lucide-react';
+import { ArrowRight, Crown } from 'lucide-react';
 
 import { FacebookLayout } from '@/components/layout/FacebookLayout';
 import { Footer } from '@/components/layout/Footer';
@@ -10,6 +10,7 @@ import { ProductGrid } from '@/components/product/ProductGrid';
 import { StructuredData } from '@/components/data-display/StructuredData';
 
 import { HeroCarousel } from '@/components/home/HeroCarousel';
+import { HeroStage } from '@/components/home/HeroStage';
 import { StatsCounter } from '@/components/home/StatsCounter';
 import { TrustBadges } from '@/components/home/TrustBadges';
 import { FAQAccordion } from '@/components/home/FAQAccordion';
@@ -17,7 +18,6 @@ import { PromoBanner } from '@/components/home/PromoBanner';
 import { LINEChatButton } from '@/components/home/LINEChatButton';
 import { ScrollToTop } from '@/components/home/ScrollToTop';
 import { ScrollReveal } from '@/components/home/ScrollReveal';
-import { PolkaBackdrop } from '@/components/ui/PolkaBackdrop';
 import { MascotArt } from '@/components/brand/MascotArt';
 import { BrandImage } from '@/components/brand/BrandImage';
 import { categoryIllustration } from '@/lib/categoryArt';
@@ -187,122 +187,15 @@ export default async function HomePage(): Promise<React.JSX.Element> {
         }}
       />
 
-      <FacebookLayout>
+      <FacebookLayout surface="stage">
         {/* Hero carousel — admin-managed promo banners (hidden until configured) */}
         {heroSlides.length > 0 && <HeroCarousel slides={heroSlides} />}
 
-        {/* Hero — the mockup's cream-to-pink band with the polka texture, the
-            mascot in a dotted halo and the four app marks floating around it.
-            `bg-peach-100` is a real background-color underlay (the contrast
-            scanner follows background-color only), and it needs a dark twin for
-            the same reason: without `dark:bg-clay-900` the underlay stayed light
-            peach under cream text, 1.08:1 in dark mode — invisible while the
-            gradient paints, wrong the moment anything composites (the e2e
-            contrast gate caught it on the first run of this branch). The
-            gradient paints over it and `.polka` adds the dots without owning a
-            colour.
-            The mascot is a SIBLING of the copy, never its wrapper: a transformed
-            ancestor would become the containing block for fixed descendants. */}
-        <section className="relative overflow-hidden bg-peach-100 bg-gradient-to-b from-peach-200 via-peach-100 to-peach-50 px-4 pb-5 pt-4 md:px-8 md:pb-9 md:pt-8 dark:bg-clay-900 dark:from-clay-900 dark:via-clay-900 dark:to-surface">
-          {/* Texture is seasoning, not a pattern: at full strength the dots
-              competed with the headline and the mascot's own halo (which is
-              the same `.polka-sm` texture). 50% keeps the client's motif
-              visible while the copy stays the loudest thing in the band. */}
-          <PolkaBackdrop className="opacity-50" />
-          {/* Ambient light behind the mascot — static gradient, no animation */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-10 top-0 h-56 w-56 rounded-full bg-blush-200/50 blur-2xl md:h-80 md:w-80 dark:bg-peach-900/30"
-          />
-
-          <div className="relative mx-auto grid max-w-6xl grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] items-center gap-2 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:gap-6">
-            <div className="relative z-10 min-w-0 text-left">
-              <span className="inline-flex items-center gap-1 rounded-full bg-surface/85 px-2.5 py-1 text-[11px] font-semibold text-fg-brand-strong shadow-clay-xs">
-                <Sparkles size={12} aria-hidden="true" />
-                ร้านแอพพรีเมียม ของแท้ ราคาถูก
-              </span>
-
-              {/* Site-wide h1 (landmark spec). Two lines, capped at `sm` sizes:
-                  the first-viewport contract fails if the headline grows past
-                  two lines at 390px (spec C6). */}
-              <h1 className="mt-2 break-words font-display text-[1.75rem] font-bold leading-[1.12] text-fg sm:text-4xl md:text-5xl">
-                <span className="block">น้องกะทิ</span>
-                <span className="block text-fg-brand-strong">แอพพรีเมียม</span>
-              </h1>
-
-              {/* clay-800 in light: the measured pairing of the old
-                  `text-fg-secondary` (clay-700) on the peach hero gradient is
-                  4.17:1, below AA for 14px body copy. clay-800 measures 6.3:1
-                  on peach-100 and stays visually secondary to the headline;
-                  dark mode keeps its already-passing token (8.13:1). */}
-              <p className="mt-2 text-sm font-medium leading-snug text-clay-800 sm:text-base dark:text-fg-secondary">
-                จ่ายง่าย ได้โค้ด ดูหนัง ฟังเพลง
-                <br className="sm:hidden" /> และอีกมากมายในที่เดียว!
-              </p>
-
-              {heroPrice !== null && (
-                <p className="mt-1.5 text-xs font-semibold text-fg-brand-strong sm:text-sm">
-                  เริ่ม ฿{heroPrice.toLocaleString('th-TH')} · ส่งโค้ดถึงอีเมลในไม่กี่นาที
-                </p>
-              )}
-
-              <Link
-                href="/search"
-                className="transition-smart mt-4 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-peach-500 px-7 py-2.5 text-base font-bold text-white shadow-clay-brand hover:bg-peach-400 hover:shadow-clay-lg active:scale-95 active:shadow-clay-press"
-              >
-                <ShoppingCart size={18} aria-hidden="true" />
-                ช้อปเลย
-                <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-            </div>
-
-            {/* Mascot cluster — the approved Hero A composition (D11).
-
-                One soft oval, the mascot on it, a cloud at the outer edge and
-                a single star above. The floating app chips and the gold crown
-                are gone on purpose: D11 selected composition A, whose review
-                sheet carries no service chips and no crown (the crown was
-                already removed in 7f945a1, and the `mascot-hero` rev 2 brief
-                forbids one inside the artwork).
-
-                Desktop: 274 px of visible art inside the existing ~341 px
-                hero band (274 + 32/36 px padding). Mobile: 120 px, which keeps
-                nk-04's measured phone slot and stays shorter than the copy
-                column so the 390×844 first-viewport contract does not move. */}
-            <div className="relative mx-auto flex w-full max-w-[136px] items-center justify-center sm:max-w-[210px] md:max-w-[320px]">
-              <div
-                aria-hidden="true"
-                className="hero-oval pointer-events-none absolute inset-x-0 top-1/2 h-[78%] -translate-y-1/2 rounded-[50%] md:-inset-x-[14%]"
-              />
-              {/* R8: the bundled Hero V2 mascot turns to face the headline and
-                  CTA to its left. The mirror is presentation only and lands on
-                  the inner `<img>` (see MascotArt), so the 274/120px boxes, the
-                  `mascot-wave` animation and reduced-motion behaviour are all
-                  unchanged — and an admin-uploaded mascot never gets it. */}
-              <MascotArt
-                asset="hero"
-                priority
-                mirrored
-                fallbackSize={150}
-                sizes="(min-width: 768px) 274px, (min-width: 640px) 160px, 120px"
-                className="mascot-wave relative z-10 block !h-[120px] !w-[120px] drop-shadow-[0_6px_10px_rgba(147,107,73,0.26)] sm:!h-40 sm:!w-40 md:!h-[274px] md:!w-[274px]"
-              />
-              {/* Cloud Vol. 1 + Star Vol. 1 — the only two decorative marks the
-                  selected composition adds. Hidden on phones, where the art
-                  zone has no room beside the copy. */}
-              <BrandImage
-                asset="decor-vol1-01"
-                className="pointer-events-none absolute -left-12 bottom-4 z-10 hidden h-9 w-20 sm:block"
-                sizes="80px"
-              />
-              <BrandImage
-                asset="decor-vol1-02"
-                className="pointer-events-none absolute right-0 top-0 z-10 hidden h-8 w-8 md:block"
-                sizes="32px"
-              />
-            </div>
-          </div>
-        </section>
+        {/* Hero stage — Immersive Storefront Composition 02 (IS-02/IS-03).
+            The layered environment, headline treatment, art slot and approved
+            decorative marks live in HeroStage so art direction can replace one
+            module without touching the copy, the CTA target or this page's data. */}
+        <HeroStage price={heroPrice} />
 
         {/* Trust strip — directly under the hero, exactly as in the mockup */}
         <TrustBadges settings={trustBadges} />
