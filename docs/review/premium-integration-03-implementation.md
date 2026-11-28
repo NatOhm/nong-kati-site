@@ -519,3 +519,79 @@ shopping path was touched. Nothing is pushed or deployed. The pre-existing
 * **Push / deployment** — not authorised; everything stays local.
 * The browser engine matrix is the same one the repo's E2E suite uses; no new
   device or engine was added.
+
+---
+
+## 11. PI-R01 — hero mascot orientation (2026-11-28)
+
+Client feedback takes precedence over the Codex visual recommendations. The
+overall direction is accepted and the proposed nine-point refinement scope was
+**not** executed. The only visual change is the hero mascot's orientation.
+
+### Root cause: an existing mirror, not a missing one
+
+`HeroMascotPoke` asked `MascotArt` for `mirrored`, and `MascotArt` applied
+`-scale-x-100` to the raster `<img>` (the R8 presentation flip). The approved
+PA03 hero reference faces the same way as the source file — remote in the
+viewer's right paw, popcorn bucket on the viewer's left — so that transform
+was turning the hero *away* from the reference. The fix is therefore the
+removal of the existing flip, not a second flip on top of it.
+
+### What changed
+
+* `src/components/home/HeroMascotPoke.tsx` — no `mirrored` prop.
+* `src/components/brand/MascotArt.tsx` — the prop and the horizontal scale are
+  gone; the admin-override branch (`SiteMascot`) still returns before any
+  raster styling, so an uploaded mascot keeps the owner's own orientation.
+* `tests/storefront-stage.test.ts` — a PI-R01 contract: the hero never asks for
+  a mirror, `MascotArt` contains no `-scale-x-`/`scaleX(`, and the override
+  branch comes before the raster wrapper.
+
+Nothing else in the hero changed: Cloud Bank V3, both polka layers, the stroked
+typography, crown, trust band, bank geometry and the responsive sizes are
+untouched. No new artwork, asset or feature.
+
+### Verification
+
+`tmp/pir01-orientation.mjs` rendered the real homepage at 390 and 1440 in both
+themes (`tmp/pir01/*.png`, `tmp/pir01-server.log`):
+
+| Width | Theme | Hero art | `transform` | `scale` | Box |
+| ---: | --- | --- | --- | --- | --- |
+| 390 | light | `hero-960…webp` | none | none | 140 × 140 |
+| 390 | dark | same | none | none | 140 × 140 |
+| 1440 | light | same | none | none | 364 × 364 |
+| 1440 | dark | same | none | none | 364 × 364 |
+
+The element screenshots (`tmp/pir01/compare-current-390.png` and
+`-1440.png`) show the reference orientation: remote right, popcorn left, with
+the composition and decor unchanged around it.
+
+**Administrator override.** Re-ran `tmp/pa03-acceptance.mjs` with a real upload:
+the hero swaps to the uploaded image (`heroPicture: false`, `heroSrc:
+/api/v1/images/…`) with an identity matrix (`matrix(1, 0, 0, 1, 0, 0)`), header
+38 px desktop / 31 px phone, footer 38 px. Removing the override restores the
+raster with `transform: none` and the built-in header SVG. State restored as in
+§10 (only `manual-transfer` + `store-info` remain).
+
+### Gates after the change
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` | 0 errors |
+| `npm run lint` | 0 warnings, 0 errors |
+| `npx vitest run` | **1,519 passed**, 5 skipped, 0 failed (157 files; +1 PI-R01 contract) |
+| `npx next build` | success |
+| Full Playwright suite | **256 passed**, 10 skipped, 0 failed (`tmp/pir01-e2e.log`) |
+| Acceptance harness rerun | theme, motion, fold, admin, mascot, frames and perf all unchanged (§10) |
+
+The fold still measures 556 / 589 returning and 680 / 713 first visit; no asset
+byte changed, so the §10.8 performance numbers stand. Nothing is pushed or
+deployed.
+
+### Remaining blockers (unchanged)
+
+* Physical handset — not available.
+* Codex's independent visual verdict — external; this change follows the
+  client's direction.
+* Push / deployment — not authorised.

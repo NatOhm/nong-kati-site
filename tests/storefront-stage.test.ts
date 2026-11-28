@@ -44,6 +44,7 @@ const TOKENS = read('src/styles/tokens.css');
 const GLOBALS = read('src/app/globals.css');
 const HERO_STAGE = read('src/components/home/HeroStage.tsx');
 const POKE = read('src/components/home/HeroMascotPoke.tsx');
+const MASCOT_ART = read('src/components/brand/MascotArt.tsx');
 
 /** The scoped environment blocks, light and dark. */
 function stageTokenBlocks(): string[] {
@@ -237,6 +238,18 @@ describe('Premium Art Direction 03 · hero, polka layers and brand signature', (
     expect(POKE.match(/<button/g)?.length).toBe(1);
     expect(POKE.match(/role="status"/g)?.length).toBe(1);
     expect(POKE).not.toMatch(/confetti|sparkle|coin|slot/i);
+  });
+
+  it('keeps the hero mascot in the approved PA03 orientation (PI-R01)', () => {
+    // The reference art and the source file face the same way (remote on the
+    // viewer's right, popcorn left). The old R8 mirror turned the hero away
+    // from the reference; it is removed, not countered with another flip.
+    expect(stripComments(POKE)).not.toContain('mirrored');
+    expect(stripComments(MASCOT_ART)).not.toMatch(/-scale-x-|scaleX\(/);
+    // The admin override branch renders SiteMascot before any transform, so an
+    // owner's upload keeps its own orientation.
+    const code = stripComments(MASCOT_ART);
+    expect(code.indexOf('<SiteMascot')).toBeLessThan(code.indexOf('object-contain'));
   });
 });
 

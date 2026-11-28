@@ -75,7 +75,6 @@ export function HeroMascotPoke(): React.JSX.Element {
         <MascotArt
           asset="hero"
           priority
-          mirrored
           fallbackSize={150}
           sizes="(min-width: 768px) 364px, (min-width: 640px) 200px, 140px"
           className={cn(
