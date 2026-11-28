@@ -107,12 +107,17 @@ export function TrustBadges({
   return (
     <section
       aria-labelledby={headingId}
-      className="border-y border-line-subtle bg-peach-50 px-3 py-2 md:py-3 dark:bg-clay-900"
+      /* IS-04: the trust row is carried by the stage's terrain band, so the
+         wave above it reads as the hero continuing rather than as a second
+         bordered strip. Same admin-managed items, icons and meanings. */
+      className="stage-band border-y px-3 py-2 md:py-3"
     >
       <h2 id={headingId} className="sr-only">
         {title}
       </h2>
-      <ul className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:gap-x-8 md:gap-y-3">
+      {/* Two by two on phones, four across once there is room (IS-08), never a
+          centred wrap that leaves an orphan badge on its own row. */}
+      <ul className="mx-auto grid max-w-[1200px] grid-cols-2 gap-x-3 gap-y-2 md:grid-cols-4 md:gap-x-6">
         {items.map((badge) => {
           const { Icon, iconClass, chipClass } = BADGE_ICONS[badge.icon] ?? BADGE_ICONS.shield;
           return (

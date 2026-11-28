@@ -82,7 +82,7 @@ function SectionHeading({
 }): React.JSX.Element {
   return (
     <div className="mb-2 flex items-center justify-between gap-3 md:mb-3">
-      <h2 className="flex min-w-0 items-center gap-1.5 text-lg font-bold text-fg">
+      <h2 className="flex min-w-0 items-center gap-1.5 text-lg font-bold text-fg md:text-xl">
         {art ? (
           <BrandImage asset={art} className="h-6 w-6 shrink-0" sizes="24px" />
         ) : (
@@ -204,9 +204,13 @@ export default async function HomePage(): Promise<React.JSX.Element> {
             mockup's arrow flow is decorative (aria-hidden) and only appears
             once the cards sit side by side. */}
         <ScrollReveal>
-          <section className="px-4 pb-3 pt-2 md:px-8 md:py-8">
-            <div className="mx-auto max-w-4xl">
-              <h2 className="mx-auto mb-2 flex w-fit items-center gap-1.5 rounded-full bg-peach-100 px-3.5 py-1 text-sm font-bold text-fg-brand-strong shadow-clay-xs md:mb-4 md:px-4 md:py-1.5 dark:bg-peach-900/40 dark:text-peach-200">
+          {/* IS-04: the stage tint fades into the page across the order strip,
+              so the categories and product rows sit on the plain cream the rest
+              of the site uses instead of a third coloured band. */}
+          <section className="stage-recede px-4 pb-3 pt-3 md:px-8 md:py-8">
+            <div className="mx-auto max-w-[1200px]">
+              {/* Left-aligned pill, as the approved composition draws it. */}
+              <h2 className="mb-2 flex w-fit items-center gap-1.5 rounded-full bg-peach-100 px-3.5 py-1 text-sm font-bold text-fg-brand-strong shadow-clay-xs md:mb-4 md:px-4 md:py-1.5 dark:bg-peach-900/40 dark:text-peach-200">
                 <PawIcon size={16} aria-hidden="true" />
                 วิธีการซื้อ ง่ายๆ ใน 3 ขั้นตอน
               </h2>
@@ -386,7 +390,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
         {bentoTiles.length > 0 && (
           <ScrollReveal>
             <section className="px-4 pb-5 pt-3 md:px-8 md:py-7">
-              <div className="mx-auto max-w-5xl">
+              <div className="mx-auto max-w-[1200px]">
                 <SectionHeading title="หมวดหมู่สินค้า" href="/search" art="decor-vol2-03" />
                 <div
                   className={cn(
@@ -478,7 +482,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
         {featuredProducts.length > 0 && (
           <ScrollReveal>
             <section className="px-4 py-5 md:px-8 md:py-7">
-              <div className="mx-auto max-w-5xl">
+              <div className="mx-auto max-w-[1200px]">
                 <SectionHeading title="สินค้าแนะนำ" href="/recommended" art="decor-vol2-04" />
                 <ProductGrid>
                   {featuredProducts.map((product) => (
