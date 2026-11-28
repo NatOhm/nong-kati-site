@@ -1,4 +1,5 @@
 import { BrandImage } from '@/components/brand/BrandImage';
+import { MascotArt } from '@/components/brand/MascotArt';
 import { PawIcon } from '@/components/ui/ClayIcons';
 import { SiteMascot } from '@/components/ui/SiteMascot';
 import { getStoreInfo } from '@/lib/data';
@@ -112,13 +113,38 @@ export async function Footer(): Promise<React.JSX.Element> {
         </span>
       </div>
 
+      {/* PA-08: the closing gesture. Celebrate V5 beside a short live line on a
+          dotted crest directly above the cocoa bank, so the page ends with the
+          mascot thanking the visitor instead of with an empty band. It sits
+          after the FAQ in document order and before the footer links, which is
+          also the phone order the concept asks for. Decorative art only; the
+          sentence is real text and part of the page. */}
+      <div className="thank-you-scene border-t border-footer px-4 py-6 md:px-8 md:py-8">
+        <span aria-hidden="true" className="thank-you-hill" />
+        <div className="relative z-10 mx-auto flex max-w-content items-center justify-center gap-3 md:gap-5">
+          <MascotArt
+            asset="celebrate"
+            fallbackSize={64}
+            sizes="(min-width: 768px) 96px, 64px"
+            className="mascot-celebrate h-16 w-16 shrink-0 md:h-24 md:w-24"
+          />
+          <p className="max-w-md text-sm font-semibold leading-snug text-footer md:text-base">
+            ขอบคุณที่ไว้ใจร้านเล็กๆ ของเรา ทุกออเดอร์คือกำลังใจของน้องกะทิ
+          </p>
+        </div>
+      </div>
+
       <div className="border-t border-footer py-12">
       <div className="mx-auto max-w-content px-4 md:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="block rounded-full bg-peach-200/70 p-0.5 shadow-clay-sm dark:bg-peach-100/10">
-                <SiteMascot size={40} />
+            {/* PA-R03 applied to the closing signature: the same mark as the
+                header, at the same optical size, with no circular plate — one
+                brand treatment at both ends of the page. The admin mascot
+                override still wins inside SiteMascot. */}
+            <div className="nav-brand-lockup flex items-center">
+              <span className="nav-brand-optical block">
+                <SiteMascot size={38} />
               </span>
               <span className="font-display text-xl font-bold text-footer-brand">Nong-Kati</span>
             </div>

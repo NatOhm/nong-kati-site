@@ -79,7 +79,7 @@ export function ProductCard({
     <>
       <div
         className={cn(
-          'clay-card group flex flex-col overflow-hidden rounded-xl transition-transform duration-fast ease-out-quart',
+          'clay-card product-card-premium group flex flex-col overflow-hidden rounded-xl transition-transform duration-fast ease-out-quart',
           'hover:-translate-y-0.5',
           className,
         )}
@@ -141,14 +141,20 @@ export function ProductCard({
                 </span>
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <del className="text-xs text-fg-muted">{formatThb(promotion.originalPriceThb)}</del>
-                  <span className="text-sm font-bold text-fg-brand-strong">{formatThb(promotion.discountedPriceThb)}</span>
+                  <span className="text-base font-extrabold leading-none tabular-nums text-fg-brand-strong md:text-lg">
+                    {formatThb(promotion.discountedPriceThb)}
+                  </span>
                 </div>
                 {promotion.expiresAt && (
                   <p className="text-[10px] text-fg-muted">ถึง {new Date(promotion.expiresAt).toLocaleDateString('th-TH', { timeZone: 'Asia/Bangkok' })}</p>
                 )}
               </div>
             ) : (
-              <span className="shadow-inset-sm rounded-full bg-surface-sunken px-3 py-1 text-sm font-bold text-fg-brand-strong">
+              /* PA-06: the live price is the card's focal point — it was a
+                 small sunken pill under the name, now it leads the card at
+                 display weight with tabular figures so a ฿1,290 and a ฿99
+                 still line up across a row. */
+              <span className="text-lg font-extrabold leading-none tabular-nums text-fg-brand-strong md:text-xl">
                 {formatThb(price)}
               </span>
             )}

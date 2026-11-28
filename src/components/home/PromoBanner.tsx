@@ -40,11 +40,17 @@ export function PromoBanner({ settings }: { settings: PromoBannerSettings }): Re
         className={cn(
           // IS-04: the banner shares the stage's 1200px content width so the
           // lower page does not narrow after the product grid.
-          'mx-auto max-w-[1200px] overflow-hidden rounded-3xl border border-line-subtle p-4 shadow-clay md:p-8',
+          'relative mx-auto max-w-[1200px] overflow-hidden rounded-3xl border border-line-subtle p-4 shadow-clay md:p-8',
           settings.tone === 'peach' ? 'promo-peach' : 'promo-coral',
         )}
       >
-        <div className="flex items-start gap-3 md:flex-row md:items-center md:gap-8">
+        {/* PA-07: Sleeping V2 rests on a soft dotted dawn. Both layers are paint
+            over the configurable band colour, so an administrator tone or
+            content change moves the ground and leaves the ornament alone. */}
+        <span aria-hidden="true" className="promo-dawn" />
+        <span aria-hidden="true" className="promo-glow" />
+
+        <div className="relative z-10 flex items-start gap-3 md:flex-row md:items-center md:gap-8">
           <div className="min-w-0 flex-1">
             <h2 className="text-lg font-bold leading-snug text-fg md:text-2xl">
               {settings.headline}
@@ -56,15 +62,24 @@ export function PromoBanner({ settings }: { settings: PromoBannerSettings }): Re
             )}
           </div>
 
-          <BrandImage
-            asset="sleep"
-            className="h-auto w-[108px] shrink-0 md:mx-0 md:w-[320px]"
-            sizes="(min-width: 768px) 320px, 108px"
-          />
+          <span className="relative shrink-0">
+            <BrandImage
+              asset="sleep"
+              className="h-auto w-[108px] md:mx-0 md:w-[320px]"
+              sizes="(min-width: 768px) 320px, 108px"
+            />
+            {/* The approved heart sits beside the sleeping pose, clear of the
+                copy column and never over a control. */}
+            <BrandImage
+              asset="decor-vol1-04"
+              className="pointer-events-none absolute -right-1 top-0 hidden h-6 w-6 md:block md:-right-3 md:h-8 md:w-8"
+              sizes="32px"
+            />
+          </span>
         </div>
 
         {showCta && (
-          <div className="mt-3 md:mt-5">
+          <div className="relative z-10 mt-3 md:mt-5">
             {isExternal ? (
               <a
                 href={settings.ctaHref}

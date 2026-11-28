@@ -209,7 +209,11 @@ export default async function HomePage(): Promise<React.JSX.Element> {
           {/* IS-04: the stage tint fades into the page across the order strip,
               so the categories and product rows sit on the plain cream the rest
               of the site uses instead of a third coloured band. */}
-          <section className="stage-recede px-4 pb-3 pt-3 md:px-8 md:py-8">
+          {/* Phone padding is tuned to the fold contract: with a live
+              announcement strip above the hero, the first category tile must
+              still start within 720px, so the band gives back 8px at phone
+              widths and keeps the approved md spacing untouched. */}
+          <section className="stage-recede px-4 pb-2 pt-2 md:px-8 md:py-8">
             <div className="mx-auto max-w-[1200px]">
               {/* Left-aligned pill, as the approved composition draws it. */}
               <h2 className="mb-2 flex w-fit items-center gap-1.5 rounded-full bg-peach-100 px-3.5 py-1 text-sm font-bold text-fg-brand-strong shadow-clay-xs md:mb-4 md:px-4 md:py-1.5 dark:bg-peach-900/40 dark:text-peach-200">
@@ -222,61 +226,45 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                   403px at 390 wide — that alone pushed the category grid 176px
                   past the fold. The strip costs ~56px and puts the grid back in
                   the first viewport. From `sm` up nothing changes. */}
-              <div className="flex items-stretch gap-2 rounded-2xl border border-line-subtle bg-surface p-2 shadow-clay sm:hidden">
-                {/* The compact strip carries the SAME approved rasters as the
-                    three cards below it, not the SVG poses: at 24 px the 56 w
-                    derivative is the one the browser picks, and `sizes` says
-                    so. It used to draw HamsterFace/HamsterWorried/
-                    HamsterCelebrating here, so a phone showed no approved
-                    artwork below the hero at all. */}
+              {/* PA-05: the phone row is three small illustrated cards, not one
+                  inline strip — the approved pose stands on its own hill above
+                  a concise label, exactly as the narrow concept draws it. The
+                  card is 77px tall (the concept's measure) and the copy is the
+                  same approved wording, so nothing is re-written for phones. */}
+              <div className="grid grid-cols-3 gap-2 sm:hidden">
                 {[
                   {
                     step: '01',
                     title: 'เลือกสินค้า',
-                    art: (
-                      <MascotArt
-                        asset="shopping"
-                        fallbackSize={24}
-                        sizes="24px"
-                        className="mascot-sniff h-6 w-6"
-                      />
-                    ),
+                    art: <MascotArt asset="shopping" fallbackSize={40} sizes="40px" className="mascot-sniff h-10 w-10" />,
                   },
                   {
                     step: '02',
                     title: 'ชำระเงิน',
-                    art: (
-                      <MascotArt
-                        asset="payment"
-                        fallbackSize={24}
-                        sizes="24px"
-                        className="mascot-beg h-6 w-6"
-                      />
-                    ),
+                    art: <MascotArt asset="payment" fallbackSize={40} sizes="40px" className="mascot-beg h-10 w-10" />,
                   },
                   {
                     step: '03',
                     title: 'รับโค้ด',
-                    art: (
-                      <MascotArt
-                        asset="celebrate"
-                        fallbackSize={24}
-                        sizes="24px"
-                        className="mascot-celebrate h-6 w-6"
-                      />
-                    ),
+                    art: <MascotArt asset="celebrate" fallbackSize={40} sizes="40px" className="mascot-celebrate h-10 w-10" />,
                   },
                 ].map((item) => (
-                  <div key={item.step} className="flex min-w-0 flex-1 items-center justify-center gap-1">
-                    {/* `tabular-nums` + `nowrap`: a two-digit step used to wrap
-                        into "0" / "1" at 360px, which read as a different number. */}
-                    <span className="shrink-0 whitespace-nowrap text-xs font-bold tabular-nums text-peach-700 dark:text-peach-200">
-                      {item.step}
+                  <div
+                    key={item.step}
+                    className="relative flex min-h-[77px] flex-col items-center justify-end gap-0.5 overflow-hidden rounded-2xl border border-line-subtle bg-surface px-1.5 pb-1.5 pt-1 shadow-clay"
+                  >
+                    <span aria-hidden="true" className="step-hill" />
+                    <span className="relative z-10">{item.art}</span>
+                    <span className="relative z-10 flex items-center gap-1">
+                      {/* `tabular-nums` + `nowrap`: a two-digit step used to wrap
+                          into "0" / "1" at 360px, which read as a different number. */}
+                      <span className="shrink-0 whitespace-nowrap text-[10px] font-bold tabular-nums text-peach-700 dark:text-peach-200">
+                        {item.step}
+                      </span>
+                      <span className="min-w-0 whitespace-nowrap text-[11px] font-medium leading-tight text-fg">
+                        {item.title}
+                      </span>
                     </span>
-                    <span className="min-w-0 whitespace-nowrap text-[11px] font-medium leading-tight text-fg">
-                      {item.title}
-                    </span>
-                    <span className="shrink-0">{item.art}</span>
                   </div>
                 ))}
               </div>
@@ -294,8 +282,8 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                       <MascotArt
                         asset="shopping"
                         fallbackSize={56}
-                        sizes="55px"
-                        className="mascot-sniff h-[55px] w-[55px]"
+                        sizes="(min-width: 768px) 88px, 64px"
+                        className="mascot-sniff h-[64px] w-[64px] md:h-[88px] md:w-[88px]"
                       />
                     ),
                   },
@@ -309,8 +297,8 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                       <MascotArt
                         asset="payment"
                         fallbackSize={60}
-                        sizes="55px"
-                        className="mascot-beg h-[55px] w-[55px]"
+                        sizes="(min-width: 768px) 88px, 64px"
+                        className="mascot-beg h-[64px] w-[64px] md:h-[88px] md:w-[88px]"
                       />
                     ),
                   },
@@ -323,8 +311,8 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                       <MascotArt
                         asset="celebrate"
                         fallbackSize={60}
-                        sizes="55px"
-                        className="mascot-celebrate h-[55px] w-[55px]"
+                        sizes="(min-width: 768px) 88px, 64px"
+                        className="mascot-celebrate h-[64px] w-[64px] md:h-[88px] md:w-[88px]"
                       />
                     ),
                   },
@@ -340,7 +328,14 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                       <h3 className="text-sm font-bold text-fg">{item.title}</h3>
                       <p className="text-xs leading-snug text-fg-muted">{item.desc}</p>
                     </div>
-                    <span className="shrink-0">{item.art}</span>
+                    {/* PA-05: the approved pose stands on a low local hill in a
+                        padded box — 106px of target on desktop, as the concept
+                        measures. The hill is absolute, so it adds depth and no
+                        height, and the card keeps its live step number. */}
+                    <span className="relative flex h-[76px] w-[76px] shrink-0 items-end justify-center overflow-hidden rounded-2xl md:h-[106px] md:w-[106px]">
+                      <span aria-hidden="true" className="step-hill" />
+                      <span className="relative z-10">{item.art}</span>
+                    </span>
                     {i < 2 && (
                       <ArrowRight
                         size={18}
@@ -433,20 +428,49 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                           tint,
                         )}
                       >
+                        {/* PA-04: the approved object stands on its own miniature
+                            environment — a tinted hill, a clipped dot field and
+                            the approved Cloud Vol. 1. It is drawn only when the
+                            tile shows approved category art: an administrator
+                            image keeps its own slot untouched, exactly as the
+                            precedence rule already decides. Absolutely
+                            positioned, so the tile's height and the label's box
+                            do not move. */}
+                        {illustration && (
+                          <span aria-hidden="true" className="cat-env">
+                            <span className="cat-env-hill" />
+                            <span className="cat-env-dot" />
+                            <BrandImage
+                              asset="decor-vol1-01"
+                              className="absolute right-0 top-0 h-4 w-8 opacity-95 md:h-5 md:w-10"
+                              sizes="(min-width: 768px) 40px, 32px"
+                            />
+                          </span>
+                        )}
                         <div className="category-copy relative z-10 min-w-0">
-                          <span className="flex items-center gap-2">
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface/85 shadow-clay-xs">
+                          <span className="flex items-center gap-1.5 md:gap-2">
+                            {/* PA-04: the phone chip and label step down a
+                                notch so a two-part Thai name (เครื่องมือ) stays
+                                on one line beside the reserved art column; md
+                                keeps the approved 36px chip and 14px label. */}
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-surface/85 shadow-clay-xs md:h-9 md:w-9">
                               <CategoryIcon
                                 name={group.icon}
                                 size={20}
                                 className="text-fg-brand-strong"
                               />
                             </span>
-                            <span className="min-w-0 break-words text-sm font-bold leading-snug text-fg">
+                            <span className="min-w-0 break-words text-[13px] font-bold leading-snug text-fg md:text-sm">
                               {group.name}
                             </span>
                           </span>
-                          <span className="mt-1.5 block pl-11 text-xs font-medium text-fg">
+                          {/* PA-04: the count starts at the tile's own padding,
+                              as the concept draws it, instead of indenting past
+                              the icon. Indented, it had ~57px to work with on a
+                              390 tile and broke "มากกว่า N รายการ" into three
+                              lines; left-aligned it clears the reserved art
+                              column and stays on one. */}
+                          <span className="mt-1.5 block text-[11px] font-medium leading-tight text-fg">
                             มากกว่า {group.productCount ?? 0} รายการ
                           </span>
                         </div>

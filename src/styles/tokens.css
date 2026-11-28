@@ -566,6 +566,18 @@ Declared unlayered, like the other admin rules at the end of globals.css. */
   --stage-disc-ring: rgb(255 255 255 / 0.55);
   --stage-glow: rgb(255 236 214 / 0.8);
   --stage-caption: #6b4f2e;
+
+  /* PA-03 · the two polka layers and the headline stroke (PA-R01/PA-R02).
+     These are scene values like the rest of the block: fixed hero tones,
+     never the administrator's accent. --stage-dot is the disc pattern and
+     its stage halo, --stage-texture-dot the wider surrounding field. The
+     opacities are the concept's measured values, not a taste call. */
+  --stage-dot: #fff1d4;
+  --stage-texture-dot: #f0d5ae;
+  --stage-dot-opacity: 0.83;
+  --stage-halo-opacity: 0.44;
+  --stage-texture-opacity: 0.76;
+  --stage-headline-stroke: #fff6ea;
 }
 
 [data-theme='dark'] .storefront-stage {
@@ -579,6 +591,15 @@ Declared unlayered, like the other admin rules at the end of globals.css. */
   --stage-disc-ring: rgb(255 244 228 / 0.2);
   --stage-glow: rgb(120 78 48 / 0.42);
   --stage-caption: #fdf8ee;
+
+  /* Night twins of the PA-03 layers: champagne dots, dimmer stage halo, and a
+     deeper cocoa stroke so the display lettering keeps its edge on cocoa. */
+  --stage-dot: #e8c79b;
+  --stage-texture-dot: #e8c79b;
+  --stage-dot-opacity: 0.59;
+  --stage-halo-opacity: 0.3;
+  --stage-texture-opacity: 0.47;
+  --stage-headline-stroke: #5a3f2c;
 }
 
 /* The FAQ's closing ground: one warm step up from the page base so the last

@@ -151,26 +151,32 @@ export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: Facebo
 
             {/* Logo — clay hamster mark + text wordmark (audit #7: the mark
                 alone built no brand recall; the name must be readable
-                above the fold on desktop AND mobile). */}
+                above the fold on desktop AND mobile).
+
+                PA-R03: the approved mark grows to 38px desktop / 31px phone and
+                the circular plate behind it is gone — the drawing sits directly
+                on the bar surface, lifted half a pixel to meet the wordmark's
+                cap height. Sizes come from `.nav-brand-mark` so the built-in
+                face and an admin upload stay identical; the header's height,
+                the navigation and the 44px menu target are untouched. */}
             <Link
               href="/"
               aria-label="Nong-Kati หน้าหลัก"
-              className="group flex min-h-[44px] shrink-0 items-center gap-2"
+              className="nav-brand-lockup group flex min-h-[44px] shrink-0 items-center"
             >
-              <span className="block rounded-full shadow-clay-sm transition-transform duration-interactive ease-spring group-hover:scale-110 group-active:scale-95">
+              <span className="block transition-transform duration-interactive ease-spring group-hover:scale-105 group-active:scale-95">
                 {mascotUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element -- admin upload served immutable from /api/v1/images
                   <img
                     src={mascotUrl}
                     alt=""
                     aria-hidden="true"
-                    width={40}
-                    height={40}
-                    style={{ width: 40, height: 40 }}
-                    className="rounded-full object-contain"
+                    width={38}
+                    height={38}
+                    className="nav-brand-mark nav-brand-optical"
                   />
                 ) : (
-                  <HamsterFace size={40} />
+                  <HamsterFace size={38} className="nav-brand-mark nav-brand-optical" />
                 )}
               </span>
               <span className="font-display text-base font-bold leading-none text-fg-brand-strong sm:text-lg">
