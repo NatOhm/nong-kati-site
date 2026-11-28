@@ -41,5 +41,17 @@
     window.addEventListener('load', function () {
       setTimeout(tuneViewport, 0);
     });
+    /* React can insert its own viewport tag AFTER the load-time pass (measured
+       on Android Chrome: one tag at load, two from +50ms and still two at 3s).
+       A load-time task cannot win that race, so watch the head and drop the
+       duplicate whenever it appears. The observer converges: the kept tag is
+       only written once (the hint is already present), and removals stop when
+       one tag remains. */
+    if (window.MutationObserver) {
+      new MutationObserver(tuneViewport).observe(document.head, {
+        childList: true,
+        subtree: true,
+      });
+    }
   } catch (e) {}
 })();

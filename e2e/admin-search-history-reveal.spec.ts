@@ -166,7 +166,11 @@ test.describe('admin order search, customer history and delivery reveal', () => 
     await page.getByRole('button', { name: 'ล้างตัวกรอง' }).click();
     await page.getByPlaceholder('ค้นหาหมายเลขคำสั่งซื้อ...').fill('NO-SUCH-ORDER-ZZZ9');
     await page.getByPlaceholder('ค้นหาหมายเลขคำสั่งซื้อ...').press('Enter');
-    await expect(page.getByText('ไม่พบคำสั่งซื้อในสถานะนี้')).toBeVisible({ timeout: 20_000 });
+    // The empty state names the cause: with a filter active the shell renders
+    // `ไม่พบคำสั่งซื้อที่ตรงกับตัวกรอง` (orders/page.tsx), not the unfiltered
+    // `ยังไม่มีคำสั่งซื้อ` and not the retired status-only string this line
+    // used to expect.
+    await expect(page.getByText('ไม่พบคำสั่งซื้อที่ตรงกับตัวกรอง')).toBeVisible({ timeout: 20_000 });
     await expect(page.getByRole('row', { name: new RegExp(ORDER_NUMBER) })).toHaveCount(0);
   });
 

@@ -147,8 +147,15 @@ test.describe('prerendered routes under enforced CSP', () => {
     await expect(toggle, 'client island must be interactive (JS booted)').toBeVisible({
       timeout: 30_000,
     });
-    await toggle.click();
-    await expect(page.getByRole('button', { name: 'ซ่อนรหัสผ่าน' })).toBeVisible();
+    // SSR paints the button before the island hydrates, and a click in that
+    // window is a no-op. Retry the interaction until the island answers: this
+    // is the assertion that actually proves post-hydration interactivity,
+    // rather than a timed wait that can pass on the server-rendered shell.
+    const revealed = page.getByRole('button', { name: 'ซ่อนรหัสผ่าน' });
+    await expect(async () => {
+      await toggle.click();
+      await expect(revealed).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 30_000 });
   });
 });
 
@@ -409,7 +416,30 @@ test.describe('search suggestions are keyboard operable', () => {
     // Phones hide the inline navbar combobox (width < lg) and open the
     // full-screen search sheet instead — same feature, different surface.
     if (!(await navInput.isVisible())) {
-      await page.getByRole('button', { name: 'เปิดค้นหา' }).click();
+      // A first visit has the consent strip in flow, and it deliberately makes
+      // the fixed taskbar step aside (`html[data-consent-open='1'] nav
+      // [data-mobile-taskbar]` in globals.css) — the opener cannot exist until
+      // the banner is answered. Seed the stored consent the way the touch-target
+      // gate does and reload into the returning-visitor state: clicking accept
+      // is a no-op before hydration on WebKit, and the banner may not even be
+      // mounted yet when this branch runs. The search surface and its keyboard
+      // contract are unchanged.
+      await page.evaluate(() => {
+        localStorage.setItem(
+          'nk_cookie_consent',
+          JSON.stringify({
+            version: '1.0',
+            necessary: true,
+            analytics: false,
+            marketing: false,
+            timestamp: new Date().toISOString(),
+          }),
+        );
+      });
+      await page.reload({ waitUntil: 'networkidle' });
+      const opener = page.getByRole('button', { name: 'เปิดค้นหา' });
+      await opener.waitFor({ state: 'visible', timeout: 20_000 });
+      await opener.click();
       const overlay = page.getByRole('dialog', { name: 'ค้นหาสินค้า' });
       await expect(overlay).toBeVisible();
       await overlay.locator('input[type="search"]').fill(term!);

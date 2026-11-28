@@ -187,10 +187,17 @@ Two capture-driven fixes came out of this batch:
 ## 5. PI-04 — measurements
 
 `tmp/pa03-capture.mjs` against a production build on `127.0.0.1:4301`
-(`tmp/pa03-captures/report.json`, 14 runs). The fixture carries a **124 px
-announcement strip** above the hero, so fold numbers are read against the
-first-visit contract (heading ≤ 700, first tile ≤ 720); subtracting 124 gives
-the returning-visit figure.
+(`tmp/pa03-captures/report.json`, 14 runs).
+
+**Fold-contract reconciliation (2026-11-28).** `docs/spec/nk-01-mobile-homepage.md`
+§2.2/§2.3 defines two budgets at 390×844: a **returning** visitor has heading
+≤ 562 and first tile ≤ 720, and a **first visit** has heading ≤ 700 and first
+tile ≤ 720. The extra band is the in-flow **consent strip**, not an
+announcement strip — while consent is pending the announcement is suppressed
+(§2.3). The table below was captured with that band present, so it is the
+first-visit state; subtracting the band gives the returning figure. Both
+budgets were re-measured on the settled page in §10: returning 556 / 589,
+first visit (consent 99 px) 680 / 713.
 
 | Width | Theme | h1 top | Category heading | First tile | Hero art | Header mark | Bank | Console errors | Overflow |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: | --- | ---: | --- |
@@ -214,9 +221,9 @@ exactly one cloud-bank request on desktop widths, and the computed paint of both
 dot layers matching the table in §2 in both themes.
 
 The 390 fold owes ~8 px to the recede band's phone padding and ~4 px to the
-stage's bottom padding — both given back so the **real** chrome (a live
-announcement strip) still lands the first tile inside 720. The concept's tile
-budget was measured against a shorter chrome.
+stage's bottom padding — both given back so the **real** first-visit chrome
+(the in-flow consent strip) still lands the first tile inside 720. The
+concept's tile budget was measured against a shorter chrome.
 
 ---
 
@@ -235,6 +242,9 @@ budget was measured against a shorter chrome.
 | `tmp/pa03-cloudbank-proof.mjs` | clean cutout on cream, rose, cocoa |
 | `tmp/pa03-capture.mjs` | 14 renders, 0 console errors, 0 failed requests, no overflow |
 | `npx playwright test --workers=1` (full E2E, 266 cases) | **253 passed**, 10 skipped, 3 failed — triaged in §6.1 |
+| `npx vitest run` (after the acceptance corrections, §10) | **1,518 passed**, 5 skipped, 0 failed (157 files) |
+| `npx playwright test --workers=1` (after the acceptance corrections, §10) | **256 passed**, 10 skipped, 0 failed |
+| `tmp/pa03-acceptance.mjs` (theme, motion, fold, admin, mascot, frames, perf) | 7 phases green, state restored — §10 |
 | `tmp/nk-seed-verify.mjs` (promo + FAQ lanes, state restored) | promo 192 px @390 / 379 px @1440, dawn 18 px grid + glow + heart + CTA; FAQ 2 rows; fixture restored (`remainingKeys: []`), 0 console errors |
 
 ### 6.1 The three E2E failures, triaged
@@ -246,6 +256,11 @@ the page state or the source.
 | --- | --- | --- |
 | `smoke.spec.ts › navbar search is keyboard operable too` (android-chrome **and** iphone-safari) | The mobile `เปิดค้นหา` opener lives in the fixed taskbar, and a fresh mobile context has the cookie banner open — `html[data-consent-open='1'] nav[data-mobile-taskbar] { display: none }`. The failure snapshot shows the banner open and no taskbar in the a11y tree. Reproduced standalone. | Pre-existing consent/spec interaction, not a reduced target. The desktop project passes. A spec-side fix (dismiss consent first) is out of this batch's scope. |
 | `admin-search-history-reveal.spec.ts › support_agent searches by email and order number` | The spec waits for `ไม่พบคำสั่งซื้อในสถานะนี้`; the admin page renders `ไม่พบคำสั่งซื้อที่ตรงกับตัวกรอง` (`src/app/management/orders/page.tsx:548`). The expected string exists nowhere in `src/`. | Stale spec at HEAD `7ef2886`, entirely outside this diff (no management file was touched). |
+
+**All three were closed in §10.6** (2026-11-28): the two phone searches seed
+the stored consent before opening the taskbar (no assertion relaxed), and the
+stale empty-state string now matches the filtered copy the page actually
+renders. The full suite is green after the corrections.
 
 New guard contracts (`tests/storefront-stage.test.ts`): both dot layers are
 declared as fixed scene values and never accent-derived; the halo is absent
@@ -260,13 +275,13 @@ interaction still has exactly one labelled control and one live region.
 
 | Item | Status |
 | --- | --- |
-| Administrator configuration matrix | **Partially verified.** `nk_e2e` carries only `manual-transfer` and `store-info`, so the OFF lanes are what the normal captures show. The promo banner and FAQ lanes were exercised by temporarily adding those two settings, rendering the real homepage in both themes, then deleting them (state restored, `remainingKeys: []`). The admin **path** itself was not driven: that needs credentials and UI writes. |
-| Mascot override | Not exercised. `SiteMascot`/`MascotArt` precedence is unchanged and the override path is untouched, but no upload was performed. The header/footer lockup now sizes both the built-in face and an uploaded mark through one class, so an override inherits the 31/38 px treatment. |
-| Product Frame enabled/disabled | Not exercised. `ProductFrame` was not modified; the card only wraps it as before. The fixture has no frame eligibility table or preset rows, so both lanes need owner-side data. Worth one explicit pass in the acceptance run. |
-| Live header theme switching | Both themes captured through the stored-theme path; the toggle itself was not clicked. |
+| Administrator configuration matrix | **Now verified end to end — §10.2.** The appearance panel was saved through its own form, reloaded, and the storefront read the new accent ramp and durations. The promo/FAQ lanes remain the temporary-row exercise from §6. |
+| Mascot override | **Now verified — §10.3.** Real upload through the admin image field, measured in the header and footer at both widths, then removed through the panel. |
+| Product Frame enabled/disabled/scheduled/broken image | **Now verified — §10.4.** All four states plus the dark-theme overlay and the expiry fallback. |
+| Live header theme switching | **Now verified — §10.1.** The real toggle was clicked, reload persistence and both themes' painted surfaces were read. |
 | Physical handset | None available. Chromium at DPR 2 only. |
-| Reduced motion | Guarded in source and covered by the existing motion tests; not re-captured visually this batch. |
-| Two stale/pre-existing E2E specs | Left untouched rather than weakened — see §6.1. |
+| Reduced motion | **Now verified — §10.5.** Emulated `prefers-reduced-motion: reduce`: animations clamp, decorative layers and content remain. |
+| Two stale/pre-existing E2E specs | Fixed at the spec level without weakening assertions — §10.6. |
 
 ---
 
@@ -297,3 +312,198 @@ interaction still has exactly one labelled control and one live region.
 4. `tmp/pa03-captures/report.json` — every measurement quoted above.
 5. Side-by-side with `…/premium-art-direction-03/09-responsive-themes/` and the
    PA-01 reference.
+6. `tmp/pa03-acceptance/report.json` — the acceptance-closure measurements in
+   §10, and `tmp/pa03-acceptance/*.png` — the same states as pictures.
+
+---
+
+## 10. Acceptance closure (2026-11-28)
+
+Starting checkpoint `99c5777`. Harness: `tmp/pa03-acceptance.mjs`, results in
+`tmp/pa03-acceptance/report.json`, pictures in `tmp/pa03-acceptance/`. Fixture
+identity asserted before any write: host `lDICKSPICY-OHM`, database `nk_e2e`,
+MariaDB 10.4.32. Every write was restored — settings keys back to
+exactly `manual-transfer` + `store-info`, `uploadsRemoved: 1`,
+`mediaRestored: true`, the borrowed product image back to `null`.
+
+### 10.1 Live header theme switching
+
+The real header toggle was clicked (not just a stored-theme render):
+
+| Step | `data-theme` | `nk-theme` | body | stage base | mark |
+| --- | --- | --- | --- | --- | --- |
+| First paint | light | — | `rgb(255,247,237)` | `rgb(251,227,215)` | 38 px |
+| Toggle clicked | dark | `dark` | `rgb(56,41,31)` | `rgb(59,42,33)` | 38 px |
+| Reloaded | dark | `dark` | `rgb(56,41,31)` | `rgb(59,42,33)` | 38 px |
+| Toggle back | light | `light` | `rgb(255,247,237)` | `rgb(251,227,215)` | 38 px |
+
+The button's accessible name flips `สลับเป็นโหมดมืด` ↔ `สลับเป็นโหมดสว่าง` with
+the theme, and the choice survives a reload.
+
+### 10.2 Administrator configuration save → reload → storefront
+
+Signed in as the fixture super-admin (password + TOTP computed from the stored
+secret), `/management/settings?tab=appearance`, chose **กุหลาบน้ำนม**
+(`#F43F5E`) and **เร็ว**, then the page's own header save:
+
+* persisted row: `{"accent":"#F43F5E","speed":"fast"}`;
+* after a full reload both choices still report `aria-pressed="true"`;
+* the storefront reads `--accent-ramp-500: 243 38 73`,
+  `--duration-interactive: 250ms`, `--animate-page-duration: 150ms`.
+
+The row this created was deleted afterwards (the fixture shipped with no
+`appearance` row), and the pre-existing rows were left untouched.
+
+### 10.3 Mascot override
+
+A real 128 px PNG was uploaded through the panel's image field, which saves as
+an image op:
+
+| State | Header | Footer lockup | Row |
+| --- | --- | --- | --- |
+| 1440, override | `img` `/api/v1/images/…`, **38 × 38** | `img`, 38 px | `mascotUrl: /api/v1/images/…` |
+| 390, override | same `img`, **31 × 31** | `img`, 38 px | same |
+| Removed via panel | built-in `svg`, 38 px | no `img` | `mascotUrl: null` |
+
+The uploaded file was deleted from `storage/media` at the end; the media
+directory matches its pre-run listing.
+
+### 10.4 Product Frame states
+
+The fixture catalogue has no product images (cards show the approved category
+art), so one product borrowed the shipped
+`/brand/category-music-256…webp` for this phase and was restored to `null`.
+All states then resolved from the `productFrames` SiteSetting:
+
+| State | Framed cards | Preset / overlay | Product image |
+| --- | ---: | --- | --- |
+| `enabled: false` | **0** | — | visible, unchanged |
+| manual + product override | 1 | `pf-03`, `…-v3-light-256w…webp` | visible |
+| scheduled, window running (product inherits) | 1 | `pf-04` | visible |
+| scheduled, window **expired** | 1 | falls back to `pf-01`, not the finished campaign | visible |
+| overlay requests aborted | 1 container | overlay dropped (`0` matching `img`) | visible, card link still works |
+| dark theme | 1 | `…-v3-dark-256w…webp` | visible |
+
+So enabled/disabled, manual, running and expired schedules, the theme-correct
+file and the broken-image fallback are all exercised on the real storefront,
+not just in unit tests.
+
+### 10.5 Reduced motion
+
+Emulated `prefers-reduced-motion: reduce` with no site override:
+`html` carries no `data-motion`, the page wrapper animates for `1e-05s` with
+`transform: none`, the headline stays at `opacity: 1`, and both polka layers
+keep painting (`.stage-disc` and `.stage-texture` radial gradients), with all
+five category tiles present. The motion toggle correctly reports
+`อนิเมชันตามระบบ`.
+
+### 10.6 The three E2E failures, closed
+
+| Failure | Resolution | Coverage |
+| --- | --- | --- |
+| `smoke.spec.ts › navbar search is keyboard operable too` (android + iphone) | The first-visit consent strip puts the taskbar aside by design. The spec now seeds the stored consent and reloads — the same returning-visitor pattern `touch-targets.spec.ts` uses, because a click before hydration is a no-op on WebKit. | Unchanged: the phone search sheet still has to open and produce a suggestion link, on both engines. |
+| same, iphone only (after the first fix) | The accept button may not be mounted yet when the mobile branch runs, so the seed must not depend on its visibility. | Unchanged. |
+| `admin-search-history-reveal.spec.ts › support_agent searches by email…` | The filtered empty state is `ไม่พบคำสั่งซื้อที่ตรงกับตัวกรอง`; the spec expected a string that exists nowhere in `src/`. The assertion now names the real filtered-empty copy. | Unchanged: still asserts the empty state and that the fixture order is gone. |
+
+Full suite after the corrections: **256 passed, 10 skipped, 0 failed**
+(`tmp/pa03-acceptance-e2e-final.log`), unit suite **1,518 passed, 5 skipped,
+0 failed**.
+
+Two further races surfaced in the same run and were fixed at their cause,
+not by loosening the gates:
+
+* **`/account/login hydrates`** clicked the server-rendered password toggle
+  before the island had attached — a no-op that the old 15s wait could not
+  distinguish from a broken island. The test now retries the interaction until
+  the label actually flips (`toPass`, 30s), which is a stronger proof of
+  post-hydration interactivity.
+* **`safe-area plumbing`** caught a real Android-Chrome defect: `theme-init.js`
+  added the Chromium-only `interactive-widget` hint and deduped the viewport
+  meta at load, but React inserts its own tag *after* that task. Measured one
+  tag at load, two from +50ms and still two at +3s. The script now watches
+  `document.head` with a `MutationObserver` and drops the duplicate whenever it
+  appears; the same probe then reads exactly one tag at 0/50/200/1000/3000ms,
+  and the test passed three consecutive runs. The gate itself now asserts
+  exactly one tag, so it can never silently pass on a transient state again.
+
+One fixture hazard worth recording: **two full suites inside the same
+30-minute window exhaust the in-memory admin limiter** — `/api/v1/auth/admin/login`
+and `/2fa` are `30 / 30 min / IP`, the counter is a per-process Map, and the
+second pass then fails six admin specs at the 2FA step (or 401) without a code
+regression. Restarting `next start` clears the Map; the eight affected tests
+(`management`, `order-refund-resend`, `purchase-flow`) all passed on the fresh
+process (`tmp/pa03-failed-recheck.log`), and the authoritative run above was
+taken after that restart. No assertion was skipped or relaxed.
+
+### 10.7 Fold contract reconciled and re-measured
+
+`nk-01` §2.2/§2.3 is the contract: **returning** heading ≤ 562 / tile ≤ 720;
+**first visit** heading ≤ 700 / tile ≤ 720, where the extra band is the
+in-flow **consent strip** (the announcement is suppressed while consent is
+pending). Measured on the settled page at 390×844:
+
+| State | Band | Category heading | First tile | Verdict |
+| --- | ---: | ---: | ---: | --- |
+| Returning | — | **556** (≤ 562) | **589** (≤ 720) | pass |
+| First visit | consent 99 px | **680** (≤ 700) | **713** (≤ 720) | pass |
+
+§5's earlier wording called the 124 px band an announcement strip and derived
+the 700 budget from it; the numbers themselves were first-visit numbers and
+the budget was already the one in the gate. Corrected there, measured again
+here. The E2E fold test still enforces both budgets and the 124/140 px cap on
+the band.
+
+### 10.8 Final asset and performance budgets
+
+Cold loads, no cache reuse, `deviceScaleFactor: 1`
+(`report.json → phases.performance`):
+
+| View | LCP | Doc | JS | CSS | Images | Fonts | Total | Hero | Bank |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 390 light | 240 ms | 44.9 KB | 177.3 KB | 24.4 KB | 86.0 KB | 298.9 KB | 592.3 KB | 7.4 KB | none |
+| 390 dark | 320 ms | 45.0 KB | 177.3 KB | 24.4 KB | 85.7 KB | 298.9 KB | 592.0 KB | 7.4 KB | none |
+| 1440 light | 248 ms | 44.6 KB | 177.3 KB | 24.4 KB | 127.5 KB | 298.9 KB | 633.4 KB | 19.5 KB | 20.6 KB |
+| 1440 dark | 528 ms | 45.0 KB | 177.3 KB | 24.4 KB | 127.2 KB | 298.9 KB | 633.1 KB | 19.5 KB | 20.6 KB |
+
+Budgets: phone hero ≤ 60 KB (7.4), desktop hero ≤ 100 KB (19.5), Cloud Bank
+V3 ≤ 35 KB (20.6) — all met. Phones request no bank; desktop makes exactly one.
+No third-party scripts. Zero console errors and zero unexpected failed
+requests across the load runs, and scrolling to the end adds no new image
+weight beyond lazy content. (The broken-image probe in §10.4 logs exactly one
+intentional `ERR_FAILED` for the aborted overlay; it is not part of these
+loads.)
+
+### 10.9 Coordination with the independent visual review
+
+No Codex review artefact exists in this workspace (searched the repository and
+the review folders), so there was nothing to merge or answer. This closure
+changed no visual design: the only code changes are the two E2E spec strings
+and their consent setup. For that independent pass, the evidence to review is
+`tmp/pa03-acceptance/report.json` plus the four state screenshots
+(`theme-toggle.png`, `390-reduced-motion.png`, `390-first-visit.png`,
+`admin-appearance.png`, `frame-broken.png`) and the existing captures in §9.
+
+### 10.10 What changed in this closure
+
+Only what the acceptance work required:
+
+* `e2e/smoke.spec.ts` — consent seeding for the phone search opener; the
+  hydration retry loop.
+* `e2e/admin-search-history-reveal.spec.ts` — the real filtered-empty string.
+* `e2e/touch-targets.spec.ts` — asserts exactly one viewport meta.
+* `public/theme-init.js` — the MutationObserver that removes the duplicate
+  viewport tag React inserts after load (Android Chrome only path).
+* this report — §5 wording corrected, §6.1 closed, §7 updated, §10 added.
+
+No visual design, brand master, Product Frame geometry, admin styling or
+shopping path was touched. Nothing is pushed or deployed. The pre-existing
+`docs/review/sprint-01-integrated/capture.mjs` change remains uncommitted.
+
+### 10.11 Remaining blockers
+
+* **Physical handset** — none available; Chromium at DPR 2 and the WebKit
+  phone project only.
+* **Codex's independent visual verdict** — external to this workspace.
+* **Push / deployment** — not authorised; everything stays local.
+* The browser engine matrix is the same one the repo's E2E suite uses; no new
+  device or engine was added.
