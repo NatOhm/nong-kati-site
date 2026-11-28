@@ -365,8 +365,14 @@ an image op:
 | 390, override | same `img`, **31 × 31** | `img`, 38 px | same |
 | Removed via panel | built-in `svg`, 38 px | no `img` | `mascotUrl: null` |
 
-The uploaded file was deleted from `storage/media` at the end; the media
-directory matches its pre-run listing.
+The uploaded file was deleted from `storage/media` at the end. One side effect
+to record: the upload route runs the app's own opportunistic
+`pruneOrphanImages`, which deleted unreferenced files **older than 24 hours**
+from `storage/media/`. The fixture held only such debris — all 39 products are
+image-less and the only settings rows are `manual-transfer`/`store-info`, so no
+row referenced any of those files. No referenced file and no database row was
+removed; this is the app's designed cleanup on upload, not a harness delete,
+and it is not restorable (the bytes are gone).
 
 ### 10.4 Product Frame states
 
@@ -494,6 +500,12 @@ Only what the acceptance work required:
 * `public/theme-init.js` — the MutationObserver that removes the duplicate
   viewport tag React inserts after load (Android Chrome only path).
 * this report — §5 wording corrected, §6.1 closed, §7 updated, §10 added.
+
+Fixture note: the mascot upload ran the product's own orphan-image prune and
+removed unreferenced `storage/media` debris older than 24h (see §10.3). The
+database was fully restored: only `manual-transfer` and `store-info` settings,
+39 products / 6 categories, the borrowed `imageUrl` back to `null`, and no
+`productFrames`/`appearance` rows.
 
 No visual design, brand master, Product Frame geometry, admin styling or
 shopping path was touched. Nothing is pushed or deployed. The pre-existing
