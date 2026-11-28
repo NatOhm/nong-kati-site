@@ -365,10 +365,10 @@ an image op:
 | 390, override | same `img`, **31 × 31** | `img`, 38 px | same |
 | Removed via panel | built-in `svg`, 38 px | no `img` | `mascotUrl: null` |
 
-The uploaded file was deleted from `storage/media` at the end. One side effect
-to record: the upload route runs the app's own opportunistic
+The uploaded file was deleted from `storage/media` at the end. **Test-isolation
+incident (2026-11-28):** the upload route runs the app's own opportunistic
 `pruneOrphanImages`, which deleted unreferenced files **older than 24 hours**
-from `storage/media/`. The fixture held only such debris — all 39 products are
+from the shared `storage/media/`. The fixture held only such debris — all 39 products are
 image-less and the only settings rows are `manual-transfer`/`store-info`, so no
 row referenced any of those files. No referenced file and no database row was
 removed; this is the app's designed cleanup on upload, not a harness delete,
@@ -591,7 +591,79 @@ deployed.
 
 ### Remaining blockers (unchanged)
 
-* Physical handset — not available.
-* Codex's independent visual verdict — external; this change follows the
-  client's direction.
+* **Physical handset verification — outstanding.** None is available in this
+  workspace; everything above is Chromium at DPR 2 plus the WebKit phone
+  project. Real notch insets, the collapsing URL bar, the on-screen keyboard,
+  HEIC/Photos picking and the actual iOS render still need hardware.
+* Codex's independent visual verdict — received by the owner; no further
+  creative review is required or performed here.
 * Push / deployment — not authorised.
+
+---
+
+## 12. Final closeout — orientation re-verification (2026-11-28)
+
+The owner's checkpoint `38497b8` predates the orientation fix. The work tree
+already carries it as `349cd20`; **a build from `38497b8` still shows the
+mirrored art, and `349cd20` is the delivered correction.** No further visual
+change was needed, and none was made in this closeout.
+
+### 12.1 Does the hero face the approved PA03 direction? Yes — measured
+
+`tmp/pir01-direction-metric.mjs` finds the dark remote's centroid and the orange
+fur's centroid in an image; a positive difference means the remote is on the
+viewer's right, which is the PA03 direction (and the owner target's).
+
+| Image | Remote − fur | Direction |
+| --- | ---: | --- |
+| Approved PA03 hero study (`02-hero/hero-light.png`) | **+93 px** | remote-right |
+| Shipped source art (`hero-960…webp`) | **+58 px** | remote-right |
+| Same art mirrored (the old R8 state) | **−58 px** | remote-left |
+| Current build, 1440 light | **+103 px** | remote-right |
+| Current build, 390 light | **+35 px** | remote-right |
+| Owner target sheet (`original-is02-pa03.png`, left panel) | **+123 px** | remote-right |
+
+The PA03 study, the source file, the owner target and the current build all
+agree. The mirrored control is the only one that disagrees — it is the
+direction the build had before `349cd20`. `tmp/pir01/direction-comparison.png`
+shows the study, the source art and the current render side by side.
+
+The metric needs a light background (dark neutral pixels are the remote); on
+the dark-theme render the cocoa stage defeats the threshold. Dark is therefore
+verified structurally instead, which is stronger for this question: the art is
+theme-independent (one `<img>`, one srcset), the computed transform is `none`
+at 390 and 1440, and the requested file is the same `hero-960…webp` — so the
+direction is identical to light. Screenshots of both themes at both widths are
+in `tmp/pir01/` (`viewport-390-{light,dark}.png`,
+`viewport-1440-{light,dark}.png`).
+
+**Administrator uploads are untouched:** with a real upload the hero renders
+the uploaded file with an identity matrix (`matrix(1, 0, 0, 1, 0, 0)`), so the
+owner's own art keeps its orientation (§11).
+
+### 12.2 Test-isolation incident and the new requirement
+
+The mascot upload verification in §10.3 triggered the application's own
+`pruneOrphanImages`, which deleted unreferenced files older than 24 h from the
+**shared** `storage/media` directory. No database row referenced them (the
+fixture has no product images and no image settings), so no real data was lost,
+but the fixture files are gone and cannot be restored.
+
+**Recorded as a test-isolation incident. Requirement for the future:** every
+upload/delete verification must set `NK_MEDIA_DIR` to a throwaway directory
+for its own run (for example `tmp/media-verify-<run>`), assert `mediaDir()`
+resolves there before uploading, and compare the file listing before and after
+so a prune can never touch shared fixture media. The same rule is recorded in
+`docs/quality-gates.md` under PI-R01.
+
+### 12.3 Boundaries and status
+
+No redesign, new artwork, feature, push or deployment. The nine-point Codex
+suggestions remain unexecuted by the owner's direction, and the independent
+visual review is already with the owner. The only uncommitted file remains
+`docs/review/sprint-01-integrated/capture.mjs`, as before.
+
+Gates at `349cd20` (unchanged by this documentation-only closeout): `tsc` 0,
+lint 0, vitest **1,519 passed / 5 skipped / 0 failed**, `next build` success,
+full Playwright **256 passed / 10 skipped / 0 failed**. Physical handset
+verification remains outstanding.
