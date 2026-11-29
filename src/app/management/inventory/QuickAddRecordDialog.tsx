@@ -101,6 +101,49 @@ const RAW_TEMPLATE = `✅ Mail : example@email.com
 ✅ pass : demo-pass-123
     Exp : 4-9-26`;
 
+/**
+ * Which template is "the package default" (AC-03).
+ *
+ * A package's own template wins over a product-wide default, and the list is
+ * already newest-first. More than one candidate at the winning level is
+ * AMBIGUOUS: picking one silently would apply a format the operator never
+ * chose, so the dialog asks instead.
+ */
+export function chooseDefaultTemplate<T extends { id: string; variantId: string | null }>(
+  templates: readonly T[],
+  variantId: string,
+): { kind: 'pick'; template: T } | { kind: 'ambiguous' } | { kind: 'none' } {
+  const scoped = templates.filter((template) => template.variantId === variantId);
+  if (scoped.length === 1) return { kind: 'pick', template: scoped[0]! };
+  if (scoped.length > 1) return { kind: 'ambiguous' };
+  const productWide = templates.filter((template) => template.variantId === null);
+  if (productWide.length === 1) return { kind: 'pick', template: productWide[0]! };
+  if (productWide.length > 1) return { kind: 'ambiguous' };
+  return { kind: 'none' };
+}
+
+/**
+ * Preview masking (AC-04). The dialog never asks the server for a value back, so
+ * this is presentation only: it hides what a person should not read over a
+ * shoulder in a busy back office. `text`/`url` stay readable on purpose — the
+ * operator typed them and must be able to compare them at a glance.
+ */
+export function maskPreviewValue(type: string, value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed) return '';
+  if (type === 'password' || type === 'code') {
+    return `${'•'.repeat(Math.min(trimmed.length, 10))}${trimmed.length > 10 ? '…' : ''}`;
+  }
+  if (type === 'email') {
+    const at = trimmed.indexOf('@');
+    if (at <= 0) return '•'.repeat(Math.min(trimmed.length, 8));
+    const local = trimmed.slice(0, at);
+    const domain = trimmed.slice(at + 1);
+    return `${local.slice(0, 1)}${'•'.repeat(Math.max(1, Math.min(local.length - 1, 6)))}@${domain}`;
+  }
+  return trimmed.length > 48 ? `${trimmed.slice(0, 45)}…` : trimmed;
+}
+
 /** Thai copy for the template-specific failures. No code ever reaches the screen. */
 const TEMPLATE_ERRORS: Record<string, string> = {
   TEMPLATE_ARCHIVED: 'เทมเพลตนี้ถูกเก็บถาวรแล้ว — ยังไม่ได้บันทึก ข้อความยังอยู่ครบ',
@@ -155,6 +198,21 @@ export function QuickAddRecordDialog({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+
+  // ── AC-02 / AC-03 / AC-04 state ──────────────────────────────────────────
+  /** A change that would throw away typed values stops here for confirmation. */
+  const [pendingDiscard, setPendingDiscard] = useState<{
+    question: string;
+    apply: () => void;
+  } | null>(null);
+  /** Mobile collapse for the formatted preview; desktop always shows it. */
+  const [previewOpen, setPreviewOpen] = useState(false);
+  /** Preview said the pinned template no longer covers this package. */
+  const [scopeMismatch, setScopeMismatch] = useState(false);
+  /** What the package default looks like right now — set explicitly, never guessed. */
+  const [defaultStatus, setDefaultStatus] = useState<'picked' | 'ambiguous' | 'none' | null>(null);
+  /** Bumped to refetch the list for the same package (after Save & add another). */
+  const [reloadNonce, setReloadNonce] = useState(0);
 
   // ── Template draft ──────────────────────────────────────────────────────
   const [templatesAvailable, setTemplatesAvailable] = useState(false);
@@ -214,6 +272,31 @@ export function QuickAddRecordDialog({
           (method === 'text' && instructions.trim() !== '')
         : Object.values(templateValues).some((value) => value.trim() !== '');
 
+  function hasTemplateValues(): boolean {
+    return Object.values(templateValues).some((value) => value.trim() !== '');
+  }
+
+  /**
+   * AC-02: the package select is a draft-losing control, so it asks first when
+   * the draft holds anything. Declining leaves both the package and the draft
+   * exactly as they were.
+   */
+  function requestVariantChange(nextId: string): void {
+    if (nextId === variantId) return;
+    if (dirty) {
+      const label = variants.find((v) => v.id === nextId)?.label ?? 'แพ็กเกจใหม่';
+      setPendingDiscard({
+        question: `เปลี่ยนแพ็กเกจเป็น “${label}” และล้างค่าที่กรอกไว้?`,
+        apply: () => {
+          setPendingDiscard(null);
+          setVariantId(nextId);
+        },
+      });
+      return;
+    }
+    setVariantId(nextId);
+  }
+
   async function fetchTemplateVersion(
     templateId: string,
     version: number,
@@ -230,28 +313,42 @@ export function QuickAddRecordDialog({
     }
   }
 
-  /** Load the picker. A non-2xx (flag off, no permission) simply hides the mode. */
+  /**
+   * Load the picker. A non-2xx (flag off, no permission) hides the mode; a
+   * package change reloads for the new package and lets the default selection
+   * run again. Switching MODES never refetches and never clears a draft.
+   */
   useEffect(() => {
     let cancelled = false;
     setPicked(null);
     setTemplateValues({});
     setTemplateGone(false);
+    setScopeMismatch(false);
+    setDefaultStatus(null);
+    setPreview(null);
     setTemplatesAvailable(false);
     setTemplates([]);
-    if (mode === 'template') setMode('raw');
 
     void (async () => {
       try {
         const res = await adminFetch(
           `/api/v1/admin/delivery-templates?productId=${encodeURIComponent(productId)}&variantId=${encodeURIComponent(variantId)}`,
         );
-        if (cancelled || !res.ok) return;
+        if (cancelled) return;
+        if (!res.ok) {
+          // Template mode is genuinely unavailable; tell the user by dropping
+          // out of it rather than leaving an empty picker.
+          if (mode === 'template') setMode('raw');
+          return;
+        }
         const data = await safeJson<{ templates?: TemplateDto[] }>(res);
         if (cancelled) return;
         setTemplatesAvailable(true);
         setTemplates(data?.templates ?? []);
       } catch {
-        // Template mode stays unavailable; raw/structured remain fully usable.
+        // A network failure is not a reason to throw away typed values: the
+        // draft stays and raw/structured remain usable.
+        if (!cancelled) setError('โหลดรายการเทมเพลตไม่สำเร็จ — ข้อความที่กรอกยังอยู่ครบ');
       }
     })();
 
@@ -260,12 +357,14 @@ export function QuickAddRecordDialog({
     };
     // `mode` is intentionally not a dependency: switching modes must not refetch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [productId, variantId]);
+  }, [productId, variantId, reloadNonce]);
 
-  async function pickTemplate(template: TemplateDto): Promise<void> {
+  /** Adopt a template version. Values are only cleared by an explicit change. */
+  async function applyPickTemplate(template: TemplateDto): Promise<void> {
     setLoadingTemplate(true);
     setError(null);
     setTemplateGone(false);
+    setScopeMismatch(false);
     try {
       const version = template.currentVersion;
       const content =
@@ -276,6 +375,7 @@ export function QuickAddRecordDialog({
         setError(TEMPLATE_ERRORS['TEMPLATE_VERSION_CORRUPT']!);
         return;
       }
+      const sameTemplate = picked?.id === template.id && picked.version === version;
       setPicked({
         id: template.id,
         name: template.name,
@@ -283,20 +383,48 @@ export function QuickAddRecordDialog({
         latestVersion: template.currentVersion,
         content,
       });
-      setTemplateValues({});
+      // Re-selecting the same template keeps every value; a different template
+      // starts clean, which only happens after the operator confirmed the loss.
+      if (!sameTemplate) setTemplateValues({});
       setPreview(null);
     } finally {
       setLoadingTemplate(false);
     }
   }
 
-  // Exactly one candidate pre-selects; several require an explicit choice.
+  /**
+   * AC-02: a template change is a draft-losing change, so it is a question, not
+   * an action. The picker keeps showing the old choice until it is answered.
+   */
+  function requestPickTemplate(template: TemplateDto): void {
+    if (picked?.id === template.id) return;
+    if (hasTemplateValues()) {
+      setPendingDiscard({
+        question: `เปลี่ยนเป็นเทมเพลต “${template.name}” และล้างค่าที่กรอกไว้?`,
+        apply: () => {
+          setPendingDiscard(null);
+          void applyPickTemplate(template);
+        },
+      });
+      return;
+    }
+    void applyPickTemplate(template);
+  }
+
+  // The package default is selected for the operator; ambiguity is reported,
+  // never resolved by guessing (AC-03).
   useEffect(() => {
-    if (!templatesAvailable || picked || templates.length !== 1) return;
-    const only = templates[0]!;
-    if (only.version) void pickTemplate(only);
+    if (!templatesAvailable || picked || templates.length === 0) return;
+    const choice = chooseDefaultTemplate(templates, variantId);
+    if (choice.kind === 'pick') {
+      if (!choice.template.version) return;
+      setDefaultStatus('picked');
+      void applyPickTemplate(choice.template as TemplateDto);
+      return;
+    }
+    setDefaultStatus(choice.kind === 'ambiguous' ? 'ambiguous' : 'none');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [templatesAvailable, templates, picked]);
+  }, [templatesAvailable, templates, picked, variantId]);
 
   // A newer version while the draft is open is REPORTED — never applied.
   useEffect(() => {
@@ -459,8 +587,11 @@ export function QuickAddRecordDialog({
           setTemplateGone(true);
         }
         if (code === 'TEMPLATE_SCOPE_MISMATCH') {
-          setPicked(null);
-          setTemplateValues({});
+          // AC-02: the pinned template no longer covers this package, but the
+          // typed account is intact. Keep the template and every value on
+          // screen; the operator chooses another template deliberately (which
+          // runs through the discard confirmation).
+          setScopeMismatch(true);
         }
         if (code === 'TEMPLATE_REBOUND_CONFIRM') {
           const moved = data as typeof data & {
@@ -514,14 +645,23 @@ export function QuickAddRecordDialog({
       }
 
       if (keepOpen) {
+        // AC-03: clear the account, drop the one-account override and give the
+        // package its default template back. A failed or duplicate submission
+        // never reaches here, so an existing draft always survives.
         clearAccountFields();
         setPreview(null);
         setReboundConfirm(null);
+        setScopeMismatch(false);
+        setPendingDiscard(null);
+        setPicked(null);
+        setTemplateValues({});
+        setDefaultStatus(null);
         // "Save and add another" returns the draft to the package it was
         // opened for, so the next account cannot be filed under a package the
         // operator picked for the previous one.
         const fallback = defaultVariantId ?? variants[0]?.id ?? '';
         if (variantId !== fallback) setVariantId(fallback);
+        setReloadNonce((nonce) => nonce + 1);
         setNotice(`${success} · กรอกบัญชีถัดไปได้เลย`);
         onAdded?.(success);
         return;
@@ -548,6 +688,123 @@ export function QuickAddRecordDialog({
 
   const templateStale = picked !== null && picked.latestVersion > picked.version;
 
+  // ── Formatted preview model (AC-04) ──────────────────────────────────────
+  // Structure comes from the pinned definition; values are masked HERE, in the
+  // browser. The server never sends a rendered value back, so there is nothing
+  // to echo.
+  const previewHeader =
+    mode === 'template' ? (picked?.content?.header ?? '') : mode === 'structured' ? header : '';
+  const previewInstructions =
+    mode === 'template'
+      ? (picked?.content?.instructions ?? '')
+      : mode === 'structured'
+        ? instructions
+        : '';
+  const previewRows =
+    mode === 'template' && picked?.content
+      ? picked.content.fields.map((field) => ({
+          key: field.key,
+          label: field.label,
+          type: field.type as string,
+          value: templateValues[field.key] ?? '',
+          required: field.required,
+        }))
+      : mode === 'structured'
+        ? fields.map((field, index) => ({
+            key: `row-${index}`,
+            label: field.label,
+            type: 'text',
+            value: field.value,
+            required: true,
+          }))
+        : [];
+
+  const previewPanel = (
+    <aside className="min-w-0 lg:sticky lg:top-0">
+      <button
+        type="button"
+        onClick={() => setPreviewOpen((open) => !open)}
+        aria-expanded={previewOpen}
+        aria-controls="qa-preview"
+        className="flex min-h-[44px] w-full items-center justify-between rounded-lg border border-line px-3 text-sm font-semibold text-fg lg:hidden"
+      >
+        ตัวอย่างการส่งมอบ
+        <span className="text-xs text-fg-placeholder">{previewOpen ? 'ซ่อน' : 'แสดง'}</span>
+      </button>
+      <div
+        id="qa-preview"
+        className={cn('mt-2 lg:mt-0 lg:block', previewOpen ? 'block' : 'hidden')}
+      >
+        <div className="rounded-xl border border-line-subtle bg-surface p-3">
+          <h3 className="text-sm font-semibold text-fg">ตัวอย่างการส่งมอบ</h3>
+          <p className="mt-0.5 text-[11px] text-fg-placeholder">
+            แสดงหัวข้อ ช่องข้อมูล และหมายเหตุ — ค่ารหัสผ่าน/อีเมลถูกปิดบังในหน้านี้
+          </p>
+
+          {mode === 'raw' ? (
+            <p className="mt-2 rounded-lg bg-surface-sunken px-2 py-2 text-xs text-fg-muted">
+              โหมดข้อความดิบ: ระบบเก็บตามที่พิมพ์ รวมบรรทัดว่างและการเว้นวรรค —
+              ข้อความเต็มอยู่ในช่องกรอกด้านซ้าย
+            </p>
+          ) : (
+            <div className="mt-2 space-y-2">
+              {previewHeader.trim() && (
+                <p className="whitespace-pre-wrap break-words rounded bg-surface-sunken px-2 py-1.5 font-mono text-xs text-fg-secondary">
+                  {previewHeader}
+                </p>
+              )}
+              {previewRows.length === 0 ? (
+                <p className="text-xs text-fg-placeholder">ยังไม่มีช่องข้อมูล</p>
+              ) : (
+                <dl className="space-y-1.5">
+                  {previewRows.map((row) => {
+                    const masked = maskPreviewValue(row.type, row.value);
+                    return (
+                      <div key={row.key} className="grid grid-cols-[minmax(0,7rem)_1fr] gap-2">
+                        <dt className="truncate text-xs text-fg-muted">
+                          {row.label.trim() || '—'}
+                          {row.required && <span className="text-fg-error"> *</span>}
+                        </dt>
+                        <dd
+                          className={cn(
+                            'break-words font-mono text-xs',
+                            masked ? 'text-fg-secondary' : 'text-fg-placeholder',
+                          )}
+                        >
+                          {masked || '(ยังไม่ได้กรอก)'}
+                        </dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+              )}
+              {previewInstructions.trim() && (
+                <p className="whitespace-pre-wrap break-words rounded bg-surface-sunken px-2 py-1.5 text-xs text-fg-muted">
+                  {previewInstructions}
+                </p>
+              )}
+            </div>
+          )}
+
+          {preview && (
+            <div className="mt-3 border-t border-line-subtle pt-2">
+              <p className="text-xs font-semibold text-fg">
+                ผลตรวจจากเซิร์ฟเวอร์ · {preview.count} รายการ → {preview.variant.label}
+              </p>
+              <pre className="mt-1 max-h-32 overflow-auto whitespace-pre-wrap break-words rounded bg-surface-sunken px-2 py-1.5 font-mono text-[11px] text-fg-secondary">
+                {preview.masked}
+              </pre>
+              <p className="mt-1 text-[11px] text-fg-placeholder">
+                {preview.lines} บรรทัด · {preview.length} ตัวอักษร · ข้อความเต็มไม่ถูกส่งกลับมา
+                {preview.template ? ` · เทมเพลต v${preview.template.version}` : ''}
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    </aside>
+  );
+
   return (
     <div
       className="fixed inset-0 z-[80] flex items-end justify-center bg-surface-overlay sm:items-center sm:p-4"
@@ -555,7 +812,7 @@ export function QuickAddRecordDialog({
       aria-modal="true"
       aria-label={`เพิ่มบัญชีด่วน ${productName}`}
     >
-      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col rounded-t-2xl border border-line bg-surface-elevated sm:rounded-2xl">
+      <div className="flex max-h-[92vh] w-full max-w-5xl flex-col rounded-t-2xl border border-line bg-surface-elevated sm:rounded-2xl">
         <div className="flex shrink-0 items-center justify-between border-b border-line-subtle px-5 py-4">
           <div>
             <h2 className="flex items-center gap-2 text-lg font-bold text-fg">
@@ -573,7 +830,9 @@ export function QuickAddRecordDialog({
           </button>
         </div>
 
-        <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+        <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-5">
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <div className="min-w-0 space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label htmlFor="qa-product" className="mb-1.5 block text-sm font-medium text-fg-muted">
@@ -593,11 +852,7 @@ export function QuickAddRecordDialog({
               <select
                 id="qa-variant"
                 value={variantId}
-                onChange={(e) => {
-                  setVariantId(e.target.value);
-                  setPreview(null);
-                  setReboundConfirm(null);
-                }}
+                onChange={(e) => requestVariantChange(e.target.value)}
                 className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-peach-500"
               >
                 {variants.map((v) => (
@@ -809,11 +1064,7 @@ export function QuickAddRecordDialog({
                   value={picked?.id ?? ''}
                   onChange={(e) => {
                     const next = templates.find((t) => t.id === e.target.value);
-                    if (next) void pickTemplate(next);
-                    else {
-                      setPicked(null);
-                      setTemplateValues({});
-                    }
+                    if (next) requestPickTemplate(next);
                   }}
                   disabled={loadingTemplate}
                   className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-peach-500 disabled:opacity-60"
@@ -829,6 +1080,22 @@ export function QuickAddRecordDialog({
                 <p className="mt-1 text-xs text-fg-placeholder">
                   เทมเพลตเก็บเฉพาะรูปแบบ ไม่เก็บรหัสผ่านจริง — ค่าที่กรอกจะถูกเข้ารหัสกับบัญชีนี้เท่านั้น
                 </p>
+                {defaultStatus === 'picked' && picked && (
+                  <p className="mt-1 text-xs text-fg-placeholder">
+                    ใช้เทมเพลตเริ่มต้น “{picked.name}” v{picked.version} — เปลี่ยนได้ก่อนบันทึก
+                  </p>
+                )}
+                {defaultStatus === 'ambiguous' && !picked && (
+                  <p role="status" className="mt-2 rounded-lg border border-line-subtle bg-surface px-3 py-2 text-xs text-fg-muted">
+                    มีเทมเพลตเริ่มต้นหลายรายการสำหรับแพ็กเกจนี้ — เลือกเองเพื่อไม่ให้ใช้ผิด
+                  </p>
+                )}
+                {defaultStatus === 'none' && !picked && (
+                  <p role="status" className="mt-2 rounded-lg border border-line-subtle bg-surface px-3 py-2 text-xs text-fg-muted">
+                    แพ็กเกจนี้ยังไม่มีเทมเพลตที่ใช้งานได้ (อาจถูกเก็บถาวร) — เลือกเทมเพลตเอง
+                    หรือใช้การวางข้อความ/กรอกเป็นช่อง
+                  </p>
+                )}
               </div>
 
               {templates.length === 0 && (
@@ -899,6 +1166,16 @@ export function QuickAddRecordDialog({
                 </div>
               )}
 
+              {scopeMismatch && (
+                <div className="rounded-lg border border-oat-200 bg-[var(--bg-warning)] px-3 py-2 text-sm text-fg-warning dark:border-amber-700">
+                  <p className="font-semibold">เทมเพลตนี้ถูกย้ายไปแพ็กเกจอื่นแล้ว</p>
+                  <p className="mt-0.5 text-xs">
+                    ค่าที่กรอกยังอยู่ครบทุกช่อง — เลือกเทมเพลตที่ตรงกับแพ็กเกจนี้
+                    (ระบบจะถามก่อนล้างค่า) หรือเปลี่ยนแพ็กเกจกลับ
+                  </p>
+                </div>
+              )}
+
               {templateGone && (
                 <div className="rounded-lg border border-error bg-error px-3 py-2 text-sm text-fg-error">
                   <p>เทมเพลตนี้ใช้ไม่ได้แล้ว — ค่าที่กรอกยังอยู่ครบ</p>
@@ -914,19 +1191,37 @@ export function QuickAddRecordDialog({
             </div>
           )}
 
-          {/* Preview — masked server-side. */}
-          {preview && (
-            <div className="rounded-lg border border-line-subtle bg-surface p-3">
-              <p className="mb-1 text-sm font-semibold text-fg">
-                ตัวอย่างที่ปิดบัง · {preview.count} รายการ → {preview.variant.label}
-              </p>
-              <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded bg-surface-sunken px-2 py-1.5 font-mono text-xs text-fg-secondary">
-                {preview.masked}
-              </pre>
-              <p className="mt-1 text-[11px] text-fg-placeholder">
-                {preview.lines} บรรทัด · {preview.length} ตัวอักษร · ข้อความเต็มไม่ถูกส่งกลับมาให้หน้าเว็บ
-                {preview.template ? ` · เทมเพลต v${preview.template.version}` : ''}
-              </p>
+          </div>
+
+          {previewPanel}
+          </div>
+
+          {/* AC-02 — one confirmation for every draft-losing change. */}
+          {pendingDiscard && (
+            <div
+              role="alert"
+              className="mt-3 rounded-lg border border-oat-200 bg-[var(--bg-warning)] px-3 py-2 text-sm text-fg-warning dark:border-amber-700"
+            >
+              <p className="font-semibold">{pendingDiscard.question}</p>
+              <p className="mt-0.5 text-xs">ยังไม่มีอะไรถูกเปลี่ยน — ค่าที่กรอกอยู่ครบ</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={pendingDiscard.apply}
+                  disabled={busy !== null}
+                  className="min-h-[36px] rounded-lg bg-peach-500 px-3 text-xs font-semibold text-white disabled:opacity-50"
+                >
+                  ยืนยัน เปลี่ยนและล้างค่า
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPendingDiscard(null)}
+                  disabled={busy !== null}
+                  className="min-h-[36px] rounded-lg border border-line px-3 text-xs font-semibold text-fg-secondary disabled:opacity-50"
+                >
+                  ไม่เปลี่ยน เก็บค่าต่อ
+                </button>
+              </div>
             </div>
           )}
 
@@ -934,7 +1229,7 @@ export function QuickAddRecordDialog({
             <div
               role="status"
               aria-live="polite"
-              className="flex items-start gap-2 rounded-lg border border-jade-500/40 bg-jade-500/15 px-3 py-2 text-sm text-fg-success"
+              className="mt-3 flex items-start gap-2 rounded-lg border border-jade-500/40 bg-jade-500/15 px-3 py-2 text-sm text-fg-success"
             >
               <Check size={16} className="mt-0.5 shrink-0" />
               <span className="min-w-0 break-words">{notice}</span>

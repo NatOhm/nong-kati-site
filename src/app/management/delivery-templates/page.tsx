@@ -111,6 +111,30 @@ async function readError(res: Response, fallback: string): Promise<string> {
   return body?.message ?? copyFor(body?.reason ?? body?.error, fallback);
 }
 
+/**
+ * A template keeps its heading when it is copied to another package or moved.
+ * If that heading still names a DIFFERENT package of this product, say so: a
+ * 60-day account under a 30-day heading is a support ticket, not a typo.
+ * Advisory only — it never blocks a save.
+ */
+function headingScopeWarning(
+  header: string,
+  product: ProductRow,
+  variantId: string | null,
+): string | null {
+  const text = header.trim();
+  if (!text) return null;
+  const labels = product.variants
+    .map((variant) => ({ id: variant.id, label: variant.label.trim() }))
+    .filter((variant) => variant.label.length >= 2)
+    .sort((a, b) => b.label.length - a.label.length);
+  for (const variant of labels) {
+    if (variant.id === variantId) continue;
+    if (text.includes(variant.label)) return variant.label;
+  }
+  return null;
+}
+
 // ─── Field editor ───────────────────────────────────────────────────────────
 
 function FieldEditor({
@@ -161,37 +185,36 @@ function FieldEditor({
       )}
 
       {fields.map((field, index) => (
+        // One compact block per field: name, kind and the three switches the
+        // operator actually changes. Internal keys are never rendered.
         <div
           key={field.key ?? `new-${index}`}
-          className="rounded-xl border border-line bg-surface p-3"
+          className="rounded-lg border border-line-subtle bg-surface px-3 py-2"
         >
-          <div className="grid gap-2 sm:grid-cols-[1fr_10rem_auto]">
-            <label className="block">
-              <span className="mb-0.5 block text-[11px] text-fg-placeholder">
-                ชื่อช่อง {index + 1}
-              </span>
+          <div className="flex items-end gap-2">
+            <label className="block min-w-0 flex-1">
+              <span className="sr-only">ชื่อช่อง {index + 1}</span>
               <input
                 value={field.label}
                 onChange={(e) => patch(index, { label: e.target.value })}
-                placeholder="เช่น 𝗠𝗮𝗶𝗹"
+                placeholder="ชื่อช่อง เช่น Mail"
+                aria-label={`ชื่อช่องที่ ${index + 1}`}
                 className="w-full rounded-lg border border-line bg-surface-elevated px-2 py-2 text-sm text-fg placeholder:text-fg-placeholder focus:outline-none focus:ring-2 focus:ring-peach-500"
               />
             </label>
-            <label className="block">
-              <span className="mb-0.5 block text-[11px] text-fg-placeholder">ชนิด</span>
-              <select
-                value={field.type}
-                onChange={(e) => patch(index, { type: e.target.value as TemplateFieldType })}
-                className="w-full rounded-lg border border-line bg-surface-elevated px-2 py-2 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-peach-500"
-              >
-                <option value="text">ข้อความ</option>
-                <option value="email">อีเมล</option>
-                <option value="password">รหัสผ่าน (ปิดบัง)</option>
-                <option value="url">ลิงก์</option>
-                <option value="code">โค้ด / PIN (ปิดบัง)</option>
-              </select>
-            </label>
-            <div className="flex items-end justify-end gap-1">
+            <select
+              value={field.type}
+              onChange={(e) => patch(index, { type: e.target.value as TemplateFieldType })}
+              aria-label={`ชนิดของช่องที่ ${index + 1}`}
+              className="h-[38px] w-32 shrink-0 rounded-lg border border-line bg-surface-elevated px-2 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-peach-500"
+            >
+              <option value="text">ข้อความ</option>
+              <option value="email">อีเมล</option>
+              <option value="password">รหัสผ่าน (ปิดบัง)</option>
+              <option value="url">ลิงก์</option>
+              <option value="code">โค้ด / PIN (ปิดบัง)</option>
+            </select>
+            <div className="flex shrink-0 items-center">
               <button
                 type="button"
                 onClick={() => move(index, -1)}
@@ -224,7 +247,7 @@ function FieldEditor({
             </div>
           </div>
 
-          <div className="mt-2 flex flex-wrap items-center gap-4">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1.5">
             <label className="inline-flex items-center gap-1.5 text-xs text-fg-secondary">
               <input
                 type="checkbox"
@@ -233,14 +256,6 @@ function FieldEditor({
                 className="h-4 w-4 accent-peach-600"
               />
               จำเป็น
-            </label>
-            <label className="inline-flex items-center gap-1.5 text-xs text-fg-secondary">
-              ตัวอย่างในช่อง (ไม่บังคับ)
-              <input
-                value={field.placeholder}
-                onChange={(e) => patch(index, { placeholder: e.target.value })}
-                className="w-40 rounded border border-line bg-surface-elevated px-2 py-1 text-xs text-fg"
-              />
             </label>
             {method !== 'text' && (
               <label className="inline-flex items-center gap-1.5 text-xs text-fg-secondary">
@@ -254,12 +269,16 @@ function FieldEditor({
                 ช่องปลายทาง
               </label>
             )}
-            {field.key && (
-              // Internal field keys stay in the payload; an operator editing a
-              // template has no use for `fld_…` and it reads like something
-              // they must understand or type.
-              <span className="ml-auto text-[10px] text-fg-placeholder">มีประวัติแล้ว</span>
-            )}
+            <label className="inline-flex min-w-0 flex-1 items-center gap-1.5 text-xs text-fg-secondary">
+              ตัวอย่างในช่อง
+              <input
+                value={field.placeholder}
+                onChange={(e) => patch(index, { placeholder: e.target.value })}
+                placeholder="ไม่บังคับ"
+                aria-label={`ตัวอย่างในช่องของช่องที่ ${index + 1}`}
+                className="min-w-0 flex-1 rounded border border-line bg-surface-elevated px-2 py-1 text-xs text-fg placeholder:text-fg-placeholder"
+              />
+            </label>
           </div>
         </div>
       ))}
@@ -322,6 +341,14 @@ function TemplateEditor({
     [method, header, instructions, fields, destinationIndex],
   );
 
+  const selectedVariant = product.variants.find((variant) => variant.id === variantId) ?? null;
+  // The example comes from the scope that is actually selected, so it cannot
+  // suggest a day count the template does not cover.
+  const headerExample = selectedVariant
+    ? `เช่น ✿シ ${product.name} ${selectedVariant.label}`
+    : `เช่น ${product.name} — ใช้ร่วมทุกแพ็กเกจ`;
+  const headingWarning = headingScopeWarning(header, product, variantId || null);
+
   const contentChanged = useMemo(() => {
     if (!latest) return true;
     const before = JSON.stringify({
@@ -379,9 +406,41 @@ function TemplateEditor({
         return;
       }
 
-      // Rename/move first: it is the check that can collide, and it must not be
-      // hidden behind a successful new version.
-      if (name.trim() !== existing.name || (variantId || null) !== existing.variantId) {
+      const assignmentChanged =
+        name.trim() !== existing.name || (variantId || null) !== existing.variantId;
+
+      if (contentChanged) {
+        // AC-01: assignment + version in ONE request/transaction. Sending them
+        // separately is what let a failed version write leave a template moved
+        // to a package whose definition was never saved.
+        const versioned = await adminFetch(
+          `/api/v1/admin/delivery-templates/${encodeURIComponent(existing.id)}/versions`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              expectedVersion: existing.currentVersion,
+              content,
+              ...(assignmentChanged
+                ? { assignment: { name: name.trim(), variantId: variantId || null } }
+                : {}),
+            }),
+          },
+        );
+        if (!versioned.ok) {
+          setError(await readError(versioned, 'บันทึกเวอร์ชันใหม่ไม่สำเร็จ'));
+          return;
+        }
+        onSaved(
+          assignmentChanged
+            ? `บันทึกเวอร์ชัน ${existing.currentVersion + 1} พร้อมย้ายขอบเขตแล้ว`
+            : `บันทึกเวอร์ชัน ${existing.currentVersion + 1} แล้ว`,
+        );
+        return;
+      }
+
+      // Definition unchanged: the rename/move stands on its own single write.
+      if (assignmentChanged) {
         const patched = await adminFetch(
           `/api/v1/admin/delivery-templates/${encodeURIComponent(existing.id)}`,
           {
@@ -394,22 +453,7 @@ function TemplateEditor({
           setError(await readError(patched, 'แก้ไขชื่อ/ขอบเขตไม่สำเร็จ'));
           return;
         }
-      }
-
-      if (contentChanged) {
-        const versioned = await adminFetch(
-          `/api/v1/admin/delivery-templates/${encodeURIComponent(existing.id)}/versions`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ expectedVersion: existing.currentVersion, content }),
-          },
-        );
-        if (!versioned.ok) {
-          setError(await readError(versioned, 'บันทึกเวอร์ชันใหม่ไม่สำเร็จ'));
-          return;
-        }
-        onSaved(`บันทึกเวอร์ชัน ${existing.currentVersion + 1} แล้ว`);
+        onSaved('บันทึกชื่อ/ขอบเขตแล้ว');
         return;
       }
 
@@ -511,10 +555,21 @@ function TemplateEditor({
               <input
                 value={header}
                 onChange={(e) => setHeader(e.target.value)}
-                className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-peach-500"
+                placeholder={headerExample}
+                className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg placeholder:text-fg-placeholder focus:outline-none focus:ring-2 focus:ring-peach-500"
               />
             </label>
           </div>
+
+          {headingWarning && (
+            <p
+              role="status"
+              className="rounded-lg border border-oat-200 bg-[var(--bg-warning)] px-3 py-2 text-xs text-fg-warning dark:border-amber-700"
+            >
+              หัวข้อนี้เอ่ยถึงแพ็กเกจ “{headingWarning}” แต่เทมเพลตนี้ใช้กับ{' '}
+              {selectedVariant ? `แพ็กเกจ “${selectedVariant.label}”` : 'ทุกแพ็กเกจ'} — แก้หัวข้อให้ตรงก่อนบันทึก
+            </p>
+          )}
 
           <FieldEditor
             fields={fields}
@@ -849,6 +904,12 @@ function CopyDialog({
               className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg"
             />
           </label>
+          {template.version?.header && (
+            <p className="rounded-lg border border-oat-200 bg-[var(--bg-warning)] px-3 py-2 text-xs text-fg-warning dark:border-amber-700">
+              ทุกสำเนาใช้หัวข้อเดิม “{template.version.header}” — ตรวจชื่อ/จำนวนวันของแต่ละแพ็กเกจ
+              แล้วแก้หัวข้อในสำเนาก่อนใช้งาน
+            </p>
+          )}
           <p className="text-[11px] text-fg-placeholder">
             คัดลอกได้ไม่เกิน 20 แพ็กเกจต่อครั้ง — แก้ต้นทางภายหลังจะไม่กระทบสำเนา
           </p>
@@ -879,6 +940,58 @@ function CopyDialog({
   );
 }
 
+// ─── Archive confirmation ───────────────────────────────────────────────────
+
+function ArchiveConfirm({
+  template,
+  busy,
+  onCancel,
+  onConfirm,
+}: {
+  template: TemplateRow;
+  busy: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}): React.JSX.Element {
+  return (
+    <div
+      className="fixed inset-0 z-[85] flex items-end justify-center bg-surface-overlay sm:items-center sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`เก็บถาวร ${template.name}`}
+    >
+      <div className="w-full max-w-md rounded-t-2xl border border-line bg-surface-elevated p-5 sm:rounded-2xl">
+        <h2 className="flex items-center gap-2 text-lg font-bold text-fg">
+          <Archive size={18} /> เก็บเทมเพลตถาวร?
+        </h2>
+        <p className="mt-2 text-sm text-fg-secondary">
+          “{template.name}” จะหายจากรายการเลือกในหน้าเพิ่มบัญชี แต่ยังเก็บทุกเวอร์ชัน
+          และประวัติการใช้งานไว้ — กู้คืนได้ทุกเมื่อ
+        </p>
+        <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={busy}
+            className="min-h-[40px] rounded-lg border border-line px-4 text-sm text-fg-secondary disabled:opacity-50"
+          >
+            ยกเลิก
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            disabled={busy}
+            className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-peach-500 px-4 text-sm font-semibold text-white disabled:opacity-50"
+          >
+            {busy ? <Loader2 size={15} className="animate-spin" /> : <Archive size={15} />}
+            เก็บถาวร
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── Page ───────────────────────────────────────────────────────────────────
 
 export default function DeliveryTemplatesPage(): React.JSX.Element {
@@ -899,6 +1012,8 @@ export default function DeliveryTemplatesPage(): React.JSX.Element {
   const [editor, setEditor] = useState<{ template: TemplateRow | null } | null>(null);
   const [historyFor, setHistoryFor] = useState<TemplateRow | null>(null);
   const [copyFor, setCopyFor] = useState<TemplateRow | null>(null);
+  const [archiveFor, setArchiveFor] = useState<TemplateRow | null>(null);
+  const [archiving, setArchiving] = useState(false);
 
   const product = products.find((p) => p.id === productId) ?? null;
 
@@ -960,6 +1075,7 @@ export default function DeliveryTemplatesPage(): React.JSX.Element {
   async function toggleArchive(template: TemplateRow): Promise<void> {
     setNotice(null);
     setError(null);
+    setArchiving(true);
     try {
       const res = await adminFetch(
         `/api/v1/admin/delivery-templates/${encodeURIComponent(template.id)}`,
@@ -974,10 +1090,19 @@ export default function DeliveryTemplatesPage(): React.JSX.Element {
         return;
       }
       setNotice(template.isArchived ? 'เปิดใช้เทมเพลตแล้ว' : 'เก็บเทมเพลตถาวรแล้ว — กู้คืนได้');
+      setArchiveFor(null);
       await loadTemplates();
     } catch {
       setError('เชื่อมต่อไม่สำเร็จ');
+    } finally {
+      setArchiving(false);
     }
+  }
+
+  /** Archiving needs a confirmation; restoring does not (it removes nothing). */
+  function requestArchive(template: TemplateRow): void {
+    if (template.isArchived) void toggleArchive(template);
+    else setArchiveFor(template);
   }
 
   function saved(message: string): void {
@@ -1134,7 +1259,7 @@ export default function DeliveryTemplatesPage(): React.JSX.Element {
                         {canWrite && (
                           <button
                             type="button"
-                            onClick={() => void toggleArchive(template)}
+                            onClick={() => requestArchive(template)}
                             className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-line px-2.5 text-xs font-semibold text-fg-secondary"
                           >
                             {template.isArchived ? (
@@ -1218,7 +1343,7 @@ export default function DeliveryTemplatesPage(): React.JSX.Element {
                               {canWrite && (
                                 <button
                                   type="button"
-                                  onClick={() => void toggleArchive(template)}
+                                  onClick={() => requestArchive(template)}
                                   aria-label={
                                     template.isArchived
                                       ? `เปิดใช้ ${template.name}`
@@ -1265,6 +1390,15 @@ export default function DeliveryTemplatesPage(): React.JSX.Element {
             setHistoryFor(null);
             saved(message);
           }}
+        />
+      )}
+
+      {archiveFor && (
+        <ArchiveConfirm
+          template={archiveFor}
+          busy={archiving}
+          onCancel={() => setArchiveFor(null)}
+          onConfirm={() => void toggleArchive(archiveFor)}
         />
       )}
 

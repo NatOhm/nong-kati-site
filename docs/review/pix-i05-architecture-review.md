@@ -1049,3 +1049,37 @@ showed a truncated `contentHash`. Both are identifiers the operator never types
 and cannot act on; the editor now shows "มีประวัติแล้ว" and the history row shows
 version, timestamp, method and content summary only. Keys and hashes remain in
 the payload and in the database.
+
+### A4. AC-01 — assignment and version are one write
+
+`POST /:id/versions` now accepts `assignment: { name?, variantId? }`. The rename and the
+package move ride the SAME compare-and-set `updateMany` that advances `currentVersion`, inside
+the transaction that inserts the version. The editor sends one request when both changed, so
+validation failure, a name collision, an archived template or a lost CAS leaves the original
+name/package exactly as it was. No route can move a template "first" any more; the separate
+`PATCH` remains only for a rename/move with no definition change.
+
+### A5. AC-02 / AC-03 — the draft is a thing the operator owns
+
+- Changing the package or the template while any value is typed is a QUESTION ("…และล้างค่าที่กรอกไว้?"),
+  not an action; declining leaves both the selection and the values untouched.
+- A preview that reports `TEMPLATE_SCOPE_MISMATCH` no longer clears the pinned template or the
+  values. The operator chooses another template deliberately, through the same question.
+- Nothing is written to `localStorage`/`sessionStorage`: a draft lives in component state only.
+- Save & add another clears the account values, drops the one-account template override and
+  restores the package default: the package's own template if exactly one exists, else the
+  single product-wide default. More than one candidate at the winning level is AMBIGUOUS and is
+  reported instead of guessed; no candidate is reported too. A failed or duplicate submission
+  never clears anything.
+
+### A6. AC-04 — the preview is the layout, not a blob
+
+The dialog is a split panel on a wide screen (entry left, sticky preview right) and a
+single column on a phone where the preview collapses behind a 44 px toggle
+(`aria-expanded`/`aria-controls`, Enter/Space operable). The panel shows the heading, each
+field's label in order with its formatting, the reusable instructions, and masks the values it
+displays: passwords/codes become bullets, an email keeps its first character and domain, text
+and links stay readable so the operator can compare what they typed. Values are masked in the
+browser from what the operator typed; the server still returns only `masked` + counts, so no
+plaintext credential can travel back. Server-side validation and the pinned-version contract
+are unchanged.

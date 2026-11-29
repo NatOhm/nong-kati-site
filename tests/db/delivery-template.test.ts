@@ -345,6 +345,135 @@ describe.skipIf(!loopback)('PIX-I05 delivery templates on the real engine', () =
     expect(row?.currentVersion).toBe(2);
   });
 
+  // ── AC-01: assignment + version are one decision ─────────────────────────
+
+  it('moves the package and writes the version in one transaction', async () => {
+    const template = await createTemplateRow();
+    const res = await createVersion(
+      request(`/api/v1/admin/delivery-templates/${template.id}/versions`, 'POST', {
+        expectedVersion: 1,
+        content: nextContent(template, { header: `✿シ moved ${suffix}` }),
+        assignment: { name: `moved-${suffix}`, variantId: variantB },
+      }),
+      { params: Promise.resolve({ id: template.id }) },
+    );
+    const text = await res.text();
+    expect(res.status, text).toBe(201);
+
+    const row = await prisma.deliveryTemplate.findUnique({
+      where: { id: template.id },
+      select: { name: true, variantId: true, scopeKey: true, currentVersion: true },
+    });
+    expect(row).toEqual({
+      name: `moved-${suffix}`,
+      variantId: variantB,
+      scopeKey: `variant:${variantB}`,
+      currentVersion: 2,
+    });
+    const versions = await prisma.deliveryTemplateVersion.findMany({
+      where: { templateId: template.id },
+      select: { version: true, header: true },
+      orderBy: { version: 'asc' },
+    });
+    expect(versions.map((v) => v.version)).toEqual([1, 2]);
+    expect(versions[1]!.header).toBe(`✿シ moved ${suffix}`);
+  });
+
+  it('leaves the assignment untouched when the new version is refused', async () => {
+    const template = await createTemplateRow();
+    await createTemplateRow({ variantId: variantB, name: `taken-${suffix}` });
+    const before = await prisma.deliveryTemplate.findUnique({
+      where: { id: template.id },
+      select: { name: true, variantId: true, scopeKey: true, currentVersion: true },
+    });
+
+    // 1) name collision in the destination scope
+    const collision = await createVersion(
+      request(`/api/v1/admin/delivery-templates/${template.id}/versions`, 'POST', {
+        expectedVersion: 1,
+        content: nextContent(template, { header: `✿シ collide ${suffix}` }),
+        assignment: { name: `taken-${suffix}`, variantId: variantB },
+      }),
+      { params: Promise.resolve({ id: template.id }) },
+    );
+    expect(collision.status).toBe(409);
+    expect(((await collision.json()) as { error: string }).error).toBe('TEMPLATE_NAME_TAKEN');
+
+    // 2) definition rejected by validation
+    const invalid = await createVersion(
+      request(`/api/v1/admin/delivery-templates/${template.id}/versions`, 'POST', {
+        expectedVersion: 1,
+        content: nextContent(template, { header: 'pass : real-secret-1' }),
+        assignment: { name: `renamed-${suffix}`, variantId: variantB },
+      }),
+      { params: Promise.resolve({ id: template.id }) },
+    );
+    expect(invalid.status).toBe(400);
+
+    // 3) archived templates refuse a combined write too
+    await patchTemplate(
+      request(`/api/v1/admin/delivery-templates/${template.id}`, 'PATCH', { isArchived: true }),
+      { params: Promise.resolve({ id: template.id }) },
+    );
+    const archived = await createVersion(
+      request(`/api/v1/admin/delivery-templates/${template.id}/versions`, 'POST', {
+        expectedVersion: 1,
+        content: nextContent(template, { header: `✿シ archived ${suffix}` }),
+        assignment: { name: `archived-move-${suffix}`, variantId: variantB },
+      }),
+      { params: Promise.resolve({ id: template.id }) },
+    );
+    expect(archived.status).toBe(409);
+
+    const after = await prisma.deliveryTemplate.findUnique({
+      where: { id: template.id },
+      select: { name: true, variantId: true, scopeKey: true, currentVersion: true },
+    });
+    expect(after).toEqual(before);
+    expect(await prisma.deliveryTemplateVersion.count({ where: { templateId: template.id } })).toBe(
+      1,
+    );
+  });
+
+  it('CAS + assignment: one winner, one version, and the winner owns the scope', async () => {
+    const template = await createTemplateRow();
+    const [a, b] = await Promise.all([
+      createVersion(
+        request(`/api/v1/admin/delivery-templates/${template.id}/versions`, 'POST', {
+          expectedVersion: 1,
+          content: nextContent(template, { header: `✿シ race A ${suffix}` }),
+          assignment: { name: `race-a-${suffix}`, variantId: variantB },
+        }),
+        { params: Promise.resolve({ id: template.id }) },
+      ),
+      createVersion(
+        request(`/api/v1/admin/delivery-templates/${template.id}/versions`, 'POST', {
+          expectedVersion: 1,
+          content: nextContent(template, { header: `✿シ race B ${suffix}` }),
+          assignment: { name: `race-b-${suffix}`, variantId: null },
+        }),
+        { params: Promise.resolve({ id: template.id }) },
+      ),
+    ]);
+    expect([a.status, b.status].sort((x, y) => x - y)).toEqual([201, 409]);
+
+    const row = await prisma.deliveryTemplate.findUnique({
+      where: { id: template.id },
+      select: { name: true, variantId: true, scopeKey: true, currentVersion: true },
+    });
+    const versions = await prisma.deliveryTemplateVersion.findMany({
+      where: { templateId: template.id },
+      select: { version: true },
+    });
+    expect(versions.map((v) => v.version)).toEqual([1, 2]);
+    expect(row?.currentVersion).toBe(2);
+    // Whatever won, the stored assignment belongs to that same winner.
+    const winnerIsA = row?.name === `race-a-${suffix}`;
+    expect(winnerIsA || row?.name === `race-b-${suffix}`).toBe(true);
+    expect(row?.variantId).toBe(winnerIsA ? variantB : null);
+    expect(row?.scopeKey).toBe(winnerIsA ? `variant:${variantB}` : `product:${productId}`);
+  });
+
   it('archiving before apply writes nothing', async () => {
     const template = await createTemplateRow();
 

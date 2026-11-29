@@ -87,3 +87,32 @@ against `AuditLog` and calls the difference drift.
 | Real-engine suite (`tests/db/delivery-template.test.ts`) | 13/13 green on MariaDB |
 | Production build | `next build` green (dirty-tree stamp expected before commit) |
 | Playwright regression | 258 passed / 10 skipped / 0 failed against `next start` of the production build |
+
+---
+
+## Acceptance corrections (2026-11-29) — AC-01…AC-06
+
+Four blocking findings, the corrections, and the evidence that each one is closed.
+
+| ID | Finding | Correction | Evidence |
+|---|---|---|---|
+| AC-01 | A reassignment could land without the version that justified it (editor sent `PATCH` then `POST /versions`) | `POST /:id/versions` takes `assignment {name?, variantId?}` and applies it in the CAS transaction that writes the version; the editor sends ONE request when both changed | DB: move+version 201 and row moved; collision 409, validation 400, archived 409 and the row's name/package/currentVersion are byte-identical to before with one version row; race → one 201, one 409, one new version and the winner's scope. UI: page test asserts no separate `PATCH` |
+| AC-02 | Changing package/template, or a `TEMPLATE_SCOPE_MISMATCH` preview, silently discarded typed values | Every draft-losing change is a confirmation; a scope mismatch keeps the template and all values; drafts live only in component state | Unit: package-change question, template-change question, mismatch keeps values, `Storage.prototype.setItem` never called. Live: 390 px capture of the question with the value still in the field |
+| AC-03 | Save & add another kept the one-account template override | Reset clears values, drops the override and re-selects the package default (package template → single product default); ambiguous/missing reported | Unit: override → default restored with notice, ambiguous default not guessed. Live: product-wide override → next account shows “ONED 30 วัน v2” with empty fields |
+| AC-04 | Preview was a masked blob, not the approved layout | Desktop split panel, collapsible mobile preview (44 px, `aria-expanded`), headings/labels/instructions, masked values masked in the browser | Unit: formatted panel masks password and email, phone toggle expands via Enter. Captures: desktop + 390 px, light + dark |
+| AC-05 | Internal `fld_` keys, a synthetic day-count heading, no copy reminder, no archive confirmation | Keys never rendered; heading example comes from the selected scope and a mismatch warns; copy dialog reminds about the heading; field rows compacted; archiving asks first | Page test: archive question → no PATCH → confirm → PATCH; heading warning; captures. `grep fld_` in management UI: none |
+| AC-06 | — | Real-engine + unit + page tests, full Playwright on the production build, typecheck/lint/unit, fresh-DB migration | See the table below |
+
+| Gate | Result |
+|---|---|
+| `tests/db/delivery-template.test.ts` (MariaDB) | 16/16 |
+| `tests/delivery-template-quick-add.test.tsx` | 16/16 |
+| `tests/delivery-templates-page.test.tsx` | 4/4 |
+| `npm test` | 167 files passed, 2 skipped; 1681 tests passed, 5 skipped, 0 failed |
+| `npx tsc --noEmit` / `npm run lint` | 0 / 0 |
+| Fresh database `prisma migrate deploy` | 3/3 applied (baseline, giftcode, delivery_templates) |
+| Playwright, production build, `nk_e2e` | 258 passed / 10 skipped / 0 failed (11.7 min) |
+| 390×844 + keyboard | preview toggle expands with Enter; captures in `tmp/captures/ac-*` |
+
+The ten drift statements are untouched by this batch: no migration was added or edited, and
+`migrate deploy` on a fresh database applies the three committed migrations in order.

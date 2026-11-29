@@ -4,7 +4,12 @@
  *
  * Versions are insert-only. An edit writes a new row and moves
  * `currentVersion` with a compare-and-set, so two operators editing the same
- * base produce exactly one winner:
+ * base produce exactly one winner.
+ *
+ * AC-01: an optional `assignment: { name?, variantId? }` moves the rename/scope
+ * change INTO that same transaction. The editor sends one request when both the
+ * assignment and the definition changed, so a failed validation, a naming
+ * collision or a lost CAS leaves the original name/package exactly as it was.
  *
  *   T1  update currentVersion 3 → 4  (matched)
  *   T2  update currentVersion 3 → 4  (0 rows)  → 409 TEMPLATE_CONFLICT
@@ -23,6 +28,7 @@ import {
   assignFieldKeys,
   contentHash,
   templateFieldsFromJson,
+  templateScopeKey,
   validateTemplateContent,
   type TemplateContent,
   type TemplateField,
@@ -41,7 +47,68 @@ export const dynamic = 'force-dynamic';
 
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 50;
-const ALLOWED_VERSION_MEMBERS = new Set(['expectedVersion', 'content']);
+const ALLOWED_VERSION_MEMBERS = new Set(['expectedVersion', 'content', 'assignment']);
+const ALLOWED_ASSIGNMENT_MEMBERS = new Set(['name', 'variantId']);
+const MAX_NAME_CHARS = 120;
+
+interface Assignment {
+  name: string;
+  variantId: string | null;
+  scopeKey: string;
+}
+
+/**
+ * AC-01: renaming/moving and writing a version are ONE decision, so they are
+ * one request and one transaction. Parsing/validation happens before any write,
+ * and the transaction below carries the assignment — a validation failure, a
+ * naming collision or a lost CAS leaves the original assignment untouched.
+ */
+async function parseAssignment(
+  raw: unknown,
+  template: { productId: string; name: string; variantId: string | null },
+): Promise<{ ok: true; value: Assignment | null } | { ok: false; response: NextResponse }> {
+  if (raw === undefined) return { ok: true, value: null };
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    return { ok: false, response: templateError(400, 'INVALID_FIELD', { field: 'assignment' }) };
+  }
+  const body = raw as Record<string, unknown>;
+  if (Object.keys(body).some((key) => !ALLOWED_ASSIGNMENT_MEMBERS.has(key))) {
+    return { ok: false, response: templateError(400, 'STRICT_BODY') };
+  }
+
+  let name = template.name;
+  if ('name' in body) {
+    name = typeof body['name'] === 'string' ? body['name'].trim() : '';
+    if (!name) return { ok: false, response: templateError(400, 'MISSING_FIELDS', { field: 'name' }) };
+    if (name.length > MAX_NAME_CHARS) {
+      return { ok: false, response: templateError(400, 'FIELD_TOO_LONG', { field: 'name' }) };
+    }
+    // eslint-disable-next-line no-control-regex
+    if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(name)) {
+      return { ok: false, response: templateError(400, 'CONTROL_CHARS', { field: 'name' }) };
+    }
+  }
+
+  let variantId = template.variantId;
+  if ('variantId' in body) {
+    const rawVariant = body['variantId'];
+    if (rawVariant === null || rawVariant === undefined) variantId = null;
+    else if (typeof rawVariant === 'string' && rawVariant.trim()) variantId = rawVariant.trim();
+    else return { ok: false, response: templateError(400, 'INVALID_FIELD', { field: 'variantId' }) };
+
+    if (variantId) {
+      const variant = await prisma.productVariant.findUnique({
+        where: { id: variantId },
+        select: { id: true, productId: true },
+      });
+      if (!variant || variant.productId !== template.productId) {
+        return { ok: false, response: templateError(409, 'TEMPLATE_SCOPE_MISMATCH') };
+      }
+    }
+  }
+
+  return { ok: true, value: { name, variantId, scopeKey: templateScopeKey(template.productId, variantId) } };
+}
 
 export async function GET(
   req: NextRequest,
@@ -123,8 +190,10 @@ export async function POST(
     where: { id },
     select: {
       id: true,
+      name: true,
       productId: true,
       variantId: true,
+      scopeKey: true,
       isArchived: true,
       currentVersion: true,
       versions: { orderBy: { version: 'asc' }, select: { version: true, fields: true } },
@@ -134,6 +203,22 @@ export async function POST(
   if (template.isArchived) return templateError(409, 'TEMPLATE_ARCHIVED');
   if (template.currentVersion !== expectedVersion) {
     return templateError(409, 'TEMPLATE_CONFLICT', { currentVersion: template.currentVersion });
+  }
+
+  const parsedAssignment = await parseAssignment(body['assignment'], template);
+  if (!parsedAssignment.ok) return parsedAssignment.response;
+  const assignment = parsedAssignment.value;
+  const nameChanged = assignment !== null && assignment.name !== template.name;
+  const scopeChanged = assignment !== null && assignment.scopeKey !== template.scopeKey;
+
+  // Checked before the transaction so the operator gets a named 409; the
+  // unique `(scopeKey, name)` index stays the backstop inside it.
+  if (assignment && (nameChanged || scopeChanged)) {
+    const collision = await prisma.deliveryTemplate.findFirst({
+      where: { scopeKey: assignment.scopeKey, name: assignment.name, id: { not: id } },
+      select: { id: true },
+    });
+    if (collision) return templateError(409, 'TEMPLATE_NAME_TAKEN');
   }
 
   const history: TemplateField[][] = [];
@@ -174,7 +259,16 @@ export async function POST(
       // reaches the insert, so no duplicate version row is even attempted.
       const moved = await tx.deliveryTemplate.updateMany({
         where: { id, currentVersion: expectedVersion, isArchived: false },
-        data: { currentVersion: nextVersion, updatedById: guard.adminId },
+        data: {
+          currentVersion: nextVersion,
+          updatedById: guard.adminId,
+          // AC-01: the assignment rides the same CAS update, so it can never
+          // land without the version (or the version without it).
+          ...(nameChanged ? { name: assignment!.name } : {}),
+          ...(scopeChanged
+            ? { variantId: assignment!.variantId, scopeKey: assignment!.scopeKey }
+            : {}),
+        },
       });
       if (moved.count !== 1) throw new Error('TEMPLATE_CONFLICT');
 
@@ -209,6 +303,14 @@ export async function POST(
           deliveryMethod: definition.deliveryMethod,
           fieldKeys: definition.fields.map((field) => field.key),
           fieldTypes: definition.fields.map((field) => field.type),
+          ...(assignment
+            ? {
+                assignment: {
+                  before: { name: template.name, scopeKey: template.scopeKey },
+                  after: { name: assignment.name, scopeKey: assignment.scopeKey },
+                },
+              }
+            : {}),
         },
         tx,
       });
@@ -217,7 +319,20 @@ export async function POST(
     });
 
     return NextResponse.json(
-      { version: serializeVersion(created as unknown as VersionShape), currentVersion: nextVersion },
+      {
+        version: serializeVersion(created as unknown as VersionShape),
+        currentVersion: nextVersion,
+        ...(assignment
+          ? {
+              template: {
+                id,
+                name: assignment.name,
+                variantId: assignment.variantId,
+                scopeKey: assignment.scopeKey,
+              },
+            }
+          : {}),
+      },
       { status: 201 },
     );
   } catch (error) {
