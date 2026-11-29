@@ -352,9 +352,14 @@ export default function AdminInventoryPage(): React.JSX.Element {
     });
   }, [items, query, showInactive]);
 
-  /** Result count + total-product count (client list: stock overview footer). */
-  const resultCount = filtered.reduce((s, i) => s + i.codesAvailable, 0);
-  const totalCount = items.reduce((s, i) => s + i.codesAvailable, 0);
+  /**
+   * The footer distinguishes two units that used to share one word:
+   * products (rows) and inventory accounts (ready `GiftCode` rows). The old
+   * line printed “{codeCount} ไอดี” with no product count, so a shop with one
+   * product and zero stored accounts read “0” (PIX-I04 AC-02).
+   */
+  const displayedCodes = filtered.reduce((s, i) => s + i.codesAvailable, 0);
+  const totalCodes = items.reduce((s, i) => s + i.codesAvailable, 0);
 
   // Alert on the estimate (what can be handed over now), not the typed number.
   const lowCount = items.filter(
@@ -794,15 +799,23 @@ export default function AdminInventoryPage(): React.JSX.Element {
                       <dd
                         className={cn(
                           'tabular-nums text-sm font-semibold',
-                          item.stock === 0
+                          item.nominalStock === 0
                             ? 'text-fg-error'
-                            : item.stock <= LOW_STOCK_THRESHOLD
+                            : item.nominalStock <= LOW_STOCK_THRESHOLD
                               ? 'text-fg-warning'
                               : 'text-fg',
                         )}
+                        title={
+                          item.variantCount > 1
+                            ? 'รวมทุกแพ็กเกจ — แยกตามแพ็กด้านล่าง'
+                            : undefined
+                        }
                       >
-                        {item.stock}
+                        {item.nominalStock}
                       </dd>
+                      {item.variantCount > 1 && (
+                        <dd className="text-[9px] leading-tight text-fg-placeholder">รวมทุกแพ็ก</dd>
+                      )}
                     </div>
                     <div>
                       <dt className="text-[10px] leading-tight text-fg-placeholder">โค้ดพร้อมใช้</dt>
@@ -953,15 +966,21 @@ export default function AdminInventoryPage(): React.JSX.Element {
                       className={cn(
                         'tabular-nums',
                         'font-semibold',
-                        item.stock === 0
+                        item.nominalStock === 0
                           ? 'text-fg-error'
-                          : item.stock <= LOW_STOCK_THRESHOLD
+                          : item.nominalStock <= LOW_STOCK_THRESHOLD
                             ? 'text-fg-warning'
                             : 'text-fg',
                       )}
+                      title={
+                        item.variantCount > 1 ? 'รวมทุกแพ็กเกจ (ดูรายแพ็กใต้ชื่อสินค้า)' : undefined
+                      }
                     >
-                      {item.stock}
+                      {item.nominalStock}
                     </span>
+                    {item.variantCount > 1 && (
+                      <span className="mt-0.5 block text-[9px] text-fg-placeholder">รวมทุกแพ็ก</span>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-center tabular-nums text-fg-secondary">
                     {item.codesAvailable}
@@ -1005,9 +1024,13 @@ export default function AdminInventoryPage(): React.JSX.Element {
         </DataTable>
         )}
 
-        {/* Result count footer (reference: แสดงผลลัพธ์ X รายการ จากทั้งหมด Y รายการ) */}
+        {/* Two units, two labels: rows displayed vs stored accounts ready. */}
         <p className="rounded-lg border border-line-subtle bg-surface px-4 py-2.5 text-sm text-fg-muted">
-          แสดงผลลัพธ์ {resultCount} ไอดี จากทั้งหมด {totalCount} ไอดี
+          แสดงผลลัพธ์ {filtered.length} สินค้า จากทั้งหมด {items.length} สินค้า
+          <span className="text-fg-placeholder">
+            {' '}
+            · บัญชีพร้อมใช้ {displayedCodes} จากทั้งหมด {totalCodes} ไอดี
+          </span>
         </p>
 
         {/* ── Stock move history ── */}

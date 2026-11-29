@@ -980,3 +980,93 @@ still have no image upload), no push, no deploy, no delivery template.
 | Non-super_admin in the browser | Permission scoping is covered by the authz matrix and unit tests; the visual pass used `super_admin`. |
 | Search/filters/pagination | Search, category/status filters and the result counts are retained. Neither list has pagination today; none was added. |
 | I05 | Still not started. This batch stops here as instructed. |
+
+---
+
+## 15. PIX-I04 acceptance closure (2026-11-29)
+
+Scope: AC-01…AC-04 only, on top of `6958a5c`. No redesign, no migration,
+no payment change, no template, no production access, no push or deploy.
+
+### 15.1 AC-01 — stock summary consistency
+
+Example: HBO Max PIX-I03, packages 30 วัน (nominal 5) and 60 วัน (nominal 2).
+
+| Surface | Before | After |
+| --- | --- | --- |
+| Products phone/tablet card | `primary.stock` → **5** (also ready/estimate of package 1 only) | `sumAvailability(variants)` → **7**, ready 0, estimate 0, plus “ตัวเลขด้านบนรวมทุกแพ็กเกจ” |
+| Inventory phone/tablet card | `item.stock` (primary) → **5** | `item.nominalStock` (sum) → **7** with “รวมทุกแพ็ก” |
+| Inventory desktop table | `item.stock` → **5** | `item.nominalStock` → **7** with “รวมทุกแพ็ก” |
+| Products desktop table | first package only, header “สต๊อกที่กรอก / ขายได้” | editable cell stays the primary package (legacy semantics), header “สต๊อกที่กรอก (แพ็กหลัก) / รวมทุกแพ็ก”, sub-line now the aggregate “รวม พร้อม 0 · รอชำระ 0 · ประมาณ 0” |
+
+Root cause: the summaries read the first variant’s `stock` while the breakdown
+below them summed every package. `ProductVariant.stock`, the API `stock` field
+and Quick Edit’s payload are unchanged; only the displayed aggregate and its
+label changed. `sumAvailability` remains the one day-to-day total helper.
+
+### 15.2 AC-02 — inventory result count
+
+The footer summed `codesAvailable` and called it “ไอดี”, so a catalogue with
+one product and no stored accounts printed “0”. It now states both units:
+
+> แสดงผลลัพธ์ 1 สินค้า จากทั้งหมด 1 สินค้า · บัญชีพร้อมใช้ 0 จากทั้งหมด 0 ไอดี
+
+The products page footer had the mirror-image mistake (it labelled the *active*
+count as “แสดงผล”); it now reads “ทั้งหมด 1 รายการ · แสดงผล 1 รายการ · เผยแพร่ 1 รายการ”.
+
+### 15.3 AC-03 — authoritative regression
+
+One production build (`next build` → clean), one `next start` on
+`127.0.0.1:4300` against isolated `nk_e2e` — no `next dev` ran, so nothing else
+wrote `.next`. The suite was split by project because the documented in-memory
+admin-login limit (30 per 30 min per IP) is lower than a full three-project
+run's login count; each project ran against a freshly started server.
+
+| Project | Result |
+| --- | --- |
+| chromium (admin + desktop) | **46 passed, 0 failed** |
+| iphone-safari | **106 passed, 5 skipped, 0 failed** |
+| android-chrome | **106 passed, 5 skipped, 0 failed** |
+| Total | **258 passed / 10 skipped / 0 failed** |
+
+Non-super-admin coverage is now a browser spec of its own:
+`e2e/admin-role-scoping.spec.ts` signs in as a new `marketing_manager` fixture
+(`scripts/seed-management-smoke.mjs`) and asserts the read-only catalogue role
+sees the product list but no create/import/bulk-publish controls, no restock,
+no quick edit, a disabled publish toggle, and a More menu containing only stock
+history (no account browser, no permanent delete); `/api/v1/admin/inventory`’s
+data is refused and the page shows the honest load failure.
+
+Re-run after the corrections: `npx tsc --noEmit` clean, `npm run lint` clean,
+unit **1 614 passed / 5 skipped / 0 failed** (164 files), real MariaDB
+`nk_pix_i04` **4/4**.
+
+### 15.4 AC-04 — final evidence
+
+`tmp/pix04-ui/` (gitignored), 20 captures at 390/820/1440 in both themes, zero
+horizontal overflow, cards below 1024 px and the table above it:
+
+| Evidence | File |
+| --- | --- |
+| Corrected product card (7 total) | `products-mobile-light.png`, `products-tablet-light.png` |
+| Corrected product table (primary 5 editable + “รวม” aggregate) | `products-desktop-light.png`, `products-desktop-dark.png` |
+| Corrected inventory card/table (7 + “รวมทุกแพ็ก”) | `inventory-mobile-light.png`, `inventory-desktop-light.png` |
+| Distinguishing counts footer | `inventory-desktop-light.png`, `inventory-desktop-dark.png` |
+| Structured composer | `quick-add-structured-light.png`, `quick-add-structured-dark.png` |
+| Masked preview | `quick-add-preview-light.png`, `quick-add-preview-dark.png` |
+| Quick Edit Inventory | `quick-edit-inventory-light.png`, `quick-edit-inventory-dark.png` |
+| Quick Add + More menu (both themes) | `quick-add-*.png`, `row-menu-*.png` |
+
+Final fixture counts: **1 product** (HBO Max PIX-I03, 2 packages, 7 nominal,
+0 ready accounts) → inventory footer “1 สินค้า … 0 ไอดี”; products footer
+“ทั้งหมด 1 รายการ · แสดงผล 1 รายการ · เผยแพร่ 1 รายการ”.
+
+### 15.5 Remaining release-preparation limitations
+
+| Area | Limitation |
+| --- | --- |
+| Physical devices (RP-01) | Captures are Chromium viewports, not hardware. |
+| Media uploads (RP-02) | Still no upload path on these quick surfaces; no upload was exercised. |
+| Login throttle vs full suite | The 30-per-30-min admin login limit forces a per-project server restart; a CI pass needs either a raised test limit or split jobs. |
+| Role coverage | One read-only role is exercised in the browser; finance/support were already covered by the order specs, and no role was tested for inventory writes. |
+| I05 | Not started. |

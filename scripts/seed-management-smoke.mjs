@@ -178,6 +178,14 @@ async function main() {
       role: 'finance_viewer',
       fullName: 'Management Smoke Finance',
     },
+    // Read-only catalogue role: proves the PIX-I04 action scoping in the
+    // browser (can open /management/products, cannot create, publish, restock
+    // or delete). See e2e/admin-role-scoping.spec.ts.
+    {
+      email: `${EMAIL_PREFIX}-marketing-${stamp}@test.local`,
+      role: 'marketing_manager',
+      fullName: 'Management Smoke Marketing',
+    },
   ];
   for (const ra of roleAdmins) {
     await prisma.adminUser.upsert({

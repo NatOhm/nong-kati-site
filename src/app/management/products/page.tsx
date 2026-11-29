@@ -47,6 +47,7 @@ import { BulkPricingDialog } from './BulkPricingDialog';
 import { BulkStockDialog } from './BulkStockDialog';
 import { VariantCodesDialog } from '../inventory/VariantCodesDialog';
 import { safeJson } from '@/lib/json';
+import { sumAvailability } from '@/lib/availability';
 /**
  * Admin Products Management — real CRUD over the Prisma catalog.
  * List, search, create, edit (info + image + variants), archive,
@@ -778,6 +779,10 @@ export default function AdminProductsPage(): React.JSX.Element {
             ) : (
               filteredProducts.map((product) => {
                 const primary = product.variants[0] ?? null;
+                // Product summary = SUM of per-package numbers (PIX-I04 AC-01).
+                // `primary.*` is the first package only; printing it here made a
+                // 5+2 product say 5 and contradicted the breakdown below.
+                const total = sumAvailability(product.variants);
                 return (
                   <article
                     key={product.id}
@@ -835,7 +840,7 @@ export default function AdminProductsPage(): React.JSX.Element {
                             สต๊อกที่กรอก
                           </dt>
                           <dd className="tabular-nums text-sm font-semibold text-fg">
-                            {primary.stock}
+                            {total.nominalStock}
                           </dd>
                         </div>
                         <div>
@@ -843,7 +848,7 @@ export default function AdminProductsPage(): React.JSX.Element {
                             พร้อมส่ง
                           </dt>
                           <dd className="tabular-nums text-sm font-semibold text-fg-secondary">
-                            {primary.readyInventory}
+                            {total.readyInventory}
                           </dd>
                         </div>
                         <div>
@@ -851,16 +856,22 @@ export default function AdminProductsPage(): React.JSX.Element {
                             คาดว่าจะขายได้
                           </dt>
                           <dd className="tabular-nums text-sm font-semibold text-fg">
-                            {primary.estimatedAvailable}
+                            {total.estimatedAvailable}
                           </dd>
                           <dd className="text-[10px] leading-tight text-fg-placeholder">
-                            รอชำระ {primary.pendingUnpaidDemand}
+                            รอชำระ {total.pendingUnpaidDemand}
                           </dd>
                         </div>
                       </dl>
                     ) : (
                       <p className="mt-3 rounded-lg bg-surface-sunken px-3 py-2 text-xs text-fg-placeholder">
                         ยังไม่มีแพ็กเกจ
+                      </p>
+                    )}
+
+                    {primary && product.variants.length > 1 && (
+                      <p className="mt-1.5 text-[10px] text-fg-placeholder">
+                        ตัวเลขด้านบนรวมทุกแพ็กเกจ · แยกตามแพ็กด้านล่าง
                       </p>
                     )}
 
@@ -908,7 +919,12 @@ export default function AdminProductsPage(): React.JSX.Element {
               align: 'right',
               width: 230,
             },
-            { key: 'stock', label: 'สต๊อกที่กรอก / ขายได้', align: 'center', width: 130 },
+            {
+              key: 'stock',
+              label: 'สต๊อกที่กรอก (แพ็กหลัก) / รวมทุกแพ็ก',
+              align: 'center',
+              width: 150,
+            },
             { key: 'status', label: 'สถานะ', align: 'center', width: 110 },
             { key: 'featured', label: 'แนะนำ', align: 'center', width: 90 },
             { key: 'variants', label: 'ตัวเลือก', align: 'center', width: 96 },
@@ -1011,6 +1027,7 @@ export default function AdminProductsPage(): React.JSX.Element {
                     {(() => {
                       const v = product.variants[0];
                       if (!v) return <span className="text-fg-placeholder">—</span>;
+                      const total = sumAvailability(product.variants);
                       return (
                         <div>
                           <InlineCell
@@ -1020,10 +1037,20 @@ export default function AdminProductsPage(): React.JSX.Element {
                             tone="stock"
                             onCommit={(raw) => void inlineEdit(product, v.id, 'stock', raw)}
                           />
-                          {/* The estimate, not a second editable number. */}
-                          <p className="mt-1 whitespace-nowrap text-[10px] text-fg-placeholder">
-                            พร้อม {v.readyInventory} · รอชำระ {v.pendingUnpaidDemand} · ประมาณ{' '}
-                            {v.estimatedAvailable}
+                          {/* The estimate, not a second editable number.
+                              Multi-pack products show the aggregate here;
+                              the editable cell above is the primary pack. */}
+                          <p
+                            className="mt-1 whitespace-nowrap text-[10px] text-fg-placeholder"
+                            title={
+                              product.variants.length > 1
+                                ? 'รวมทุกแพ็กเกจ (ช่องด้านบนแก้แพ็กหลักเท่านั้น)'
+                                : undefined
+                            }
+                          >
+                            {product.variants.length > 1 ? 'รวม ' : ''}
+                            พร้อม {total.readyInventory} · รอชำระ {total.pendingUnpaidDemand} · ประมาณ{' '}
+                            {total.estimatedAvailable}
                           </p>
                         </div>
                       );
@@ -1068,8 +1095,8 @@ export default function AdminProductsPage(): React.JSX.Element {
         )}
 
         <p className="text-xs text-fg-placeholder">
-          ทั้งหมด {products.length} รายการ (แสดงผล {products.filter((p) => p.isActive).length}{' '}
-          รายการ)
+          ทั้งหมด {products.length} รายการ · แสดงผล {filteredProducts.length} รายการ · เผยแพร่{' '}
+          {products.filter((p) => p.isActive).length} รายการ
           {searchQuery !== '' && filteredProducts.length !== products.length && (
             <> · ค้นเจอ {filteredProducts.length} รายการ</>
           )}

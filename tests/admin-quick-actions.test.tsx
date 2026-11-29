@@ -165,7 +165,7 @@ const INVENTORY_ITEM = {
   price: 129,
   cost: 90,
   stock: 10,
-  codesAvailable: 8,
+  codesAvailable: 10,
   nominalStock: 13,
   readyInventory: 10,
   baseSellable: 10,
@@ -312,6 +312,10 @@ describe('phone layouts', () => {
     expect(within(card).getByText('พร้อมส่ง')).toBeTruthy();
     expect(within(card).getByText(/กรอก 10 · พร้อม 8 · ประมาณ 7/)).toBeTruthy();
     expect(within(card).getByText(/กรอก 3 · พร้อม 2 · ประมาณ 2/)).toBeTruthy();
+    // AC-01: the summary is the SUM of the packages (10+3 / 8+2 / 7+2),
+    // not the first package's numbers.
+    expect(within(card).getByText('13')).toBeTruthy();
+    expect(within(card).getByText(/รวมทุกแพ็กเกจ/)).toBeTruthy();
     expect(
       within(card).getByRole('button', { name: 'ตัวเลือกเพิ่มเติม เน็ตฟลิกซ์พรีเมียม' }),
     ).toBeTruthy();
@@ -330,6 +334,14 @@ describe('phone layouts', () => {
     expect(within(card).getByText('สต๊อกที่กรอก')).toBeTruthy();
     expect(within(card).getByText('โค้ดพร้อมใช้')).toBeTruthy();
     expect(within(card).getByText(/กรอก 10 · พร้อม 8 · ประมาณ 7/)).toBeTruthy();
+    // AC-01: aggregate nominal (10+3), not the primary package's 10.
+    expect(within(card).getByText('13')).toBeTruthy();
+    expect(within(card).getByText('รวมทุกแพ็ก')).toBeTruthy();
+    // AC-02: product rows and account counts are separate units.
+    expect(
+      screen.getByText(/แสดงผลลัพธ์ 1 สินค้า จากทั้งหมด 1 สินค้า/),
+    ).toBeTruthy();
+    expect(screen.getByText(/บัญชีพร้อมใช้ 10 จากทั้งหมด 10 ไอดี/)).toBeTruthy();
     // The long explanation is a native disclosure, not a wall of text.
     const help = screen.getByText('สต๊อกแต่ละตัวหมายถึงอะไร');
     expect(help.closest('details')).not.toBeNull();
@@ -342,6 +354,13 @@ describe('phone layouts', () => {
 
     const table = await screen.findByRole('table', { name: 'รายการสินค้า' });
     expect(within(table).getByText('เน็ตฟลิกซ์พรีเมียม')).toBeTruthy();
+    // The editable stock cell is explicitly the primary package; the line
+    // beneath it is the aggregate the card shows.
+    expect(
+      within(table).getByText('สต๊อกที่กรอก (แพ็กหลัก) / รวมทุกแพ็ก'),
+    ).toBeTruthy();
+    expect(within(table).getByText(/รวม พร้อม 10/)).toBeTruthy();
     expect(screen.queryByRole('article', { name: /การ์ดสินค้า/ })).toBeNull();
+    expect(screen.getByText(/แสดงผล 1 รายการ · เผยแพร่ 1 รายการ/)).toBeTruthy();
   });
 });
