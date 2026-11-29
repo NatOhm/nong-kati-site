@@ -46,7 +46,9 @@ const { prismaMock, auditMock } = vi.hoisted(() => {
     giftCode: {
       findMany: vi.fn(async () => [] as Record<string, unknown>[]),
       findUnique: vi.fn(),
-      createMany: vi.fn(async (_d: Record<string, unknown>) => ({ count: 0 })),
+      // PIX-I03: the route now takes the DB's inserted count as the authoritative
+      // number of new rows (a raced duplicate is skipped, not counted).
+      createMany: vi.fn(async (d: { data: unknown[] }) => ({ count: d.data.length })),
       updateMany: vi.fn(async (_d: Record<string, unknown>) => ({ count: 0 })),
       count: vi.fn(async () => 0),
     },
@@ -90,7 +92,7 @@ beforeEach(async () => {
   if (!token) {
     const { issueAdminJwt } = await import('@/lib/jwt');
     token = await issueAdminJwt('adm_root', 'oil@test.local', 'super_admin', [
-      'products:write',
+      'inventory:upload',
       'inventory:void',
       'inventory:read',
     ]);

@@ -93,6 +93,9 @@ export async function GET(
       orderNumber: r.order?.orderNumber ?? null,
       deliveredAt: r.deliveredAt?.toISOString() ?? null,
       createdAt: r.createdAt.toISOString(),
+      // Compare-and-swap token for the inline editor (PIX-I03): an edit made from
+      // this read must not overwrite a change that landed since.
+      updatedAt: r.updatedAt.toISOString(),
     };
   });
 

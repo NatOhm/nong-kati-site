@@ -33,6 +33,10 @@ const read = (...p: string[]): string => readFileSync(path.join(ROOT, ...p), 'ut
 const HOWTO = read('docs', 'admin-restock-howto-th.md');
 const MANUAL = read('docs', 'admin-manual-th.md');
 const ROUTE = read('src', 'app', 'api', 'v1', 'admin', 'stock', 'bulk', 'route.ts');
+// PIX-I03 moved the actual write (encryption, batch, StockMove, audit) into one
+// shared writer used by the paste route AND the single-record route. The gates
+// below follow it there instead of asserting the route still owns it.
+const WRITER = read('src', 'lib', 'inventoryWrite.ts');
 // The parse moved into one shared file (Phase 3) used by BOTH the route and
 // the dialog — the gates below scan it and then prove each caller calls it,
 // which is stronger than scanning the route alone.
@@ -46,7 +50,7 @@ const REQUIRED = [
   'เติมสต๊อกบัญชี',
   'จัดการข้อมูลบัญชี',
   'บรรทัดว่าง 2 บรรทัด',
-  'products:write',
+  'inventory:upload',
   'NO_VARIANTS',
   'แยกข้อมูล',
 ];
@@ -75,9 +79,11 @@ describe('เติมสต๊อกบัญชี — entry points and trigge
 });
 
 describe('เติมสต๊อกบัญชี — permissions', () => {
-  it('the route gates on products:write and the how-to names that permission', () => {
-    expect(ROUTE).toContain("checkPermission(token, 'products:write')");
-    expect(HOWTO).toContain('products:write');
+  it('the route gates on inventory:upload and the how-to names that permission', () => {
+    // PIX-I03: adding stock is inventory:upload for both the paste route and
+    // manual restock. The role sets are identical, so no staff member lost it.
+    expect(ROUTE).toContain("checkPermission(token, 'inventory:upload')");
+    expect(HOWTO).toContain('inventory:upload');
   });
 
   it('the how-to role table matches ROLE_PERMISSIONS exactly, role for role', () => {
@@ -88,7 +94,7 @@ describe('เติมสต๊อกบัญชี — permissions', () => {
         .join(' ');
 
     for (const [role, perms] of Object.entries(ROLE_PERMISSIONS)) {
-      const can = perms.includes('products:write');
+      const can = perms.includes('inventory:upload');
       expect(HOWTO, `no table row for ${role}`).toContain(`| ${label(role)} | `);
       expect(HOWTO, `${label(role)} should read "${can ? 'ได้' : 'ไม่ได้'}"`).toContain(
         `| ${label(role)} | ${can ? 'ได้' : 'ไม่ได้'} |`,
@@ -154,10 +160,10 @@ describe('เติมสต๊อกบัญชี — what saving does', () =
     expect(HOWTO).toContain('ข้ามโค้ดที่ซ้ำ');
   });
 
-  it('the stock move the how-to describes is the one the route writes', () => {
-    expect(ROUTE).toContain("reason: 'restock'");
-    expect(ROUTE).toContain("refType: 'upload'");
-    expect(ROUTE).toContain('stockAfter');
+  it('the stock move the how-to describes is the one the writer writes', () => {
+    expect(WRITER).toContain("reason: 'restock'");
+    expect(WRITER).toContain("refType: 'upload'");
+    expect(WRITER).toContain('stockAfter');
     expect(HOWTO).toContain('เติมสต๊อก');
   });
 
@@ -168,7 +174,7 @@ describe('เติมสต๊อกบัญชี — what saving does', () =
   });
 
   it('codes are encrypted before they are stored', () => {
-    expect(ROUTE).toContain('encryptCode');
+    expect(WRITER).toContain('encryptCode');
     expect(HOWTO).toContain('เข้ารหัส');
   });
 });

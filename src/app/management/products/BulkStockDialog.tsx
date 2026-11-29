@@ -11,6 +11,7 @@ import {
   routeBulkRecords,
   type BulkVariant,
 } from '@/lib/bulkRecords';
+import { MAX_BULK_RAW_BYTES, MAX_BULK_RECORDS, byteLength } from '@/lib/inventoryCaps';
 import { cn } from '@/utils/cn';
 
 /**
@@ -42,7 +43,8 @@ interface Plan {
   label: string;
   count: number;
   currentStock: number;
-  codes: string[];
+  /** Masked server-side — the response never carries the plaintext back. */
+  samples: string[];
 }
 
 interface PreviewResponse {
@@ -129,6 +131,16 @@ export function BulkStockDialog({
 
   async function runPreview(): Promise<void> {
     if (!dirty) return;
+    // Same ceilings the route enforces, checked here so an oversized paste is
+    // refused before a request is sent (the server refuses it either way).
+    if (byteLength(raw) > MAX_BULK_RAW_BYTES) {
+      setError(`ข้อความใหญ่เกิน ${Math.round(MAX_BULK_RAW_BYTES / 1024)} KB — แบ่งเป็นหลายรอบ`);
+      return;
+    }
+    if (recordCount > MAX_BULK_RECORDS) {
+      setError(`เกิน ${MAX_BULK_RECORDS.toLocaleString('th-TH')} รายการต่อครั้ง — แบ่งเป็นหลายรอบ`);
+      return;
+    }
     setChecking(true);
     setError(null);
     try {
@@ -185,10 +197,10 @@ export function BulkStockDialog({
     }
   }
 
-  /** Cards flattened for render — capped so a huge paste cannot stall the DOM. */
+  /** Masked cards from the SERVER — capped so a huge paste cannot stall the DOM. */
   const previewCards = preview
     ? preview.plans.flatMap((plan) =>
-        plan.codes.map((code) => ({ variantId: plan.variantId, label: plan.label, code })),
+        plan.samples.map((masked) => ({ variantId: plan.variantId, label: plan.label, masked })),
       )
     : [];
   const shownCards = previewCards.slice(0, PREVIEW_LIMIT);
@@ -294,7 +306,7 @@ export function BulkStockDialog({
                       setPreview(null);
                     }}
                     className={cn(
-                      'rounded-full px-4 py-1.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed',
+                      'rounded-lg px-4 py-1.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed',
                       format !== 'short' && separator === s.value
                         ? 'bg-peach-500 text-white'
                         : 'border border-line-subtle bg-surface-elevated text-fg-secondary hover:border-line-brand',
@@ -404,14 +416,17 @@ export function BulkStockDialog({
                           )}
                         </p>
                         <pre className="max-h-40 overflow-y-auto whitespace-pre-wrap break-words font-mono text-xs text-fg-secondary">
-                          {card.code}
+                          {card.masked}
                         </pre>
+                        <p className="mt-1 text-[10px] text-fg-placeholder">
+                          ตัวอย่างถูกปิดบังบนเซิร์ฟเวอร์ — ข้อความเต็มไม่ถูกส่งกลับ
+                        </p>
                       </div>
                     ))}
                   </div>
                   {previewCards.length > shownCards.length && (
                     <p className="mt-2 text-center text-xs text-fg-placeholder">
-                      แสดง {shownCards.length} จาก {previewCards.length} รายการแรก
+                      แสดง {shownCards.length} จาก {previewCards.length} ตัวอย่างที่ปิดบัง
                     </p>
                   )}
                   </>
@@ -420,7 +435,10 @@ export function BulkStockDialog({
             </div>
 
             {error && (
-              <div className="border-error bg-error mt-3 rounded-lg border px-4 py-2.5 text-sm text-fg-error">
+              <div
+                role="alert"
+                className="mt-3 rounded-lg border border-error bg-error px-4 py-2.5 text-sm text-fg-error"
+              >
                 {error}
               </div>
             )}
@@ -429,7 +447,7 @@ export function BulkStockDialog({
 
         {/* Footer */}
         {!done && (
-          <div className="flex items-center justify-between gap-2 border-t border-line-subtle px-5 py-3">
+          <div className="sticky bottom-0 flex shrink-0 items-center justify-between gap-2 border-t border-line-subtle bg-surface px-5 py-3">
             <button
               onClick={() => void runPreview()}
               disabled={!dirty || checking}

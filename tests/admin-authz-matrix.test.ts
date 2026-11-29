@@ -318,8 +318,10 @@ const ROUTE_COVERAGE: MatrixRow[] = [
     body: { action: 'role', role: 'support_agent' },
   },
   { method: 'POST', path: '/staff/s-1', perm: 'staff:reset-2fa', body: { action: 'unlock' } },
-  // stock
-  { method: 'POST', path: '/stock/bulk', perm: 'products:write', body: {} },
+  // stock — pasting accounts is inventory upload (PIX-I03 aligned the gate with
+  // POST /admin/inventory; no role loses access, both permissions ship together)
+  { method: 'POST', path: '/stock/bulk', perm: 'inventory:upload', body: {} },
+  { method: 'POST', path: '/stock/record', perm: 'inventory:upload', body: {} },
   { method: 'POST', path: '/stock/bulk-void', perm: 'inventory:void', body: {} },
   // tags
   { method: 'GET', path: '/tags', perm: 'products:read' },

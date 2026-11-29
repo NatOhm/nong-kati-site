@@ -29,6 +29,7 @@ import {
   useTableDensity,
 } from '@/components/admin/DataTable';
 import { ListToolbar } from '@/components/admin/ListToolbar';
+import { ActiveToggle } from '@/components/admin/ActiveToggle';
 import { DeleteConfirmDialog, useDeleteFlow } from '@/components/feedback/DeleteConfirmDialog';
 import { adminFetch } from '@/lib/adminSession';
 import { adminDeleteProductPermanent } from '@/api/adminCatalog';
@@ -1501,6 +1502,16 @@ function QuickAddDialog({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Escape closes unless a save is in flight — keyboard parity with the rest of
+  // the admin dialogs, and a half-saved form must not vanish.
+  useEffect(() => {
+    function onKey(event: KeyboardEvent): void {
+      if (event.key === 'Escape' && !saving) onClose();
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [saving, onClose]);
+
   const priceOk = (raw: string) => raw.trim() !== '' && Number.isFinite(Number(raw)) && Number(raw) >= 0;
   const stockOk = (raw: string) =>
     raw.trim() !== '' && Number.isInteger(Number(raw)) && Number(raw) >= 0;
@@ -1627,6 +1638,15 @@ function QuickAddDialog({
                 <Plus size={12} /> เพิ่มแพ็กเกจ
               </button>
             </div>
+            {/* Column labels are visible, not aria-only: every price, stock and
+                package field must say what it is (PIX-I03 §D). */}
+            <div className="mb-1 hidden gap-2 px-2 text-[11px] font-medium text-fg-placeholder sm:grid sm:grid-cols-[1fr_6rem_5rem_auto_auto]">
+              <span>ชื่อแพ็กเกจ</span>
+              <span className="text-right">ราคา (฿)</span>
+              <span className="text-right">สต็อก</span>
+              <span>เปิดขาย</span>
+              <span />
+            </div>
             <div className="space-y-2">
               {rows.map((r, i) => (
                 <div
@@ -1638,42 +1658,44 @@ function QuickAddDialog({
                     onChange={(e) => patchRow(r.key, { label: e.target.value })}
                     placeholder={`ชื่อแพ็กเกจที่ ${i + 1}`}
                     aria-label={`ชื่อแพ็กเกจที่ ${i + 1}`}
+                    aria-invalid={r.label.trim() === ''}
                     className="col-span-2 min-w-0 rounded-lg border border-line bg-surface px-2 py-2 text-sm text-fg placeholder:text-fg-placeholder focus:ring-2 focus:ring-peach-500 sm:col-span-1"
                   />
-                  <input
-                    value={r.price}
-                    onChange={(e) =>
-                      patchRow(r.key, { price: e.target.value.replace(/[^0-9.]/g, '') })
-                    }
-                    inputMode="decimal"
-                    placeholder="ราคา ฿"
-                    aria-label={`ราคาแพ็กเกจที่ ${i + 1}`}
-                    className="w-full rounded-lg border border-line bg-surface px-2 py-2 text-right text-sm text-fg placeholder:text-fg-placeholder focus:ring-2 focus:ring-peach-500"
+                  <label className="block">
+                    <span className="mb-0.5 block text-[10px] text-fg-placeholder sm:hidden">ราคา (฿)</span>
+                    <input
+                      value={r.price}
+                      onChange={(e) =>
+                        patchRow(r.key, { price: e.target.value.replace(/[^0-9.]/g, '') })
+                      }
+                      inputMode="decimal"
+                      placeholder="ราคา ฿"
+                      aria-label={`ราคาแพ็กเกจที่ ${i + 1}`}
+                      aria-invalid={!priceOk(r.price)}
+                      className="w-full rounded-lg border border-line bg-surface px-2 py-2 text-right text-sm text-fg placeholder:text-fg-placeholder focus:ring-2 focus:ring-peach-500"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="mb-0.5 block text-[10px] text-fg-placeholder sm:hidden">สต็อก</span>
+                    <input
+                      value={r.stock}
+                      onChange={(e) =>
+                        patchRow(r.key, { stock: e.target.value.replace(/[^0-9]/g, '') })
+                      }
+                      inputMode="numeric"
+                      placeholder="สต็อก"
+                      aria-label={`สต็อกที่กรอกของแพ็กเกจที่ ${i + 1}`}
+                      aria-invalid={!stockOk(r.stock)}
+                      className="w-full rounded-lg border border-line bg-surface px-2 py-2 text-right text-sm text-fg placeholder:text-fg-placeholder focus:ring-2 focus:ring-peach-500"
+                    />
+                  </label>
+                  <ActiveToggle
+                    checked={r.isActive}
+                    onChange={(next) => patchRow(r.key, { isActive: next })}
+                    label={`เปิดขายแพ็กเกจที่ ${i + 1}`}
+                    text
+                    className="justify-self-start"
                   />
-                  <input
-                    value={r.stock}
-                    onChange={(e) =>
-                      patchRow(r.key, { stock: e.target.value.replace(/[^0-9]/g, '') })
-                    }
-                    inputMode="numeric"
-                    placeholder="สต็อก"
-                    aria-label={`สต็อกที่กรอกของแพ็กเกจที่ ${i + 1}`}
-                    className="w-full rounded-lg border border-line bg-surface px-2 py-2 text-right text-sm text-fg placeholder:text-fg-placeholder focus:ring-2 focus:ring-peach-500"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => patchRow(r.key, { isActive: !r.isActive })}
-                    aria-pressed={r.isActive}
-                    title={r.isActive ? 'เปิดขาย' : 'ปิดจำหน่าย'}
-                    className={cn(
-                      'justify-self-start rounded-full border px-2 py-1 text-[10px] font-semibold',
-                      r.isActive
-                        ? 'border-peach-500 bg-peach-100 text-peach-800'
-                        : 'border-line bg-surface-sunken text-fg-muted',
-                    )}
-                  >
-                    {r.isActive ? 'เปิด' : 'ปิด'}
-                  </button>
                   <button
                     type="button"
                     onClick={() =>
@@ -1709,13 +1731,16 @@ function QuickAddDialog({
           </label>
 
           {error && (
-            <div className="flex items-center gap-2 rounded-lg border border-error bg-error px-3 py-2 text-sm text-fg-error">
-              <AlertTriangle size={16} /> {error}
-            </div>
+                          <div
+                role="alert"
+                className="flex items-center gap-2 rounded-lg border border-error bg-error px-3 py-2 text-sm text-fg-error"
+              >
+                <AlertTriangle size={16} /> {error}
+              </div>
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-line-subtle px-5 py-3">
+        <div className="sticky bottom-0 flex shrink-0 items-center justify-end gap-2 border-t border-line-subtle bg-surface-elevated px-5 py-3">
           <button
             onClick={onClose}
             disabled={saving}
@@ -1791,6 +1816,14 @@ function QuickEditDialog({
   );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent): void {
+      if (event.key === 'Escape' && !saving) onClose();
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [saving, onClose]);
 
   function patchRow(id: string, patch: Partial<QuickEditRow>): void {
     setRows((arr) => arr.map((r) => (r.id === id ? { ...r, ...patch } : r)));
@@ -1893,7 +1926,13 @@ function QuickEditDialog({
           </div>
 
           <div className="space-y-2">
-            {rows.map((r, i) => (
+            <div className="mb-1 hidden gap-2 px-3 text-[11px] font-medium text-fg-placeholder sm:grid sm:grid-cols-[1fr_6rem_5rem_auto]">
+            <span>ชื่อแพ็กเกจ</span>
+            <span className="text-right">ราคา (฿)</span>
+            <span className="text-right">สต็อก</span>
+            <span>เปิดขาย</span>
+          </div>
+          {rows.map((r, i) => (
               <div
                 key={r.id}
                 className="rounded-xl border border-line-subtle bg-surface p-3"
@@ -1903,39 +1942,44 @@ function QuickEditDialog({
                     value={r.label}
                     onChange={(e) => patchRow(r.id, { label: e.target.value })}
                     aria-label={`ชื่อแพ็กเกจที่ ${i + 1}`}
+                    aria-invalid={r.label.trim() === ''}
                     className="col-span-2 min-w-0 rounded-lg border border-line bg-surface px-2 py-2 text-sm text-fg focus:ring-2 focus:ring-peach-500 sm:col-span-1"
                   />
-                  <input
-                    value={r.price}
-                    onChange={(e) =>
-                      patchRow(r.id, { price: e.target.value.replace(/[^0-9.]/g, '') })
-                    }
-                    inputMode="decimal"
-                    aria-label={`ราคาแพ็กเกจที่ ${i + 1}`}
-                    className="w-full rounded-lg border border-line bg-surface px-2 py-2 text-right text-sm text-fg focus:ring-2 focus:ring-peach-500"
+                  <label className="block">
+                    <span className="mb-0.5 block text-[10px] text-fg-placeholder sm:hidden">ราคา (฿)</span>
+                    <input
+                      value={r.price}
+                      onChange={(e) =>
+                        patchRow(r.id, { price: e.target.value.replace(/[^0-9.]/g, '') })
+                      }
+                      inputMode="decimal"
+                      placeholder="ราคา ฿"
+                      aria-label={`ราคาแพ็กเกจที่ ${i + 1}`}
+                      aria-invalid={r.price.trim() === '' || !Number.isFinite(Number(r.price))}
+                      className="w-full rounded-lg border border-line bg-surface px-2 py-2 text-right text-sm text-fg placeholder:text-fg-placeholder focus:ring-2 focus:ring-peach-500"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="mb-0.5 block text-[10px] text-fg-placeholder sm:hidden">สต็อก</span>
+                    <input
+                      value={r.stock}
+                      onChange={(e) =>
+                        patchRow(r.id, { stock: e.target.value.replace(/[^0-9]/g, '') })
+                      }
+                      inputMode="numeric"
+                      placeholder="สต็อก"
+                      aria-label={`สต็อกที่กรอกของแพ็กเกจที่ ${i + 1}`}
+                      aria-invalid={!Number.isInteger(Number(r.stock)) || r.stock.trim() === ''}
+                      className="w-full rounded-lg border border-line bg-surface px-2 py-2 text-right text-sm text-fg placeholder:text-fg-placeholder focus:ring-2 focus:ring-peach-500"
+                    />
+                  </label>
+                  <ActiveToggle
+                    checked={r.isActive}
+                    onChange={(next) => patchRow(r.id, { isActive: next })}
+                    label={`เปิดขายแพ็กเกจที่ ${i + 1}`}
+                    text
+                    className="justify-self-end"
                   />
-                  <input
-                    value={r.stock}
-                    onChange={(e) =>
-                      patchRow(r.id, { stock: e.target.value.replace(/[^0-9]/g, '') })
-                    }
-                    inputMode="numeric"
-                    aria-label={`สต็อกที่กรอกของแพ็กเกจที่ ${i + 1}`}
-                    className="w-full rounded-lg border border-line bg-surface px-2 py-2 text-right text-sm text-fg focus:ring-2 focus:ring-peach-500"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => patchRow(r.id, { isActive: !r.isActive })}
-                    aria-pressed={r.isActive}
-                    className={cn(
-                      'justify-self-end rounded-full border px-2 py-1 text-[10px] font-semibold',
-                      r.isActive
-                        ? 'border-peach-500 bg-peach-100 text-peach-800'
-                        : 'border-line bg-surface-sunken text-fg-muted',
-                    )}
-                  >
-                    {r.isActive ? 'เปิด' : 'ปิด'}
-                  </button>
                 </div>
                 <p className="mt-1 text-[10px] text-fg-placeholder">
                   พร้อมส่ง {r.ready} · รอชำระ {r.demand} · ประมาณ {r.estimate} — ที่กรอก{' '}
@@ -1945,18 +1989,21 @@ function QuickEditDialog({
             ))}
           </div>
 
-          <p className="rounded-lg border border-oat-200 bg-oat px-3 py-2 text-xs text-fg-warning">
+          <p className="rounded-lg border border-oat-200 bg-[var(--bg-warning)] px-3 py-2 text-xs text-fg-warning dark:border-amber-700">
             แพ็กเกจที่ไม่ได้แก้จะไม่ถูกส่งไปบันทึก — รหัสและประวัติของแพ็กเกจอื่นจึงไม่ถูกแตะ
           </p>
 
           {error && (
-            <div className="flex items-center gap-2 rounded-lg border border-error bg-error px-3 py-2 text-sm text-fg-error">
-              <AlertTriangle size={16} /> {error}
-            </div>
+                          <div
+                role="alert"
+                className="flex items-center gap-2 rounded-lg border border-error bg-error px-3 py-2 text-sm text-fg-error"
+              >
+                <AlertTriangle size={16} /> {error}
+              </div>
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-2 border-t border-line-subtle px-5 py-3">
+        <div className="sticky bottom-0 flex shrink-0 items-center justify-between gap-2 border-t border-line-subtle bg-surface-elevated px-5 py-3">
           <span className="text-xs text-fg-placeholder">
             {changed.length} แพ็กเกจมีการเปลี่ยนแปลง
           </span>

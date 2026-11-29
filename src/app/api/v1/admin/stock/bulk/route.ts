@@ -3,11 +3,19 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { checkPermission } from '@/lib/rbac';
 import { getAdminToken } from '@/lib/adminRequest';
-import { encryptCode, hashCode } from '@/lib/crypto/giftCode';
-import { writeAuditLog } from '@/lib/auditLog';
+import { hashCode, maskCode } from '@/lib/crypto/giftCode';
 import { parseBulkRecords, routeBulkRecords } from '@/lib/bulkRecords';
+import {
+  MAX_BULK_RAW_BYTES,
+  checkBulkPayload,
+  checkRecordCaps,
+} from '@/lib/inventoryCaps';
+import { addCodesToVariant } from '@/lib/inventoryWrite';
 
 export const dynamic = 'force-dynamic';
+
+/** Rendered masked samples per plan — enough to recognise a record, no text. */
+const SAMPLE_LIMIT = 50;
 
 function bearer(req: NextRequest): string | null {
   const token = getAdminToken(req);
@@ -16,7 +24,7 @@ function bearer(req: NextRequest): string | null {
 }
 
 /**
- * POST /api/v1/admin/stock/bulk — paste-in stock for a product (products:write).
+ * POST /api/v1/admin/stock/bulk — paste-in stock for a product.
  *
  * Body:
  *   { productId, format: 'short' | 'long', separator: ',' | ';' | 'tab' | 'newline',
@@ -30,17 +38,25 @@ function bearer(req: NextRequest): string | null {
  * - short   → one account per line: "user:pass" (whole line = the code text)
  * - long    → fields joined by `separator`: code[,code,...][,ref] — every field
  *             except the ref keeps its own text; trailing ref column is dropped.
- * - Preview (apply=false) parses and returns per-variant plans without writing.
+ * - Preview (apply=false) parses and returns per-variant COUNTS plus masked
+ *   samples. It never echoes the plaintext back: the operator already has it
+ *   in their textarea, and a response body is a place credentials get logged.
  * - apply=true creates encrypted available GiftCodes + StockMove(restock) in one
  *   transaction per variant, updating ProductVariant.stock.
  *
- * Returns 400 NO_VARIANTS when the product has no active variants; every variant
- * with unparsed lines gets them echoed back so the modal can highlight them.
+ * Requires `inventory:upload` (PIX-I03): pasting accounts IS adding stock, and
+ * manual restock already required that permission — the old `products:write`
+ * gate meant two different permissions governed the same act. No role loses
+ * access: every role holding `products:write` also holds `inventory:upload`.
+ *
+ * Caps (§D4, enforced server-side): 1 MiB of raw UTF-8, 5 000 records, 4 000
+ * characters / 100 lines per record. 413 for a payload over the cap, 400 with
+ * the offending index for a bad record.
  */
 export async function POST(req: NextRequest): Promise<NextResponse> {
   const token = bearer(req);
   if (!token) return NextResponse.json({ error: 'UNAUTHENTICATED' }, { status: 401 });
-  const check = await checkPermission(token, 'products:write');
+  const check = await checkPermission(token, 'inventory:upload');
   if (!check.allowed) {
     return NextResponse.json({ error: check.error ?? 'FORBIDDEN' }, { status: 403 });
   }
@@ -63,6 +79,16 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
   if (!productId || !raw.trim()) {
     return NextResponse.json({ error: 'MISSING_FIELDS' }, { status: 400 });
+  }
+
+  // Size first, before parsing or touching the database: the point of the cap
+  // is to refuse the work, not to do most of it and then refuse.
+  const rawBytes = Buffer.byteLength(raw, 'utf8');
+  if (rawBytes > MAX_BULK_RAW_BYTES) {
+    return NextResponse.json(
+      { error: 'PAYLOAD_TOO_LARGE', limit: MAX_BULK_RAW_BYTES, actual: rawBytes },
+      { status: 413 },
+    );
   }
 
   const product = await prisma.product.findUnique({
@@ -88,6 +114,26 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   // live distribution preview) so client estimate and server write cannot
   // drift apart.
   const records = parseBulkRecords(raw, format);
+
+  const payload = checkBulkPayload(raw, records.length);
+  if (!payload.ok) {
+    return NextResponse.json(
+      { error: payload.error, limit: payload.limit, actual: payload.actual },
+      { status: 413 },
+    );
+  }
+
+  for (let i = 0; i < records.length; i += 1) {
+    const reason = checkRecordCaps(records[i]!);
+    if (reason) {
+      // Index only — never the record text.
+      return NextResponse.json(
+        { error: 'RECORD_INVALID', index: i, reason },
+        { status: 400 },
+      );
+    }
+  }
+
   const routed = routeBulkRecords(
     records,
     product.variants.map((v) => ({ id: v.id, label: v.label })),
@@ -138,101 +184,42 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   if (!apply) {
     return NextResponse.json({
       product: { id: product.id, name: product.name },
-      plans,
+      // Masked server-side (never a client-only mask): the response carries the
+      // shape of each record and its count, but not a character of its content.
+      plans: plans.map((p) => ({
+        variantId: p.variantId,
+        label: p.label,
+        count: p.count,
+        currentStock: p.currentStock,
+        samples: p.codes.slice(0, SAMPLE_LIMIT).map((c) => maskCode(c)),
+      })),
+      sampleLimit: SAMPLE_LIMIT,
       duplicates,
     });
   }
 
   // ── Apply ────────────────────────────────────────────────
-  const results: { variantId: string; label: string; added: number; batchId: string }[] = [];
+  const results: { variantId: string; label: string; added: number; batchId: string | null }[] = [];
   const adminId = check.payload?.sub ?? null;
+  const adminEmail = check.payload?.email ?? 'unknown';
+  const ipAddress = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null;
 
   for (const plan of plans) {
     if (plan.codes.length === 0) continue;
-    const applied = await prisma.$transaction(async (tx) => {
-      const variant = await tx.productVariant.findUnique({
-        where: { id: plan.variantId },
-        select: { stock: true },
-      });
-      if (!variant) throw new Error('VARIANT_DELETED');
-
-      // One batch row per variant-plan: GiftCode.uploadBatchId is a real FK,
-      // so a void must be able to find "every code this paste added to this
-      // variant" after the fact. This is also what the stock-history chip
-      // points at (StockMove.refId below) — paste and undo share one id.
-      const batch = await tx.codeUploadBatch.create({
-        data: {
-          variantId: plan.variantId,
-          uploadedById: adminId ?? 'unknown',
-          // Paste has no file; the column is NOT NULL, so name the source.
-          originalFilename: 'pasted text',
-          totalRows: plan.codes.length,
-          importedCount: plan.codes.length,
-          status: 'completed',
-          completedAt: new Date(),
-        },
-      });
-
-      const rows = plan.codes.map((code) => {
-        const { ciphertext, nonce, keyVersion } = encryptCode(code);
-        return {
-          variantId: plan.variantId,
-          codeEncrypted: ciphertext,
-          codeHash: hashCode(code),
-          nonce,
-          keyVersion,
-          status: 'available',
-          uploadedById: adminId,
-          uploadBatchId: batch.id,
-        };
-      });
-      await tx.giftCode.createMany({ data: rows });
-      const stockAfter = variant.stock + rows.length;
-      await tx.productVariant.update({
-        where: { id: plan.variantId },
-        data: { stock: { increment: rows.length } },
-      });
-      await tx.stockMove.create({
-        data: {
-          variantId: plan.variantId,
-          delta: rows.length,
-          reason: 'restock',
-          refType: 'upload',
-          refId: batch.id,
-          note: `bulk paste ${rows.length} accounts`,
-          stockAfter,
-          actorId: adminId,
-        },
-      });
-      // Restocking is how accounts enter the shop, so "who added these, and how
-      // many" has to be as durable as the stock movement — same transaction, or
-      // a crash between the two leaves unattributable credentials in stock.
-      // Only counts and ids: never a code, even masked.
-      await writeAuditLog({
-        actorType: 'admin',
-        actorId: adminId ?? 'unknown',
-        actorEmail: check.payload?.email ?? 'unknown',
-        action: 'inventory.restock',
-        tableName: 'GiftCode',
-        recordId: plan.variantId,
-        diff: {
-          before: { stock: variant.stock },
-          after: { stock: stockAfter },
-        },
-        ipAddress: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null,
-        metadata: {
-          productId: product.id,
-          productName: product.name,
-          variantId: plan.variantId,
-          variantLabel: plan.label,
-          accountsAdded: rows.length,
-          duplicatesSkipped: duplicates,
-          batchId: batch.id,
-        },
-        tx,
-      });
-      return { added: rows.length, batchId: batch.id };
-    });
+    const applied = await addCodesToVariant(
+      {
+        productId: product.id,
+        productName: product.name,
+        variantId: plan.variantId,
+        variantLabel: plan.label,
+        adminId,
+        adminEmail,
+        ipAddress,
+        note: `bulk paste ${plan.codes.length} accounts`,
+      },
+      plan.codes,
+      { duplicatesSkipped: duplicates },
+    );
     results.push({ variantId: plan.variantId, label: plan.label, added: applied.added, batchId: applied.batchId });
   }
 

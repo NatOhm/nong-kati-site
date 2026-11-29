@@ -70,18 +70,30 @@ export async function PATCH(
   const { id } = await ctx.params;
 
   let next = '';
+  let expectedUpdatedAt: Date | null = null;
   try {
     const body = (await req.json()) as Record<string, unknown>;
     const raw = body['code'];
     if (typeof raw !== 'string') {
       return NextResponse.json({ error: 'CODE_REQUIRED' }, { status: 400 });
     }
-    next = raw.trim();
+    // NOT trimmed: a stored account is a delivery message, and leading/trailing
+    // whitespace is part of the template the customer receives. Only a value
+    // that is empty apart from whitespace is refused.
+    next = raw;
+    const token = body['expectedUpdatedAt'];
+    if (typeof token === 'string' && token.trim() !== '') {
+      const parsed = new Date(token);
+      if (Number.isNaN(parsed.getTime())) {
+        return NextResponse.json({ error: 'INVALID_UPDATED_AT' }, { status: 400 });
+      }
+      expectedUpdatedAt = parsed;
+    }
   } catch {
     return NextResponse.json({ error: 'INVALID_BODY' }, { status: 400 });
   }
 
-  if (next.length === 0) {
+  if (next.trim().length === 0) {
     return NextResponse.json({ error: 'CODE_EMPTY' }, { status: 400 });
   }
   if (next.length > MAX_CODE_LENGTH) {
@@ -138,11 +150,31 @@ export async function PATCH(
       // CAS on `status: 'available'`, exactly as the void does: if a sale or
       // a second edit won the race between the read above and this write,
       // zero rows change and we refuse instead of overwriting live stock.
+      // `expectedUpdatedAt` adds the same compare-and-swap Quick Edit uses for
+      // products: an edit based on a stale read is a 409, not a lost update.
       const written = await tx.giftCode.updateMany({
-        where: { id, status: 'available' },
+        where: {
+          id,
+          status: 'available',
+          ...(expectedUpdatedAt ? { updatedAt: expectedUpdatedAt } : {}),
+        },
         data: { codeEncrypted: ciphertext, nonce, codeHash: nextHash, keyVersion },
       });
       if (written.count !== 1) {
+        // Distinguish the two refusals: the row may have been sold/voided, or it
+        // may simply have moved on since this form read it.
+        const current = await tx.giftCode.findUnique({
+          where: { id },
+          select: { status: true, updatedAt: true },
+        });
+        if (current && current.status === 'available' && expectedUpdatedAt) {
+          return {
+            status: 409 as const,
+            error: 'STALE_CODE',
+            codeStatus: current.status,
+            updatedAt: current.updatedAt.toISOString(),
+          };
+        }
         return { status: 409 as const, error: 'CODE_NOT_EDITABLE', codeStatus: code.status };
       }
 

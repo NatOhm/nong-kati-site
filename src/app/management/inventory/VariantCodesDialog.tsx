@@ -38,6 +38,8 @@ interface CodeRow {
   orderNumber: string | null;
   deliveredAt: string | null;
   createdAt: string;
+  /** Compare-and-swap token for the inline editor (PIX-I03). */
+  updatedAt: string;
 }
 
 interface ListResponse {
@@ -214,19 +216,24 @@ export function VariantCodesDialog({
   };
 
   /** Replace the stored account with the corrected text. */
-  const saveEdit = async (id: string): Promise<void> => {
-    const next = editDraft.trim();
-    if (!next) {
+  const saveEdit = async (row: CodeRow): Promise<void> => {
+    // NOT trimmed: the stored account is the delivery message, and trimming it
+    // here silently rewrote the customer-facing formatting (PIX-I03).
+    const next = editDraft;
+    if (!next.trim()) {
       setError('บัญชีต้องไม่ว่างเปล่า');
       return;
     }
+    const id = row.id;
     setBusyId(id);
     setError(null);
     try {
       const res = await adminFetch(`/api/v1/admin/inventory/codes/${id}`, {
         method: 'PATCH',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ code: next }),
+        // expectedUpdatedAt makes the save a compare-and-swap: an edit based on
+        // a read that has since changed is a 409, not a lost update.
+        body: JSON.stringify({ code: next, expectedUpdatedAt: row.updatedAt }),
       });
       if (!res.ok) {
         const body = await safeJson<{ error?: string }>(res);
@@ -551,7 +558,7 @@ export function VariantCodesDialog({
                         htmlFor={`edit-${c.id}`}
                         className="mb-1 block text-xs font-medium text-fg-muted"
                       >
-                        แก้ไขบัญชี (บันทึกแล้วจะเข้ารหัสใหม่ทันที)
+                        แก้ไขบัญชี (บันทึกแล้วจะเข้ารหัสใหม่ทันที · คงรูปแบบเดิมไว้ทั้งหมด)
                       </label>
                       <textarea
                         id={`edit-${c.id}`}
@@ -572,7 +579,7 @@ export function VariantCodesDialog({
                         </button>
                         <button
                           type="button"
-                          onClick={() => void saveEdit(c.id)}
+                          onClick={() => void saveEdit(c)}
                           disabled={busyId === c.id || editDraft.trim().length === 0}
                           className="inline-flex min-h-[36px] items-center gap-1 rounded-md bg-surface-brand px-3 text-sm font-semibold text-fg-inverse disabled:opacity-50"
                         >

@@ -168,7 +168,12 @@ export const ROUTE_PERMISSIONS: Record<string, Permission[]> = {
   'GET /api/v1/admin/dashboard/stats': ['dashboard:read'],
   'GET /api/v1/admin/inventory': ['inventory:read'],
   'POST /api/v1/admin/inventory': ['inventory:upload'],
-  'POST /api/v1/admin/stock/bulk': ['products:write'],
+  // PIX-I03: pasting accounts IS adding stock, so the paste route and the
+  // single-record route share `inventory:upload` with manual restock. The old
+  // `products:write` gate meant two permissions governed one act. No role loses
+  // access: every role holding `products:write` also holds `inventory:upload`.
+  'POST /api/v1/admin/stock/bulk': ['inventory:upload'],
+  'POST /api/v1/admin/stock/record': ['inventory:upload'],
   'POST /api/v1/admin/stock/bulk-void': ['inventory:void'],
   // ratchet: KNOWN_UNBUILT (bulk code upload)
   'POST /api/v1/admin/inventory/:id/upload': ['inventory:upload'],

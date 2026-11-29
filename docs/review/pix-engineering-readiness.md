@@ -1,13 +1,14 @@
 # PIX engineering readiness — consolidated implementation plan
 
-**Status:** PIX-I01 and PIX-I02 authorized and implemented on 2026-11-29 (see
-§11 and §12). PIX-I03–I05 remain unimplemented; no migration, production access,
-push or deployment was performed. Awaiting owner review before PIX-I03.
+**Status:** PIX-I01, PIX-I02 and PIX-I03 authorized and implemented on
+2026-11-29 (see §11, §12 and §13). PIX-I04–I05 remain unimplemented; no
+migration, production access, push or deployment was performed. Awaiting owner
+review before PIX-I04.
 
 | Item | Value |
 | --- | --- |
 | Branch | `redesign/nong-kati-2.0` |
-| Checkpoint reviewed | `b79e602` |
+| Checkpoint reviewed | `b79e602` (I01), `757817b` (I02, I03) |
 | Working tree | only the pre-existing `docs/review/sprint-01-integrated/capture.mjs` modification, plus this document and the committed PIX-I01 change set |
 | Frozen surface | the accepted redesign (`4c0369f` appearance) — untouched by this plan |
 | Review inputs | Codex engineering handoff; PIX-01B isolated aggregate/schema evidence; PIX-02–04 concept package; PIX-R01 workflow package |
@@ -797,7 +798,103 @@ stash and worktrees are untouched.
 
 | Batch | Observation |
 | --- | --- |
-| I03 | `POST /admin/inventory` clamp race, `stockAfter` from a pre-read, plaintext preview and missing caps remain (unchanged here). |
+| I03 | ~~`POST /admin/inventory` clamp race, `stockAfter` from a pre-read, plaintext preview and missing caps remain~~ — fixed in §13. |
 | I04 | The mobile inventory table is still cramped at 390 px (headers wrap mid-word); the quick modals themselves fit. PIX-I04 owns the phone workflow. |
 | I04 | Quick Edit exposes label/price/stock/active only; tier prices, cost and tags stay in the full editor by design. |
 | RP-02 | If a later batch adds image upload to a quick surface, the per-run `NK_MEDIA_DIR` + before/after listing rule in `docs/quality-gates.md` must be enforced before verification. |
+
+---
+
+## 13. PIX-I03 implementation record (2026-11-29)
+
+Authorized scope: PIX-I03 only (sections A–E of the assignment), on top of
+checkpoint `757817b`. Committed locally; **not pushed, not deployed, no
+migration, no production access, no checkout/payment/fulfilment change.**
+
+### 13.1 What shipped
+
+| File | Change |
+| --- | --- |
+| `src/lib/inventoryWrite.ts` (new) | One inventory writer. `adjustStockAtomic` does a conditional `stock = stock + delta` so the clamp is decided by the database, returns `stockAfter` from that write, and can carry an `expectedStock` check; `addCodesToVariant` **takes the variant row lock first** and only then inserts codes, so two concurrent quick adds cannot deadlock on the variant FK (found by the real-MariaDB race test as P2034). `added` comes from `createMany().count`, and the audit `before` is derived as `stockAfter - added`. |
+| `src/lib/inventoryCaps.ts` (new) | Caps in one place: 1 MiB body, 5 000 records, 4 000 chars per record, 100 lines, byte count via `TextEncoder`. |
+| `src/lib/deliveryRecord.ts` (new) | `composeStructuredRecord` (pure text composer: `label : value`, header first, notes last — no schema, no template), `validateDeliveryRecord` (destination + count, Thai messages) and `findPackagePrefixConflict` (a record may not repeat the package name the customer already sees). |
+| `POST /admin/stock/bulk` | Now requires `inventory:upload` (see 13.3), enforces the caps with `413`/`400` per record + index, returns only masked `samples` (≤50 per plan) and **no `codes`**, and writes through the shared writer. Legacy short/long pastes and the pre-I03 dialog shape keep working. |
+| `POST /api/v1/admin/stock/record` (new) | Single-record quick add with `inventory:upload`. Destination + count validated on preview and apply, encrypted payload reused as-is, duplicate → `200 {added: 0, duplicate: true}`, stale `expectedStock` → `409 STALE_STOCK`, stale code edit → `409 STALE_CODE`. |
+| `POST /admin/inventory` | Inline stock save uses `adjustStockAtomic` (no read-modify-write clamp race, `stockAfter` from the write). |
+| `PATCH /admin/inventory/codes/[id]` | No longer trims the submitted text (original formatting is preserved byte-for-byte) and accepts `expectedUpdatedAt` as a compare-and-swap. |
+| `GET /admin/inventory/variants/[id]/codes` | Returns `updatedAt` per row — the token the dialog sends back. |
+| `src/types/auth.ts`, `tests/admin-authz-matrix.test.ts` | Route map + matrix rows for the two stock routes and the new record route. |
+| `/management/inventory` | **เพิ่มบัญชีด่วน** (`QuickAddRecordDialog`): explicit product + package, raw or structured entry, repeatable custom fields, masked server preview, success line with the new sellable count. **บัญชีที่เก็บไว้** (`VariantCodesDialog`) now edits in place with the row's `updatedAt`, reveals only through the audited endpoint, and shows masked rows until asked. Warning chip contrast fixed for dark mode. |
+| `/management/products` | Quick Add / Quick Edit share the same corrections: visible labels for every price / cost / stock / package field, lighter pill styling, `ActiveToggle` (new `src/components/admin/ActiveToggle.tsx`) as the single activation control, `aria-invalid` + `role="alert"` validation, Escape to close, sticky save/cancel footer, dark-mode warning contrast. |
+| `BulkStockDialog.tsx` | Masked preview (no plaintext echo), cap errors, `rounded-lg` controls, sticky footer, `role="alert"`. |
+
+No new column and no migration: the record format, `GiftCode` row shape and
+`StockMove` shape are unchanged, so PIX-I05's historical-delivery claim still
+holds.
+
+### 13.2 Verification
+
+- `tests/inventory-quick-writes.test.ts` (21, new) — caps (413/400 with the
+  offending index), masked preview with no `codes`, duplicate no-op, stale stock
+  and stale code 409s, permission mapping, `stockAfter` from the write.
+- `tests/delivery-record.test.ts` (20, new) — composer output byte-identical to
+  the equivalent paste, destination/count validation, package-prefix conflict,
+  caps.
+- `tests/db/inventory-quick-writes.test.ts` (3, new, real MariaDB in
+  `nk_pix_i03`) — concurrent adds land on distinct codes with no lost update;
+  the P2034 deadlock reproduced here and is fixed by the lock ordering; a
+  duplicate single record adds nothing and leaves stock untouched.
+- Updated: `tests/inventory-bulk-void.test.ts`,
+  `tests/inventory-variants-shelf.test.ts`, `tests/admin-restock-howto.test.ts`,
+  `tests/admin-authz-matrix.test.ts`.
+- Gates: `npx tsc --noEmit` clean, `npm run lint` clean,
+  `npx vitest run` **1600 passed / 5 skipped / 0 failed**, DB fixture 3/3,
+  and `npx next build` **Compiled successfully** (this build also closes the
+  outstanding I02 production-build check).
+
+### 13.3 Decisions taken (for owner review)
+
+| Decision | Why |
+| --- | --- |
+| Paste route moved from `products:write` to `inventory:upload` | The permission mismatch: a catalogue manager could upload codes from the products table but the paste route wanted a permission the inventory UI did not gate on. Only `super_admin` and `catalogue_manager` hold `products:write`, and both already hold `inventory:upload`, so no role gained reach. |
+| Preview returns masked samples only | The previous response echoed the plaintext it had just accepted. Masking now happens where the plaintext lives (the route); the dialog and docs were updated to match. |
+| Structured entry is a pure composer | It emits exactly the text a paste would, so there is no second storage format to keep compatible and no template to version. |
+| Duplicate single record is `200`, not an error | Re-pasting is a no-op the operator should see as “already there”, not a failure. |
+| `added` from `createMany().count` | Authoritative under concurrency; the audit `before` is derived from it instead of a pre-read. |
+
+### 13.4 Browser / visual verification (local, throwaway data)
+
+`next dev` on `127.0.0.1:3100`, `DATABASE_URL` at the throwaway schema
+`nk_pix_i03`, per-run `NK_MEDIA_DIR`. Signed in through the real email +
+password + TOTP flow. Screenshots in `tmp/pix03-ui/` (gitignored).
+
+| Check | Observed |
+| --- | --- |
+| Quick Add, raw record | Masked preview `[บัญชี 3 บรรทัด · 68 ตัวอักษร]`, no plaintext in the preview block; save → “เพิ่ม 1 บัญชีเข้า “30 วัน” แล้ว — พร้อมขาย 1”; stock 5 → 6, one `StockMove` (`delta 1`, `stockAfter 6`), one audit row. |
+| Quick Add, structured entry | Fields compose to `อีเมล : …` / `รหัสผ่าน : …`; masked preview `[บัญชี 2 บรรทัด · 51 ตัวอักษร]`; save → stock 6 → 7. |
+| Duplicate record | Same text again → “บัญชีนี้มีอยู่แล้ว”, no write, stock unchanged. |
+| Package-prefix conflict | `30 วัน: …` → “ข้อความขึ้นต้นด้วยชื่อแพ็กเกจนี้อยู่แล้ว — ระบบจะแสดงชื่อแพ็กเกจให้ลูกค้าเอง”, save stays available for a correction. |
+| Oversized input | 4 001 chars → “ข้อความยาวเกิน 4000 ตัวอักษร”. |
+| Quick Edit formatting | Edited text prefixed with two spaces and given a trailing newline; the audited reveal returned the stored string **exactly** (`leading: true`, `trailingNewline: true`), so no trimming happens on save. |
+| Reveal + audit | Reveal is a request to the audited endpoint (`inventory.code_reveal`), edit writes `inventory.code_edit`; neither audit row, `StockMove` row nor server log contains a plaintext credential. |
+| Product Quick Add / Quick Edit | Visible column labels (`ชื่อแพ็กเกจ / ราคา (฿) / สต็อก / เปิด`), `ActiveToggle` for “เปิดขาย”, sticky footer, “แพ็กเกจที่ไม่ได้แก้จะไม่ถูกส่งไปบันทึก” note, warning block readable in dark mode. |
+| Themes / sizes | Desktop 1280 and mobile 390, light and dark, for the inventory page and the quick dialogs. |
+
+Not covered by this pass: physical phones (RP-01), any upload (RP-02 remains
+untriggered), a non-`super_admin` role in the browser (the role matrix covers
+it in tests), and the mobile **table** layout — see 13.6.
+
+### 13.5 Explicitly not done
+
+No migration, no production or shared-database write, no payment/checkout/
+reservation change, no upload, no push, no deploy, no template/schema for
+delivery records. The redesign, Admin UI 2.0 tokens, capture guard, stash and
+worktrees are untouched.
+
+### 13.6 Observed but left for their batch
+
+| Batch | Observation |
+| --- | --- |
+| I04 | The mobile inventory **table** is still cramped at 390 px (headers wrap mid-word); the quick dialogs themselves fit and are usable. PIX-I04 owns the phone workflow and the table restructuring. |
+| I04 | Quick Edit still covers label/price/stock/active only; description, cost and tier prices remain in the full editor, as accepted for I02. |
+| I05 | The composer is deliberately template-free; if persistent delivery templates are wanted, they layer on top of `deliveryRecord.ts` rather than replacing it. |

@@ -6,6 +6,7 @@ import { getAdminToken } from '@/lib/adminRequest';
 import { computeAvailability, sumAvailability } from '@/lib/availability';
 import { readPendingUnpaidDemand } from '@/lib/holds';
 import { decryptCode, maskCode } from '@/lib/crypto/giftCode';
+import { adjustStockAtomic } from '@/lib/inventoryWrite';
 
 export const dynamic = 'force-dynamic';
 
@@ -188,30 +189,43 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: 'INVALID_INPUT' }, { status: 400 });
   }
 
-  const result = await prisma.$transaction(async (tx) => {
-    const variant = await tx.productVariant.update({
-      where: { id: variantId },
-      data: { stock: { increment: delta } },
-      select: { stock: true, label: true },
-    });
-    if (variant.stock < 0) {
-      await tx.productVariant.update({ where: { id: variantId }, data: { stock: 0 } });
-      variant.stock = 0;
-    }
-    await tx.stockMove.create({
-      data: {
-        variantId,
-        delta,
-        reason: delta > 0 ? reason : 'adjust',
-        refType: 'manual',
-        note,
-        stockAfter: variant.stock,
-        actorType: 'admin',
-        actorId: check.payload?.sub ?? null,
-      },
-    });
-    return variant;
-  });
+  if (!Number.isSafeInteger(delta)) {
+    return NextResponse.json({ error: 'INVALID_INPUT' }, { status: 400 });
+  }
 
-  return NextResponse.json({ stock: result.stock, label: result.label });
+  try {
+    const result = await prisma.$transaction(async (tx) => {
+      // One owner for the delta (src/lib/inventoryWrite.ts): the increment is a
+      // single atomic statement, and a negative delta is floored CONDITIONALLY
+      // (`stock < amount`) instead of a blind `0` — a concurrent restock
+      // committing between the two statements is no longer erased. The stock
+      // returned here was read AFTER the write, so the ledger cannot record a
+      // number that never existed.
+      const applied = await adjustStockAtomic(tx, variantId, delta);
+      if (!applied) return null;
+      await tx.stockMove.create({
+        data: {
+          variantId,
+          delta,
+          reason: delta > 0 ? reason : 'adjust',
+          refType: 'manual',
+          note,
+          stockAfter: applied.stock,
+          actorType: 'admin',
+          actorId: check.payload?.sub ?? null,
+        },
+      });
+      const label = await tx.productVariant.findUnique({
+        where: { id: variantId },
+        select: { label: true },
+      });
+      return { stock: applied.stock, label: label?.label ?? '' };
+    });
+
+    if (!result) return NextResponse.json({ error: 'NOT_FOUND' }, { status: 404 });
+    return NextResponse.json({ stock: result.stock, label: result.label });
+  } catch (err) {
+    console.error('[inventory] stock adjust failed', err);
+    return NextResponse.json({ error: 'ADJUST_FAILED' }, { status: 500 });
+  }
 }

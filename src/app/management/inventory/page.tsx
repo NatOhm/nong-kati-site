@@ -13,6 +13,7 @@ import {
   AlertTriangle,
   BarChart3,
   Users,
+  Zap,
 } from 'lucide-react';
 
 import { AdminShell } from '@/components/layout/AdminShell';
@@ -31,6 +32,7 @@ import { ROLE_PERMISSIONS } from '@/types/auth';
 import { cn } from '@/utils/cn';
 import { BulkStockDialog } from '../products/BulkStockDialog';
 import { VariantCodesDialog } from './VariantCodesDialog';
+import { QuickAddRecordDialog } from './QuickAddRecordDialog';
 
 /**
  * Admin Inventory — รายการสินค้าจริงทั้งหมด (ชุดเดียวกับหน้าเว็บหลัก)
@@ -188,6 +190,12 @@ export default function AdminInventoryPage(): React.JSX.Element {
     /** Pre-pin the paste dialog to one variant (the เติมบัญชี button). */
     pin?: { variantId: string; label: string };
   } | null>(null);
+  /** Product + package for the single-record Quick Add dialog (PIX-I03). */
+  const [quickTarget, setQuickTarget] = useState<{
+    id: string;
+    name: string;
+    variants: { id: string; label: string; stock: number }[];
+  } | null>(null);
   /** Product whose stored accounts are being browsed (review 2026-10-05). */
   const [codesTarget, setCodesTarget] = useState<{
     productId: string;
@@ -201,6 +209,9 @@ export default function AdminInventoryPage(): React.JSX.Element {
   const perms = identity ? (ROLE_PERMISSIONS[identity.role] ?? []) : null;
   const canReveal = perms ? perms.includes('inventory:reveal') : true;
   const canVoid = perms ? perms.includes('inventory:void') : true;
+  // The paste/quick-add gate moved to inventory:upload (PIX-I03), so the button
+  // and the route agree for every role.
+  const canUpload = perms ? perms.includes('inventory:upload') : true;
 
   const [loadFailed, setLoadFailed] = useState(false);
 
@@ -453,7 +464,7 @@ export default function AdminInventoryPage(): React.JSX.Element {
           <div className="flex flex-wrap items-center gap-2">
             <RowDensityToggle density={density} onToggle={toggleDensity} />
             {lowCount > 0 && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-oat-200 bg-oat px-3 py-1.5 text-xs font-medium text-fg-warning">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-oat-200 bg-[var(--bg-warning)] px-3 py-1.5 text-xs font-medium text-fg-warning dark:border-amber-700">
                 <AlertTriangle size={13} /> ขายได้ใกล้หมด {lowCount} รายการ
               </span>
             )}
@@ -724,10 +735,30 @@ export default function AdminInventoryPage(): React.JSX.Element {
                         }
                         aria-label={`จัดการบัญชี ${item.name}`}
                         title="จัดการบัญชีสต๊อก"
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line-subtle text-fg-secondary transition-colors hover:border-line-brand hover:text-fg-brand"
-                      >
-                        <Users size={14} />
-                      </button>
+                                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line-subtle text-fg-secondary transition-colors hover:border-line-brand hover:text-fg-brand"
+                        >
+                          <Users size={14} />
+                        </button>
+                      {/* One account, one package, no format choice — PIX-I03's
+                          Quick Add. Shown only for roles the route accepts. */}
+                      {canUpload && item.variants.some((v) => v.isActive) && (
+                        <button
+                          onClick={() =>
+                            setQuickTarget({
+                              id: item.id,
+                              name: item.name,
+                              variants: item.variants
+                                .filter((v) => v.isActive)
+                                .map((v) => ({ id: v.id, label: v.label, stock: v.stock })),
+                            })
+                          }
+                          aria-label={`เพิ่มบัญชีด่วน ${item.name}`}
+                          title="เพิ่มบัญชีด่วน (หนึ่งรายการ)"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line-subtle text-fg-secondary transition-colors hover:border-line-brand hover:text-fg-brand"
+                        >
+                          <Zap size={14} />
+                        </button>
+                      )}
                       {/* Browse the stored accounts themselves — the "did my
                               paste land?" view. Without this, an admin could
                               only ever see a COUNT (review 2026-10-05). The
@@ -865,6 +896,21 @@ export default function AdminInventoryPage(): React.JSX.Element {
         )}
       </div>
 
+      {/* ── Quick single-record add (PIX-I03) ── */}
+      {quickTarget && (
+        <QuickAddRecordDialog
+          productId={quickTarget.id}
+          productName={quickTarget.name}
+          variants={quickTarget.variants}
+          onClose={() => setQuickTarget(null)}
+          onSaved={(notice) => {
+            setMsg(notice);
+            setQuickTarget(null);
+            void load();
+          }}
+        />
+      )}
+
       {/* ── Bulk stock editor ── */}
       {stockTarget && (
         <BulkStockDialog
@@ -982,7 +1028,7 @@ export default function AdminInventoryPage(): React.JSX.Element {
                 </div>
               </div>
               {draft.variantCount > 1 && (
-                <p className="rounded-lg border border-oat-200 bg-oat px-3 py-2 text-xs text-fg-warning">
+                <p className="rounded-lg border border-oat-200 bg-[var(--bg-warning)] px-3 py-2 text-xs text-fg-warning dark:border-amber-700">
                   สินค้านี้มี {draft.variantCount} ตัวเลือก — แก้ราคา/สต๊อกรายตัวเลือกในหน้า สินค้า
                 </p>
               )}

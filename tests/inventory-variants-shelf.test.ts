@@ -42,7 +42,9 @@ const { prismaMock, auditMock } = vi.hoisted(() => {
       // GET /admin/inventory reports the detached-code block as well; this suite
       // only cares about the per-variant shelf, so both counts stay at zero.
       count: vi.fn(async (_w?: unknown) => 0),
-      createMany: vi.fn(async (_d: Record<string, unknown>) => ({ count: 0 })),
+      // PIX-I03: stock moves by the DB's inserted count, so the fake must report
+      // what it was given (an all-zero count means "every record was a duplicate").
+      createMany: vi.fn(async (d: { data: unknown[] }) => ({ count: d.data.length })),
     },
     // Phase 2: every applied paste plan records a batch row for correlation.
     codeUploadBatch: {
@@ -82,7 +84,9 @@ beforeEach(async () => {
   if (!token) {
     const { issueAdminJwt } = await import('@/lib/jwt');
     token = await issueAdminJwt('adm_root', 'oil@test.local', 'super_admin', [
-      'products:write',
+      // PIX-I03: the paste route requires inventory:upload (adding stock), not
+      // products:write. Both ship together for every role that could paste before.
+      'inventory:upload',
       'inventory:read',
     ]);
   }
