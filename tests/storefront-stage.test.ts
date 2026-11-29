@@ -214,6 +214,23 @@ describe('Premium Art Direction 03 · hero, polka layers and brand signature', (
     expect(HERO_STAGE).toContain('asset="cloud-bank-v3"');
   });
 
+  it('centres the Cloud Bank on the mascot column instead of the frame edge (PI-R02)', () => {
+    const rule = GLOBALS.match(/\.stage-bank\s*\{([^}]*)\}/)?.[1] ?? '';
+    // Anchored by its CENTRE: half the stage plus the art column's offset, minus
+    // half its own width. Pinning it with `right` is what put the tail against
+    // the frame and made the bank read as the cushion stretching rightwards.
+    expect(rule).not.toMatch(/(^|\s)right:/);
+    expect(rule).toMatch(/left:\s*calc\(50% \+ var\(--bank-column-centre\) - var\(--bank-width\) \/ 2\)/);
+    // The offset is the grid's art column centre: (grid − gap) / (1fr + 0.95fr) / 2
+    // + gap / 2, capped at the 1200px grid and measured inside the section's px-8.
+    expect(rule).toMatch(/--bank-column-centre:\s*calc\(\(min\(100% - 64px, 1200px\) - 40px\) \/ 3\.9 \+ 20px\)/);
+    // Width stays derived from the height clamp, so the box reserves itself.
+    expect(rule).toMatch(/--bank-width:\s*calc\(var\(--bank-height\) \* 1430 \/ 528\)/);
+    // A transform here would be dead weight at best and a containing block at
+    // worst — the placement is pure arithmetic.
+    expect(rule).not.toMatch(/(^|\s)transform:/);
+  });
+
   it('never renders a starting price without real data', () => {
     expect(HERO_STAGE).toContain('hasPrice');
     expect(HERO_STAGE).toMatch(/Number\.isFinite\(price\)/);

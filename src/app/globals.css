@@ -1256,24 +1256,31 @@ html[data-consent-open='1'] nav[data-mobile-taskbar] {
    reserves. Tablets and up only — phones keep the approved Cloud Vol. 1 pair
    so the 390 fold and the mascot's props stay clear. */
 /* Sized in HEIGHT, so the bank is the low foreground crescent the concept
-   draws rather than a full-bleed wash across the stage. `aspect-ratio` derives
-   the width, and the element still reserves its own box before the decode. */
+   draws rather than a full-bleed wash across the stage. Width is derived from
+   the same clamp rather than `aspect-ratio` alone, because the horizontal
+   placement below needs the width as a length: the element still reserves its
+   own box before the decode, so a failed image moves nothing.
+
+   PI-R02 — the bank is CENTRED ON THE MASCOT COLUMN, not pinned to the stage's
+   right edge. The old `right: 0.5rem | 1.5rem` put the band's tail against the
+   frame and pushed its cream lobe under the cushion, so the bank read as the
+   cushion stretching rightwards and the small right cloud as the end of that
+   band instead of a separate shape. The offset is the art column's centre
+   inside the hero grid: `(gridWidth − gap) / (1fr + 0.95fr) / 2 + gap / 2`
+   with the grid capped at 1200px and the section's px-8 taken off first. It
+   tracks every width without a single breakpoint re-declaration. */
 .stage-bank {
+  --bank-height: clamp(120px, 16vw, 214px);
+  --bank-width: calc(var(--bank-height) * 1430 / 528);
+  --bank-column-centre: calc((min(100% - 64px, 1200px) - 40px) / 3.9 + 20px);
   position: absolute;
-  right: 0.5rem;
   bottom: 0.75rem;
+  left: calc(50% + var(--bank-column-centre) - var(--bank-width) / 2);
   z-index: 5;
-  width: auto;
-  height: clamp(120px, 16vw, 214px);
-  aspect-ratio: 1430 / 528;
+  width: var(--bank-width);
+  height: var(--bank-height);
   pointer-events: none;
   opacity: 0.97;
-}
-
-@media (min-width: 1024px) {
-  .stage-bank {
-    right: 1.5rem;
-  }
 }
 
 @media (max-width: 767px) {
