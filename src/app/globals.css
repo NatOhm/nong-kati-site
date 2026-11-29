@@ -1446,21 +1446,12 @@ html[data-consent-open='1'] nav[data-mobile-taskbar] {
   --thank-you-dot: rgb(122 82 54 / 0.55);
 }
 
-.thank-you-hill {
-  position: absolute;
-  left: 50%;
-  bottom: -72%;
-  width: 124%;
-  height: 132%;
-  translate: -50% 0;
-  border-radius: 50%;
-  background-color: var(--thank-you-hill, #f4d0ab);
-  pointer-events: none;
-}
-
-[data-theme='dark'] .thank-you-hill {
-  background-color: #503b2b;
-}
+/* PI-R03: the second crest that used to sit under the closing band
+   (`.thank-you-hill`, a 124%-wide ellipse) is deliberately GONE. The footer
+   already opens with one organic wave (`.footer-hill`); a second curve 40px
+   later read as two competing bands and cost a colour step between them. The
+   wave is now the only edge, and the dotted field below it is flat.
+   `--thank-you-hill` stays in tokens.css until another surface wants it. */
 
 /* ── PA-03 · header brand signature (PA-R03) ──────────────────────────────
    The approved mark grows to 38px on desktop and 31px on phones and loses the

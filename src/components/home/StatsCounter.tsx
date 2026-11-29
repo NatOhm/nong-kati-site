@@ -5,7 +5,14 @@ import { Users, Package, Zap, BarChart3 } from 'lucide-react';
 
 /**
  * Homepage stats — plain numbers per client ask ("เอาไอ้กลมๆออกแล้วเปลี่ยนเป็น
- * ตัวเลขแทน"): no round bubbles, no tube, just icon + big counting number.
+ * ตัวเลขแทน"): no round bubbles, no tube, just a counting number.
+ *
+ * PI-R03: the two `clay-card` slabs were the largest mass on the page above the
+ * footer and read as dashboard widgets, not as a closing line. They are now a
+ * compact centred row — number, then icon + label — separated by a hairline
+ * only from `sm` up, so the strip is one sentence wide on a phone. The count-up,
+ * the ~90% starting value and the IntersectionObserver fallback are untouched:
+ * only the box changed.
  */
 function StatNumber({
   value,
@@ -67,12 +74,12 @@ function StatNumber({
   }, [value]);
 
   return (
-    <div ref={ref} className="clay-card flex items-center gap-3 px-4 py-5">
-      {icon}
-      <div>
-        <p className="text-2xl font-bold leading-none text-fg">{count.toLocaleString()}</p>
-        <p className="mt-1 text-xs font-semibold text-fg-secondary">{label}</p>
-      </div>
+    <div ref={ref} className="flex flex-col items-center gap-1.5">
+      <p className="text-2xl font-bold leading-none text-fg md:text-3xl">{count.toLocaleString()}</p>
+      <p className="flex items-center gap-1.5 text-xs font-semibold text-fg-secondary [&_svg]:h-4 [&_svg]:w-4">
+        {icon}
+        {label}
+      </p>
     </div>
   );
 }
@@ -90,25 +97,29 @@ export function StatsCounter({
   ];
 
   return (
-    <section className="px-4 py-6 md:px-8">
-      <div className="mx-auto grid max-w-4xl grid-cols-2 gap-4 md:grid-cols-4">
-        {stats.map((s) => (
-          <StatNumber
+    <section className="px-4 py-5 md:px-8">
+      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-center gap-y-5">
+        {stats.map((s, index) => (
+          <div
             key={s.label}
-            value={s.value}
-            label={s.label}
-            icon={
-              s.label === 'ลูกค้า' ? (
-                <Users size={22} className="text-fg-brand" />
-              ) : s.label === 'สินค้า' ? (
-                <Package size={22} className="text-coral-500" />
-              ) : s.label === 'ขายแล้ว' ? (
-                <Zap size={22} className="text-fg-brand" />
-              ) : (
-                <BarChart3 size={22} className="text-coral-500" />
-              )
-            }
-          />
+            className={`flex items-center justify-center px-8 sm:px-12${index > 0 ? ' sm:border-l sm:border-line-subtle' : ''}`}
+          >
+            <StatNumber
+              value={s.value}
+              label={s.label}
+              icon={
+                s.label === 'ลูกค้า' ? (
+                  <Users size={22} className="text-fg-brand" />
+                ) : s.label === 'สินค้า' ? (
+                  <Package size={22} className="text-coral-500" />
+                ) : s.label === 'ขายแล้ว' ? (
+                  <Zap size={22} className="text-fg-brand" />
+                ) : (
+                  <BarChart3 size={22} className="text-coral-500" />
+                )
+              }
+            />
+          </div>
         ))}
       </div>
     </section>

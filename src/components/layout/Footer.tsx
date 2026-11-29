@@ -113,23 +113,36 @@ export async function Footer(): Promise<React.JSX.Element> {
         </span>
       </div>
 
-      {/* PA-08: the closing gesture. Celebrate V5 beside a short live line on a
-          dotted crest directly above the cocoa bank, so the page ends with the
-          mascot thanking the visitor instead of with an empty band. It sits
-          after the FAQ in document order and before the footer links, which is
-          also the phone order the concept asks for. Decorative art only; the
-          sentence is real text and part of the page. */}
-      <div className="thank-you-scene border-t border-footer px-4 py-6 md:px-8 md:py-8">
-        <span aria-hidden="true" className="thank-you-hill" />
-        <div className="relative z-10 mx-auto flex max-w-content items-center justify-center gap-3 md:gap-5">
+      {/* PA-08 + PI-R03: the closing gesture. Celebrate V5 beside a short live
+          line directly above the footer links, so the page ends with the mascot
+          thanking the visitor instead of with an empty band. It sits after the
+          FAQ in document order and before the footer links, which is also the
+          phone order the concept asks for. Decorative art only; the sentence is
+          real text and part of the page.
+
+          PI-R03 changes three things and nothing else: the crest that used to
+          sit UNDER this band (`.thank-you-hill`, a 124%-wide ellipse) is gone,
+          so the footer has exactly ONE organic edge — the wave above — instead
+          of two competing curves; the art grows from 64/96px to 80/112/128px so
+          the mascot reads as the speaker rather than an icon; and the sentence
+          becomes display type, centred above the mascot on a phone and beside
+          it from `sm` up. No new artwork, no new copy. */}
+      <div className="thank-you-scene px-4 py-8 md:px-8 md:py-10">
+        <div className="relative z-10 mx-auto flex max-w-content flex-col items-center justify-center gap-4 text-center sm:flex-row sm:gap-6 sm:text-left">
           <MascotArt
             asset="celebrate"
-            fallbackSize={64}
-            sizes="(min-width: 768px) 96px, 64px"
-            className="mascot-celebrate h-16 w-16 shrink-0 md:h-24 md:w-24"
+            fallbackSize={96}
+            sizes="(min-width: 1024px) 128px, (min-width: 768px) 112px, 80px"
+            className="mascot-celebrate h-20 w-20 shrink-0 md:h-28 md:w-28 lg:h-32 lg:w-32"
           />
-          <p className="max-w-md text-sm font-semibold leading-snug text-footer md:text-base">
-            ขอบคุณที่ไว้ใจร้านเล็กๆ ของเรา ทุกออเดอร์คือกำลังใจของน้องกะทิ
+          {/* Two phrases, each unbreakable. Thai has no spaces inside a phrase, so
+              a free-running paragraph breaks mid-word ("ทุกออเด|อร์") once the
+              measure is narrow — the browser applies Thai dictionary breaking at
+              any syllable. Nowrap per phrase keeps the only legal break at the
+              space, and both phrases fit inside the 288px a 320px phone leaves. */}
+          <p className="max-w-xs font-display text-base font-semibold leading-relaxed text-footer sm:max-w-sm sm:text-lg md:max-w-md md:text-xl lg:text-2xl">
+            <span className="whitespace-nowrap">ขอบคุณที่ไว้ใจร้านเล็กๆ ของเรา</span>{' '}
+            <span className="whitespace-nowrap">ทุกออเดอร์คือกำลังใจของน้องกะทิ</span>
           </p>
         </div>
       </div>

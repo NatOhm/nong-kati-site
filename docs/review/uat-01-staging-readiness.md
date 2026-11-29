@@ -411,6 +411,7 @@ Before the staging build, confirm: `git status --porcelain` is empty on the bran
 | PIX-I05 acceptance corrections | `0b0039e` | checkpoint under independent verification (`docs/review/pix-i05-codex-verification-window.md`) | yes — verified on its own worktree, DB and port first |
 | Secret-gate allowlist for `fld_` fixtures | `5cca184` | done, `secret:scan` green over tree + 706 commits | yes |
 | PI-R02 hero Cloud Bank alignment | `f748ebd` | visually approved, frozen, runtime-verified at 7 widths × 2 themes | yes — queued behind the `0b0039e` window, not inside it |
+| PI-R03 footer composition | this commit | visually approved, frozen; 320–1920 px × light/dark verified, 44 px link targets, no overflow | yes — same window boundary as PI-R02 |
 | This plan + staging seed | `5cca184`, `4f77509` | docs and fixtures only | yes (docs/fixtures; no runtime effect) |
 
 The candidate is built from `redesign/nong-kati-2.0` once the `0b0039e` verification closes. Until then no staging write happens: the window is the safe checkpoint, not a deploy step.
