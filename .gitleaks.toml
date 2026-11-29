@@ -87,3 +87,14 @@ paths = [
 [[allowlists]]
 description = "slip-retention fixture secret (fake by construction)"
 paths = ['''^tests/slip-retention\.test\.ts$''']
+
+# ── Delivery-template field identifiers ──────────────────────────────────────
+# I05 field keys are `fld_` + 12 base-36 characters. They are server-generated
+# identifiers, not credentials, but their shape trips `generic-api-key` in every
+# fixture that spells one out. Matched by VALUE (not by file), so a real key
+# pasted into a test still fails; the 12-character alphabet is the template's own
+# contract, asserted by DT-CORE.
+[[allowlists]]
+description = "delivery-template field identifiers (fld_ + 12 base-36 chars)"
+regexTarget = "secret"
+regexes = ['''fld_[a-z0-9]{12}''']
