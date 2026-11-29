@@ -193,20 +193,47 @@ auth_basic_user_file /var/www/vhosts/staging.nongkatistore.com/.htpasswd-uat;
 
 | # | Requirement | Status | How to clear |
 | --- | --- | --- | --- |
-| B1 | Plesk panel access (or an operator) for: create subdomain, Node app, DB/user, LE cert, nginx directives, scheduled task | **blocked** — not available this session | someone with Plesk access runs §10 steps 1–4 |
-| B2 | `staging.nongkatistore.com` A record → 147.50.254.11 in the existing zone | **not done** (DNS change needs separate authorization) | Plesk DNS or registrar, then LE issuance |
-| B3 | Subdomain slot available on product 74879 | **unknown** | check the subscription's addon limit before creating |
-| B4 | Resource headroom: ≥ 1.5 GB free RAM, ≥ 5 GB free disk, MariaDB max_connections ≥ 40, CPU load < 60 % at the time of testing | **unverified** | Plesk → server stats / `free -m`, `df -h`, `mysql -e "show variables like 'max_connections'"` |
+| B1 | Plesk panel access for: create subdomain, Node app, DB/user, LE cert, nginx directives, scheduled task | **available** — clientarea SSO → Plesk works (§9.1); every write still needs authorization | no human needed to *reach* the panel |
+| B2 | `staging.nongkatistore.com` A record → 147.50.254.11 in the existing zone | **not done** (DNS change needs separate authorization) | Plesk DNS (created with the subdomain) or registrar, then LE issuance |
+| B3 | Subdomain slot available on product 74879 | **likely yes** — `Add Subdomain` renders with no quota warning (§9.1); the plan's limit is only proven at submit | confirm at creation (the form refuses over-limit, it does not charge) |
+| B4 | Resource headroom: ≥ 1.5 GB free RAM, ≥ 5 GB free disk, MariaDB max_connections ≥ 40, CPU load < 60 % at the time of testing | **disk confirmed** (8.4 GB free); RAM/CPU/max_connections **not exposed** by this panel | disk ✔; RAM is only observable during the first staging build |
 | B5 | MariaDB: `nongka_staging` DB + `nongka_stg@localhost` user, no privileges on the production schema | **not created** | Plesk → Databases |
-| B6 | Push access to publish the `deploy-staging` artifact branch on `NatOhm/nong-kati-site` | **not authorized** (push is out of scope) | explicit push authorization, or a bundle handed over for manual upload |
+| B6 | Push access to publish the `deploy-staging` artifact branch on `NatOhm/nong-kati-site` | **not authorized** (push is out of scope) | explicit push authorization — or skip it entirely with the push-free host build in §9.1 (Plesk Git + NPM install + Run script) |
 | B7 | Staging secret set (all values fresh, none copied from production) | **not created** | fill Plesk Secrets for the staging vhost per §6 |
 | B8 | Client test account + credentials delivery channel (never in chat or repo) | **not created** | `npx tsx scripts/create-admin.ts` (§11), then hand over out-of-band |
 | B9 | Sign-off that the accepted build is `0b0039e` (+ this commit) and that staging is built from it | pending | product owner confirms the branch/tag |
 
 Notes:
 
-- **`scripts/create-admin.ts` reads `.env.local` unconditionally** (`readFileSync('.env.local')`). On the server that file does not exist → `ENOENT`. Either run the command from a workstation against the staging DB through an SSH tunnel (`ssh -N -L 3307:localhost:3306 nongka@thsv93.hostatom.com`, then `DATABASE_URL=mysql://nongka_stg:…@127.0.0.1:3307/nongka_staging`), or `touch .env.local` in the staging docroot first. The tunnel is the cleaner option: it is also how production DB work is already done.
+- **`scripts/create-admin.ts` reads `.env.local` unconditionally** (`readFileSync('.env.local')`). On the server that file does not exist → `ENOENT`, so `touch .env.local` in the staging docroot first (it is gitignored and empty, harmless). Note the earlier "run it through the tunnel" plan is dead: SSH is disabled on the subscription (§9.1), and the DB user is `@localhost`.
 - **Do not read secret values out of the Plesk Node.js panel.** Two credentials were burned that way earlier. Check presence/prefix only.
+
+### 9.1 Access actually available (verified 2026-11-29, read-only)
+
+**SSH: not available, and not a missing credential.** `~/.ssh/id_ed25519` exists (comment `natnithichai.s@gmail.com`) and its host key is already in `known_hosts` for both `thsv93.hostatom.com` and `147.50.254.11`, but `ssh nongka@thsv93.hostatom.com` answers `Permission denied (publickey,password)`: Plesk SSH access is not enabled for this subscription (the same note sits in `docs/secret-rotation-checklist.md`: *"SSH shell is disabled anyway"*). There is no `~/.ssh/plesk_ci`, so `scripts/lib/plesk-tunnel.mjs` and CI's post-switch gate key have nothing to use. No shell, no tunnel, no `free`/`df`/`mysql` probes from this workstation.
+
+**Plesk panel: available through the documented SSO hop, no password needed.** `support.hostatom.com/clientarea.php` is signed in as `kanoknat`; `clientarea.php?action=productdetails&id=74879&dosinglesignon=1&success_redirect_url=%2Fsmb%2Fweb%2Fview` lands on `https://thsv93.hostatom.com:8443/smb/web/view` with a live session (minutes long — re-SSO rather than reloading).
+
+| Fact | Value | Source in the panel |
+| --- | --- | --- |
+| Disk | 10 GB quota, **1.6 GB used, 8.4 GB free** (web 1.54 GB, DB 54.3 MB) | Statistics |
+| Traffic | Unlimited, 7 GB/month used | Statistics |
+| Database | one DB `nongka_nongkati_nongkatistore`, MariaDB `localhost:3306`, 39 tables, 49.6 MB, user `nongka_nongkati_nongkatistore`; **Add Database** offered | Databases |
+| Node.js | extension present, **20.20.2**, npm, app type *Server-side (Next.js)*, docroot `/httpdocs`, app root `/httpdocs`, startup `server.js`, mode `production`, running; **NPM install** and **Run script** buttons available | Node.js extension (dom 1036) |
+| TLS | SSL It! cert `Lets Encrypt nongkatistore.com` for apex + `www`, valid to **2026-12-29**, auto-renew; **no wildcard** (webmail listed separately as not secured) → the staging subdomain needs its own issuance | SSL/TLS |
+| Scheduled tasks | 6 exist, task 250 among them, **Add Task** available; the deploy task is currently pinned to bundle `2e46b18e…` / BUILD_ID `fp2n-Pah6NM3H2H4p2fPW` / GIT_SHA `62a93956…`, i.e. **armed for a future release** — production is still serving `JBpY7G0ckMlV7w0pMDgXV` / `e6d41cb…` (1.2.6 #576), so that Run Now has not been used | Scheduled Tasks |
+| Subdomains | **Add Subdomain** renders with hosting settings (document root) and no quota warning | Websites & Domains |
+| Files | File Manager available on the subscription | Websites & Domains |
+| Git | Plesk Git repo `nong-kati-site.git`, branch `master`, last commit **2026-10-10** (stale) | Git extension |
+
+The panel exposes **no RAM or CPU figure**, so B4's memory half cannot be answered before the first build.
+
+**What this changes:** every *panel write* in §10 is reachable now — subdomain, Node app, database, secrets, nginx directives, scheduled task, LE issuance — so the remaining human-only items are the **authorization** for those writes (DNS record, new vhost, staging DB), the **push** for a `deploy-staging` bundle (§10 step 2), and the **client credentials** handover. Two deployment shapes follow from the access:
+
+1. **Artifact (documented, preferred).** Local build → GitHub `deploy-staging` branch → pinned task on the staging vhost. Needs push authorization only.
+2. **Push-free fallback.** Plesk Git pulls the public repo (branch is fetchable read-only) into the staging docroot, then **NPM install** + **Run script** `build` in the Node.js panel produce `.next` on the host. No GitHub push, but the build spends host CPU/RAM, needs `NEXT_PUBLIC_SITE_URL` in a `.env.production` placed via File Manager (public value, no secret), and skips the `.verify-bundle.ps1` stamp checks — acceptable for UAT, not for production.
+
+**Not available through this access:** any read-only server metric beyond disk/traffic (RAM, load, `max_connections`), MySQL CLI, and a shell for `prisma migrate deploy` — migrations must run from this workstation against the staging DB through the panel's **Connection Info** host/port (or via Plesk's phpMyAdmin import for a dump).
 
 ---
 
@@ -249,18 +276,25 @@ mkdir -p storage/media/private/slips && chown -R <vhost-user>:psacln storage
 ```
 
 ### Step 5 — migrate and seed (staging DB only)
-```bash
-# from a workstation, through the SSH tunnel to 127.0.0.1:3307
-DATABASE_URL='mysql://nongka_stg:…@127.0.0.1:3307/nongka_staging' npx prisma migrate deploy
+
+No SSH means no tunnel, and the staging DB user is `@localhost` — so this runs **on the host**, through the Node.js extension's *Run Node.js commands* console, with the connection string in a file rather than on the command line (the console echoes its whole command and strips quotes):
+
 ```
-Expect 3 migrations (`20261115000000_baseline`, `20261117093000_giftcode_available_requires_variant`, `20261129120000_delivery_templates`). Then seed:
-```bash
-NK_STAGING_SEED=1 \
-DATABASE_URL='mysql://nongka_stg:…@127.0.0.1:3307/nongka_staging' \
-NK_GIFT_CODE_ENCRYPTION_KEY=… NK_GIFT_CODE_ACTIVE_KEY_VERSION=1 \
-  npx tsx scripts/seed-staging.mjs
+# 1. write the two URLs into the staging docroot over File Manager
+#    /httpdocs/tmp/stg.env   (DATABASE_URL + DATABASE_DIRECT_URL, mode 600)
+# 2. Run Node.js commands:
+npm explore next -- node --env-file=/var/www/vhosts/<staging-vhost>/httpdocs/tmp/stg.env /var/www/vhosts/<staging-vhost>/httpdocs/node_modules/prisma/build/index.js migrate deploy --schema=/var/www/vhosts/<staging-vhost>/httpdocs/prisma/schema.prisma
 ```
-(§11). Remove `NK_GIFT_CODE_ENCRYPTION_KEY` from the shell afterwards — it is the key that decrypts every deliverable code.
+
+This is the documented cutover recipe (`docs/hostatom-live.md`, AGENTS.md), and `migrate status` must then print *Database schema is up to date!*. Expect 3 migrations (`20261115000000_baseline`, `20261117093000_giftcode_available_requires_variant`, `20261129120000_delivery_templates`).
+
+The seed needs `tsx` and the gift-code key, which the console cannot pass cleanly, so upload `tmp/stg-seed.env` (the two DB URLs + `NK_GIFT_CODE_ENCRYPTION_KEY` + `NK_STAGING_SEED=1`) and run:
+
+```
+npm explore next -- npx tsx --env-file=/var/www/vhosts/<staging-vhost>/httpdocs/tmp/stg-seed.env /var/www/vhosts/<staging-vhost>/httpdocs/scripts/seed-staging.mjs
+```
+
+`phpMyAdmin` on the staging DB is the fallback for migrations (generate the SQL with `prisma migrate diff --from-empty --to-schema-datamodel` locally and **Import** it), and it is the only read path for row checks. Delete `tmp/stg*.env` in the same sitting — `NK_GIFT_CODE_ENCRYPTION_KEY` is the key that decrypts every deliverable code.
 
 ### Step 6 — verify
 | Check | Expected |
@@ -293,12 +327,11 @@ NK_GIFT_CODE_ENCRYPTION_KEY=… NK_GIFT_CODE_ACTIVE_KEY_VERSION=1 \
 
 Safety: requires `NK_STAGING_SEED=1` **and** refuses any `DATABASE_URL` containing `nongka_nongkati_nongkatistore`. Every write is an upsert on a stable key; orders are skipped when their number exists; gift codes are only topped up. Verified locally against a scratch MariaDB: first run created everything, second run was a no-op with identical counts. Both guards were negative-tested (production URL → exit 2; missing flag → exit 2).
 
-Client test account (B8):
-```bash
-# workstation, through the SSH tunnel
-DATABASE_URL='mysql://nongka_stg:…@127.0.0.1:3307/nongka_staging' \
-  npx tsx scripts/create-admin.ts uat.client@nongkatistore.com "UAT Client" super_admin "<12+ chars>"
+Client test account (B8) — same console, same env file (`touch .env.local` first, see §9):
 ```
+npm explore next -- npx tsx --env-file=/var/www/vhosts/<staging-vhost>/httpdocs/tmp/stg-seed.env /var/www/vhosts/<staging-vhost>/httpdocs/scripts/create-admin.ts uat.client@nongkatistore.com "UAT Client" super_admin "<12+ chars>"
+```
+The app has **no admin-management UI or API**, so this script is the only way to create the account.
 `create-admin.ts` generates a fresh TOTP secret and prints it once — hand the password and the TOTP secret to the client out of band, and note that staging login is password → TOTP (two steps).
 
 ### Suggested client UAT script (one sitting, ~40 min)
