@@ -16,18 +16,25 @@ import {
   BadgePercent,
   PackagePlus,
   Eye,
+  EyeOff,
   Zap,
   Copy,
   Layers,
+  History,
 } from 'lucide-react';
 
 import { AdminShell } from '@/components/layout/AdminShell';
 import {
+  CardState,
   DataTable,
   RowDensityToggle,
   TableRowState,
   useTableDensity,
 } from '@/components/admin/DataTable';
+import { RowActionMenu, type RowAction } from '@/components/admin/RowActionMenu';
+import { useCompactViewport } from '@/components/admin/useCompactViewport';
+import { useAdminIdentity } from '@/components/layout/useAdminIdentity';
+import { ROLE_PERMISSIONS } from '@/types/auth';
 import { ListToolbar } from '@/components/admin/ListToolbar';
 import { ActiveToggle } from '@/components/admin/ActiveToggle';
 import { DeleteConfirmDialog, useDeleteFlow } from '@/components/feedback/DeleteConfirmDialog';
@@ -201,6 +208,9 @@ export default function AdminProductsPage(): React.JSX.Element {
    *  so the table stays scannable. */
   const VARIANT_CHIP_PREVIEW = 4;
   function variantChipsFor(product: AdminProduct): React.ReactNode {
+    // Browsing stored accounts is inventory:read; the per-package chips are a
+    // shortcut into that browser, so they must follow the same permission.
+    if (!canReadInventory) return null;
     const v = product.variants;
     if (v.length === 0) return null;
     if (v.length <= VARIANT_CHIP_PREVIEW) {
@@ -291,6 +301,20 @@ export default function AdminProductsPage(): React.JSX.Element {
   };
   const [bulkBusy, setBulkBusy] = useState(false);
   const [inlineBusy, setInlineBusy] = useState<string | null>(null);
+  /** Phones and tablets get cards; `lg` and up keep the table (one tree). */
+  const compact = useCompactViewport();
+  // Client-side gating mirrors ROLE_PERMISSIONS so staff never see a control
+  // that would 403. While identity loads: show everything — the server still
+  // enforces every route.
+  const { identity } = useAdminIdentity();
+  const perms = identity ? (ROLE_PERMISSIONS[identity.role] ?? []) : null;
+  const canWrite = perms ? perms.includes('products:write') : true;
+  const canPublish = perms ? perms.includes('products:publish') : true;
+  const canDelete = perms ? perms.includes('products:delete') : true;
+  const canUpload = perms ? perms.includes('inventory:upload') : true;
+  const canReadInventory = perms ? perms.includes('inventory:read') : true;
+  const canReveal = perms ? perms.includes('inventory:reveal') : true;
+  const canVoid = perms ? perms.includes('inventory:void') : true;
   /** One-shot notice from the last product save (e.g. variant cleanup). */
   const [notice, setNotice] = useState<string | null>(null);
   /**
@@ -468,60 +492,201 @@ export default function AdminProductsPage(): React.JSX.Element {
     }
   }
 
+  /**
+   * Row actions, shared by the table and the phone card (PIX-I04 §C).
+   *
+   * Everyday operations (restock, quick edit) stay visible; the account
+   * browser, inventory history, full edit, duplication, publication and the
+   * permanent delete live in a permission-filtered More menu. Destructive
+   * actions are separated and only rendered for `products:delete`.
+   */
+  const rowActions = (product: AdminProduct, layout: 'table' | 'card' = 'table') => {
+    const asCard = layout === 'card';
+    const action = asCard
+      ? 'inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line-subtle px-2.5 text-xs font-medium text-fg-secondary transition-colors hover:border-line-brand hover:text-fg-brand disabled:opacity-50'
+      : 'rounded p-1.5 text-fg-placeholder hover:bg-surface hover:text-fg-brand disabled:opacity-50';
+    const openAccounts = (): void => {
+      if (product.variants.length <= 1) openCodesFor(product);
+      else setCodesPicker(product);
+    };
+
+    const items: RowAction[] = [];
+    if (canReadInventory) {
+      items.push({
+        key: 'accounts',
+        label: 'ดูบัญชีที่เก็บไว้',
+        icon: <Eye size={14} />,
+        onSelect: openAccounts,
+      });
+    }
+    if (asCard && canWrite) {
+      items.push({
+        key: 'edit-all',
+        label: 'จัดการแพ็กเกจ',
+        hint: 'รายละเอียด รูป แท็ก และแพ็กเกจ',
+        icon: <Edit2 size={14} />,
+        onSelect: () => setEditing(product),
+      });
+      items.push({
+        key: 'duplicate',
+        label: 'คัดลอกเป็นฉบับร่าง',
+        hint: 'ไม่คัดลอกรหัสหรือสต๊อก',
+        icon: <Copy size={14} />,
+        disabled: duplicating === product.id,
+        onSelect: () => void duplicateProduct(product),
+      });
+    }
+    if (asCard && canPublish) {
+      items.push({
+        key: 'publish',
+        label: product.isActive ? 'ซ่อนจากหน้าเว็บ' : 'เผยแพร่',
+        icon: product.isActive ? <EyeOff size={14} /> : <Eye size={14} />,
+        dividerBefore: true,
+        onSelect: () => void togglePublish(product),
+      });
+    }
+    items.push({
+      key: 'history',
+      label: 'ประวัติการจัดสต๊อก',
+      icon: <History size={14} />,
+      ...(asCard ? {} : { dividerBefore: true }),
+      href: '/management/inventory',
+    });
+    if (canDelete) {
+      items.push({
+        key: 'delete',
+        label: `ลบ ${product.name} ถาวร`,
+        hint: 'ลบสินค้าและรหัสที่ยังไม่ขาย',
+        icon: <Trash2 size={14} />,
+        danger: true,
+        dividerBefore: true,
+        disabled: deletingProduct === product,
+        onSelect: () => productDelete.open(product),
+      });
+    }
+
+    return (
+      <div className={cn('flex items-center gap-1', asCard ? 'flex-wrap' : 'justify-end')}>
+        {canUpload && (
+          <button
+            onClick={() => setStockTarget(product)}
+            className={action}
+            aria-label={`จัดการสต๊อก ${product.name}`}
+            title="เติมสต๊อกบัญชี"
+          >
+            <PackagePlus size={14} />
+            {asCard && <span>เติมบัญชี</span>}
+          </button>
+        )}
+        {canWrite && (
+          <button
+            onClick={() => setQuickEdit(product)}
+            className={action}
+            aria-label={`แก้ไขด่วน ${product.name}`}
+            title="แก้ไขด่วน — แก้ราคา/สต๊อกทีละแพ็กเกจ ไม่ลบแพ็กเกจอื่น"
+          >
+            <Zap size={14} />
+            {asCard && <span>แก้ไขด่วน</span>}
+          </button>
+        )}
+        {!asCard && canWrite && (
+          <button
+            onClick={() => void duplicateProduct(product)}
+            disabled={duplicating === product.id}
+            className={action}
+            aria-label={`คัดลอก ${product.name}`}
+            title="คัดลอกเป็นฉบับร่าง — ไม่คัดลอกรหัสหรือสต๊อก"
+          >
+            {duplicating === product.id ? (
+              <Loader2 size={14} className="animate-spin" />
+            ) : (
+              <Copy size={14} />
+            )}
+          </button>
+        )}
+        {!asCard && canWrite && (
+          <button
+            onClick={() => setEditing(product)}
+            className={action}
+            aria-label={`แก้ไข ${product.name}`}
+            title="แก้ไขทั้งหมด (รายละเอียด รูป แท็ก แพ็กเกจ)"
+          >
+            <Edit2 size={14} />
+          </button>
+        )}
+        <RowActionMenu label={`ตัวเลือกเพิ่มเติม ${product.name}`} items={items} />
+      </div>
+    );
+  };
+
   return (
     <AdminShell staffRole="super_admin" breadcrumbs={[{ label: 'สินค้า' }]}>
       <div className="space-y-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        {/* Stacked until lg: at 820px the row squeezed "สินค้า" onto two
+            lines because the action toolbar took the width (PIX-I04). */}
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <h1 className="text-2xl font-bold text-fg">สินค้า</h1>
           {/* Wraps below sm: five controls in one unwrapped row ran 23px past
               the right edge of a 320px viewport. */}
           <div className="flex flex-wrap items-center gap-2">
             <RowDensityToggle density={density} onToggle={toggleDensity} />
-            <button
-              onClick={() => setImporting(true)}
-              className="flex items-center gap-2 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-semibold text-fg transition-colors hover:border-peach-400 hover:text-fg-brand"
-            >
-              <FileUp size={16} />
-              นำเข้า CSV
-            </button>
-            <button
-              onClick={() => setBulkPricing(true)}
-              className="flex items-center gap-2 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-semibold text-fg transition-colors hover:border-peach-400 hover:text-fg-brand"
-            >
-              <BadgePercent size={16} />
-              ราคาสมาชิก/ตัวแทนทีเดียว
-            </button>
-            <button
-              onClick={() => void bulkPublish(true)}
-              disabled={bulkBusy}
-              className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold text-fg transition-colors hover:border-jade-400 hover:text-jade-700 disabled:opacity-50"
-              title="เผยแพร่สินค้าทั้งหมด"
-            >
-              เผยแพร่ทั้งหมด
-            </button>
-            <button
-              onClick={() => void bulkPublish(false)}
-              disabled={bulkBusy}
-              className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold text-fg transition-colors hover:border-coral-400 hover:text-fg-error disabled:opacity-50"
-              title="ซ่อนสินค้าทั้งหมด"
-            >
-              ซ่อนทั้งหมด
-            </button>
-            <button
-              onClick={() => setQuickAdd(true)}
-              className="flex items-center gap-2 rounded-lg bg-peach-500 px-4 py-2 text-sm font-semibold text-white transition-transform hover:scale-[1.02] hover:bg-peach-400 active:scale-95"
-              title="เพิ่มสินค้าด่วน — ชื่อ หมวดหมู่ และแพ็กเกจหลายแถวในหน้าต่างเดียว"
-            >
-              <Zap size={16} />
-              เพิ่มด่วน
-            </button>
-            <button
-              onClick={() => setEditing('new')}
-              className="flex items-center gap-2 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-semibold text-fg transition-colors hover:border-peach-400 hover:text-fg-brand"
-            >
-              <Plus size={16} />
-              เพิ่มสินค้า
-            </button>
+            {canWrite && (
+              <button
+                onClick={() => setImporting(true)}
+                className="flex items-center gap-2 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-semibold text-fg transition-colors hover:border-peach-400 hover:text-fg-brand"
+              >
+                <FileUp size={16} />
+                นำเข้า CSV
+              </button>
+            )}
+            {canWrite && (
+              <button
+                onClick={() => setBulkPricing(true)}
+                className="flex items-center gap-2 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-semibold text-fg transition-colors hover:border-peach-400 hover:text-fg-brand"
+              >
+                <BadgePercent size={16} />
+                ราคาสมาชิก/ตัวแทนทีเดียว
+              </button>
+            )}
+            {canPublish && (
+              <button
+                onClick={() => void bulkPublish(true)}
+                disabled={bulkBusy}
+                className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold text-fg transition-colors hover:border-jade-400 hover:text-jade-700 disabled:opacity-50"
+                title="เผยแพร่สินค้าทั้งหมด"
+              >
+                เผยแพร่ทั้งหมด
+              </button>
+            )}
+            {canPublish && (
+              <button
+                onClick={() => void bulkPublish(false)}
+                disabled={bulkBusy}
+                className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold text-fg transition-colors hover:border-coral-400 hover:text-fg-error disabled:opacity-50"
+                title="ซ่อนสินค้าทั้งหมด"
+              >
+                ซ่อนทั้งหมด
+              </button>
+            )}
+            {canWrite && (
+              <button
+                onClick={() => setQuickAdd(true)}
+                className="flex items-center gap-2 rounded-lg bg-peach-500 px-4 py-2 text-sm font-semibold text-white transition-transform hover:scale-[1.02] hover:bg-peach-400 active:scale-95"
+                title="เพิ่มสินค้าด่วน — ชื่อ หมวดหมู่ และแพ็กเกจหลายแถวในหน้าต่างเดียว"
+              >
+                <Zap size={16} />
+                เพิ่มด่วน
+              </button>
+            )}
+            {canWrite && (
+              <button
+                onClick={() => setEditing('new')}
+                className="flex items-center gap-2 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-semibold text-fg transition-colors hover:border-peach-400 hover:text-fg-brand"
+              >
+                <Plus size={16} />
+                เพิ่มสินค้า
+              </button>
+            )}
           </div>
         </div>
 
@@ -588,6 +753,148 @@ export default function AdminProductsPage(): React.JSX.Element {
           </select>
         </ListToolbar>
 
+        {/* ── Product list — cards below lg, the full table from lg up ── */}
+        {compact ? (
+          <div className="space-y-3">
+            {loadError ? (
+              <CardState
+                kind="error"
+                title={loadError}
+                detail="รายการสินค้ายังอยู่ครบ — ลองโหลดใหม่ก่อนแก้ไข"
+                onRetry={() => void load()}
+              />
+            ) : loading ? (
+              <CardState kind="loading" title="กำลังโหลดสินค้า…" />
+            ) : filteredProducts.length === 0 ? (
+              <CardState
+                kind="empty"
+                title="ไม่พบสินค้า"
+                detail={
+                  searchQuery || categoryFilter !== 'all' || statusFilter !== 'all'
+                    ? 'ลองล้างตัวกรองหรือเปลี่ยนคำค้น'
+                    : 'ยังไม่มีสินค้า — เริ่มจาก “เพิ่มสินค้า”'
+                }
+              />
+            ) : (
+              filteredProducts.map((product) => {
+                const primary = product.variants[0] ?? null;
+                return (
+                  <article
+                    key={product.id}
+                    aria-label={`การ์ดสินค้า ${product.name}`}
+                    className="rounded-xl border border-line-subtle bg-surface p-4"
+                  >
+                    <div className="flex items-start gap-3">
+                      {product.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={product.imageUrl}
+                          alt=""
+                          className="h-11 w-11 shrink-0 rounded-lg border border-line-subtle object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-surface-sunken text-[10px] text-fg-placeholder">
+                          ไม่มี
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words font-semibold leading-snug text-fg">
+                          {product.name}
+                        </p>
+                        <p className="truncate font-mono text-[11px] text-fg-placeholder">
+                          {product.slug}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-fg-muted">
+                          {product.categoryName} · {product.variants.length} แพ็กเกจ
+                        </p>
+                      </div>
+                      <span
+                        className={cn(
+                          'inline-flex shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold',
+                          product.isActive
+                            ? 'bg-jade-500/15 text-jade-700'
+                            : 'bg-surface-sunken text-fg-placeholder',
+                        )}
+                      >
+                        {product.isActive ? 'เผยแพร่' : 'ฉบับร่าง'}
+                      </span>
+                    </div>
+
+                    {primary ? (
+                      <dl className="mt-3 grid grid-cols-2 gap-2 rounded-lg bg-surface-sunken px-3 py-2 text-center">
+                        <div>
+                          <dt className="text-[10px] leading-tight text-fg-placeholder">
+                            ราคา
+                          </dt>
+                          <dd className="tabular-nums text-sm font-semibold text-fg">
+                            {`฿${primary.price.toFixed(2)}`}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-[10px] leading-tight text-fg-placeholder">
+                            สต๊อกที่กรอก
+                          </dt>
+                          <dd className="tabular-nums text-sm font-semibold text-fg">
+                            {primary.stock}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-[10px] leading-tight text-fg-placeholder">
+                            พร้อมส่ง
+                          </dt>
+                          <dd className="tabular-nums text-sm font-semibold text-fg-secondary">
+                            {primary.readyInventory}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-[10px] leading-tight text-fg-placeholder">
+                            คาดว่าจะขายได้
+                          </dt>
+                          <dd className="tabular-nums text-sm font-semibold text-fg">
+                            {primary.estimatedAvailable}
+                          </dd>
+                          <dd className="text-[10px] leading-tight text-fg-placeholder">
+                            รอชำระ {primary.pendingUnpaidDemand}
+                          </dd>
+                        </div>
+                      </dl>
+                    ) : (
+                      <p className="mt-3 rounded-lg bg-surface-sunken px-3 py-2 text-xs text-fg-placeholder">
+                        ยังไม่มีแพ็กเกจ
+                      </p>
+                    )}
+
+                    {product.variants.length > 1 && (
+                      <>
+                        <p className="mt-3 text-[11px] font-medium text-fg-muted">รายแพ็กเกจ</p>
+                        <ul className="mt-1 space-y-1">
+                          {product.variants.map((v) => (
+                            <li
+                              key={v.id}
+                              className="rounded-md border border-line-subtle px-2 py-1 text-[11px]"
+                            >
+                              <span className="block break-words text-fg-secondary">
+                                {v.label || 'ตัวเลือกหลัก'}
+                              </span>
+                              <span className="block tabular-nums text-fg-placeholder">
+                                กรอก {v.nominalStock} · พร้อม {v.readyInventory} · ประมาณ{' '}
+                                {v.estimatedAvailable}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+
+                    <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-line-subtle pt-3">
+                      {rowActions(product, 'card')}
+                    </div>
+                  </article>
+                );
+              })
+            )}
+          </div>
+        ) : (
         <DataTable
           label="รายการสินค้า"
           density={density}
@@ -725,13 +1032,20 @@ export default function AdminProductsPage(): React.JSX.Element {
                   <td className="px-4 py-3 text-center">
                     <button
                       onClick={() => void togglePublish(product)}
+                      disabled={!canPublish}
                       className={cn(
-                        'inline-flex rounded-full px-2.5 py-1 text-xs font-semibold transition-colors',
+                        'inline-flex rounded-full px-2.5 py-1 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60',
                         product.isActive
                           ? 'bg-jade-500/15 text-jade-700 hover:bg-jade-500/25'
                           : 'bg-surface text-fg-placeholder hover:bg-surface-elevated',
                       )}
-                      title={product.isActive ? 'กดเพื่อซ่อนจากหน้าเว็บ' : 'กดเพื่อเผยแพร่'}
+                      title={
+                        canPublish
+                          ? product.isActive
+                            ? 'กดเพื่อซ่อนจากหน้าเว็บ'
+                            : 'กดเพื่อเผยแพร่'
+                          : 'บัญชีนี้ไม่มีสิทธิ์เปลี่ยนการเผยแพร่'
+                      }
                     >
                       {product.isActive ? 'เผยแพร่' : 'ฉบับร่าง'}
                     </button>
@@ -746,80 +1060,12 @@ export default function AdminProductsPage(): React.JSX.Element {
                   <td className="px-4 py-3 text-center text-fg-placeholder">
                     {product.variants.length} ตัวเลือก
                   </td>
-                  <td className="px-4 py-3 text-right">
-                    <div className="flex items-center justify-end gap-1">
-                      <button
-                        onClick={() => setStockTarget(product)}
-                        className="rounded p-1.5 text-fg-placeholder hover:bg-surface hover:text-fg-brand"
-                        aria-label={`จัดการสต๊อก ${product.name}`}
-                        title="เติมสต๊อกบัญชี"
-                      >
-                        <PackagePlus size={14} />
-                      </button>
-                      {/* Labelled, not a bare icon: staff could not find the
-                            eye when it was only an icon under the name, and an
-                            unlabelled control is invisible to anyone who does
-                            not already know it exists. */}
-                      <button
-                        onClick={() => {
-                          if (product.variants.length <= 1) openCodesFor(product);
-                          else setCodesPicker(product);
-                        }}
-                        className="inline-flex items-center gap-1 rounded px-2 py-1.5 text-xs text-fg-secondary hover:bg-surface hover:text-fg-brand"
-                        aria-label={`ดูบัญชีที่เก็บไว้ ${product.name}`}
-                        title="ดูบัญชีที่เก็บไว้ — ดู / แก้ / ส่ง / ลบ"
-                      >
-                        <Eye size={14} />
-                        บัญชี
-                      </button>
-                      <button
-                        onClick={() => setQuickEdit(product)}
-                        className="rounded p-1.5 text-fg-placeholder hover:bg-surface hover:text-fg-brand"
-                        aria-label={`แก้ไขด่วน ${product.name}`}
-                        title="แก้ไขด่วน — แก้ราคา/สต๊อกทีละแพ็กเกจ ไม่ลบแพ็กเกจอื่น"
-                      >
-                        <Zap size={14} />
-                      </button>
-                      <button
-                        onClick={() => setEditing(product)}
-                        className="rounded p-1.5 text-fg-placeholder hover:bg-surface hover:text-fg"
-                        aria-label={`แก้ไข ${product.name}`}
-                        title="แก้ไขทั้งหมด (รายละเอียด รูป แท็ก แพ็กเกจ)"
-                      >
-                        <Edit2 size={14} />
-                      </button>
-                      <button
-                        onClick={() => void duplicateProduct(product)}
-                        disabled={duplicating === product.id}
-                        className="rounded p-1.5 text-fg-placeholder hover:bg-surface hover:text-fg-brand disabled:opacity-50"
-                        aria-label={`คัดลอก ${product.name}`}
-                        title="คัดลอกเป็นฉบับร่าง — ไม่คัดลอกรหัสหรือสต๊อก"
-                      >
-                        {duplicating === product.id ? (
-                          <Loader2 size={14} className="animate-spin" />
-                        ) : (
-                          <Copy size={14} />
-                        )}
-                      </button>
-                      <button
-                        onClick={() => productDelete.open(product)}
-                        disabled={deletingProduct === product}
-                        className="rounded p-1.5 text-fg-placeholder hover:bg-surface hover:text-fg-error disabled:opacity-50"
-                        aria-label={`ลบ ${product.name} ถาวร`}
-                        title="ลบทั้งหมด (ถาวร)"
-                      >
-                        {deletingProduct === product ? (
-                          <Loader2 size={14} className="animate-spin" />
-                        ) : (
-                          <Trash2 size={14} />
-                        )}
-                      </button>
-                    </div>
-                  </td>
+                  <td className="px-4 py-3 text-right">{rowActions(product)}</td>
                 </tr>
               ))}
           </tbody>
         </DataTable>
+        )}
 
         <p className="text-xs text-fg-placeholder">
           ทั้งหมด {products.length} รายการ (แสดงผล {products.filter((p) => p.isActive).length}{' '}
@@ -890,6 +1136,8 @@ export default function AdminProductsPage(): React.JSX.Element {
           variantId={codesTarget.variantId}
           variantLabel={codesTarget.variantLabel}
           productName={codesTarget.productName}
+          canReveal={canReveal}
+          canVoid={canVoid}
           onClose={() => setCodesTarget(null)}
           onChanged={() => void load()}
         />

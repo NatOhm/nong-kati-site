@@ -898,3 +898,85 @@ worktrees are untouched.
 | I04 | The mobile inventory **table** is still cramped at 390 px (headers wrap mid-word); the quick dialogs themselves fit and are usable. PIX-I04 owns the phone workflow and the table restructuring. |
 | I04 | Quick Edit still covers label/price/stock/active only; description, cost and tier prices remain in the full editor, as accepted for I02. |
 | I05 | The composer is deliberately template-free; if persistent delivery templates are wanted, they layer on top of `deliveryRecord.ts` rather than replacing it. |
+
+---
+
+## 14. PIX-I04 implementation record (2026-11-29)
+
+Authorized scope: PIX-I04 only (sections A–D of the assignment), on top of
+checkpoint `83a41e7`. Committed locally; **not pushed, not deployed, no
+migration, no production access, no upload, no payment/checkout/fulfilment
+change, no persistent delivery template.**
+
+### 14.1 What shipped
+
+| File | Change |
+| --- | --- |
+| `QuickAddRecordDialog.tsx` | **บันทึกแล้วเพิ่มต่อ**: clears the account (raw text or structured values) only after the server reports `added === 1`; retains product, package, delivery method, header and instructions; keeps the draft on duplicate / `200 {added:0}` / 409 / validation / network failure; a synchronous single-flight ref closes the double-click gap; a header/notes-only structured entry is not submittable; the package label updates from the write's own `stockAfter`; the footer was restacked for 390 px. |
+| `src/components/admin/useCompactViewport.ts` (new) | `useSyncExternalStore` media query (< `lg`, 1024 px) so each list renders ONE tree — cards or table, never both. The server snapshot is desktop and environments without `matchMedia` stay on the table. |
+| `src/components/admin/RowActionMenu.tsx` (new) | Portaled per-row More menu: `aria-haspopup="menu"`, ArrowUp/Down/Home/End, Escape closes and returns focus to the trigger, danger styling, dividers, disabled items, plus link or action items. |
+| `/management/products` | Cards below `lg` (package-level nominal stock, ready accounts, estimate, price, status, everyday actions) and the unchanged table from `lg`. Quick restock + quick edit stay visible; the account browser, package editor, duplication, publication, inventory-history link and permanent delete live in the menu. Controls are scoped to `products:write` / `products:publish` / `products:delete` / `inventory:upload` / `inventory:read`, and the codes dialog now receives `inventory:reveal` / `inventory:void`. Header stacks until `lg` (the 820 px title was squeezed onto two lines). |
+| `/management/inventory` | Cards below `lg` with the three stock numbers and a per-package breakdown; desktop table unchanged. The long availability explanation is a native `<details>`. The row menu adds per-product history (filter chip + clear) and a package-management link. Phone history renders as cards instead of a 720 px table, and the edit panel is a bottom sheet on phones. |
+| `tests/quick-add-another.test.tsx` (new) | 8 tests: clear-on-confirm, duplicate keeps the draft, 200-without-count is not a save, stale 409, network failure, single request for a double click, structured retention (method/header/instructions survive, values do not), header-only refused. |
+| `tests/admin-quick-actions.test.tsx` (new) | 6 tests: menu keyboard/focus/one-shot action, viewport hook both directions, products card tree with package numbers, inventory card tree + `<details>`, desktop table tree. |
+| `tests/db/inventory-quick-writes.test.ts` | +1 real-MariaDB case: five simultaneous identical adds land exactly once (one code row, one stock unit, four duplicate responses). |
+| `tests/product-variant-toggle.test.tsx` | Fixture mock gains `hasAdminSession` because the page now reads identity to scope its actions. |
+| `docs/quality-gates.md` | QAAN + ROWQ overview rows and two sections. |
+
+No route, schema, permission-map or payload change. The PIX-I03 security
+corrections, the encrypted record format, variant identity and the storefront
+are untouched.
+
+### 14.2 Verification
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` | clean |
+| `npm run lint` | clean (`--max-warnings=0`) |
+| `npx vitest run` | **1 614 passed / 5 skipped / 0 failed** (164 files) |
+| Real MariaDB (`nk_pix_i04`) | `tests/db/inventory-quick-writes.test.ts` **4/4** — race, duplicate, 5-way burst, clamp |
+| `npx next build` | **Compiled successfully** on the final code |
+| Full Playwright (`playwright.config.ts`, isolated `nk_e2e`) | **245 passed / 10 skipped**; 11 failures were harness artifacts — 3 caused by a stale dev server sharing `.next`, 8 by dev-mode CSP (`unsafe-inline`, no nonce). Re-ran those files against a production `next start`: **27/27 passed, 0 failed**. |
+| Responsive captures | 12 page images (products + inventory × 390/820/1440 × light/dark) + 4 interaction images (quick add and row menu, both themes) in `tmp/pix04-ui/`. Cards at 390 and 820, table at 1440, `scrollWidth === clientWidth` at every width. |
+
+### 14.3 Decisions taken (for owner review)
+
+| Decision | Why |
+| --- | --- |
+| Cards below `lg` (1024), not `md` | The inventory table's 900 px min-width still scrolls on an 820 px tablet, so a `md` breakpoint would have shipped horizontal scrolling on the exact width this batch was asked to fix. Only a real desktop gets the table. |
+| One tree at a time, chosen in React | Rendering both and hiding one with CSS duplicates every control's accessible name (two “แก้ไข …” buttons) and makes a screen reader read the hidden copy. `useCompactViewport` returns desktop on the server and in environments without `matchMedia`. |
+| `added === 1` is the only success signal | An HTTP 200 can be a duplicate no-op; the screen must not clear a record the server did not store. |
+| Duplicate keeps the dialog and draft | Re-typing an account because the dialog closed is the failure mode this feature exists to remove. |
+| Header/instructions are retained but not submittable alone | They are reusable context, not a credential; saving them would burn a stock row. |
+| More menu items filtered by the same permissions as the routes | No visible control that would 403; permanent delete only for `products:delete`. |
+| Inventory history filter is client-side | The moves are already in the page payload; no endpoint change was needed. |
+
+### 14.4 Browser / visual verification (local, throwaway data)
+
+`next dev` on `127.0.0.1:3100` against throwaway schema `nk_pix_i04`, per-run
+`NK_MEDIA_DIR`, real email + password + TOTP login. Captures in
+`tmp/pix04-ui/` (gitignored), produced by `tmp/pix04-capture.mjs`.
+
+| Check | Observed |
+| --- | --- |
+| Phone 390, both lists | Cards, no table; per-package “กรอก · พร้อม · ประมาณ” rows; three-number summary; no horizontal overflow. |
+| Tablet 820, both lists | Cards; page header and toolbars wrap; the 900 px table is gone; no horizontal overflow. |
+| Desktop 1440, both lists | The original table layout; cards absent from the DOM. |
+| Quick Add dialog, both themes | Bottom sheet fits 390 px; cancel/save row, full-width “บันทึกแล้วเพิ่มต่อ”, then “ตรวจตัวอย่าง”; labels visible; no clipped text. |
+| Row More menu, both themes | Portaled panel with account browser, package editor, duplication, publish/hide, history and a separated danger delete; readable in dark mode. |
+| Themes | Light and dark captured for every width and both pages. |
+
+### 14.5 Explicitly not done
+
+No migration, no production or shared-database write, no payment/checkout/
+reservation change, no upload (RP-02 remains untriggered: the quick surfaces
+still have no image upload), no push, no deploy, no delivery template.
+
+### 14.6 Not covered / observed
+
+| Area | Note |
+| --- | --- |
+| Physical phones (RP-01) | Captures use Chromium viewports, not hardware. |
+| Non-super_admin in the browser | Permission scoping is covered by the authz matrix and unit tests; the visual pass used `super_admin`. |
+| Search/filters/pagination | Search, category/status filters and the result counts are retained. Neither list has pagination today; none was added. |
+| I05 | Still not started. This batch stops here as instructed. |

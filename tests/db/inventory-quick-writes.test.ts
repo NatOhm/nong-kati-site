@@ -30,6 +30,7 @@ import { NextRequest } from 'next/server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { issueAdminJwt } from '@/lib/jwt';
+import { hashCode } from '@/lib/crypto/giftCode';
 import { ROLE_PERMISSIONS } from '@/types/auth';
 import { POST as addRecord } from '@/app/api/v1/admin/stock/record/route';
 import { adjustStockAtomic } from '@/lib/inventoryWrite';
@@ -183,6 +184,30 @@ describe.skipIf(!loopback)('PIX-I03 quick inventory writes on the real engine', 
 
     expect(await stockNow()).toBe(stockBefore + 1);
     expect(await prisma.giftCode.count({ where: { variantId } })).toBe(codesBefore + 1);
+  });
+
+  it('five rapid repeats of one record land exactly once (PIX-I04 add-another)', async () => {
+    const stockBefore = await stockNow();
+    const raw = `burst-${suffix}:pass`;
+
+    // Save & Add Another invites fast repeats; a double-tap is just the 2-way
+    // case. Five at once proves the unique `codeHash` still decides a winner
+    // when every request passed the pre-check before any insert committed.
+    const responses = await Promise.all(
+      Array.from({ length: 5 }, () => addRecord(request(addRecordBody(raw)))),
+    );
+    const bodies = (await Promise.all(responses.map((r) => r.clone().json()))) as {
+      added: number;
+      duplicate?: boolean;
+    }[];
+    expect(responses.map((r) => r.status)).toEqual([200, 200, 200, 200, 200]);
+    expect(bodies.reduce((sum, r) => sum + (r.added ?? 0), 0)).toBe(1);
+    expect(bodies.filter((r) => r.duplicate === true)).toHaveLength(4);
+
+    expect(await stockNow()).toBe(stockBefore + 1);
+    expect(
+      await prisma.giftCode.count({ where: { variantId, codeHash: hashCode(raw) } }),
+    ).toBe(1);
   });
 
   it('adjustStockAtomic floors at 0 and a later restock is not erased', async () => {

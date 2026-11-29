@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Check, Loader2, Plus, X, Zap } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AlertTriangle, Check, CheckCheck, Loader2, Plus, X, Zap } from 'lucide-react';
 
 import { adminFetch } from '@/lib/adminSession';
 import { safeJson } from '@/lib/json';
@@ -65,13 +65,17 @@ export function QuickAddRecordDialog({
   defaultVariantId,
   onClose,
   onSaved,
+  onAdded,
 }: {
   productId: string;
   productName: string;
   variants: VariantOption[];
   defaultVariantId?: string;
   onClose: () => void;
+  /** Save & close: the parent closes the dialog and refreshes its list. */
   onSaved: (notice: string) => void;
+  /** Save & add another: the parent refreshes in the background, dialog stays. */
+  onAdded?: (notice: string) => void;
 }): React.JSX.Element {
   const [variantId, setVariantId] = useState(
     defaultVariantId ?? variants[0]?.id ?? '',
@@ -85,12 +89,29 @@ export function QuickAddRecordDialog({
   );
   const [instructions, setInstructions] = useState('');
   const [preview, setPreview] = useState<PreviewResponse | null>(null);
-  const [busy, setBusy] = useState<'preview' | 'save' | null>(null);
+  const [busy, setBusy] = useState<'preview' | 'save' | 'save-another' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  /**
+   * Stock after each confirmed add, so the package label stops showing the
+   * number the dialog was opened with. `stockAfter` comes from the write
+   * itself, never from a guess made here.
+   */
+  const [stockAfterAdd, setStockAfterAdd] = useState<Record<string, number>>({});
+  /**
+   * Synchronous single-flight guard. `busy` disables the buttons, but React
+   * state lands a render later; a double click in that gap would send the
+   * record twice. The ref closes the gap (the server's `codeHash` is still the
+   * backstop, but the second request must not even leave the dialog).
+   */
+  const inFlight = useRef(false);
+  const rawRef = useRef<HTMLTextAreaElement>(null);
+  const firstValueRef = useRef<HTMLInputElement>(null);
 
   const variant = variants.find((v) => v.id === variantId) ?? null;
   const option = deliveryMethodOption(method);
+  const stockFor = (v: VariantOption): number => stockAfterAdd[v.id] ?? v.stock;
 
   /** Same text the server will compose — shown so the operator can compare. */
   const composed = useMemo(() => {
@@ -98,7 +119,18 @@ export function QuickAddRecordDialog({
     return composeStructuredRecord({ header, fields, instructions });
   }, [mode, raw, header, fields, instructions]);
 
-  const dirty = composed.trim() !== '';
+  /**
+   * What may be submitted is the ACCOUNT, not the chrome around it. A
+   * structured entry with only a header or only instructions would compose a
+   * non-empty record that carries no credential — saving it would burn a
+   * stock row (and complicate delivery). Those fields are reusable context,
+   * so they are deliberately not enough on their own.
+   */
+  const dirty =
+    mode === 'raw'
+      ? raw.trim() !== ''
+      : fields.some((f) => f.value.trim() !== '') ||
+        (method === 'text' && instructions.trim() !== '');
 
   function changeMethod(next: DeliveryMethod): void {
     setMethod(next);
@@ -130,9 +162,37 @@ export function QuickAddRecordDialog({
     };
   }
 
-  async function send(apply: boolean): Promise<void> {
-    setBusy(apply ? 'save' : 'preview');
+  /**
+   * Clear only what belongs to the account that was just stored: the record
+   * itself (and its field values). The chosen product, package, delivery
+   * method, header and reusable instructions survive — they describe the next
+   * account, not this one. Nothing is cleared until the server has confirmed
+   * `added === 1`.
+   */
+  function clearAccountFields(): void {
+    if (mode === 'raw') {
+      setRaw('');
+      window.setTimeout(() => rawRef.current?.focus(), 0);
+      return;
+    }
+    setFields((arr) => arr.map((f) => ({ ...f, value: '' })));
+    window.setTimeout(() => firstValueRef.current?.focus(), 0);
+  }
+
+  async function send(apply: boolean, keepOpen = false): Promise<void> {
+    if (inFlight.current) return;
+    if (!variant) {
+      setError('เลือกแพ็กเกจก่อนบันทึก');
+      return;
+    }
+    if (!dirty) {
+      setError('ยังไม่มีข้อความส่งมอบ');
+      return;
+    }
+    inFlight.current = true;
+    setBusy(apply ? (keepOpen ? 'save-another' : 'save') : 'preview');
     setError(null);
+    if (apply) setNotice(null);
     try {
       const res = await adminFetch('/api/v1/admin/stock/record', {
         method: 'POST',
@@ -143,6 +203,8 @@ export function QuickAddRecordDialog({
         res,
       );
       if (!res.ok) {
+        // Nothing is cleared here: a rejected record must stay on screen so a
+        // typo can be corrected instead of retyped.
         setError(
           recordErrorMessage(
             data.reason ?? data.error,
@@ -154,18 +216,45 @@ export function QuickAddRecordDialog({
       setPreview(data);
       if (!apply) return;
 
-      const added = data.added ?? 0;
+      // An HTTP 200 is not proof that a record was stored. The server's own
+      // count is: `added` comes from `createMany().count`. 0 means duplicate or
+      // no-op — keep the draft, say so, and do not close or clear.
+      const added = typeof data.added === 'number' ? data.added : 0;
+      if (added !== 1) {
+        setNotice(
+          data.duplicate
+            ? 'บัญชีนี้มีอยู่แล้ว — ยังไม่ได้เพิ่ม และข้อความยังอยู่ครบ'
+            : 'เซิร์ฟเวอร์ตอบกลับแต่ไม่ได้เพิ่มบัญชี — ข้อความยังอยู่ครบ ลองอีกครั้ง',
+        );
+        return;
+      }
+
+      const stockAfter =
+        typeof data.stockAfter === 'number' && Number.isFinite(data.stockAfter)
+          ? data.stockAfter
+          : null;
+      if (stockAfter !== null) {
+        setStockAfterAdd((prev) => ({ ...prev, [variantId]: stockAfter }));
+      }
+      const success = `เพิ่ม 1 บัญชีเข้า “${data.variant.label}” แล้ว — พร้อมขาย ${
+        stockAfter ?? '—'
+      }`;
+
+      if (keepOpen) {
+        clearAccountFields();
+        setPreview(null);
+        setNotice(`${success} · กรอกบัญชีถัดไปได้เลย`);
+        onAdded?.(success);
+        return;
+      }
+
       setDone(true);
-      onSaved(
-        added > 0
-          ? `เพิ่ม ${added} บัญชีเข้า “${data.variant.label}” แล้ว — พร้อมขาย ${data.stockAfter ?? ''}`.trim()
-          : data.duplicate
-            ? 'บัญชีนี้มีอยู่แล้ว — ไม่ได้เพิ่มซ้ำ'
-            : 'ไม่มีบัญชีใหม่ที่ถูกเพิ่ม',
-      );
+      onSaved(success);
     } catch {
-      setError('เชื่อมต่อไม่สำเร็จ — ลองอีกครั้ง');
+      // Network failure / aborted request: the typed record is the only copy.
+      setError('เชื่อมต่อไม่สำเร็จ — ข้อความยังอยู่ครบ ลองอีกครั้ง');
     } finally {
+      inFlight.current = false;
       setBusy(null);
     }
   }
@@ -239,7 +328,7 @@ export function QuickAddRecordDialog({
               >
                 {variants.map((v) => (
                   <option key={v.id} value={v.id}>
-                    {v.label} · สต๊อกที่กรอก {v.stock}
+                    {v.label} · สต๊อกที่กรอก {stockFor(v)}
                   </option>
                 ))}
               </select>
@@ -288,6 +377,7 @@ export function QuickAddRecordDialog({
               </label>
               <textarea
                 id="qa-raw"
+                ref={rawRef}
                 value={raw}
                 onChange={(e) => {
                   setRaw(e.target.value);
@@ -380,6 +470,7 @@ export function QuickAddRecordDialog({
                           ค่า {i + 1}
                         </span>
                         <input
+                          ref={i === 0 ? firstValueRef : undefined}
                           value={field.value}
                           onChange={(e) => patchField(i, { value: e.target.value })}
                           placeholder={
@@ -442,32 +533,48 @@ export function QuickAddRecordDialog({
             </div>
           )}
 
+          {/* Live status after a confirmed add (or a duplicate no-op). */}
+          {notice && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex items-start gap-2 rounded-lg border border-jade-500/40 bg-jade-500/15 px-3 py-2 text-sm text-fg-success"
+            >
+              <Check size={16} className="mt-0.5 shrink-0" />
+              <span className="min-w-0 break-words">{notice}</span>
+            </div>
+          )}
+
           {error && (
             <div
               role="alert"
               className="flex items-start gap-2 rounded-lg border border-error bg-error px-3 py-2 text-sm text-fg-error"
             >
-              <AlertTriangle size={16} className="mt-0.5 shrink-0" /> {error}
+              <AlertTriangle size={16} className="mt-0.5 shrink-0" />
+              <span className="min-w-0 break-words">{error}</span>
             </div>
           )}
         </div>
 
-        <div className="sticky bottom-0 flex shrink-0 items-center justify-between gap-2 border-t border-line-subtle bg-surface px-5 py-3">
+        {/* Footer: three decisions, stacked on a phone so none is squeezed.
+            “บันทึกแล้วเพิ่มต่อ” is the primary flow for a batch of accounts;
+            “บันทึกและปิด” keeps the old close-on-success behaviour. */}
+        <div className="sticky bottom-0 flex shrink-0 flex-col gap-2 border-t border-line-subtle bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <button
             type="button"
             onClick={() => void send(false)}
             disabled={!dirty || busy !== null || done || !variant}
-            className="inline-flex items-center gap-2 rounded-lg border border-line-brand px-4 py-2 text-sm font-semibold text-fg-brand transition-colors hover:bg-peach-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+            className="order-last inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-line-brand px-4 py-2 text-sm font-semibold text-fg-brand transition-colors hover:bg-peach-500/10 disabled:cursor-not-allowed disabled:opacity-50 sm:order-none sm:w-auto"
           >
             {busy === 'preview' && <Loader2 size={15} className="animate-spin" />}
             ตรวจตัวอย่าง
           </button>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 sm:justify-end">
             <button
               type="button"
               onClick={onClose}
-              disabled={busy === 'save'}
-              className="rounded-lg border border-line px-4 py-2 text-sm text-fg-secondary hover:bg-surface disabled:opacity-50"
+              disabled={busy !== null}
+              className="min-h-[40px] flex-1 rounded-lg border border-line px-3 py-2 text-sm text-fg-secondary hover:bg-surface disabled:opacity-50 sm:flex-none"
             >
               ยกเลิก
             </button>
@@ -475,10 +582,23 @@ export function QuickAddRecordDialog({
               type="button"
               onClick={() => void send(true)}
               disabled={!dirty || busy !== null || done || !variant}
-              className="inline-flex items-center gap-2 rounded-lg bg-peach-500 px-4 py-2 text-sm font-semibold text-white transition-transform hover:bg-peach-400 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-lg border border-peach-500 px-3 py-2 text-sm font-semibold text-fg-brand transition-colors hover:bg-peach-500/10 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
             >
               {busy === 'save' ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
-              บันทึกบัญชี
+              บันทึกและปิด
+            </button>
+            <button
+              type="button"
+              onClick={() => void send(true, true)}
+              disabled={!dirty || busy !== null || done || !variant}
+              className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-peach-500 px-3 py-2 text-sm font-semibold text-white transition-transform hover:bg-peach-400 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+            >
+              {busy === 'save-another' ? (
+                <Loader2 size={15} className="animate-spin" />
+              ) : (
+                <CheckCheck size={15} />
+              )}
+              บันทึกแล้วเพิ่มต่อ
             </button>
           </div>
         </div>

@@ -24,6 +24,9 @@ const adminFetch = vi.fn();
 
 vi.mock('@/lib/adminSession', () => ({
   adminFetch: (...args: unknown[]) => adminFetch(...args),
+  // PIX-I04: the page reads identity to permission-scope its row actions.
+  // No session in jsdom → no identity → the fully-permissioned controls.
+  hasAdminSession: () => false,
 }));
 
 import AdminProductsPage from '../src/app/management/products/page';
