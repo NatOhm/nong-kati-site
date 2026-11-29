@@ -16,6 +16,9 @@ import {
   BadgePercent,
   PackagePlus,
   Eye,
+  Zap,
+  Copy,
+  Layers,
 } from 'lucide-react';
 
 import { AdminShell } from '@/components/layout/AdminShell';
@@ -60,6 +63,8 @@ interface AdminVariant {
   estimatedAvailable: number;
   isActive: boolean;
   sortOrder: number;
+  /** Last write time — Quick Edit sends it back as a compare-and-swap token. */
+  updatedAt: string;
 }
 
 interface AdminProduct {
@@ -116,6 +121,14 @@ const SAVE_ERR_TH: Record<string, string> = {
   VARIANT_UPDATE_FAILED: 'บันทึกตัวเลือกไม่สำเร็จ — ลองอีกครั้ง หรือติดต่อฝ่ายสนับสนุน',
   TAG_NOT_FOUND: 'แท็กที่เลือกถูกลบไปแล้ว — ลองใหม่อีกครั้ง',
   SKU_TAKEN: 'รหัส SKU นี้ถูกใช้ไปแล้ว',
+  INVALID_SKU: 'รหัส SKU ต้องไม่ยาวเกิน 100 ตัวอักษร',
+  TOO_MANY_VARIANTS: 'แพ็กเกจต้องไม่เกิน 50 รายการต่อสินค้า',
+  STALE_VARIANT: 'แพ็กเกจนี้ถูกแก้ไขจากที่อื่นแล้ว — โหลดใหม่ก่อนบันทึก',
+  NOTHING_TO_UPDATE: 'ยังไม่มีการเปลี่ยนแปลงให้บันทึก',
+  SLUG_TAKEN: 'ชื่อลิงก์ (slug) ซ้ำ — ลองเปลี่ยนชื่อสินค้าเล็กน้อยแล้วบันทึกอีกครั้ง',
+  SLUG_CONFLICT: 'คัดลอกไม่สำเร็จ — มีสินค้าชื่อลิงก์เดียวกันอยู่แล้ว ลองเปลี่ยนชื่อต้นฉบับก่อน',
+  UPDATE_FAILED: 'บันทึกไม่สำเร็จ — ลองอีกครั้ง หรือติดต่อฝ่ายสนับสนุน',
+  DUPLICATE_FAILED: 'คัดลอกสินค้าไม่สำเร็จ — ลองอีกครั้ง',
 };
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
@@ -161,6 +174,11 @@ export default function AdminProductsPage(): React.JSX.Element {
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
 
   const [editing, setEditing] = useState<AdminProduct | 'new' | null>(null);
+  /** Quick Add — name + repeatable package rows, nothing else. */
+  const [quickAdd, setQuickAdd] = useState(false);
+  /** Quick Edit — one product's packages, PATCH, never destructive. */
+  const [quickEdit, setQuickEdit] = useState<AdminProduct | null>(null);
+  const [duplicating, setDuplicating] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
   const [bulkPricing, setBulkPricing] = useState(false);
   const [stockTarget, setStockTarget] = useState<AdminProduct | null>(null);
@@ -372,6 +390,35 @@ export default function AdminProductsPage(): React.JSX.Element {
     if (!res.ok) void load();
   }
 
+  /**
+   * Copy a product as a draft with ZERO inventory. The server copies catalogue
+   * structure only (no codes, batches, stock moves or history), so this only
+   * has to report what came back.
+   */
+  async function duplicateProduct(p: AdminProduct): Promise<void> {
+    setDuplicating(p.id);
+    setNotice(null);
+    try {
+      const res = await adminFetch(`/api/v1/admin/products/${p.id}/duplicate`, {
+        method: 'POST',
+      });
+      const data = await safeJson<{
+        variants?: unknown[];
+        error?: string;
+      }>(res);
+      if (!res.ok) {
+        setNotice(SAVE_ERR_TH[data.error ?? ''] ?? `คัดลอกไม่สำเร็จ (${data.error ?? res.status})`);
+        return;
+      }
+      setNotice(
+        `คัดลอก “${p.name}” เป็นฉบับร่างแล้ว — ${data.variants?.length ?? 0} แพ็กเกจ · สต๊อกเริ่มที่ 0 · ยังไม่แสดงบนหน้าเว็บ`,
+      );
+      void load();
+    } finally {
+      setDuplicating(null);
+    }
+  }
+
   /** Inline cell edit — commits to PATCH /api/v1/admin/variants/[id] on blur/Enter. */
   async function inlineEdit(
     product: AdminProduct,
@@ -460,8 +507,16 @@ export default function AdminProductsPage(): React.JSX.Element {
               ซ่อนทั้งหมด
             </button>
             <button
-              onClick={() => setEditing('new')}
+              onClick={() => setQuickAdd(true)}
               className="flex items-center gap-2 rounded-lg bg-peach-500 px-4 py-2 text-sm font-semibold text-white transition-transform hover:scale-[1.02] hover:bg-peach-400 active:scale-95"
+              title="เพิ่มสินค้าด่วน — ชื่อ หมวดหมู่ และแพ็กเกจหลายแถวในหน้าต่างเดียว"
+            >
+              <Zap size={16} />
+              เพิ่มด่วน
+            </button>
+            <button
+              onClick={() => setEditing('new')}
+              className="flex items-center gap-2 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-semibold text-fg transition-colors hover:border-peach-400 hover:text-fg-brand"
             >
               <Plus size={16} />
               เพิ่มสินค้า
@@ -528,7 +583,7 @@ export default function AdminProductsPage(): React.JSX.Element {
           >
             <option value="all">ทุกสถานะ</option>
             <option value="active">ใช้งาน</option>
-            <option value="archived">เก็บถาวร</option>
+            <option value="archived">ฉบับร่าง / ซ่อน</option>
           </select>
         </ListToolbar>
 
@@ -549,7 +604,7 @@ export default function AdminProductsPage(): React.JSX.Element {
             { key: 'status', label: 'สถานะ', align: 'center', width: 110 },
             { key: 'featured', label: 'แนะนำ', align: 'center', width: 90 },
             { key: 'variants', label: 'ตัวเลือก', align: 'center', width: 96 },
-            { key: 'actions', label: 'จัดการ', align: 'right', width: 180 },
+            { key: 'actions', label: 'จัดการ', align: 'right', width: 230 },
           ]}
         >
           <tbody>
@@ -677,7 +732,7 @@ export default function AdminProductsPage(): React.JSX.Element {
                       )}
                       title={product.isActive ? 'กดเพื่อซ่อนจากหน้าเว็บ' : 'กดเพื่อเผยแพร่'}
                     >
-                      {product.isActive ? 'เผยแพร่' : 'ซ่อน'}
+                      {product.isActive ? 'เผยแพร่' : 'ฉบับร่าง'}
                     </button>
                   </td>
                   <td className="px-4 py-3 text-center">
@@ -717,11 +772,33 @@ export default function AdminProductsPage(): React.JSX.Element {
                         บัญชี
                       </button>
                       <button
+                        onClick={() => setQuickEdit(product)}
+                        className="rounded p-1.5 text-fg-placeholder hover:bg-surface hover:text-fg-brand"
+                        aria-label={`แก้ไขด่วน ${product.name}`}
+                        title="แก้ไขด่วน — แก้ราคา/สต๊อกทีละแพ็กเกจ ไม่ลบแพ็กเกจอื่น"
+                      >
+                        <Zap size={14} />
+                      </button>
+                      <button
                         onClick={() => setEditing(product)}
                         className="rounded p-1.5 text-fg-placeholder hover:bg-surface hover:text-fg"
                         aria-label={`แก้ไข ${product.name}`}
+                        title="แก้ไขทั้งหมด (รายละเอียด รูป แท็ก แพ็กเกจ)"
                       >
                         <Edit2 size={14} />
+                      </button>
+                      <button
+                        onClick={() => void duplicateProduct(product)}
+                        disabled={duplicating === product.id}
+                        className="rounded p-1.5 text-fg-placeholder hover:bg-surface hover:text-fg-brand disabled:opacity-50"
+                        aria-label={`คัดลอก ${product.name}`}
+                        title="คัดลอกเป็นฉบับร่าง — ไม่คัดลอกรหัสหรือสต๊อก"
+                      >
+                        {duplicating === product.id ? (
+                          <Loader2 size={14} className="animate-spin" />
+                        ) : (
+                          <Copy size={14} />
+                        )}
                       </button>
                       <button
                         onClick={() => productDelete.open(product)}
@@ -814,6 +891,28 @@ export default function AdminProductsPage(): React.JSX.Element {
           productName={codesTarget.productName}
           onClose={() => setCodesTarget(null)}
           onChanged={() => void load()}
+        />
+      )}
+
+      {quickAdd && (
+        <QuickAddDialog
+          categories={categories}
+          onClose={() => setQuickAdd(false)}
+          onSaved={(saved) => {
+            setQuickAdd(false);
+            handleSaved(saved);
+          }}
+        />
+      )}
+
+      {quickEdit && (
+        <QuickEditDialog
+          product={quickEdit}
+          onClose={() => setQuickEdit(null)}
+          onSaved={(saved) => {
+            setQuickEdit(null);
+            handleSaved(saved);
+          }}
         />
       )}
 
@@ -1355,6 +1454,529 @@ function ProductEditor({
             {saving ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
             {saving ? 'กำลังบันทึก…' : 'บันทึกสินค้า'}
           </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Quick Add (PIX-I02) ────────────────────────────
+
+interface QuickPackageDraft {
+  key: number;
+  label: string;
+  price: string;
+  stock: string;
+  isActive: boolean;
+}
+
+let quickPackageKey = 1;
+function newQuickPackage(): QuickPackageDraft {
+  quickPackageKey += 1;
+  return { key: quickPackageKey, label: '', price: '', stock: '0', isActive: true };
+}
+
+/**
+ * Add a product without leaving the list: name, category and any number of
+ * package rows. Writes through POST /admin/products.
+ *
+ * Publication is explicit: the checkbox is OFF, so a quick add is a DRAFT
+ * (`isActive: false`) that the storefront cannot see until an operator
+ * publishes it from the table. There is one publication flag, not two.
+ */
+function QuickAddDialog({
+  categories,
+  onClose,
+  onSaved,
+}: {
+  categories: CategoryOption[];
+  onClose: () => void;
+  onSaved: (notice: string) => void;
+}): React.JSX.Element {
+  const [name, setName] = useState('');
+  const [categoryId, setCategoryId] = useState(categories[0]?.id ?? '');
+  const [sku, setSku] = useState('');
+  const [publish, setPublish] = useState(false);
+  const [rows, setRows] = useState<QuickPackageDraft[]>([newQuickPackage()]);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const priceOk = (raw: string) => raw.trim() !== '' && Number.isFinite(Number(raw)) && Number(raw) >= 0;
+  const stockOk = (raw: string) =>
+    raw.trim() !== '' && Number.isInteger(Number(raw)) && Number(raw) >= 0;
+  const canSave =
+    name.trim() !== '' &&
+    categoryId !== '' &&
+    rows.length > 0 &&
+    rows.every((r) => r.label.trim() !== '' && priceOk(r.price) && stockOk(r.stock));
+
+  function patchRow(key: number, patch: Partial<QuickPackageDraft>): void {
+    setRows((arr) => arr.map((r) => (r.key === key ? { ...r, ...patch } : r)));
+  }
+
+  async function save(): Promise<void> {
+    setSaving(true);
+    setError(null);
+    try {
+      const res = await adminFetch('/api/v1/admin/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name.trim(),
+          categoryId,
+          sku: sku.trim() === '' ? null : sku.trim(),
+          isActive: publish,
+          variants: rows.map((r) => ({
+            label: r.label.trim(),
+            price: Number(r.price),
+            stock: Math.round(Number(r.stock)),
+            isActive: r.isActive,
+          })),
+        }),
+      });
+      const data = await safeJson<{ error?: string; variants?: unknown[] }>(res);
+      if (!res.ok) {
+        setError(SAVE_ERR_TH[data.error ?? ''] ?? data.error ?? `HTTP ${res.status}`);
+        return;
+      }
+      onSaved(
+        `${publish ? 'สร้างและเผยแพร่' : 'สร้างเป็นฉบับร่าง'} “${name.trim()}” แล้ว — ${
+          data.variants?.length ?? rows.length
+        } แพ็กเกจ${publish ? '' : ' · ลูกค้ายังมองไม่เห็นจนกว่าจะเผยแพร่'}`,
+      );
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'สร้างสินค้าไม่สำเร็จ');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-[80] flex items-end justify-center bg-surface-overlay sm:items-center sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="เพิ่มสินค้าด่วน"
+    >
+      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col rounded-t-2xl border border-line bg-surface-elevated sm:rounded-2xl">
+        <div className="flex items-center justify-between border-b border-line-subtle px-5 py-4">
+          <div>
+            <h2 className="flex items-center gap-2 text-lg font-bold text-fg">
+              <Zap size={18} className="text-peach-500" /> เพิ่มสินค้าด่วน
+            </h2>
+            <p className="text-xs text-fg-placeholder">ชื่อ · หมวดหมู่ · แพ็กเกจหลายแถวในหน้าต่างเดียว</p>
+          </div>
+          <button
+            onClick={onClose}
+            className="rounded-lg p-2 text-fg-placeholder hover:bg-surface hover:text-fg"
+            aria-label="ปิดหน้าต่างเพิ่มด่วน"
+            disabled={saving}
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <label className="mb-1.5 block text-sm font-medium text-fg-muted">ชื่อสินค้า *</label>
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="เช่น HBO Max 7 วัน 4K แชร์"
+                className="w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-fg placeholder:text-fg-placeholder focus:ring-2 focus:ring-peach-500"
+                autoFocus
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-fg-muted">หมวดหมู่ *</label>
+              <select
+                value={categoryId}
+                onChange={(e) => setCategoryId(e.target.value)}
+                className="w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-fg focus:ring-2 focus:ring-peach-500"
+              >
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-fg-muted">SKU (ไม่บังคับ)</label>
+              <input
+                value={sku}
+                onChange={(e) => setSku(e.target.value.toUpperCase())}
+                placeholder="เช่น NETFLIX_30"
+                className="w-full rounded-lg border border-line bg-surface px-3 py-2.5 font-mono text-sm text-fg placeholder:text-fg-placeholder focus:ring-2 focus:ring-peach-500"
+              />
+            </div>
+          </div>
+
+          <div>
+            <div className="mb-2 flex items-center justify-between">
+              <label className="flex items-center gap-1.5 text-sm font-medium text-fg-muted">
+                <Layers size={14} /> แพ็กเกจ *
+              </label>
+              <button
+                type="button"
+                onClick={() => setRows((arr) => [...arr, newQuickPackage()])}
+                disabled={rows.length >= 50}
+                className="flex items-center gap-1 text-xs font-semibold text-fg-brand hover:underline disabled:opacity-40"
+              >
+                <Plus size={12} /> เพิ่มแพ็กเกจ
+              </button>
+            </div>
+            <div className="space-y-2">
+              {rows.map((r, i) => (
+                <div
+                  key={r.key}
+                  className="grid grid-cols-2 gap-2 rounded-xl border border-line-subtle bg-surface p-2 sm:grid-cols-[1fr_6rem_5rem_auto_auto] sm:items-center"
+                >
+                  <input
+                    value={r.label}
+                    onChange={(e) => patchRow(r.key, { label: e.target.value })}
+                    placeholder={`ชื่อแพ็กเกจที่ ${i + 1}`}
+                    aria-label={`ชื่อแพ็กเกจที่ ${i + 1}`}
+                    className="col-span-2 min-w-0 rounded-lg border border-line bg-surface px-2 py-2 text-sm text-fg placeholder:text-fg-placeholder focus:ring-2 focus:ring-peach-500 sm:col-span-1"
+                  />
+                  <input
+                    value={r.price}
+                    onChange={(e) =>
+                      patchRow(r.key, { price: e.target.value.replace(/[^0-9.]/g, '') })
+                    }
+                    inputMode="decimal"
+                    placeholder="ราคา ฿"
+                    aria-label={`ราคาแพ็กเกจที่ ${i + 1}`}
+                    className="w-full rounded-lg border border-line bg-surface px-2 py-2 text-right text-sm text-fg placeholder:text-fg-placeholder focus:ring-2 focus:ring-peach-500"
+                  />
+                  <input
+                    value={r.stock}
+                    onChange={(e) =>
+                      patchRow(r.key, { stock: e.target.value.replace(/[^0-9]/g, '') })
+                    }
+                    inputMode="numeric"
+                    placeholder="สต็อก"
+                    aria-label={`สต็อกที่กรอกของแพ็กเกจที่ ${i + 1}`}
+                    className="w-full rounded-lg border border-line bg-surface px-2 py-2 text-right text-sm text-fg placeholder:text-fg-placeholder focus:ring-2 focus:ring-peach-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => patchRow(r.key, { isActive: !r.isActive })}
+                    aria-pressed={r.isActive}
+                    title={r.isActive ? 'เปิดขาย' : 'ปิดจำหน่าย'}
+                    className={cn(
+                      'justify-self-start rounded-full border px-2 py-1 text-[10px] font-semibold',
+                      r.isActive
+                        ? 'border-peach-500 bg-peach-100 text-peach-800'
+                        : 'border-line bg-surface-sunken text-fg-muted',
+                    )}
+                  >
+                    {r.isActive ? 'เปิด' : 'ปิด'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setRows((arr) => (arr.length > 1 ? arr.filter((x) => x.key !== r.key) : arr))
+                    }
+                    disabled={rows.length <= 1}
+                    className="justify-self-end rounded p-1.5 text-fg-placeholder hover:text-fg-error disabled:opacity-30"
+                    aria-label={`ลบแพ็กเกจที่ ${i + 1}`}
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              ))}
+            </div>
+            <p className="mt-1.5 text-[11px] text-fg-placeholder">
+              สต็อกที่กรอกคือจำนวนที่ประกาศไว้ — บัญชีที่พร้อมส่งนับจากรหัสที่อัปโหลด แยกกัน
+            </p>
+          </div>
+
+          <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-line bg-surface px-3 py-2.5">
+            <input
+              type="checkbox"
+              checked={publish}
+              onChange={(e) => setPublish(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-line accent-peach-500"
+            />
+            <span className="text-sm text-fg-secondary">
+              เผยแพร่ทันที
+              <span className="block text-xs text-fg-placeholder">
+                ไม่ติ๊ก = บันทึกเป็น “ฉบับร่าง” ลูกค้ามองไม่เห็นจนกว่าจะกดเผยแพร่ในตาราง
+              </span>
+            </span>
+          </label>
+
+          {error && (
+            <div className="flex items-center gap-2 rounded-lg border border-error bg-error px-3 py-2 text-sm text-fg-error">
+              <AlertTriangle size={16} /> {error}
+            </div>
+          )}
+        </div>
+
+        <div className="flex items-center justify-end gap-2 border-t border-line-subtle px-5 py-3">
+          <button
+            onClick={onClose}
+            disabled={saving}
+            className="rounded-lg border border-line px-4 py-2 text-sm text-fg-secondary hover:bg-surface disabled:opacity-50"
+          >
+            ยกเลิก
+          </button>
+          <button
+            onClick={() => void save()}
+            disabled={!canSave || saving}
+            className="flex items-center gap-2 rounded-lg bg-peach-500 px-4 py-2 text-sm font-semibold text-white transition-transform hover:scale-[1.02] active:scale-95 disabled:opacity-50"
+          >
+            {saving ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
+            {saving ? 'กำลังสร้าง…' : publish ? 'สร้างและเผยแพร่' : 'สร้างเป็นฉบับร่าง'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Quick Edit (PIX-I02) ───────────────────────────
+
+interface QuickEditRow {
+  id: string;
+  label: string;
+  price: string;
+  stock: string;
+  isActive: boolean;
+  /** Compare-and-swap token: the updatedAt this row was READ at. */
+  updatedAt: string;
+  ready: number;
+  demand: number;
+  estimate: number;
+  origLabel: string;
+  origPrice: number;
+  origStock: number;
+  origActive: boolean;
+}
+
+/**
+ * Edit a product's packages from the list, without the deletion semantics of
+ * the full editor. Only rows that actually changed are sent, each with its
+ * `expectedUpdatedAt`; the server PATCH is a compare-and-swap, so a concurrent
+ * edit produces 409 STALE_VARIANT instead of a silent lost update.
+ */
+function QuickEditDialog({
+  product,
+  onClose,
+  onSaved,
+}: {
+  product: AdminProduct;
+  onClose: () => void;
+  onSaved: (notice: string) => void;
+}): React.JSX.Element {
+  const [name, setName] = useState(product.name);
+  const [rows, setRows] = useState<QuickEditRow[]>(() =>
+    product.variants.map((v) => ({
+      id: v.id,
+      label: v.label,
+      price: String(v.price),
+      stock: String(v.stock),
+      isActive: v.isActive,
+      updatedAt: v.updatedAt,
+      ready: v.readyInventory,
+      demand: v.pendingUnpaidDemand,
+      estimate: v.estimatedAvailable,
+      origLabel: v.label,
+      origPrice: v.price,
+      origStock: v.stock,
+      origActive: v.isActive,
+    })),
+  );
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  function patchRow(id: string, patch: Partial<QuickEditRow>): void {
+    setRows((arr) => arr.map((r) => (r.id === id ? { ...r, ...patch } : r)));
+  }
+
+  const changed = rows.filter(
+    (r) =>
+      r.label.trim() !== r.origLabel ||
+      Number(r.price) !== r.origPrice ||
+      Number(r.stock) !== r.origStock ||
+      r.isActive !== r.origActive,
+  );
+  const nameChanged = name.trim() !== product.name && name.trim() !== '';
+  const valid =
+    changed.every(
+      (r) =>
+        r.label.trim() !== '' &&
+        r.price.trim() !== '' &&
+        Number.isFinite(Number(r.price)) &&
+        Number(r.price) >= 0 &&
+        Number.isInteger(Number(r.stock)) &&
+        Number(r.stock) >= 0,
+    ) && (rows.length > 0);
+
+  async function save(): Promise<void> {
+    if (changed.length === 0 && !nameChanged) {
+      setError('ยังไม่มีการเปลี่ยนแปลงให้บันทึก');
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      const res = await adminFetch(`/api/v1/admin/products/${product.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...(nameChanged ? { name: name.trim() } : {}),
+          variants: changed.map((r) => ({
+            id: r.id,
+            label: r.label.trim(),
+            price: Number(r.price),
+            stock: Math.round(Number(r.stock)),
+            isActive: r.isActive,
+            expectedUpdatedAt: r.updatedAt,
+          })),
+        }),
+      });
+      const data = await safeJson<{ error?: string }>(res);
+      if (!res.ok) {
+        setError(SAVE_ERR_TH[data.error ?? ''] ?? data.error ?? `HTTP ${res.status}`);
+        return;
+      }
+      const untouched = rows.length - changed.length;
+      onSaved(
+        `บันทึก “${product.name}” แล้ว — แก้ ${changed.length} แพ็กเกจ` +
+          (untouched > 0 ? ` · อีก ${untouched} แพ็กเกจไม่ถูกแตะ` : ''),
+      );
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'บันทึกไม่สำเร็จ');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-[80] flex items-end justify-center bg-surface-overlay sm:items-center sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`แก้ไขด่วน ${product.name}`}
+    >
+      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col rounded-t-2xl border border-line bg-surface-elevated sm:rounded-2xl">
+        <div className="flex items-center justify-between border-b border-line-subtle px-5 py-4">
+          <div>
+            <h2 className="flex items-center gap-2 text-lg font-bold text-fg">
+              <Zap size={18} className="text-peach-500" /> แก้ไขด่วน
+            </h2>
+            <p className="text-xs text-fg-placeholder">
+              แก้ราคา/สต็อก/ชื่อแพ็กเกจ · ไม่ลบแพ็กเกจใด ๆ
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            className="rounded-lg p-2 text-fg-placeholder hover:bg-surface hover:text-fg"
+            aria-label="ปิดหน้าต่างแก้ไขด่วน"
+            disabled={saving}
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-fg-muted">ชื่อสินค้า</label>
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-fg focus:ring-2 focus:ring-peach-500"
+            />
+          </div>
+
+          <div className="space-y-2">
+            {rows.map((r, i) => (
+              <div
+                key={r.id}
+                className="rounded-xl border border-line-subtle bg-surface p-3"
+              >
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_6rem_5rem_auto] sm:items-center">
+                  <input
+                    value={r.label}
+                    onChange={(e) => patchRow(r.id, { label: e.target.value })}
+                    aria-label={`ชื่อแพ็กเกจที่ ${i + 1}`}
+                    className="col-span-2 min-w-0 rounded-lg border border-line bg-surface px-2 py-2 text-sm text-fg focus:ring-2 focus:ring-peach-500 sm:col-span-1"
+                  />
+                  <input
+                    value={r.price}
+                    onChange={(e) =>
+                      patchRow(r.id, { price: e.target.value.replace(/[^0-9.]/g, '') })
+                    }
+                    inputMode="decimal"
+                    aria-label={`ราคาแพ็กเกจที่ ${i + 1}`}
+                    className="w-full rounded-lg border border-line bg-surface px-2 py-2 text-right text-sm text-fg focus:ring-2 focus:ring-peach-500"
+                  />
+                  <input
+                    value={r.stock}
+                    onChange={(e) =>
+                      patchRow(r.id, { stock: e.target.value.replace(/[^0-9]/g, '') })
+                    }
+                    inputMode="numeric"
+                    aria-label={`สต็อกที่กรอกของแพ็กเกจที่ ${i + 1}`}
+                    className="w-full rounded-lg border border-line bg-surface px-2 py-2 text-right text-sm text-fg focus:ring-2 focus:ring-peach-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => patchRow(r.id, { isActive: !r.isActive })}
+                    aria-pressed={r.isActive}
+                    className={cn(
+                      'justify-self-end rounded-full border px-2 py-1 text-[10px] font-semibold',
+                      r.isActive
+                        ? 'border-peach-500 bg-peach-100 text-peach-800'
+                        : 'border-line bg-surface-sunken text-fg-muted',
+                    )}
+                  >
+                    {r.isActive ? 'เปิด' : 'ปิด'}
+                  </button>
+                </div>
+                <p className="mt-1 text-[10px] text-fg-placeholder">
+                  พร้อมส่ง {r.ready} · รอชำระ {r.demand} · ประมาณ {r.estimate} — ที่กรอก{' '}
+                  {r.origStock} คือตัวเลขที่ประกาศไว้ ไม่ใช่จำนวนบัญชี
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <p className="rounded-lg border border-oat-200 bg-oat px-3 py-2 text-xs text-fg-warning">
+            แพ็กเกจที่ไม่ได้แก้จะไม่ถูกส่งไปบันทึก — รหัสและประวัติของแพ็กเกจอื่นจึงไม่ถูกแตะ
+          </p>
+
+          {error && (
+            <div className="flex items-center gap-2 rounded-lg border border-error bg-error px-3 py-2 text-sm text-fg-error">
+              <AlertTriangle size={16} /> {error}
+            </div>
+          )}
+        </div>
+
+        <div className="flex items-center justify-between gap-2 border-t border-line-subtle px-5 py-3">
+          <span className="text-xs text-fg-placeholder">
+            {changed.length} แพ็กเกจมีการเปลี่ยนแปลง
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={onClose}
+              disabled={saving}
+              className="rounded-lg border border-line px-4 py-2 text-sm text-fg-secondary hover:bg-surface disabled:opacity-50"
+            >
+              ยกเลิก
+            </button>
+            <button
+              onClick={() => void save()}
+              disabled={saving || !valid}
+              className="flex items-center gap-2 rounded-lg bg-peach-500 px-4 py-2 text-sm font-semibold text-white transition-transform hover:scale-[1.02] active:scale-95 disabled:opacity-50"
+            >
+              {saving ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
+              {saving ? 'กำลังบันทึก…' : 'บันทึก'}
+            </button>
+          </div>
         </div>
       </div>
     </div>

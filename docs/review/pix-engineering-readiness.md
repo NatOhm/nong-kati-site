@@ -1,8 +1,8 @@
 # PIX engineering readiness — consolidated implementation plan
 
-**Status:** PIX-I01 authorized and implemented on 2026-11-29 (see §11). PIX-I02–I05
-remain unimplemented; no migration, production access, push or deployment was
-performed. Awaiting owner review before PIX-I02.
+**Status:** PIX-I01 and PIX-I02 authorized and implemented on 2026-11-29 (see
+§11 and §12). PIX-I03–I05 remain unimplemented; no migration, production access,
+push or deployment was performed. Awaiting owner review before PIX-I03.
 
 | Item | Value |
 | --- | --- |
@@ -717,3 +717,87 @@ no automatic stock reconciliation, no number rewritten, no migration, no
 production query, no upload (RP-02 media isolation was therefore not
 exercised), no push or deploy, and no PIX-I02 work. The redesign, Admin UI 2.0
 styling, capture guard, stash and worktrees are untouched.
+
+---
+
+## 12. PIX-I02 implementation record (2026-11-29)
+
+Authorized scope: PIX-I02 only, after PIX-I01 was conditionally accepted.
+Committed locally; **not pushed, not deployed, no migration, no production
+access, no checkout/payment/fulfilment change.**
+
+### 12.1 What shipped
+
+| File | Change |
+| --- | --- |
+| `src/lib/productInput.ts` (new) | One home for the write rules: package cap (50), name/SKU/text/label bounds, SKU normalization (uppercase, empty = null), `parseNewVariant` (stock omitted = 0), `parseTierPrice`, `isUniqueViolation` (P2002 field match) and `slugBaseFor`. Create, PATCH and duplicate share it. |
+| `POST /admin/products` | Accepts `isActive` explicitly (omitted = published, so old callers keep their behaviour; Quick Add sends `false` for a draft). Pre-checks SKU → `409 SKU_TAKEN`, catches the P2002 race the same way and retries once on a slug collision. Caps packages, bounds text, returns every created package id and writes `product.create`. |
+| `PATCH /admin/products/[id]` (new) | Partial update. `variants[]` entries with an `id` are updated in place, entries without one are created, and **a missing row is never deleted**. `expectedUpdatedAt` becomes a compare-and-swap (`updateMany` where id + productId + updatedAt; `count === 0` → `409 STALE_VARIANT`) executed inside the transaction, so concurrent quick edits cannot lose a price. Stock changes write one `StockMove` (`refType: product_quick_edit`). Foreign variant id → `409 VARIANT_NOT_FOUND` before any write. `product.update` is audited in the same transaction. |
+| `POST /admin/products/[id]/duplicate` (new) | Transactional copy: product fields, tags, per-variant price/tier/`isActive`/`sortOrder`, **stock 0**, `isActive: false`, `sku: null`, slug `<slug>-copy[-n]` (8 attempts then `409 SLUG_CONFLICT`), shared `imageUrl` path, one `product.duplicate` audit row. Reads/writes no GiftCode, CodeUploadBatch, StockMove, InventorySnapshot, CartItem or OrderItem. The copy's display name gets ` (สำเนา)` — the browser pass showed two identical names make the wrong row easy to edit. |
+| `DELETE /admin/products/[id]` | Now requires `products:delete` (D1). `products:write` alone gets 403 before the purge. |
+| `GET /admin/products` | Additive per variant: `updatedAt` (the compare-and-swap token Quick Edit sends back). |
+| `src/types/auth.ts` | Route map: `PATCH /products/:id` and `POST /products/:id/duplicate` → `products:write`; `DELETE /products/:id` → `products:delete`. |
+| `/management/products` | New **เพิ่มด่วน** modal (name, category, optional SKU, repeatable package rows, publish checkbox OFF by default) and a per-row **Quick Edit** modal (label/price/stock/active per package, only changed rows sent with `expectedUpdatedAt`, shows the I01 ready/demand/estimate line). Row **คัดลอก** action. Inactive status chip now reads “ฉบับร่าง” and the status filter “ฉบับร่าง / ซ่อน”. |
+| `/management/inventory` | Inline save now PATCHes the product with **the variant's own id + `updatedAt`** instead of PUTting a fresh `{label:'default'}` row — the row is edited, never replaced, so its codes and StockMoves stay attached. It also checks `res.ok`; `adminFetch` does not throw, so the old code reported success for a refused save. |
+
+No new column, no second publication flag: `Product.isActive` stays the only
+one, a quick add is a draft unless “เผยแพร่ทันที” is ticked, and a duplicate is
+always a draft.
+
+### 12.2 Verification
+
+- `tests/product-quick-writes.test.ts` (14, new) — PATCH never calls
+  `productVariant.delete*`/`giftCode.deleteMany`; stale token → 409 with no
+  product write; foreign id → 409 before the transaction; StockMove delta;
+  empty variants array is a no-op; duplicate stock 0 + no inventory model use +
+  audit row + slug retry + 409 budget; create draft + three ids + `product.create`
+  audit; SKU pre-check and P2002 race both 409; >50 packages 400; DELETE with
+  `products:write` only 403.
+- `tests/admin-authz-matrix.test.ts` — new rows for PATCH and duplicate, DELETE
+  moved to `products:delete`; the matrix derives expectations from
+  `ROLE_PERMISSIONS`, so no role table was hand-written.
+- `tests/db/product-quick-writes.test.ts` (4, new) — on real MariaDB in
+  `nk_pix_i02`: duplicate of a 10-stock / 10-code / 1-batch product → draft with
+  0/0/0 and the source unchanged field-for-field; quick edit of one package
+  leaves the other's id, stock, price and `updatedAt` identical and keeps the
+  codes/batch; **two concurrent PATCHes with the same `expectedUpdatedAt` →
+  `[200, 409]`**, one stored price; DELETE with a write-only token 403.
+- Gates: `npx tsc --noEmit`, `npm run lint`,
+  `npx vitest run` **1559 passed / 5 skipped / 0 failed**,
+  `npm run test:db` fixture 4/4, and the browser pass below.
+
+### 12.3 Browser / visual verification (local, throwaway data)
+
+Run against `next dev` on `127.0.0.1:3100` with `DATABASE_URL` pointed at the
+throwaway schema `nk_pix_i02_ui` and `NK_MEDIA_DIR` at a per-run directory.
+Screenshots are in `tmp/pix02-ui/` (gitignored). The admin signed in through the
+real email + password + TOTP flow.
+
+| Check | Observed |
+| --- | --- |
+| Product list | Draft chip “ฉบับร่าง” vs “เผยแพร่”; per-package `≈` estimates (8 codes / 10 stock → ≈8; 3 stock / 0 codes → ≈0). |
+| Quick Add, 3 packages, publish OFF | Notice “สร้างเป็นฉบับร่าง … 3 แพ็กเกจ”; API shows three distinct variant ids, `isActive: false`, `sku: QA-PIX02`; `GET /api/v1/products` does **not** contain the slug (draft invisible). |
+| Quick Edit one package | Price 129 → 139; that package's `updatedAt` moved, the other package's id/stock/price/`updatedAt` stayed exactly the same, and its 8 codes remained “พร้อม”. |
+| Duplicate (10 stock, 8 codes) | Notice “ต้นฉบับ … 2 แพ็กเกจ”; copy is a draft, `sku: null`, stock 0/0, ready 0/0; source still `isActive: true`, stock 10/3, ready 8. |
+| Duplicate naming | New copy named “HBO Max ฉบับร่าง PIX-I02 (สำเนา)”, draft, stock 0. |
+| Inventory inline save (defect 1) | HBO single-variant product: stock 0 → 2 with the **same variant id** before/after and one `updatedAt` bump — no replacement row. |
+
+Not covered by this pass: physical phones (RP-01), the tablet/desktop
+breakpoints beyond a 1280 view, light theme, and any upload (see 12.4).
+
+### 12.4 Explicitly not done
+
+No migration, no production or shared-database write, no payment/checkout/
+reservation change, no upload exercised through the quick form (so RP-02 media
+isolation remains untriggered — the quick surfaces deliberately have no image
+upload), no push, no deploy. The redesign, Admin UI 2.0 tokens, capture guard,
+stash and worktrees are untouched.
+
+### 12.5 Observed but left for their batch
+
+| Batch | Observation |
+| --- | --- |
+| I03 | `POST /admin/inventory` clamp race, `stockAfter` from a pre-read, plaintext preview and missing caps remain (unchanged here). |
+| I04 | The mobile inventory table is still cramped at 390 px (headers wrap mid-word); the quick modals themselves fit. PIX-I04 owns the phone workflow. |
+| I04 | Quick Edit exposes label/price/stock/active only; tier prices, cost and tags stay in the full editor by design. |
+| RP-02 | If a later batch adds image upload to a quick surface, the per-run `NK_MEDIA_DIR` + before/after listing rule in `docs/quality-gates.md` must be enforced before verification. |

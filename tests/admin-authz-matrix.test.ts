@@ -231,7 +231,12 @@ const ROUTE_COVERAGE: MatrixRow[] = [
   { method: 'GET', path: '/products', perm: 'products:read' },
   { method: 'POST', path: '/products', perm: 'products:write', body: {} },
   { method: 'PUT', path: '/products/p-1', perm: 'products:write', body: {} },
-  { method: 'DELETE', path: '/products/p-1', perm: 'products:write' },
+  // PIX-I02: partial quick edit is an ordinary catalogue write…
+  { method: 'PATCH', path: '/products/p-1', perm: 'products:write', body: {} },
+  { method: 'POST', path: '/products/p-1/duplicate', perm: 'products:write', body: {} },
+  // …but permanently destroying a product requires the dedicated permission
+  // (D1). A role with products:write alone must be refused.
+  { method: 'DELETE', path: '/products/p-1', perm: 'products:delete' },
   { method: 'POST', path: '/products/import', perm: 'products:write', body: {} },
   { method: 'POST', path: '/products/publish', perm: 'products:write', body: { skus: [] } },
   // reports

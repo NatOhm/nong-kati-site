@@ -24,6 +24,7 @@ import {
 } from '@/components/admin/DataTable';
 import { useAdminIdentity } from '@/components/layout/useAdminIdentity';
 import { adminFetch, adminJson } from '@/lib/adminSession';
+import { safeJson } from '@/lib/json';
 import { AVAILABILITY_COPY } from '@/lib/availability';
 import { LOW_STOCK_THRESHOLD } from '@/lib/lowStock';
 import { ROLE_PERMISSIONS } from '@/types/auth';
@@ -135,9 +136,19 @@ interface EditDraft {
   description: string;
   imageUrl: string;
   variantCount: number;
+  /**
+   * Package id + its last-saved timestamp. The old save sent
+   * `[{ label: 'default', … }]` with NO id through PUT, whose reconcile purges
+   * any row missing from the payload — so this form replaced the variant row
+   * and detached its codes and stock history. PATCH + id + expectedUpdatedAt
+   * fixes that (PIX-I02 defect 1).
+   */
+  variantId: string | null;
+  variantUpdatedAt: string | null;
 }
 
 function newDraft(item: InventoryItem): EditDraft {
+  const primary = item.variants[0] ?? null;
   return {
     id: item.id,
     sku: item.sku ?? '',
@@ -148,6 +159,8 @@ function newDraft(item: InventoryItem): EditDraft {
     description: item.description ?? '',
     imageUrl: item.imageUrl ?? '',
     variantCount: item.variantCount,
+    variantId: primary?.id ?? null,
+    variantUpdatedAt: primary?.updatedAt ?? null,
   };
 }
 
@@ -369,23 +382,41 @@ export default function AdminInventoryPage(): React.JSX.Element {
     setErr(null);
     setSaving(true);
     try {
-      // Single-variant products: price/stock editable here (replace-all is
-      // safe). Multi-variant: only product info — variants belong to the
-      // products page, sending them here would wipe the other options.
+      // PATCH, not PUT: PUT treats the variants array as the complete set and
+      // purges what it omits. Here one package is addressed by ITS OWN id (and
+      // the timestamp it was read at), so the row is updated in place and no
+      // other package can be removed by this form.
       const body: Record<string, unknown> = {
         name: draft.name.trim(),
         sku: draft.sku.trim() === '' ? null : draft.sku.trim(),
         description: draft.description.trim() === '' ? null : draft.description.trim(),
         imageUrl: draft.imageUrl.trim() === '' ? null : draft.imageUrl.trim(),
       };
-      if (draft.variantCount === 1) {
-        body['variants'] = [{ label: 'default', price: price ?? 0, stock, cost, isActive: true }];
+      if (draft.variantCount === 1 && draft.variantId !== null) {
+        body['variants'] = [
+          {
+            id: draft.variantId,
+            price: price ?? 0,
+            stock,
+            cost,
+            isActive: true,
+            ...(draft.variantUpdatedAt
+              ? { expectedUpdatedAt: draft.variantUpdatedAt }
+              : {}),
+          },
+        ];
       }
-      await adminFetch(`/api/v1/admin/products/${draft.id}`, {
-        method: 'PUT',
+      const res = await adminFetch(`/api/v1/admin/products/${draft.id}`, {
+        method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       });
+      if (!res.ok) {
+        // adminFetch does NOT throw on 4xx — the old code reported "บันทึก…"
+        // for a refused save. Surface the server's code instead.
+        const failure = await safeJson<{ error?: string }>(res);
+        throw new Error(failure.error ?? `HTTP ${res.status}`);
+      }
       setMsg(`บันทึก ${draft.name} เรียบร้อย`);
       setDraft(null);
       await load();
@@ -394,9 +425,13 @@ export default function AdminInventoryPage(): React.JSX.Element {
       setErr(
         m.includes('SKU_TAKEN')
           ? 'SKU นี้ถูกใช้กับสินค้าอื่นแล้ว'
-          : m.includes('FORBIDDEN')
-            ? 'ไม่มีสิทธิ์แก้ไขสินค้า'
-            : 'บันทึกไม่สำเร็จ',
+          : m.includes('STALE_VARIANT')
+            ? 'แพ็กเกจนี้ถูกแก้ไขจากที่อื่นแล้ว — ปิดหน้านี้แล้วเปิดใหม่ก่อนบันทึก'
+            : m.includes('VARIANT_NOT_FOUND')
+              ? 'ไม่พบแพ็กเกจนี้แล้ว — ปิดหน้านี้แล้วเปิดใหม่'
+              : m.includes('FORBIDDEN')
+                ? 'ไม่มีสิทธิ์แก้ไขสินค้า'
+                : 'บันทึกไม่สำเร็จ',
       );
     } finally {
       setSaving(false);

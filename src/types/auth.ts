@@ -185,7 +185,11 @@ export const ROUTE_PERMISSIONS: Record<string, Permission[]> = {
   'GET /api/v1/admin/products': ['products:read'],
   'POST /api/v1/admin/products': ['products:write'],
   'PUT /api/v1/admin/products/:id': ['products:write'],
-  'DELETE /api/v1/admin/products/:id': ['products:write'],
+  // D1: partial edits stay on products:write; destroying a product (and
+  // detaching its order history) requires the dedicated delete permission.
+  'PATCH /api/v1/admin/products/:id': ['products:write'],
+  'POST /api/v1/admin/products/:id/duplicate': ['products:write'],
+  'DELETE /api/v1/admin/products/:id': ['products:delete'],
   // ratchet: KNOWN_UNBUILT (status toggle endpoint)
   'PATCH /api/v1/admin/products/:id/status': ['products:write'],
   'GET /api/v1/admin/reports/customer-sales': ['reports:read'],

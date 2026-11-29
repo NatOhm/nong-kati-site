@@ -6,6 +6,17 @@ import { getAdminToken } from '@/lib/adminRequest';
 import { computeAvailability } from '@/lib/availability';
 import { readPendingUnpaidDemand } from '@/lib/holds';
 import { normalizeProductShortDescription } from '@/lib/ogShareSettings';
+import { writeAuditLog } from '@/lib/auditLog';
+import {
+  MAX_PRODUCT_NAME,
+  MAX_PRODUCT_TEXT,
+  MAX_VARIANTS_PER_PRODUCT,
+  boundedText,
+  isUniqueViolation,
+  normalizeSku,
+  parseNewVariant,
+  slugBaseFor,
+} from '@/lib/productInput';
 
 export const dynamic = 'force-dynamic';
 
@@ -78,6 +89,8 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
           dealerPrice: v.dealerPrice === null ? null : Number(v.dealerPrice),
           stock: v.stock,
           codesAvailable,
+          // Quick Edit compares this before writing (409 STALE_VARIANT).
+          updatedAt: v.updatedAt.toISOString(),
           ...computeAvailability({
             nominalStock: v.stock,
             readyInventory: codesAvailable,
@@ -92,57 +105,17 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   );
 }
 
-interface VariantInput {
-  label?: unknown;
-  price?: unknown;
-  stock?: unknown;
-  cost?: unknown;
-  memberPrice?: unknown;
-  dealerPrice?: unknown;
-  isActive?: unknown;
-}
-
-/** Validate a variant payload; returns null when the shape is wrong. */
-function parseVariant(v: VariantInput): {
-  label: string;
-  price: number;
-  stock: number;
-  cost: number | null;
-  memberPrice: number | null;
-  dealerPrice: number | null;
-  isActive: boolean;
-} | null {
-  if (typeof v.label !== 'string' || v.label.trim() === '') return null;
-  const price = typeof v.price === 'number' ? v.price : NaN;
-  const stock = typeof v.stock === 'number' ? v.stock : NaN;
-  if (!Number.isFinite(price) || price < 0) return null;
-  if (!Number.isFinite(stock) || stock < 0 || !Number.isInteger(stock)) return null;
-  // ต้นทุนต่อชิ้น (รายงานกำไร) — ไม่กรอกได้ (null)
-  let cost: number | null = null;
-  if (v.cost !== null && v.cost !== undefined && v.cost !== '') {
-    cost = Number(v.cost);
-    if (!Number.isFinite(cost) || cost < 0) return null;
-  }
-  // Tier prices — optional, null means inherit the base price
-  const tier = (raw: unknown): number | null => {
-    if (raw === null || raw === undefined || raw === '') return null;
-    const n = Number(raw);
-    if (!Number.isFinite(n) || n < 0) return null;
-    return n;
-  };
-  return {
-    label: v.label.trim(),
-    price,
-    stock,
-    cost,
-    memberPrice: tier(v.memberPrice),
-    dealerPrice: tier(v.dealerPrice),
-    isActive: v.isActive !== false,
-  };
-}
-
 /**
  * POST /api/v1/admin/products — create a product with variants (products:write).
+ *
+ * PIX-I02 hardening, all additive to the existing contract:
+ *  • `isActive` is accepted explicitly, so Quick Add can create a DRAFT
+ *    (omitted still means published, the previous behaviour).
+ *  • a duplicate SKU is a 409 `SKU_TAKEN` (pre-check + P2002 catch), not the
+ *    Prisma 500 the quick form used to surface as "HTTP 500".
+ *  • packages are capped and text is bounded; SKU is normalized once.
+ *  • the response carries every created package id so the caller can prove
+ *    what it made without a second round trip.
  */
 export async function POST(req: NextRequest): Promise<NextResponse> {
   const token = bearer(req);
@@ -163,7 +136,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   }
   const b = body as Record<string, unknown>;
 
-  const name = typeof b['name'] === 'string' ? b['name'].trim() : '';
+  const name = typeof b['name'] === 'string' ? boundedText(b['name'], MAX_PRODUCT_NAME) : '';
   if (!name) return NextResponse.json({ error: 'NAME_REQUIRED' }, { status: 400 });
 
   const categoryId = typeof b['categoryId'] === 'string' ? b['categoryId'] : '';
@@ -174,13 +147,13 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const slugBase =
     typeof b['slug'] === 'string' && b['slug'].trim() !== ''
       ? b['slug'].trim()
-      : name
-          .toLowerCase()
-          .replace(/[^a-z0-9\u0E00-\u0E7F]+/g, '-')
-          .replace(/^-+|-+$/g, '') || 'product';
+      : slugBaseFor(name);
   const slug = `${slugBase}-${Date.now().toString(36).slice(-4)}`;
 
-  const description = typeof b['description'] === 'string' ? b['description'] : null;
+  const description =
+    typeof b['description'] === 'string'
+      ? boundedText(b['description'], MAX_PRODUCT_TEXT)
+      : null;
   // Short description — drives og:description on product link previews;
   // normalized the same way as PUT [id] (control chars out, 160 cap).
   const shortDescription =
@@ -190,11 +163,28 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const imageUrl =
     typeof b['imageUrl'] === 'string' && b['imageUrl'].startsWith('/') ? b['imageUrl'] : null;
   const isFeatured = b['isFeatured'] === true;
+  // Draft by default? No — omitted means published, matching the old
+  // behaviour. Quick Add sends `false` explicitly for a draft.
+  const isActive = b['isActive'] !== false;
+
+  const skuParse = normalizeSku(b['sku']);
+  if (!skuParse.ok) return NextResponse.json({ error: 'INVALID_SKU' }, { status: 400 });
+  const sku = skuParse.value;
+  if (sku !== null) {
+    const clash = await prisma.product.findUnique({ where: { sku }, select: { id: true } });
+    if (clash) return NextResponse.json({ error: 'SKU_TAKEN' }, { status: 409 });
+  }
 
   if (!Array.isArray(b['variants']) || b['variants'].length === 0) {
     return NextResponse.json({ error: 'VARIANTS_REQUIRED' }, { status: 400 });
   }
-  const variants = (b['variants'] as VariantInput[]).map(parseVariant);
+  if (b['variants'].length > MAX_VARIANTS_PER_PRODUCT) {
+    return NextResponse.json(
+      { error: 'TOO_MANY_VARIANTS', max: MAX_VARIANTS_PER_PRODUCT },
+      { status: 400 },
+    );
+  }
+  const variants = (b['variants'] as Record<string, unknown>[]).map(parseNewVariant);
   if (variants.some((v) => v === null)) {
     return NextResponse.json({ error: 'INVALID_VARIANT' }, { status: 400 });
   }
@@ -215,32 +205,79 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     tagConnect = ids.map((tagId) => ({ tagId }));
   }
 
-  const created = await prisma.product.create({
-    data: {
-      name,
-      slug,
-      sku: typeof b['sku'] === 'string' && b['sku'].trim() !== '' ? b['sku'].trim() : null,
-      description,
-      shortDescription: shortDescription === '' ? null : shortDescription,
-      imageUrl,
-      categoryId,
-      isFeatured,
-      variants: {
-        create: variants.map((v, i) => ({
-          label: v!.label,
-          price: v!.price,
-          memberPrice: v!.memberPrice,
-          dealerPrice: v!.dealerPrice,
-          stock: v!.stock,
-          costThb: v!.cost,
-          isActive: v!.isActive,
-          sortOrder: i,
-        })),
-      },
-      tags: { create: tagConnect },
+  const dataFor = (productSlug: string) => ({
+    name,
+    slug: productSlug,
+    sku,
+    description,
+    shortDescription: shortDescription === '' ? null : shortDescription,
+    imageUrl,
+    categoryId,
+    isActive,
+    isFeatured,
+    variants: {
+      create: variants.map((v, i) => ({
+        label: v!.label,
+        price: v!.price,
+        memberPrice: v!.memberPrice,
+        dealerPrice: v!.dealerPrice,
+        stock: v!.stock,
+        costThb: v!.cost,
+        isActive: v!.isActive,
+        sortOrder: i,
+      })),
     },
-    include: { variants: true },
+    tags: { create: tagConnect },
   });
 
-  return NextResponse.json({ id: created.id, slug: created.slug }, { status: 201 });
+  let created: { id: string; slug: string; variants: { id: string; label: string }[] };
+  try {
+    created = await prisma.product.create({ data: dataFor(slug), include: { variants: true } });
+  } catch (e) {
+    if (isUniqueViolation(e, 'sku')) {
+      return NextResponse.json({ error: 'SKU_TAKEN' }, { status: 409 });
+    }
+    if (!isUniqueViolation(e)) throw e;
+    // Slug collision (two quick adds of the same name in the same second):
+    // one retry with a random suffix, then an honest 409 instead of a 500.
+    try {
+      created = await prisma.product.create({
+        data: dataFor(
+          `${slugBase}-${Date.now().toString(36).slice(-4)}-${Math.random().toString(36).slice(2, 6)}`,
+        ),
+        include: { variants: true },
+      });
+    } catch (retryError) {
+      if (isUniqueViolation(retryError, 'sku')) {
+        return NextResponse.json({ error: 'SKU_TAKEN' }, { status: 409 });
+      }
+      return NextResponse.json({ error: 'SLUG_TAKEN' }, { status: 409 });
+    }
+  }
+
+  await writeAuditLog({
+    actorType: 'admin',
+    actorId: check.payload?.sub ?? 'unknown',
+    actorEmail: check.payload?.email ?? '',
+    action: 'product.create',
+    tableName: 'Product',
+    recordId: created.id,
+    metadata: {
+      slug: created.slug,
+      sku,
+      isActive,
+      variants: created.variants.length,
+    },
+  });
+
+  return NextResponse.json(
+    {
+      id: created.id,
+      slug: created.slug,
+      name,
+      isActive,
+      variants: created.variants.map((v) => ({ id: v.id, label: v.label })),
+    },
+    { status: 201 },
+  );
 }
