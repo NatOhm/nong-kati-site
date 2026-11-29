@@ -16,23 +16,62 @@ import {
 import { cn } from '@/utils/cn';
 
 /**
- * Quick Add — ONE delivery record into ONE explicitly chosen package (PIX-I03).
+ * Quick Add — ONE delivery record into ONE explicitly chosen package (PIX-I03,
+ * extended by PIX-I05).
  *
- * Why a second add surface exists next to the bulk paste: the paste dialog makes
- * the operator pick a format and a separator, then round-robins records across
- * packages. Adding a single account that way is easy to get wrong (wrong
- * format, wrong package), and there was no way to say "this one goes here".
+ * Three ways in, one stored shape: raw keeps the operator's bytes, structured
+ * joins fields with the I03 composer, and template renders a PINNED version of a
+ * reusable format with values supplied here. All three end in the same encrypted
+ * record, so a template entry is indistinguishable from a structured one and
+ * historical delivery cannot break.
  *
- * Raw and structured entry produce the SAME text record — the structured form
- * is a composer, not a second storage shape — so a record added here is
- * indistinguishable from a pasted one and historical delivery is unaffected.
- * The preview is masked server-side; the full record never comes back.
+ * Template draft rules (R-1): the preview checks the template's binding; the
+ * apply stores exactly the bytes that were previewed, even if the template was
+ * moved in between (`templateRebound`). A newer version is REPORTED, never
+ * substituted. An archived/unavailable template never blocks the account: the
+ * dialog keeps every value and offers an explicit downgrade to structured entry.
  */
 
 interface VariantOption {
   id: string;
   label: string;
   stock: number;
+}
+
+interface TemplateFieldDto {
+  key: string;
+  label: string;
+  type: 'text' | 'email' | 'password' | 'url' | 'code';
+  required: boolean;
+  placeholder?: string;
+}
+
+interface TemplateVersionDto {
+  version: number;
+  deliveryMethod: DeliveryMethod;
+  destinationKey: string | null;
+  header: string;
+  fields: TemplateFieldDto[];
+  instructions: string;
+  fieldsCorrupt?: boolean;
+}
+
+interface TemplateDto {
+  id: string;
+  name: string;
+  variantId: string | null;
+  isArchived: boolean;
+  currentVersion: number;
+  version: TemplateVersionDto | null;
+}
+
+interface PickedTemplate {
+  id: string;
+  name: string;
+  /** The PINNED version this draft will render. */
+  version: number;
+  latestVersion: number;
+  content: TemplateVersionDto | null;
 }
 
 interface PreviewResponse {
@@ -43,6 +82,9 @@ interface PreviewResponse {
   length: number;
   lines: number;
   deliveryMethod: DeliveryMethod;
+  template?: { id: string; name: string; version: number };
+  templateStale?: boolean;
+  latestVersion?: number;
   error?: string;
   reason?: string;
   message?: string;
@@ -52,11 +94,31 @@ interface ApplyResponse extends PreviewResponse {
   added: number;
   duplicate: boolean;
   stockAfter?: number;
+  templateRebound?: boolean;
 }
 
 const RAW_TEMPLATE = `✅ Mail : example@email.com
 ✅ pass : demo-pass-123
     Exp : 4-9-26`;
+
+/** Thai copy for the template-specific failures. No code ever reaches the screen. */
+const TEMPLATE_ERRORS: Record<string, string> = {
+  TEMPLATE_ARCHIVED: 'เทมเพลตนี้ถูกเก็บถาวรแล้ว — ยังไม่ได้บันทึก ข้อความยังอยู่ครบ',
+  TEMPLATE_NOT_FOUND: 'ไม่พบเทมเพลตนี้แล้ว — ข้อความยังอยู่ครบ',
+  VERSION_NOT_FOUND: 'ไม่พบเวอร์ชันที่เลือก — ข้อความยังอยู่ครบ',
+  TEMPLATE_SCOPE_MISMATCH: 'เทมเพลตถูกย้ายไปแพ็กเกจอื่น — เลือกเทมเพลตใหม่',
+  TEMPLATE_VERSION_CORRUPT: 'เทมเพลตนี้เสียหาย — เลือกใหม่หรือบันทึกเป็นข้อความอิสระ',
+  FEATURE_DISABLED: 'ฟีเจอร์เทมเพลตยังไม่เปิดใช้งาน',
+  VALUE_MISSING: 'กรอกค่าให้ครบทุกช่องที่จำเป็น',
+  VALUE_UNKNOWN: 'มีค่าของช่องที่เทมเพลตนี้ไม่รู้จัก',
+  VALUE_TOO_LONG: 'ค่าของช่องยาวเกินกำหนด',
+  TEMPLATE_CONFLICT: 'มีผู้แก้เทมเพลตพร้อมกัน — โหลดเวอร์ชันล่าสุดก่อน',
+};
+
+function templateErrorCopy(code: string | undefined, fallback: string): string {
+  if (code && TEMPLATE_ERRORS[code]) return TEMPLATE_ERRORS[code]!;
+  return recordErrorMessage(code, fallback);
+}
 
 export function QuickAddRecordDialog({
   productId,
@@ -80,12 +142,12 @@ export function QuickAddRecordDialog({
   const [variantId, setVariantId] = useState(
     defaultVariantId ?? variants[0]?.id ?? '',
   );
-  const [mode, setMode] = useState<'raw' | 'structured'>('raw');
+  const [mode, setMode] = useState<'raw' | 'structured' | 'template'>('raw');
   const [raw, setRaw] = useState('');
   const [method, setMethod] = useState<DeliveryMethod>('email');
   const [header, setHeader] = useState('');
   const [fields, setFields] = useState<StructuredField[]>(() =>
-    deliveryMethodOption('email').fields.map((label, i) => ({ label, value: i === 0 ? '' : '' })),
+    deliveryMethodOption('email').fields.map((label) => ({ label, value: '' })),
   );
   const [instructions, setInstructions] = useState('');
   const [preview, setPreview] = useState<PreviewResponse | null>(null);
@@ -93,18 +155,28 @@ export function QuickAddRecordDialog({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+
+  // ── Template draft ──────────────────────────────────────────────────────
+  const [templatesAvailable, setTemplatesAvailable] = useState(false);
+  const [templates, setTemplates] = useState<TemplateDto[]>([]);
+  const [picked, setPicked] = useState<PickedTemplate | null>(null);
+  const [templateValues, setTemplateValues] = useState<Record<string, string>>({});
+  /** Set when the server says the pinned template is gone; offers the fallback. */
+  const [templateGone, setTemplateGone] = useState(false);
+  const [loadingTemplate, setLoadingTemplate] = useState(false);
   /**
-   * Stock after each confirmed add, so the package label stops showing the
-   * number the dialog was opened with. `stockAfter` comes from the write
-   * itself, never from a guess made here.
+   * R-1 amendment: the server refuses to store a record against a template
+   * whose package binding moved after the draft opened until the operator
+   * explicitly confirms. Holding it here is what makes that confirmation
+   * something the person SEES, not a silent success notice afterwards.
    */
+  const [reboundConfirm, setReboundConfirm] = useState<{
+    templateName: string;
+    movedToVariantId: string | null;
+    keepOpen: boolean;
+  } | null>(null);
+
   const [stockAfterAdd, setStockAfterAdd] = useState<Record<string, number>>({});
-  /**
-   * Synchronous single-flight guard. `busy` disables the buttons, but React
-   * state lands a render later; a double click in that gap would send the
-   * record twice. The ref closes the gap (the server's `codeHash` is still the
-   * backstop, but the second request must not even leave the dialog).
-   */
   const inFlight = useRef(false);
   const rawRef = useRef<HTMLTextAreaElement>(null);
   const firstValueRef = useRef<HTMLInputElement>(null);
@@ -116,21 +188,178 @@ export function QuickAddRecordDialog({
   /** Same text the server will compose — shown so the operator can compare. */
   const composed = useMemo(() => {
     if (mode === 'raw') return raw;
-    return composeStructuredRecord({ header, fields, instructions });
-  }, [mode, raw, header, fields, instructions]);
+    if (mode === 'structured') return composeStructuredRecord({ header, fields, instructions });
+    const content = picked?.content;
+    if (!content) return '';
+    return [
+      content.header.trim(),
+      ...content.fields
+        .filter((f) => (templateValues[f.key] ?? '').trim() !== '')
+        .map((f) => `${f.label.trim()} : ${templateValues[f.key]!.trim()}`),
+      content.instructions.trim(),
+    ]
+      .filter(Boolean)
+      .join('\n');
+  }, [mode, raw, header, fields, instructions, picked, templateValues]);
 
   /**
-   * What may be submitted is the ACCOUNT, not the chrome around it. A
-   * structured entry with only a header or only instructions would compose a
-   * non-empty record that carries no credential — saving it would burn a
-   * stock row (and complicate delivery). Those fields are reusable context,
-   * so they are deliberately not enough on their own.
+   * What may be submitted is the ACCOUNT, not the chrome around it. Header and
+   * instructions are reusable context, so they are deliberately not enough.
    */
   const dirty =
     mode === 'raw'
       ? raw.trim() !== ''
-      : fields.some((f) => f.value.trim() !== '') ||
-        (method === 'text' && instructions.trim() !== '');
+      : mode === 'structured'
+        ? fields.some((f) => f.value.trim() !== '') ||
+          (method === 'text' && instructions.trim() !== '')
+        : Object.values(templateValues).some((value) => value.trim() !== '');
+
+  async function fetchTemplateVersion(
+    templateId: string,
+    version: number,
+  ): Promise<TemplateVersionDto | null> {
+    try {
+      const res = await adminFetch(
+        `/api/v1/admin/delivery-templates/${encodeURIComponent(templateId)}/versions/${version}`,
+      );
+      if (!res.ok) return null;
+      const data = await safeJson<{ version?: TemplateVersionDto }>(res);
+      return data?.version ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Load the picker. A non-2xx (flag off, no permission) simply hides the mode. */
+  useEffect(() => {
+    let cancelled = false;
+    setPicked(null);
+    setTemplateValues({});
+    setTemplateGone(false);
+    setTemplatesAvailable(false);
+    setTemplates([]);
+    if (mode === 'template') setMode('raw');
+
+    void (async () => {
+      try {
+        const res = await adminFetch(
+          `/api/v1/admin/delivery-templates?productId=${encodeURIComponent(productId)}&variantId=${encodeURIComponent(variantId)}`,
+        );
+        if (cancelled || !res.ok) return;
+        const data = await safeJson<{ templates?: TemplateDto[] }>(res);
+        if (cancelled) return;
+        setTemplatesAvailable(true);
+        setTemplates(data?.templates ?? []);
+      } catch {
+        // Template mode stays unavailable; raw/structured remain fully usable.
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+    // `mode` is intentionally not a dependency: switching modes must not refetch.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [productId, variantId]);
+
+  async function pickTemplate(template: TemplateDto): Promise<void> {
+    setLoadingTemplate(true);
+    setError(null);
+    setTemplateGone(false);
+    try {
+      const version = template.currentVersion;
+      const content =
+        template.version && template.version.version === version
+          ? template.version
+          : await fetchTemplateVersion(template.id, version);
+      if (!content || content.fieldsCorrupt) {
+        setError(TEMPLATE_ERRORS['TEMPLATE_VERSION_CORRUPT']!);
+        return;
+      }
+      setPicked({
+        id: template.id,
+        name: template.name,
+        version,
+        latestVersion: template.currentVersion,
+        content,
+      });
+      setTemplateValues({});
+      setPreview(null);
+    } finally {
+      setLoadingTemplate(false);
+    }
+  }
+
+  // Exactly one candidate pre-selects; several require an explicit choice.
+  useEffect(() => {
+    if (!templatesAvailable || picked || templates.length !== 1) return;
+    const only = templates[0]!;
+    if (only.version) void pickTemplate(only);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [templatesAvailable, templates, picked]);
+
+  // A newer version while the draft is open is REPORTED — never applied.
+  useEffect(() => {
+    if (!picked) return;
+    const live = templates.find((t) => t.id === picked.id);
+    if (!live || live.currentVersion <= picked.version) return;
+    setPicked((current) =>
+      current && current.latestVersion !== live.currentVersion
+        ? { ...current, latestVersion: live.currentVersion }
+        : current,
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [templates, picked?.id]);
+
+  /** Explicit reload: adopt the newer version, keep values by stable field key. */
+  async function reloadTemplate(): Promise<void> {
+    if (!picked) return;
+    setLoadingTemplate(true);
+    try {
+      const live = templates.find((t) => t.id === picked.id);
+      // The server response can be ahead of the last list read; take the newest
+      // version either source knows about.
+      const target = Math.max(live?.currentVersion ?? 0, picked.latestVersion);
+      const content = await fetchTemplateVersion(picked.id, target);
+      if (!content || content.fieldsCorrupt) {
+        setError(TEMPLATE_ERRORS['TEMPLATE_VERSION_CORRUPT']!);
+        return;
+      }
+      const allowed = new Set(content.fields.map((f) => f.key));
+      const kept = Object.fromEntries(
+        Object.entries(templateValues).filter(([key]) => allowed.has(key)),
+      );
+      const dropped = Object.keys(templateValues).filter((key) => !allowed.has(key)).length;
+      setPicked({ ...picked, version: target, latestVersion: target, content });
+      setTemplateValues(kept);
+      setNotice(
+        dropped > 0
+          ? `โหลด v${target} แล้ว — ค่าของ ${dropped} ช่องที่ถูกนำออกถูกละไว้`
+          : `โหลด v${target} แล้ว — ค่าที่กรอกยังอยู่ครบ`,
+      );
+      setPreview(null);
+    } finally {
+      setLoadingTemplate(false);
+    }
+  }
+
+  /**
+   * The ONLY way typed credentials survive an archived/gone template: an
+   * explicit, visible downgrade to the existing structured path. Never automatic.
+   */
+  function downgradeToStructured(): void {
+    const content = picked?.content;
+    if (!content) return;
+    setMode('structured');
+    setMethod(content.deliveryMethod);
+    setHeader(content.header);
+    setFields(content.fields.map((f) => ({ label: f.label, value: templateValues[f.key] ?? '' })));
+    setInstructions(content.instructions);
+    setTemplateGone(false);
+    setPreview(null);
+    setError(null);
+    setNotice('สลับเป็นข้อความอิสระแล้ว — ตรวจตัวอย่างอีกครั้งก่อนบันทึก');
+  }
 
   function changeMethod(next: DeliveryMethod): void {
     setMethod(next);
@@ -143,7 +372,19 @@ export function QuickAddRecordDialog({
     setPreview(null);
   }
 
-  function body(apply: boolean): Record<string, unknown> {
+  function body(apply: boolean, confirmRebound = false): Record<string, unknown> {
+    if (mode === 'template' && picked) {
+      return {
+        productId,
+        variantId,
+        mode: 'template',
+        templateId: picked.id,
+        templateVersion: picked.version,
+        templateValues,
+        apply,
+        ...(confirmRebound ? { confirmRebound: true } : {}),
+      };
+    }
     return {
       productId,
       variantId,
@@ -151,11 +392,7 @@ export function QuickAddRecordDialog({
       ...(mode === 'raw'
         ? { raw }
         : {
-            structured: {
-              header,
-              fields,
-              instructions,
-            },
+            structured: { header, fields, instructions },
             deliveryMethod: method,
           }),
       apply,
@@ -164,10 +401,9 @@ export function QuickAddRecordDialog({
 
   /**
    * Clear only what belongs to the account that was just stored: the record
-   * itself (and its field values). The chosen product, package, delivery
-   * method, header and reusable instructions survive — they describe the next
-   * account, not this one. Nothing is cleared until the server has confirmed
-   * `added === 1`.
+   * itself (and its values). The chosen product, package, template/version,
+   * delivery method, header and reusable instructions survive. Nothing is
+   * cleared until the server has confirmed `added === 1`.
    */
   function clearAccountFields(): void {
     if (mode === 'raw') {
@@ -175,14 +411,22 @@ export function QuickAddRecordDialog({
       window.setTimeout(() => rawRef.current?.focus(), 0);
       return;
     }
+    if (mode === 'template') {
+      setTemplateValues((prev) => Object.fromEntries(Object.keys(prev).map((key) => [key, ''])));
+      return;
+    }
     setFields((arr) => arr.map((f) => ({ ...f, value: '' })));
     window.setTimeout(() => firstValueRef.current?.focus(), 0);
   }
 
-  async function send(apply: boolean, keepOpen = false): Promise<void> {
+  async function send(apply: boolean, keepOpen = false, confirmRebound = false): Promise<void> {
     if (inFlight.current) return;
     if (!variant) {
       setError('เลือกแพ็กเกจก่อนบันทึก');
+      return;
+    }
+    if (mode === 'template' && (!picked || !picked.content)) {
+      setError('เลือกเทมเพลตก่อนบันทึก');
       return;
     }
     if (!dirty) {
@@ -197,28 +441,51 @@ export function QuickAddRecordDialog({
       const res = await adminFetch('/api/v1/admin/stock/record', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body(apply)),
+        body: JSON.stringify(body(apply, confirmRebound)),
       });
-      const data = await safeJson<(PreviewResponse & Partial<ApplyResponse>) & { error?: string; reason?: string }>(
-        res,
-      );
+      const data = await safeJson<
+        (PreviewResponse & Partial<ApplyResponse>) & { error?: string; reason?: string }
+      >(res);
       if (!res.ok) {
         // Nothing is cleared here: a rejected record must stay on screen so a
         // typo can be corrected instead of retyped.
-        setError(
-          recordErrorMessage(
-            data.reason ?? data.error,
-            data.message ?? 'บันทึกบัญชีไม่สำเร็จ',
-          ),
-        );
+        const code = data.reason ?? data.error;
+        setError(templateErrorCopy(code, data.message ?? 'บันทึกบัญชีไม่สำเร็จ'));
+        if (
+          code === 'TEMPLATE_ARCHIVED' ||
+          code === 'TEMPLATE_NOT_FOUND' ||
+          code === 'VERSION_NOT_FOUND'
+        ) {
+          setTemplateGone(true);
+        }
+        if (code === 'TEMPLATE_SCOPE_MISMATCH') {
+          setPicked(null);
+          setTemplateValues({});
+        }
+        if (code === 'TEMPLATE_REBOUND_CONFIRM') {
+          const moved = data as typeof data & {
+            template?: { name?: string };
+            movedToVariantId?: string | null;
+          };
+          setReboundConfirm({
+            templateName: moved.template?.name ?? picked?.name ?? 'เทมเพลตนี้',
+            movedToVariantId: moved.movedToVariantId ?? null,
+            keepOpen,
+          });
+        }
         return;
       }
       setPreview(data);
+      // A preview/apply response is the authoritative staleness signal: the
+      // version we pinned is no longer the latest. Report it; never substitute.
+      if (data.templateStale && typeof data.latestVersion === 'number') {
+        const latest = data.latestVersion;
+        setPicked((current) =>
+          current && latest > current.version ? { ...current, latestVersion: latest } : current,
+        );
+      }
       if (!apply) return;
 
-      // An HTTP 200 is not proof that a record was stored. The server's own
-      // count is: `added` comes from `createMany().count`. 0 means duplicate or
-      // no-op — keep the draft, say so, and do not close or clear.
       const added = typeof data.added === 'number' ? data.added : 0;
       if (added !== 1) {
         setNotice(
@@ -240,9 +507,21 @@ export function QuickAddRecordDialog({
         stockAfter ?? '—'
       }`;
 
+      // R-1: the record stored is the one previewed, even if the template was
+      // reassigned in between. Say so instead of pretending nothing changed.
+      if (data.templateRebound) {
+        setNotice(`${success} · เทมเพลตถูกย้ายแพ็กเกจหลังตรวจตัวอย่าง — บันทึกตามเวอร์ชันที่เลือก`);
+      }
+
       if (keepOpen) {
         clearAccountFields();
         setPreview(null);
+        setReboundConfirm(null);
+        // "Save and add another" returns the draft to the package it was
+        // opened for, so the next account cannot be filed under a package the
+        // operator picked for the previous one.
+        const fallback = defaultVariantId ?? variants[0]?.id ?? '';
+        if (variantId !== fallback) setVariantId(fallback);
         setNotice(`${success} · กรอกบัญชีถัดไปได้เลย`);
         onAdded?.(success);
         return;
@@ -251,7 +530,6 @@ export function QuickAddRecordDialog({
       setDone(true);
       onSaved(success);
     } catch {
-      // Network failure / aborted request: the typed record is the only copy.
       setError('เชื่อมต่อไม่สำเร็จ — ข้อความยังอยู่ครบ ลองอีกครั้ง');
     } finally {
       inFlight.current = false;
@@ -259,8 +537,7 @@ export function QuickAddRecordDialog({
     }
   }
 
-  // Escape closes, unless a save is in flight (a half-saved record must not
-  // disappear behind a closed dialog).
+  // Escape closes, unless a save is in flight.
   useEffect(() => {
     function onKey(event: KeyboardEvent): void {
       if (event.key === 'Escape' && !busy) onClose();
@@ -268,6 +545,8 @@ export function QuickAddRecordDialog({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [busy, onClose]);
+
+  const templateStale = picked !== null && picked.latestVersion > picked.version;
 
   return (
     <div
@@ -297,10 +576,7 @@ export function QuickAddRecordDialog({
         <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label
-                htmlFor="qa-product"
-                className="mb-1.5 block text-sm font-medium text-fg-muted"
-              >
+              <label htmlFor="qa-product" className="mb-1.5 block text-sm font-medium text-fg-muted">
                 สินค้า
               </label>
               <input
@@ -311,10 +587,7 @@ export function QuickAddRecordDialog({
               />
             </div>
             <div>
-              <label
-                htmlFor="qa-variant"
-                className="mb-1.5 block text-sm font-medium text-fg-muted"
-              >
+              <label htmlFor="qa-variant" className="mb-1.5 block text-sm font-medium text-fg-muted">
                 แพ็กเกจ *
               </label>
               <select
@@ -323,6 +596,7 @@ export function QuickAddRecordDialog({
                 onChange={(e) => {
                   setVariantId(e.target.value);
                   setPreview(null);
+                  setReboundConfirm(null);
                 }}
                 className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-peach-500"
               >
@@ -364,15 +638,27 @@ export function QuickAddRecordDialog({
                 />
                 กรอกเป็นช่อง
               </label>
+              {templatesAvailable && (
+                <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-fg-secondary">
+                  <input
+                    type="radio"
+                    name="qa-mode"
+                    checked={mode === 'template'}
+                    onChange={() => {
+                      setMode('template');
+                      setPreview(null);
+                    }}
+                    className="h-4 w-4 accent-peach-600"
+                  />
+                  ใช้เทมเพลต
+                </label>
+              )}
             </div>
           </fieldset>
 
           {mode === 'raw' ? (
             <div>
-              <label
-                htmlFor="qa-raw"
-                className="mb-1.5 block text-sm font-semibold text-fg"
-              >
+              <label htmlFor="qa-raw" className="mb-1.5 block text-sm font-semibold text-fg">
                 ข้อความส่งมอบ *
               </label>
               <textarea
@@ -392,13 +678,10 @@ export function QuickAddRecordDialog({
                 ระบบเก็บข้อความตามที่พิมพ์ รวมบรรทัดว่างและการเว้นวรรค — ลูกค้าจะได้รับแบบเดียวกัน
               </p>
             </div>
-          ) : (
+          ) : mode === 'structured' ? (
             <div className="space-y-3">
               <div>
-                <label
-                  htmlFor="qa-method"
-                  className="mb-1.5 block text-sm font-medium text-fg-muted"
-                >
+                <label htmlFor="qa-method" className="mb-1.5 block text-sm font-medium text-fg-muted">
                   ช่องทางส่งมอบ *
                 </label>
                 <select
@@ -416,10 +699,7 @@ export function QuickAddRecordDialog({
               </div>
 
               <div>
-                <label
-                  htmlFor="qa-header"
-                  className="mb-1.5 block text-sm font-medium text-fg-muted"
-                >
+                <label htmlFor="qa-header" className="mb-1.5 block text-sm font-medium text-fg-muted">
                   หัวข้อ / ชื่อแพ็กเกจในข้อความ (ไม่บังคับ)
                 </label>
                 <input
@@ -474,7 +754,9 @@ export function QuickAddRecordDialog({
                           value={field.value}
                           onChange={(e) => patchField(i, { value: e.target.value })}
                           placeholder={
-                            option.destination && i === 0 ? 'ปลายทาง เช่น name@email.com' : 'ค่าที่จะส่งให้ลูกค้า'
+                            option.destination && i === 0
+                              ? 'ปลายทาง เช่น name@email.com'
+                              : 'ค่าที่จะส่งให้ลูกค้า'
                           }
                           aria-label={`ค่าช่องที่ ${i + 1}`}
                           spellCheck={false}
@@ -516,6 +798,120 @@ export function QuickAddRecordDialog({
                 />
               </div>
             </div>
+          ) : (
+            <div className="space-y-3">
+              <div>
+                <label htmlFor="qa-template" className="mb-1.5 block text-sm font-medium text-fg-muted">
+                  เทมเพลต *
+                </label>
+                <select
+                  id="qa-template"
+                  value={picked?.id ?? ''}
+                  onChange={(e) => {
+                    const next = templates.find((t) => t.id === e.target.value);
+                    if (next) void pickTemplate(next);
+                    else {
+                      setPicked(null);
+                      setTemplateValues({});
+                    }
+                  }}
+                  disabled={loadingTemplate}
+                  className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-peach-500 disabled:opacity-60"
+                >
+                  <option value="">— เลือกเทมเพลต —</option>
+                  {templates.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                      {t.variantId ? '' : ' · ทั้งสินค้า'} · v{t.currentVersion}
+                    </option>
+                  ))}
+                </select>
+                <p className="mt-1 text-xs text-fg-placeholder">
+                  เทมเพลตเก็บเฉพาะรูปแบบ ไม่เก็บรหัสผ่านจริง — ค่าที่กรอกจะถูกเข้ารหัสกับบัญชีนี้เท่านั้น
+                </p>
+              </div>
+
+              {templates.length === 0 && (
+                <p className="rounded-lg border border-line-subtle bg-surface px-3 py-2 text-sm text-fg-muted">
+                  ยังไม่มีเทมเพลตสำหรับแพ็กเกจนี้ — ใช้การวางข้อความดิบหรือกรอกเป็นช่องได้ตามเดิม
+                </p>
+              )}
+
+              {templateStale && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="rounded-lg border border-jade-500/40 bg-jade-500/15 px-3 py-2 text-sm text-fg-success"
+                >
+                  <p className="font-semibold">
+                    มีเทมเพลตเวอร์ชันใหม่ (v{picked?.latestVersion})
+                  </p>
+                  <p className="mt-0.5 text-xs">
+                    ระบบจะบันทึกตาม v{picked?.version} ที่ตรวจตัวอย่างไว้ จนกว่าจะเลือกโหลดใหม่
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void reloadTemplate()}
+                      className="min-h-[36px] rounded-lg border border-line-brand px-3 text-xs font-semibold text-fg-brand"
+                    >
+                      โหลด v{picked?.latestVersion} ใหม่
+                    </button>
+                    <span className="inline-flex items-center px-1 text-xs text-fg-muted">
+                      ใช้เวอร์ชันที่เลือก (v{picked?.version})
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {picked?.content && (
+                <div className="space-y-2">
+                  {picked.content.header.trim() && (
+                    <p className="rounded-lg bg-surface-sunken px-3 py-2 font-mono text-xs text-fg-secondary">
+                      {picked.content.header}
+                    </p>
+                  )}
+                  {picked.content.fields.map((field) => (
+                    <label key={field.key} className="block">
+                      <span className="mb-0.5 block text-sm font-medium text-fg-muted">
+                        {field.label}
+                        {field.required && <span className="text-fg-error"> *</span>}
+                      </span>
+                      <input
+                        type={field.type === 'password' ? 'password' : field.type === 'email' ? 'email' : 'text'}
+                        value={templateValues[field.key] ?? ''}
+                        onChange={(e) => {
+                          setTemplateValues((prev) => ({ ...prev, [field.key]: e.target.value }));
+                          setPreview(null);
+                        }}
+                        placeholder={field.placeholder ?? ''}
+                        spellCheck={false}
+                        autoComplete="off"
+                        className="w-full rounded-lg border border-line bg-surface px-3 py-2 font-mono text-sm text-fg placeholder:text-fg-placeholder focus:outline-none focus:ring-2 focus:ring-peach-500"
+                      />
+                    </label>
+                  ))}
+                  {picked.content.instructions.trim() && (
+                    <p className="whitespace-pre-wrap rounded-lg bg-surface-sunken px-3 py-2 text-xs text-fg-muted">
+                      {picked.content.instructions}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {templateGone && (
+                <div className="rounded-lg border border-error bg-error px-3 py-2 text-sm text-fg-error">
+                  <p>เทมเพลตนี้ใช้ไม่ได้แล้ว — ค่าที่กรอกยังอยู่ครบ</p>
+                  <button
+                    type="button"
+                    onClick={downgradeToStructured}
+                    className="mt-2 min-h-[36px] rounded-lg border border-line px-3 text-xs font-semibold"
+                  >
+                    บันทึกเป็นข้อความอิสระ
+                  </button>
+                </div>
+              )}
+            </div>
           )}
 
           {/* Preview — masked server-side. */}
@@ -524,16 +920,16 @@ export function QuickAddRecordDialog({
               <p className="mb-1 text-sm font-semibold text-fg">
                 ตัวอย่างที่ปิดบัง · {preview.count} รายการ → {preview.variant.label}
               </p>
-              <pre className="whitespace-pre-wrap break-words rounded bg-surface-sunken px-2 py-1.5 font-mono text-xs text-fg-secondary">
+              <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded bg-surface-sunken px-2 py-1.5 font-mono text-xs text-fg-secondary">
                 {preview.masked}
               </pre>
               <p className="mt-1 text-[11px] text-fg-placeholder">
                 {preview.lines} บรรทัด · {preview.length} ตัวอักษร · ข้อความเต็มไม่ถูกส่งกลับมาให้หน้าเว็บ
+                {preview.template ? ` · เทมเพลต v${preview.template.version}` : ''}
               </p>
             </div>
           )}
 
-          {/* Live status after a confirmed add (or a duplicate no-op). */}
           {notice && (
             <div
               role="status"
@@ -545,20 +941,60 @@ export function QuickAddRecordDialog({
             </div>
           )}
 
-          {error && (
+          {reboundConfirm && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-lg border border-error bg-error px-3 py-2 text-sm text-fg-error"
+              className="rounded-lg border border-oat-200 bg-[var(--bg-warning)] px-3 py-2 text-sm text-fg-warning dark:border-amber-700"
             >
+              <p className="font-semibold">
+                เทมเพลต “{reboundConfirm.templateName}” ถูกย้ายไป
+                {(() => {
+                  const moved = variants.find(
+                    (v) => v.id === reboundConfirm.movedToVariantId,
+                  );
+                  if (moved) return `แพ็กเกจ ${moved.label}`;
+                  return reboundConfirm.movedToVariantId ? 'แพ็กเกจอื่น' : 'ทั้งสินค้า';
+                })()}
+                หลังตรวจตัวอย่าง
+              </p>
+              <p className="mt-0.5 text-xs text-fg-warning">
+                ยังไม่ได้บันทึกอะไร — ยืนยันเพื่อบันทึกตาม v{picked?.version} ที่ตรวจไว้ หรือ
+                ยกเลิกแล้วเลือกใหม่
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const keepOpen = reboundConfirm.keepOpen;
+                    setReboundConfirm(null);
+                    void send(true, keepOpen, true);
+                  }}
+                  disabled={busy !== null}
+                  className="min-h-[36px] rounded-lg bg-peach-500 px-3 text-xs font-semibold text-white disabled:opacity-50"
+                >
+                  ยืนยัน บันทึกตามเวอร์ชันที่เลือก
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReboundConfirm(null)}
+                  disabled={busy !== null}
+                  className="min-h-[36px] rounded-lg border border-line px-3 text-xs font-semibold text-fg-secondary disabled:opacity-50"
+                >
+                  ยกเลิก
+                </button>
+              </div>
+            </div>
+          )}
+
+          {error && (
+            <div role="alert" className="flex items-start gap-2 rounded-lg border border-error bg-error px-3 py-2 text-sm text-fg-error">
               <AlertTriangle size={16} className="mt-0.5 shrink-0" />
               <span className="min-w-0 break-words">{error}</span>
             </div>
           )}
         </div>
 
-        {/* Footer: three decisions, stacked on a phone so none is squeezed.
-            “บันทึกแล้วเพิ่มต่อ” is the primary flow for a batch of accounts;
-            “บันทึกและปิด” keeps the old close-on-success behaviour. */}
+        {/* Footer: stacked on a phone so none is squeezed. */}
         <div className="sticky bottom-0 flex shrink-0 flex-col gap-2 border-t border-line-subtle bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <button
             type="button"

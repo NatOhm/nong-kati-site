@@ -35,6 +35,15 @@ export interface CodeBatchTarget {
   note: string;
   /** Filename recorded on the batch (paste has no file). */
   source?: string;
+  /**
+   * PIX-I05 provenance — set ONLY by a template-mode add. `null`/absent for
+   * paste, manual and structured entry, which is why every historical batch
+   * stays NULL. Metadata only: stock, code shape, batch and audit behaviour
+   * are identical to any other single-record add.
+   */
+  deliveryTemplateVersionId?: string;
+  deliveryTemplateId?: string;
+  deliveryTemplateVersion?: number;
 }
 
 export interface AddCodesResult {
@@ -117,6 +126,9 @@ export async function addCodesToVariant(
         importedCount: codes.length,
         status: 'completed',
         completedAt: new Date(),
+        ...(target.deliveryTemplateVersionId
+          ? { deliveryTemplateVersionId: target.deliveryTemplateVersionId }
+          : {}),
       },
     });
 
@@ -201,6 +213,13 @@ export async function addCodesToVariant(
         accountsAdded: added,
         duplicatesSkipped: options.duplicatesSkipped ?? 0,
         batchId: batch.id,
+        // Provenance ids only — never the template's instructions or a value.
+        ...(target.deliveryTemplateId
+          ? { deliveryTemplateId: target.deliveryTemplateId }
+          : {}),
+        ...(target.deliveryTemplateVersion !== undefined
+          ? { templateVersion: target.deliveryTemplateVersion }
+          : {}),
       },
       tx,
     });

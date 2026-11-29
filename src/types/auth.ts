@@ -23,6 +23,12 @@ export const ALL_PERMISSIONS = [
   'inventory:void',
   'inventory:export',
   'inventory:reveal',
+  // PIX-I05 — delivery templates. Dedicated, never reused from products:write:
+  // a template editor can rename a format without being able to change a price
+  // or delete a product. There is no templates:publish (no draft state) and no
+  // templates:reveal (a template never holds a credential to reveal).
+  'templates:read',
+  'templates:write',
   'orders:read',
   'orders:read:full',
   'orders:write',
@@ -85,6 +91,8 @@ export const ROLE_PERMISSIONS: Record<AdminRole, Permission[]> = {
     'inventory:upload',
     'inventory:void',
     'inventory:export',
+    'templates:read',
+    'templates:write',
     'coupons:read',
     'coupons:write',
     'coupons:delete',
@@ -174,6 +182,18 @@ export const ROUTE_PERMISSIONS: Record<string, Permission[]> = {
   // access: every role holding `products:write` also holds `inventory:upload`.
   'POST /api/v1/admin/stock/bulk': ['inventory:upload'],
   'POST /api/v1/admin/stock/record': ['inventory:upload'],
+  // PIX-I05 delivery templates. Read and write are separate so a future
+  // read-only role can inspect a format without editing it. Every role that
+  // holds templates:write also holds templates:read and inventory:upload
+  // (tests/delivery-template-permissions.test.ts asserts this).
+  'GET /api/v1/admin/delivery-templates': ['templates:read'],
+  'POST /api/v1/admin/delivery-templates': ['templates:write'],
+  'GET /api/v1/admin/delivery-templates/:id': ['templates:read'],
+  'PATCH /api/v1/admin/delivery-templates/:id': ['templates:write'],
+  'GET /api/v1/admin/delivery-templates/:id/versions': ['templates:read'],
+  'POST /api/v1/admin/delivery-templates/:id/versions': ['templates:write'],
+  'GET /api/v1/admin/delivery-templates/:id/versions/:version': ['templates:read'],
+  'POST /api/v1/admin/delivery-templates/:id/copy': ['templates:write'],
   'POST /api/v1/admin/stock/bulk-void': ['inventory:void'],
   // ratchet: KNOWN_UNBUILT (bulk code upload)
   'POST /api/v1/admin/inventory/:id/upload': ['inventory:upload'],

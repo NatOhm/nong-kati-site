@@ -318,6 +318,20 @@ const ROUTE_COVERAGE: MatrixRow[] = [
     body: { action: 'role', role: 'support_agent' },
   },
   { method: 'POST', path: '/staff/s-1', perm: 'staff:reset-2fa', body: { action: 'unlock' } },
+  // delivery templates — PIX-I05. Dedicated read/write permissions; the stock
+  // route keeps `inventory:upload` (a template-mode body is an inventory add).
+  { method: 'GET', path: '/delivery-templates', perm: 'templates:read' },
+  { method: 'POST', path: '/delivery-templates', perm: 'templates:write', body: {} },
+  { method: 'GET', path: '/delivery-templates/dt-1', perm: 'templates:read' },
+  { method: 'PATCH', path: '/delivery-templates/dt-1', perm: 'templates:write', body: {} },
+  { method: 'GET', path: '/delivery-templates/dt-1/versions', perm: 'templates:read' },
+  { method: 'POST', path: '/delivery-templates/dt-1/versions', perm: 'templates:write', body: {} },
+  {
+    method: 'GET',
+    path: '/delivery-templates/dt-1/versions/2',
+    perm: 'templates:read',
+  },
+  { method: 'POST', path: '/delivery-templates/dt-1/copy', perm: 'templates:write', body: {} },
   // stock — pasting accounts is inventory upload (PIX-I03 aligned the gate with
   // POST /admin/inventory; no role loses access, both permissions ship together)
   { method: 'POST', path: '/stock/bulk', perm: 'inventory:upload', body: {} },
@@ -383,7 +397,23 @@ function makeRequest(
   });
 }
 
-const CTX = (id: string) => ({ params: Promise.resolve({ id }) });
+/**
+ * Route params for a matrix row. Most routes take `[id]`; the PIX-I05 version
+ * read takes both `[id]` and `[version]`. Denied roles never reach this — the
+ * guard returns 403 before a handler reads params, which is itself part of the
+ * contract being pinned.
+ */
+function paramsFor(path: string): { id: string; version?: string } | null {
+  const template = /^\/delivery-templates\/([^/]+)(?:\/(.*))?$/.exec(path);
+  if (template) {
+    const versioned = /^versions\/([^/]+)$/.exec(template[2] ?? '');
+    return versioned ? { id: template[1]!, version: versioned[1]! } : { id: template[1]! };
+  }
+  const idMatch = /\/(cat-1|c-1|h-1|cust-1|ord-1|p-1|s-1|t-1|tk-1|v-1|some-key)(\/)?$/.exec(
+    path,
+  );
+  return idMatch ? { id: idMatch[1] as string } : null;
+}
 
 async function callHandler(
   mod: Record<string, unknown>,
@@ -398,10 +428,8 @@ async function callHandler(
     ...(token ? { authorization: `Bearer ${token}` } : {}),
     ...row.headers,
   });
-  const idMatch = /\/(cat-1|c-1|h-1|cust-1|ord-1|p-1|s-1|t-1|tk-1|v-1|some-key)(\/)?$/.exec(
-    row.path,
-  );
-  return idMatch ? handler(req, CTX(idMatch[1] as string)) : handler(req);
+  const params = paramsFor(row.path);
+  return params ? handler(req, { params: Promise.resolve(params) }) : handler(req);
 }
 
 async function importAllRoutes(): Promise<Record<string, Record<string, unknown>>> {

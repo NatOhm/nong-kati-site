@@ -245,7 +245,9 @@ describe('admin nav — active route', () => {
 
   it('auto-expands the group the user is standing in, nested included', () => {
     // Catalog > จัดโครงสร้าง > Categories is three levels down.
-    expect(activeAncestorKeys('/management/categories', ADMIN_NAV)).toEqual(['2', '2.2']);
+    // PIX-I05 inserted "เทมเพลตการส่งมอบ" before the nested จัดโครงสร้าง group,
+    // so Categories is now the third child of the catalogue section.
+    expect(activeAncestorKeys('/management/categories', ADMIN_NAV)).toEqual(['2', '2.3']);
     expect(activeAncestorKeys('/management/orders', ADMIN_NAV)).toEqual(['1']);
     // Leaves have nothing to disclose.
     expect(activeAncestorKeys('/management/dashboard', ADMIN_NAV)).toEqual([]);

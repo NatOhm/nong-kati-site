@@ -58,6 +58,7 @@ model Product {
 
   category          Category            @relation(fields: [categoryId], references: [id])
   variants          ProductVariant[]
+  deliveryTemplates DeliveryTemplate[]
   aliases           ProductAlias[]
   inventory         InventorySnapshot[]
   wishlist          WishlistItem[]
@@ -92,6 +93,7 @@ model ProductVariant {
   orderItems    OrderItem[]
   giftCodes     GiftCode[]
   uploadBatches CodeUploadBatch[]
+  deliveryTemplates DeliveryTemplate[]
 
   @@index([productId])
 }
@@ -514,7 +516,70 @@ model CodeUploadBatch {
   variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
   codes   GiftCode[]
 
+  // PIX-I05 provenance: set only by a template-mode single-record add, NULL for
+  // every paste/manual add and for every row that existed before the feature.
+  deliveryTemplateVersionId String?                  @db.VarChar(191)
+  deliveryTemplateVersion   DeliveryTemplateVersion? @relation(fields: [deliveryTemplateVersionId], references: [id], onDelete: SetNull, onUpdate: Restrict)
+
   @@index([variantId])
+  @@index([deliveryTemplateVersionId])
+}
+
+// ─── Delivery Templates (PIX-I05) ────────────────────────
+//
+// A template is a FORMAT, never a credential store: there is no value column
+// anywhere, the body parser is strict, and values exist only in the inventory
+// request that renders them. Versions are insert-only — an edit writes n+1 —
+// so a pinned (templateId, version) always renders the same bytes.
+//
+// Scope is exactly one binding: variantId = null → every package of the
+// product; variantId set → that one package. Reuse across a subset is an
+// explicit copy action (independent rows), not shared identity.
+
+model DeliveryTemplate {
+  id             String   @id @default(cuid()) @db.VarChar(191)
+  productId      String   @db.VarChar(191)
+  variantId      String?  @db.VarChar(191)
+  // Derived server-side: "product:<id>" | "variant:<id>". Never client-sent.
+  scopeKey       String   @db.VarChar(191)
+  name           String   @db.VarChar(191)
+  isArchived     Boolean  @default(false)
+  currentVersion Int      @default(1)
+  createdById    String   @db.VarChar(191)
+  updatedById    String   @db.VarChar(191)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  product  Product         @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  variant  ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  versions DeliveryTemplateVersion[]
+
+  // Archived rows keep their name reserved: an archived template is not
+  // silently reusable under the same name.
+  @@unique([scopeKey, name])
+  @@index([productId, variantId, isArchived])
+  @@index([variantId])
+}
+
+model DeliveryTemplateVersion {
+  id             String   @id @default(cuid()) @db.VarChar(191)
+  templateId     String   @db.VarChar(191)
+  version        Int
+  deliveryMethod String   @db.VarChar(191)
+  destinationKey String?  @db.VarChar(191)
+  header         String   @db.LongText
+  // [{ key, label, type, required, placeholder? }] — key is server-generated
+  // `fld_` + 12 base-36 chars and stable across versions.
+  fields         Json
+  instructions   String   @db.LongText
+  contentHash    String   @db.VarChar(64)
+  createdById    String   @db.VarChar(191)
+  createdAt      DateTime @default(now())
+
+  template      DeliveryTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  uploadBatches CodeUploadBatch[]
+
+  @@unique([templateId, version])
 }
 
 // ─── Payment Attempts (§10) ──────────────────────────────

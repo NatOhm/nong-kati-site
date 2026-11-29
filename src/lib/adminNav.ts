@@ -23,6 +23,7 @@ import {
   History,
   type LucideIcon,
   LayoutDashboard,
+  LayoutTemplate,
   LifeBuoy,
   Megaphone,
   Package,
@@ -97,6 +98,12 @@ export const ADMIN_NAV: AdminNavNode[] = [
     children: [
       { label: 'สินค้า', href: '/management/products', permission: 'products:read' },
       { label: 'คลังสินค้า', href: '/management/inventory', permission: 'inventory:read' },
+      {
+        label: 'เทมเพลตการส่งมอบ',
+        href: '/management/delivery-templates',
+        permission: 'templates:read',
+        icon: LayoutTemplate,
+      },
       {
         label: 'จัดโครงสร้าง',
         permission: 'categories:read',

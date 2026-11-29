@@ -1,25 +1,40 @@
 /**
  * POST /api/v1/admin/stock/record — add ONE delivery record to ONE package.
  *
- * This is Quick Add's server half (PIX-I03). The bulk paste route already added
- * accounts, but a single account is the common case and the bulk path made
- * staff choose a format, a separator and hope the round-robin picked the right
- * package. Here the product and package are explicit, the record can be typed
- * raw or composed from fields, and the response never carries the record back.
+ * Three modes (PIX-I03 raw/structured, PIX-I05 template):
  *
- * Compatibility is the constraint that shapes everything: a structured entry is
- * composed into the SAME text a paste would have produced and encrypted by the
- * existing serializer (`addCodesToVariant`), so a record added this way is
- * indistinguishable from a pasted one — no schema, no template, no second
- * reader. Historical delivery therefore cannot break.
+ *   raw         the operator's text is stored byte-for-byte.
+ *   structured  joined by `composeStructuredRecord()` into the SAME text a
+ *               paste would have produced.
+ *   template    a pinned (templateId, version) supplies the labels/header/notes
+ *               and the request supplies VALUES ONLY. The server renders with
+ *               the same composer, so the stored bytes are indistinguishable
+ *               from a structured entry and historical delivery cannot break.
  *
- * Gated on `inventory:upload`, the same permission the bulk paste now uses.
+ * Template rules (R-1, DR-1…DR-6):
+ *
+ *  - Apply resolves the REQUESTED version row, never "the current version".
+ *    A newer version never silently replaces what the operator previewed.
+ *  - Preview performs the scope check. Apply does NOT: a template reassigned
+ *    after preview still stores exactly the bytes that were approved, and the
+ *    response says `templateRebound: true`.
+ *  - Archived template → 409 before any render; NOTHING is written.
+ *  - A stale version is reported (`templateStale`, `latestVersion`), never
+ *    substituted.
+ *  - Flag off → 400 FEATURE_DISABLED before any template read or write.
+ *
+ * Every mode ends in `addCodesToVariant()`, so stock, GiftCode shape, StockMove,
+ * batch and audit behaviour are identical. `deliveryTemplateVersionId` is the
+ * only difference, and only for a template-mode add.
+ *
+ * Gated on `inventory:upload`.
  */
 import { NextRequest, NextResponse } from 'next/server';
 
 import { prisma } from '@/lib/db';
 import { checkPermission } from '@/lib/rbac';
 import { getAdminToken } from '@/lib/adminRequest';
+import { isDeliveryTemplatesEnabled } from '@/lib/featureFlags';
 import { hashCode, maskCode } from '@/lib/crypto/giftCode';
 import { MAX_SINGLE_RECORD_BYTES, byteLength } from '@/lib/inventoryCaps';
 import {
@@ -31,20 +46,35 @@ import {
   type DeliveryMethod,
   type StructuredField,
 } from '@/lib/deliveryRecord';
+import {
+  collectTemplateValues,
+  renderTemplateRecord,
+  templateDestinationValue,
+  templateFieldsFromJson,
+  type TemplateContent,
+} from '@/lib/deliveryTemplate';
+import { loadPinnedVersion } from '@/lib/deliveryTemplateApi';
 import { addCodesToVariant } from '@/lib/inventoryWrite';
 
 export const dynamic = 'force-dynamic';
 
+type RecordMode = 'raw' | 'structured' | 'template';
+
 interface ParsedBody {
   productId: string;
   variantId: string;
-  mode: 'raw' | 'structured';
+  mode: RecordMode;
   raw: string;
   method: DeliveryMethod;
   fields: StructuredField[];
   header: string;
   instructions: string;
+  templateId: string;
+  templateVersion: number | null;
+  templateValues: Record<string, unknown>;
   apply: boolean;
+  /** R-1 amendment: the operator has SEEN that the template was moved. */
+  confirmRebound: boolean;
   expectedStock?: number;
 }
 
@@ -60,18 +90,43 @@ function parseBody(body: Record<string, unknown>): ParsedBody {
   });
   const method = isDeliveryMethod(body['deliveryMethod']) ? body['deliveryMethod'] : 'text';
   const expected = Number(body['expectedStock']);
+  const rawMode = body['mode'];
+  const mode: RecordMode =
+    rawMode === 'template' ? 'template' : rawMode === 'structured' ? 'structured' : 'raw';
+  const version = Number(body['templateVersion']);
+  const values = body['templateValues'];
   return {
     productId: typeof body['productId'] === 'string' ? body['productId'] : '',
     variantId: typeof body['variantId'] === 'string' ? body['variantId'] : '',
-    mode: body['mode'] === 'structured' ? 'structured' : 'raw',
+    mode,
     raw: typeof body['raw'] === 'string' ? body['raw'] : '',
     method,
     fields,
     header: typeof structured['header'] === 'string' ? structured['header'] : '',
     instructions: typeof structured['instructions'] === 'string' ? structured['instructions'] : '',
+    templateId: typeof body['templateId'] === 'string' ? body['templateId'] : '',
+    templateVersion: Number.isInteger(version) && version >= 1 ? version : null,
+    templateValues:
+      typeof values === 'object' && values !== null && !Array.isArray(values)
+        ? (values as Record<string, unknown>)
+        : {},
     apply: body['apply'] === true,
+    confirmRebound: body['confirmRebound'] === true,
     ...(Number.isInteger(expected) && expected >= 0 ? { expectedStock: expected } : {}),
   };
+}
+
+interface TemplateRender {
+  content: TemplateContent;
+  record: string;
+  destination: string | undefined;
+  templateId: string;
+  templateName: string;
+  version: number;
+  latestVersion: number;
+  stale: boolean;
+  rebound: boolean;
+  versionRowId: string;
 }
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
@@ -95,11 +150,109 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: 'MISSING_FIELDS' }, { status: 400 });
   }
 
+  if (input.mode === 'template' && !isDeliveryTemplatesEnabled()) {
+    return NextResponse.json({ error: 'FEATURE_DISABLED' }, { status: 400 });
+  }
+
   // Compose first: raw survives exactly as typed (formatting is the delivery
-  // message), structured is joined into the same shape.
+  // message), structured and template are joined into the same shape.
   let record = input.raw;
   let destination: string | undefined;
-  if (input.mode === 'structured') {
+  let deliveryMethod: DeliveryMethod = input.method;
+  let templateRender: TemplateRender | null = null;
+
+  if (input.mode === 'template') {
+    if (!input.templateId || input.templateVersion === null) {
+      return NextResponse.json({ error: 'MISSING_FIELDS' }, { status: 400 });
+    }
+
+    const template = await prisma.deliveryTemplate.findUnique({
+      where: { id: input.templateId },
+      select: {
+        id: true,
+        name: true,
+        productId: true,
+        variantId: true,
+        isArchived: true,
+        currentVersion: true,
+      },
+    });
+    if (!template) return NextResponse.json({ error: 'TEMPLATE_NOT_FOUND' }, { status: 404 });
+    if (template.isArchived) {
+      return NextResponse.json({ error: 'TEMPLATE_ARCHIVED' }, { status: 409 });
+    }
+
+    // DR-1: the pinned row, not the current version.
+    const versionRow = await loadPinnedVersion(template.id, input.templateVersion);
+    if (!versionRow) return NextResponse.json({ error: 'VERSION_NOT_FOUND' }, { status: 404 });
+
+    const fields = templateFieldsFromJson(versionRow.fields);
+    if (!fields || !isDeliveryMethod(versionRow.deliveryMethod)) {
+      return NextResponse.json({ error: 'TEMPLATE_VERSION_CORRUPT' }, { status: 409 });
+    }
+
+    const content: TemplateContent = {
+      deliveryMethod: versionRow.deliveryMethod,
+      destinationKey: versionRow.destinationKey,
+      header: versionRow.header,
+      fields,
+      instructions: versionRow.instructions,
+    };
+
+    // D8 scope rules, one place:
+    //   product-wide template (variantId null) = the product default, valid for
+    //     ANY package of that product — this is not a mismatch and never needs
+    //     confirmation (treating it as one made product defaults unusable).
+    //   package template bound to another package = the binding moved after the
+    //     draft opened. Preview refuses it; apply needs an explicit operator
+    //     confirmation (R-1 amendment) before storing the pinned bytes.
+    const rebound =
+      template.productId !== input.productId ||
+      (template.variantId !== null && template.variantId !== input.variantId);
+    if (!input.apply && rebound) {
+      return NextResponse.json({ error: 'TEMPLATE_SCOPE_MISMATCH' }, { status: 409 });
+    }
+    if (input.apply && rebound && !input.confirmRebound) {
+      return NextResponse.json(
+        {
+          error: 'TEMPLATE_REBOUND_CONFIRM',
+          message: 'เทมเพลตถูกย้ายไปแพ็กเกจอื่นหลังตรวจตัวอย่าง — ต้องยืนยันก่อนบันทึก',
+          template: { id: template.id, name: template.name, version: input.templateVersion },
+          movedToVariantId: template.variantId,
+        },
+        { status: 409 },
+      );
+    }
+
+    const values = collectTemplateValues(content, input.templateValues);
+    if (!values.ok) {
+      return NextResponse.json(
+        {
+          error: 'VALIDATION_FAILED',
+          reason: values.error,
+          message: values.message,
+          ...(values.location ? { location: values.location } : {}),
+        },
+        { status: 400 },
+      );
+    }
+
+    record = renderTemplateRecord(content, values.value);
+    destination = templateDestinationValue(content, values.value);
+    deliveryMethod = content.deliveryMethod;
+    templateRender = {
+      content,
+      record,
+      destination,
+      templateId: template.id,
+      templateName: template.name,
+      version: input.templateVersion,
+      latestVersion: template.currentVersion,
+      stale: template.currentVersion !== input.templateVersion,
+      rebound,
+      versionRowId: versionRow.id,
+    };
+  } else if (input.mode === 'structured') {
     const fieldCheck = checkStructuredFields(input.fields);
     if (!fieldCheck.ok) {
       return NextResponse.json(
@@ -146,7 +299,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   // apply refuses is the defect that teaches staff not to trust the screen.
   const validation = validateDeliveryRecord({
     record,
-    method: input.method,
+    method: deliveryMethod,
     ...(destination !== undefined ? { destination } : {}),
     packageLabels: product.variants.map((v) => v.label),
   });
@@ -167,7 +320,18 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     masked,
     length: record.length,
     lines: record.split('\n').length,
-    deliveryMethod: input.method,
+    deliveryMethod,
+    ...(templateRender
+      ? {
+          template: {
+            id: templateRender.templateId,
+            name: templateRender.templateName,
+            version: templateRender.version,
+          },
+          templateStale: templateRender.stale,
+          latestVersion: templateRender.latestVersion,
+        }
+      : {}),
   };
 
   if (!input.apply) return NextResponse.json(summary);
@@ -180,7 +344,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     select: { id: true },
   });
   if (existing) {
-    return NextResponse.json({ ...summary, added: 0, duplicate: true });
+    return NextResponse.json({
+      ...summary,
+      added: 0,
+      duplicate: true,
+      ...(templateRender ? { templateRebound: templateRender.rebound } : {}),
+    });
   }
 
   const adminId = check.payload?.sub ?? null;
@@ -196,6 +365,13 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         ipAddress: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null,
         note: 'single record',
         source: 'single record',
+        ...(templateRender
+          ? {
+              deliveryTemplateVersionId: templateRender.versionRowId,
+              deliveryTemplateId: templateRender.templateId,
+              deliveryTemplateVersion: templateRender.version,
+            }
+          : {}),
       },
       [record],
       input.expectedStock === undefined ? {} : { expectedStock: input.expectedStock },
@@ -206,6 +382,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       duplicate: applied.added === 0,
       stockAfter: applied.stockAfter,
       batchId: applied.batchId,
+      ...(templateRender ? { templateRebound: templateRender.rebound } : {}),
     });
   } catch (error) {
     if (error instanceof Error && error.message === 'STALE_STOCK') {
@@ -221,7 +398,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       error !== null &&
       (error as { code?: string }).code === 'P2002'
     ) {
-      return NextResponse.json({ ...summary, added: 0, duplicate: true });
+      return NextResponse.json({
+        ...summary,
+        added: 0,
+        duplicate: true,
+        ...(templateRender ? { templateRebound: templateRender.rebound } : {}),
+      });
     }
     console.error('[inventory] single record add failed', error);
     return NextResponse.json({ error: 'ADD_FAILED' }, { status: 500 });

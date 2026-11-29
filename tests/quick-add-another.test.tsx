@@ -12,9 +12,9 @@
  *   - validation, stale-write and network failures preserve the typed text;
  *   - two clicks in the same tick send one request, not two.
  *
- * The fake `adminFetch` is the only seam: it answers exactly what the real
- * `POST /api/v1/admin/stock/record` answers, including the 200-with-no-add
- * shape that the screen must not mistake for success.
+ * PIX-I05 adds a template-discovery request when the dialog opens (flag off or
+ * no permission answers 404 and the template mode stays hidden). The fetch mock
+ * therefore routes by URL; the POST answer is queued explicitly.
  */
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -22,6 +22,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { QuickAddRecordDialog } from '../src/app/management/inventory/QuickAddRecordDialog';
 
 const adminFetch = vi.fn();
+let postAnswer: (() => Promise<unknown>) | null = null;
 
 vi.mock('@/lib/adminSession', () => ({
   adminFetch: (...args: unknown[]) => adminFetch(...args),
@@ -50,6 +51,10 @@ function fail(body: unknown, status: number): { ok: false; status: number; json:
   return { ok: false, status, json: async () => body };
 }
 
+function queuePost(answer: () => Promise<unknown>): void {
+  postAnswer = answer;
+}
+
 function renderDialog(): { onSaved: ReturnType<typeof vi.fn>; onAdded: ReturnType<typeof vi.fn> } {
   const onSaved = vi.fn();
   const onAdded = vi.fn();
@@ -71,6 +76,15 @@ const rawBox = (): HTMLTextAreaElement =>
 
 beforeEach(() => {
   vi.clearAllMocks();
+  postAnswer = null;
+  adminFetch.mockImplementation((path: string) => {
+    if (String(path).includes('/delivery-templates?')) {
+      // Default: feature disabled (and therefore no template control).
+      return Promise.resolve(fail({ error: 'FEATURE_DISABLED' }, 404));
+    }
+    if (postAnswer) return postAnswer();
+    return Promise.reject(new Error(`unexpected fetch: ${String(path)}`));
+  });
 });
 
 afterEach(() => {
@@ -79,7 +93,7 @@ afterEach(() => {
 
 describe('save and add another', () => {
   it('clears the account fields only after a confirmed add, keeping package and method', async () => {
-    adminFetch.mockResolvedValueOnce(ok(summary({ added: 1, duplicate: false, stockAfter: 6 })));
+    queuePost(async () => ok(summary({ added: 1, duplicate: false, stockAfter: 6 })));
     const { onSaved, onAdded } = renderDialog();
 
     fireEvent.change(rawBox(), { target: { value: 'mail : a@example.com' } });
@@ -93,18 +107,16 @@ describe('save and add another', () => {
     expect(rawBox().value).toBe('');
     expect((screen.getByLabelText('แพ็กเกจ *') as HTMLSelectElement).value).toBe('v1');
     expect(screen.getByRole('option', { name: /สต๊อกที่กรอก 6/ })).toBeTruthy();
-    // The dialog stays open, the parent refreshes in the background.
     expect(screen.getByRole('dialog')).toBeTruthy();
     expect(onAdded).toHaveBeenCalledTimes(1);
     expect(onSaved).not.toHaveBeenCalled();
-    // Nothing left to submit: the primary action is disabled again.
     expect(
       (screen.getByRole('button', { name: 'บันทึกแล้วเพิ่มต่อ' }) as HTMLButtonElement).disabled,
     ).toBe(true);
   });
 
   it('never treats a 200 with added:0 as a save — duplicate keeps the draft', async () => {
-    adminFetch.mockResolvedValueOnce(ok(summary({ added: 0, duplicate: true })));
+    queuePost(async () => ok(summary({ added: 0, duplicate: true })));
     const { onSaved } = renderDialog();
 
     fireEvent.change(rawBox(), { target: { value: 'mail : a@example.com' } });
@@ -118,7 +130,7 @@ describe('save and add another', () => {
   });
 
   it('treats a 200 that reports no count as a no-op, not a success', async () => {
-    adminFetch.mockResolvedValueOnce(ok(summary()));
+    queuePost(async () => ok(summary()));
     const { onSaved } = renderDialog();
 
     fireEvent.change(rawBox(), { target: { value: 'mail : a@example.com' } });
@@ -131,7 +143,7 @@ describe('save and add another', () => {
   });
 
   it('preserves the draft on a stale-write refusal', async () => {
-    adminFetch.mockResolvedValueOnce(fail({ error: 'STALE_STOCK' }, 409));
+    queuePost(async () => fail({ error: 'STALE_STOCK' }, 409));
     renderDialog();
 
     fireEvent.change(rawBox(), { target: { value: 'mail : a@example.com' } });
@@ -143,7 +155,9 @@ describe('save and add another', () => {
   });
 
   it('preserves the draft when the network fails', async () => {
-    adminFetch.mockRejectedValueOnce(new Error('offline'));
+    queuePost(async () => {
+      throw new Error('offline');
+    });
     renderDialog();
 
     fireEvent.change(rawBox(), { target: { value: 'mail : a@example.com' } });
@@ -156,7 +170,7 @@ describe('save and add another', () => {
 
   it('sends exactly one request for two clicks in the same tick', async () => {
     let release: (value: unknown) => void = () => {};
-    adminFetch.mockImplementationOnce(
+    queuePost(
       () =>
         new Promise((resolve) => {
           release = resolve;
@@ -169,14 +183,19 @@ describe('save and add another', () => {
     fireEvent.click(button);
     fireEvent.click(button);
 
-    expect(adminFetch).toHaveBeenCalledTimes(1);
+    // One POST; the discovery GET is separate and already resolved.
+    const posts = adminFetch.mock.calls.filter((call) => String(call[0]).includes('/stock/record'));
+    expect(posts).toHaveLength(1);
+
     release(ok(summary({ added: 1, duplicate: false, stockAfter: 6 })));
     await screen.findByRole('status');
-    expect(adminFetch).toHaveBeenCalledTimes(1);
+    expect(
+      adminFetch.mock.calls.filter((call) => String(call[0]).includes('/stock/record')),
+    ).toHaveLength(1);
   });
 
   it('retains delivery method, header and instructions but clears every value', async () => {
-    adminFetch.mockResolvedValueOnce(ok(summary({ added: 1, duplicate: false, stockAfter: 6 })));
+    queuePost(async () => ok(summary({ added: 1, duplicate: false, stockAfter: 6 })));
     renderDialog();
 
     fireEvent.click(screen.getByLabelText('กรอกเป็นช่อง'));
@@ -200,7 +219,6 @@ describe('save and add another', () => {
     expect((screen.getByLabelText('ชื่อช่องที่ 1') as HTMLInputElement).value).toBe('อีเมล');
     expect((screen.getByLabelText('ค่าช่องที่ 1') as HTMLInputElement).value).toBe('');
     expect((screen.getByLabelText('ค่าช่องที่ 2') as HTMLInputElement).value).toBe('');
-    // A header/notes-only record is never submitted as an "account".
     expect(
       (screen.getByRole('button', { name: 'บันทึกแล้วเพิ่มต่อ' }) as HTMLButtonElement).disabled,
     ).toBe(true);
@@ -216,6 +234,14 @@ describe('save and add another', () => {
         (screen.getByRole('button', { name: 'บันทึกและปิด' }) as HTMLButtonElement).disabled,
       ).toBe(true),
     );
-    expect(adminFetch).not.toHaveBeenCalled();
+    expect(
+      adminFetch.mock.calls.filter((call) => String(call[0]).includes('/stock/record')),
+    ).toHaveLength(0);
+  });
+
+  it('hides the template mode when the discovery request is refused', async () => {
+    renderDialog();
+    await waitFor(() => expect(adminFetch).toHaveBeenCalled());
+    expect(screen.queryByLabelText('ใช้เทมเพลต')).toBeNull();
   });
 });
