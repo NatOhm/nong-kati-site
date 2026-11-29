@@ -4,6 +4,8 @@ import { prisma } from '@/lib/db';
 import { checkPermission, maskEmail } from '@/lib/rbac';
 import { getAdminToken } from '@/lib/adminRequest';
 import { LOW_STOCK_THRESHOLD } from '@/lib/lowStock';
+import { computeAvailability, sumAvailability } from '@/lib/availability';
+import { readPendingUnpaidDemand } from '@/lib/holds';
 import { bangkokDayStart, bangkokMonthStart } from '@/lib/bangkokTime';
 
 export const dynamic = 'force-dynamic';
@@ -158,16 +160,37 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     }),
   ]);
 
-  // Stock
-  const [stockAgg, lowStock] = await Promise.all([
-    prisma.productVariant.aggregate({ _sum: { stock: true }, _count: { _all: true } }),
-    prisma.productVariant.findMany({
-      where: { stock: { lte: LOW_STOCK_THRESHOLD }, isActive: true },
-      orderBy: { stock: 'asc' },
-      take: 8,
-      select: { id: true, label: true, stock: true, product: { select: { name: true } } },
+  // Stock — three numbers, not one (PIX-I01). `stock` is a hand-edited integer;
+  // delivery reads GiftCode rows; unpaid demand is derived. The tile used to
+  // alert on the first number alone, which reads as "almost sold out" on a
+  // package that can deliver nothing — and hides a package with codes but a
+  // low typed stock. Read-only: this block writes nothing.
+  const stockRows = await prisma.productVariant.findMany({
+    select: {
+      id: true,
+      label: true,
+      stock: true,
+      isActive: true,
+      product: { select: { name: true } },
+      _count: { select: { giftCodes: { where: { status: 'available' } } } },
+    },
+  });
+  const stockDemand = await readPendingUnpaidDemand(stockRows.map((v) => v.id));
+  const stockAvailability = stockRows.map((v) => ({
+    row: v,
+    availability: computeAvailability({
+      nominalStock: v.stock,
+      readyInventory: v._count.giftCodes,
+      pendingUnpaidDemand: stockDemand.byVariant.get(v.id) ?? 0,
     }),
-  ]);
+  }));
+  const stockTotals = sumAvailability(stockAvailability.map((r) => r.availability));
+  // Alert on what can actually be handed over now (the estimate), not on the
+  // edited number. Active variants only, matching the previous scope.
+  const lowStock = stockAvailability
+    .filter((r) => r.row.isActive && r.availability.estimatedAvailable <= LOW_STOCK_THRESHOLD)
+    .sort((a, b) => a.availability.estimatedAvailable - b.availability.estimatedAvailable)
+    .slice(0, 8);
 
   // Review [High]: full customer PII (email) is only for holders of
   // customers:read:full. Everyone else with dashboard:read gets masked emails
@@ -282,13 +305,22 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       returningCustomerRate,
     },
     stock: {
-      totalUnits: stockAgg._sum.stock ?? 0,
-      variantCount: stockAgg._count._all,
-      lowStock: lowStock.map((v) => ({
-        id: v.id,
-        sku: v.label,
-        name: v.product.name,
-        stock: v.stock,
+      // `totalUnits` kept as the nominal alias so existing consumers keep
+      // reading the same number under the same key (additive change only).
+      totalUnits: stockTotals.nominalStock,
+      nominalUnits: stockTotals.nominalStock,
+      readyUnits: stockTotals.readyInventory,
+      baseSellableUnits: stockTotals.baseSellable,
+      pendingUnpaidDemandUnits: stockTotals.pendingUnpaidDemand,
+      estimatedAvailableUnits: stockTotals.estimatedAvailable,
+      variantCount: stockRows.length,
+      pendingDemandWindowMinutes: stockDemand.window.timeoutMinutes,
+      lowStock: lowStock.map(({ row, availability }) => ({
+        id: row.id,
+        sku: row.label,
+        name: row.product.name,
+        stock: row.stock,
+        ...availability,
         threshold: LOW_STOCK_THRESHOLD,
       })),
     },

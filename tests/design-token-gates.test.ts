@@ -152,7 +152,10 @@ const ALLOWLIST: ReadonlyArray<{
   {
     rule: 'R2',
     file: 'src/app/management/dashboard/page.tsx',
-    content: "item.stock <= 3 ? 'bg-coral-500'",
+    // PIX-I01: the low-stock bar now tracks estimatedAvailable, so the
+    // expression changed; the exemption's reason (a non-text graphic fill)
+    // is unchanged.
+    content: "pct <= 60 ? 'bg-coral-500'",
     why: 'HBar fill — non-text graphic',
   },
   {

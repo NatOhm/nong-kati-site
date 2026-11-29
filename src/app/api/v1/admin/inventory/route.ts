@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { checkPermission } from '@/lib/rbac';
 import { getAdminToken } from '@/lib/adminRequest';
+import { computeAvailability, sumAvailability } from '@/lib/availability';
+import { readPendingUnpaidDemand } from '@/lib/holds';
 import { decryptCode, maskCode } from '@/lib/crypto/giftCode';
 
 export const dynamic = 'force-dynamic';
@@ -36,11 +38,26 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     },
   });
 
+  // One grouped demand query for the whole page — never one per variant
+  // (remote MySQL, ~200 ms a round trip). Read-only: PIX-I01 writes nothing.
+  const variantIds = products.flatMap((p) => p.variants.map((vv) => vv.id));
+  const demand = await readPendingUnpaidDemand(variantIds);
+  const availabilityFor = (variantId: string, stock: number, codes: number) =>
+    computeAvailability({
+      nominalStock: stock,
+      readyInventory: codes,
+      pendingUnpaidDemand: demand.byVariant.get(variantId) ?? 0,
+    });
+
   // Product-level rows (each product currently has one variant; multi-variant
   // products expose the primary variant for stock ops and a variantCount).
   const items = products.map((p) => {
     const v = p.variants[0] ?? null;
     const codesAvailable = p.variants.reduce((sum, vv) => sum + vv._count.giftCodes, 0);
+    // Totals are the SUM of per-package minima — see sumAvailability.
+    const productAvailability = sumAvailability(
+      p.variants.map((vv) => availabilityFor(vv.id, vv.stock, vv._count.giftCodes)),
+    );
     return {
       id: p.id,
       variantId: v?.id ?? null,
@@ -51,11 +68,14 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       variants: p.variants.map((vv) => ({
         id: vv.id,
         label: vv.label,
+        // `stock`/`codesAvailable` stay for every existing consumer.
         stock: vv.stock,
         codesAvailable: vv._count.giftCodes,
+        ...availabilityFor(vv.id, vv.stock, vv._count.giftCodes),
         // The paste dialog routes only active variants (like stock/bulk), so
         // its live preview needs to know which these are.
         isActive: vv.isActive,
+        updatedAt: vv.updatedAt.toISOString(),
       })),
       sku: p.sku,
       name: p.name,
@@ -66,6 +86,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       cost: v && v.costThb !== null ? Number(v.costThb) : null,
       stock: v ? v.stock : 0,
       codesAvailable,
+      ...productAvailability,
       isActive: p.isActive,
       isFeatured: p.isFeatured,
     };
@@ -96,6 +117,14 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 
   return NextResponse.json({
     items,
+    // Which orders the pending-demand number counted. Advisory data for
+    // `inventory:read` holders only; it carries no customer identity and is
+    // NOT a reservation — see src/lib/holds.ts.
+    pendingDemand: {
+      windowMinutes: demand.window.timeoutMinutes,
+      cutoff: demand.window.cutoff.toISOString(),
+      isReservation: false,
+    },
     orphans: {
       /** Every detached code, whatever its status — the honesty line. */
       total: orphanTotal,

@@ -24,6 +24,7 @@ import {
 } from '@/components/admin/DataTable';
 import { useAdminIdentity } from '@/components/layout/useAdminIdentity';
 import { adminFetch, adminJson } from '@/lib/adminSession';
+import { AVAILABILITY_COPY } from '@/lib/availability';
 import { LOW_STOCK_THRESHOLD } from '@/lib/lowStock';
 import { ROLE_PERMISSIONS } from '@/types/auth';
 import { cn } from '@/utils/cn';
@@ -44,8 +45,17 @@ interface InventoryItem {
   variants: {
     id: string;
     label: string;
+    /** Nominal stock — the hand-edited number. */
     stock: number;
+    /** Available GiftCode rows — what delivery can actually hand over. */
     codesAvailable: number;
+    /** PIX-I01 read-model; see src/lib/availability.ts. */
+    nominalStock: number;
+    readyInventory: number;
+    baseSellable: number;
+    pendingUnpaidDemand: number;
+    estimatedAvailable: number;
+    updatedAt: string;
     /** Needed to route pastes like the server does (active variants only). */
     isActive: boolean;
   }[];
@@ -56,10 +66,25 @@ interface InventoryItem {
   description: string | null;
   price: number | null;
   cost: number | null;
+  /** Nominal stock of the primary variant. */
   stock: number;
+  /** Available codes across every variant. */
   codesAvailable: number;
+  /** Sum of per-package minima — never min(sum, sum). */
+  nominalStock: number;
+  readyInventory: number;
+  baseSellable: number;
+  pendingUnpaidDemand: number;
+  estimatedAvailable: number;
   isActive: boolean;
   isFeatured: boolean;
+}
+
+/** Which orders the pending-demand estimate counted (advisory, not a hold). */
+interface PendingDemandWindow {
+  windowMinutes: number;
+  cutoff: string;
+  isReservation: boolean;
 }
 
 /**
@@ -130,6 +155,7 @@ export default function AdminInventoryPage(): React.JSX.Element {
   const [items, setItems] = useState<InventoryItem[]>([]);
   const [moves, setMoves] = useState<StockMoveRow[]>([]);
   const [orphans, setOrphans] = useState<OrphanSummary | null>(null);
+  const [pendingDemand, setPendingDemand] = useState<PendingDemandWindow | null>(null);
   const [retiringCode, setRetiringCode] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const { density, toggle: toggleDensity } = useTableDensity();
@@ -173,10 +199,12 @@ export default function AdminInventoryPage(): React.JSX.Element {
         items: InventoryItem[];
         moves: StockMoveRow[];
         orphans?: OrphanSummary;
+        pendingDemand?: PendingDemandWindow;
       }>('/api/v1/admin/inventory');
       setItems(data.items);
       setMoves(data.moves);
       setOrphans(data.orphans ?? null);
+      setPendingDemand(data.pendingDemand ?? null);
     } catch {
       setLoadFailed(true);
       setErr('โหลดสต๊อกไม่สำเร็จ');
@@ -294,7 +322,10 @@ export default function AdminInventoryPage(): React.JSX.Element {
   const resultCount = filtered.reduce((s, i) => s + i.codesAvailable, 0);
   const totalCount = items.reduce((s, i) => s + i.codesAvailable, 0);
 
-  const lowCount = items.filter((i) => i.isActive && i.stock <= LOW_STOCK_THRESHOLD).length;
+  // Alert on the estimate (what can be handed over now), not the typed number.
+  const lowCount = items.filter(
+    (i) => i.isActive && i.estimatedAvailable <= LOW_STOCK_THRESHOLD,
+  ).length;
 
   const toggleActive = async (item: InventoryItem) => {
     setErr(null);
@@ -388,7 +419,7 @@ export default function AdminInventoryPage(): React.JSX.Element {
             <RowDensityToggle density={density} onToggle={toggleDensity} />
             {lowCount > 0 && (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-oat-200 bg-oat px-3 py-1.5 text-xs font-medium text-fg-warning">
-                <AlertTriangle size={13} /> สต๊อกใกล้หมด {lowCount} รายการ
+                <AlertTriangle size={13} /> ขายได้ใกล้หมด {lowCount} รายการ
               </span>
             )}
             {/* Slow-moving stock belongs here as well as under Reports: this is
@@ -501,6 +532,16 @@ export default function AdminInventoryPage(): React.JSX.Element {
           </label>
         </div>
 
+        {/* ── Availability legend ──
+            One sentence for the five numbers below, because "stock" meant
+            three different things across admin screens (PIX-I01). */}
+        <p className="rounded-lg border border-line-subtle bg-surface px-4 py-2.5 text-xs leading-relaxed text-fg-muted">
+          {AVAILABILITY_COPY.explanation}
+          {pendingDemand &&
+            ` · หน้าต่างออเดอร์ที่ยังไม่ชำระ: ${pendingDemand.windowMinutes} นาที`}
+          {pendingDemand?.isReservation === false && ' · ตัวเลขนี้ไม่ใช่การจองสต๊อก'}
+        </p>
+
         {/* ── Product table ── */}
         <DataTable
           label="รายการสินค้าในคลัง"
@@ -511,8 +552,9 @@ export default function AdminInventoryPage(): React.JSX.Element {
             { key: 'product', label: 'สินค้า', width: 260 },
             { key: 'category', label: 'หมวดหมู่', width: 150 },
             { key: 'price', label: 'ราคา', align: 'right', width: 110 },
-            { key: 'stock', label: 'สต๊อก', align: 'center', width: 100 },
-            { key: 'codes', label: 'โค้ดพร้อมขาย', align: 'center', width: 120 },
+            { key: 'stock', label: 'สต๊อกที่กรอก', align: 'center', width: 110 },
+            { key: 'codes', label: 'โค้ดพร้อมใช้', align: 'center', width: 110 },
+            { key: 'available', label: 'คาดว่าจะขายได้', align: 'center', width: 160 },
             { key: 'status', label: 'สถานะ', align: 'center', width: 110 },
             { key: 'actions', label: 'จัดการ', align: 'right', width: 170 },
           ]}
@@ -520,17 +562,17 @@ export default function AdminInventoryPage(): React.JSX.Element {
           <tbody>
             {loadFailed ? (
               <TableRowState
-                colSpan={8}
+                colSpan={9}
                 kind="error"
                 title="โหลดคลังสินค้าไม่สำเร็จ"
                 detail="การเชื่อมต่อหรือสิทธิ์อาจมีปัญหา — ตารางว่างนี้ไม่ใช่สต๊อกศูนย์"
                 onRetry={() => void load()}
               />
             ) : loading ? (
-              <TableRowState colSpan={8} kind="loading" title="กำลังโหลดคลังสินค้า…" />
+              <TableRowState colSpan={9} kind="loading" title="กำลังโหลดคลังสินค้า…" />
             ) : filtered.length === 0 ? (
               <TableRowState
-                colSpan={8}
+                colSpan={9}
                 kind="empty"
                 title="ไม่พบสินค้าที่ตรงกับการค้นหา"
                 detail={query ? 'ลองล้างคำค้นหรือเปิด “แสดงสินค้าที่ซ่อนอยู่”' : undefined}
@@ -560,9 +602,22 @@ export default function AdminInventoryPage(): React.JSX.Element {
                       <div>
                         <p className="font-medium text-fg">{item.name}</p>
                         {item.variantCount > 1 && (
-                          <p className="text-xs text-fg-placeholder">
-                            {item.variantCount} ตัวเลือก
-                          </p>
+                          <>
+                            <p className="text-xs text-fg-placeholder">
+                              {item.variantCount} ตัวเลือก
+                            </p>
+                            {/* Package-level availability: the product total
+                                alone hides which pack is actually sellable. */}
+                            <ul className="mt-0.5 space-y-0.5">
+                              {item.variants.map((v) => (
+                                <li key={v.id} className="text-[10px] text-fg-placeholder">
+                                  {v.label || 'ตัวเลือกหลัก'} — กรอก {v.nominalStock} · พร้อม{' '}
+                                  {v.readyInventory} · รอชำระ {v.pendingUnpaidDemand} · ประมาณ{' '}
+                                  {v.estimatedAvailable}
+                                </li>
+                              ))}
+                            </ul>
+                          </>
                         )}
                       </div>
                     </div>
@@ -588,6 +643,23 @@ export default function AdminInventoryPage(): React.JSX.Element {
                   </td>
                   <td className="px-4 py-3 text-center tabular-nums text-fg-secondary">
                     {item.codesAvailable}
+                  </td>
+                  <td className="px-4 py-3 text-center">
+                    <span
+                      className={cn(
+                        'tabular-nums font-semibold',
+                        item.estimatedAvailable === 0
+                          ? 'text-fg-error'
+                          : item.estimatedAvailable <= LOW_STOCK_THRESHOLD
+                            ? 'text-fg-warning'
+                            : 'text-fg',
+                      )}
+                    >
+                      {item.estimatedAvailable}
+                    </span>
+                    <p className="mt-0.5 whitespace-nowrap text-[10px] text-fg-placeholder">
+                      ฐาน {item.baseSellable} · รอชำระ {item.pendingUnpaidDemand}
+                    </p>
                   </td>
                   <td className="px-4 py-3 text-center">
                     <span

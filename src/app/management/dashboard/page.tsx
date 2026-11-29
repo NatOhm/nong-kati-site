@@ -174,8 +174,27 @@ interface DashboardData {
   };
   stock: {
     totalUnits: number;
+    nominalUnits: number;
+    readyUnits: number;
+    baseSellableUnits: number;
+    pendingUnpaidDemandUnits: number;
+    estimatedAvailableUnits: number;
     variantCount: number;
-    lowStock: { id: string; sku: string; name: string; stock: number; threshold: number }[];
+    pendingDemandWindowMinutes: number;
+    lowStock: {
+      id: string;
+      sku: string;
+      name: string;
+      /** Nominal (typed) stock. */
+      stock: number;
+      /** Available GiftCode rows. */
+      readyInventory: number;
+      nominalStock: number;
+      baseSellable: number;
+      pendingUnpaidDemand: number;
+      estimatedAvailable: number;
+      threshold: number;
+    }[];
   };
   recentOrders: {
     id: string;
@@ -228,7 +247,17 @@ const EMPTY: DashboardData = {
     averageCustomerLifetimeValue: 0,
     returningCustomerRate: 0,
   },
-  stock: { totalUnits: 0, variantCount: 0, lowStock: [] },
+  stock: {
+    totalUnits: 0,
+    nominalUnits: 0,
+    readyUnits: 0,
+    baseSellableUnits: 0,
+    pendingUnpaidDemandUnits: 0,
+    estimatedAvailableUnits: 0,
+    variantCount: 0,
+    pendingDemandWindowMinutes: 0,
+    lowStock: [],
+  },
   recentOrders: [],
 };
 
@@ -705,7 +734,7 @@ export default function AdminDashboardPage(): React.JSX.Element {
             <div className="flex items-center justify-between border-b border-line-subtle px-5 py-4">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-fg-secondary">
                 <AlertTriangle size={14} className="text-fg-brand" />
-                สินค้าใกล้หมด
+                สินค้าที่ขายได้ใกล้หมด
               </h2>
               <Link
                 href="/management/inventory"
@@ -715,37 +744,55 @@ export default function AdminDashboardPage(): React.JSX.Element {
               </Link>
             </div>
             <div className="divide-y divide-clay-200">
-              {lowStockItems.map((item) => {
-                const pct = Math.round((item.stock / item.threshold) * 100);
-                return (
-                  <div key={item.id} className="px-5 py-3 transition-colors hover:bg-surface/30">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-xs font-medium text-fg-secondary">{item.name}</p>
-                        <p className="font-mono text-[10px] text-clay-400">{item.sku}</p>
+              {lowStockItems.length === 0 ? (
+                <p className="px-5 py-6 text-center text-xs text-fg-muted">
+                  ไม่มีสินค้าที่ขายได้ใกล้หมด
+                </p>
+              ) : (
+                lowStockItems.map((item) => {
+                  // Bar is the ESTIMATE against the threshold: the typed number
+                  // alone said "low" on a package whose codes had run out, and
+                  // "plenty" on one that could deliver nothing.
+                  const pct = Math.min(
+                    100,
+                    Math.round((item.estimatedAvailable / item.threshold) * 100),
+                  );
+                  return (
+                    <div key={item.id} className="px-5 py-3 transition-colors hover:bg-surface/30">
+                      <div className="flex items-center justify-between">
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-medium text-fg-secondary">
+                            {item.name}
+                          </p>
+                          <p className="font-mono text-[10px] text-clay-400">{item.sku}</p>
+                        </div>
+                        <div className="text-right">
+                          <p
+                            className={cn(
+                              'text-sm font-bold tabular-nums',
+                              item.estimatedAvailable === 0 ? 'text-fg-error' : 'text-fg-brand',
+                            )}
+                          >
+                            {item.estimatedAvailable}
+                          </p>
+                          <p className="text-[10px] text-clay-400">/{item.threshold}</p>
+                        </div>
                       </div>
-                      <div className="text-right">
-                        <p
-                          className={cn(
-                            'text-sm font-bold',
-                            item.stock <= 3 ? 'text-fg-error' : 'text-fg-brand',
-                          )}
-                        >
-                          {item.stock}
-                        </p>
-                        <p className="text-[10px] text-clay-400">/{item.threshold}</p>
+                      <p className="mt-1 text-[10px] text-clay-400">
+                        กรอก {item.nominalStock} · พร้อม {item.readyInventory} · รอชำระ{' '}
+                        {item.pendingUnpaidDemand} · ประมาณการ
+                      </p>
+                      <div className="mt-2">
+                        <HBar
+                          value={Math.min(item.estimatedAvailable, item.threshold)}
+                          max={item.threshold}
+                          color={pct <= 60 ? 'bg-coral-500' : 'bg-peach-500'}
+                        />
                       </div>
                     </div>
-                    <div className="mt-2">
-                      <HBar
-                        value={item.stock}
-                        max={item.threshold}
-                        color={item.stock <= 3 ? 'bg-coral-500' : 'bg-peach-500'}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })
+              )}
             </div>
           </div>
         </div>

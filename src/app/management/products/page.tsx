@@ -49,7 +49,15 @@ interface AdminVariant {
   cost: number | null;
   memberPrice: number | null;
   dealerPrice: number | null;
+  /** Nominal stock — the number inline-edited below. */
   stock: number;
+  /** PIX-I01 read-model (additive; see src/lib/availability.ts). */
+  codesAvailable: number;
+  nominalStock: number;
+  readyInventory: number;
+  baseSellable: number;
+  pendingUnpaidDemand: number;
+  estimatedAvailable: number;
   isActive: boolean;
   sortOrder: number;
 }
@@ -114,7 +122,9 @@ const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
 /** Exact counts for the permanent-delete dialog body: variants + unsold codes. */
 function deleteDialogDescription(product: AdminProduct): string {
-  const codes = product.variants.reduce((sum, v) => sum + v.stock, 0);
+  // Available codes, not nominal stock: the dialog is about deleting
+  // deliverable accounts, and the typed stock number was never that count.
+  const codes = product.variants.reduce((sum, v) => sum + v.codesAvailable, 0);
   const counts = [
     product.variants.length > 0 ? `ตัวเลือก ${product.variants.length} รายการ` : null,
     codes > 0 ? `รหัสที่ยังไม่ได้ขาย ${codes} รหัส` : null,
@@ -189,12 +199,12 @@ export default function AdminProductsPage(): React.JSX.Element {
                 })
               }
               aria-label={`ดูบัญชีที่เก็บไว้ ${product.name} ${x.label}`}
-              title={`ดูบัญชีที่เก็บไว้ — ${x.label} (เหลือ ${x.stock})`}
+              title={`ดูบัญชีที่เก็บไว้ — ${x.label} (กรอก ${x.nominalStock} · พร้อม ${x.readyInventory} · รอชำระ ${x.pendingUnpaidDemand} · ประมาณ ${x.estimatedAvailable})`}
               className="inline-flex min-h-[24px] items-center gap-1 rounded-md border border-line-subtle bg-surface px-1.5 py-0.5 text-[11px] text-fg-secondary transition-colors hover:border-line-brand hover:text-fg-brand"
             >
               <Eye size={12} />
               <span className="max-w-[9rem] truncate">{x.label || 'บัญชี'}</span>
-              <span className="font-mono text-fg-placeholder">{x.stock}</span>
+              <span className="font-mono text-fg-placeholder">≈{x.estimatedAvailable}</span>
             </button>
           ))}
         </div>
@@ -217,12 +227,12 @@ export default function AdminProductsPage(): React.JSX.Element {
               })
             }
             aria-label={`ดูบัญชีที่เก็บไว้ ${product.name} ${x.label}`}
-            title={`ดูบัญชีที่เก็บไว้ — ${x.label} (เหลือ ${x.stock})`}
+            title={`ดูบัญชีที่เก็บไว้ — ${x.label} (กรอก ${x.nominalStock} · พร้อม ${x.readyInventory} · รอชำระ ${x.pendingUnpaidDemand} · ประมาณ ${x.estimatedAvailable})`}
             className="inline-flex min-h-[24px] items-center gap-1 rounded-md border border-line-subtle bg-surface px-1.5 py-0.5 text-[11px] text-fg-secondary transition-colors hover:border-line-brand hover:text-fg-brand"
           >
             <Eye size={12} />
             <span className="max-w-[9rem] truncate">{x.label || 'บัญชี'}</span>
-            <span className="font-mono text-fg-placeholder">{x.stock}</span>
+            <span className="font-mono text-fg-placeholder">≈{x.estimatedAvailable}</span>
           </button>
         ))}
         <button
@@ -535,7 +545,7 @@ export default function AdminProductsPage(): React.JSX.Element {
               align: 'right',
               width: 230,
             },
-            { key: 'stock', label: 'สต๊อก', align: 'center', width: 110 },
+            { key: 'stock', label: 'สต๊อกที่กรอก / ขายได้', align: 'center', width: 130 },
             { key: 'status', label: 'สถานะ', align: 'center', width: 110 },
             { key: 'featured', label: 'แนะนำ', align: 'center', width: 90 },
             { key: 'variants', label: 'ตัวเลือก', align: 'center', width: 96 },
@@ -639,13 +649,20 @@ export default function AdminProductsPage(): React.JSX.Element {
                       const v = product.variants[0];
                       if (!v) return <span className="text-fg-placeholder">—</span>;
                       return (
-                        <InlineCell
-                          label=""
-                          value={String(v.stock)}
-                          busy={inlineBusy === `${v.id}:stock`}
-                          tone="stock"
-                          onCommit={(raw) => void inlineEdit(product, v.id, 'stock', raw)}
-                        />
+                        <div>
+                          <InlineCell
+                            label=""
+                            value={String(v.stock)}
+                            busy={inlineBusy === `${v.id}:stock`}
+                            tone="stock"
+                            onCommit={(raw) => void inlineEdit(product, v.id, 'stock', raw)}
+                          />
+                          {/* The estimate, not a second editable number. */}
+                          <p className="mt-1 whitespace-nowrap text-[10px] text-fg-placeholder">
+                            พร้อม {v.readyInventory} · รอชำระ {v.pendingUnpaidDemand} · ประมาณ{' '}
+                            {v.estimatedAvailable}
+                          </p>
+                        </div>
                       );
                     })()}
                   </td>
@@ -771,7 +788,9 @@ export default function AdminProductsPage(): React.JSX.Element {
                   >
                     <Eye size={14} />
                     <span className="min-w-0 flex-1 truncate">{v.label || 'ตัวเลือกหลัก'}</span>
-                    <span className="font-mono text-xs text-fg-muted">เหลือ {v.stock}</span>
+                    <span className="font-mono text-xs text-fg-muted">
+                      พร้อม {v.readyInventory} · ประมาณ {v.estimatedAvailable}
+                    </span>
                   </button>
                 </li>
               ))}

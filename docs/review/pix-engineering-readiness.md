@@ -1,0 +1,719 @@
+# PIX engineering readiness — consolidated implementation plan
+
+**Status:** PIX-I01 authorized and implemented on 2026-11-29 (see §11). PIX-I02–I05
+remain unimplemented; no migration, production access, push or deployment was
+performed. Awaiting owner review before PIX-I02.
+
+| Item | Value |
+| --- | --- |
+| Branch | `redesign/nong-kati-2.0` |
+| Checkpoint reviewed | `b79e602` |
+| Working tree | only the pre-existing `docs/review/sprint-01-integrated/capture.mjs` modification, plus this document and the committed PIX-I01 change set |
+| Frozen surface | the accepted redesign (`4c0369f` appearance) — untouched by this plan |
+| Review inputs | Codex engineering handoff; PIX-01B isolated aggregate/schema evidence; PIX-02–04 concept package; PIX-R01 workflow package |
+
+The research packages are review inputs, not files in this repository: no PIX
+document exists under `docs/`. Every existing-component claim below is therefore
+verified against the code at `b79e602`, with file references, so the plan can be
+checked rather than trusted.
+
+---
+
+## 1. Baseline facts the plan builds on
+
+### 1.1 The stock equation, as it exists today
+
+| Term | Where it lives | Meaning |
+| --- | --- | --- |
+| **Nominal stock** | `ProductVariant.stock` (`prisma/schema.prisma:74`) | A hand-editable integer. Written from three places: the product editor (`PUT /api/v1/admin/products/[id]`), the inline table cell (`PATCH /api/v1/admin/variants/[id]`), and the inventory restock (`POST /api/v1/admin/inventory`). |
+| **Ready inventory** | `COUNT(GiftCode WHERE status='available' AND variantId=…)` | The real deliverable rows, encrypted (`codeEncrypted` + `nonce` + `keyVersion`). |
+| **Base sellable quantity** | `sellableStock(stock, codes)` = `max(0, min(stock, codes))` — `src/lib/stock.ts` | The single number the storefront, the product page, the pricing resolver and `/api/v1/internal/sellable-health` already agree on (`src/lib/data.ts:353`, `:601`; `src/lib/sellableHealth.ts`). |
+| **Hold-adjusted availability** | **does not exist** | See §1.2. |
+
+Admin surfaces show the two inputs but never the derived number: the products
+list returns `stock` only (`products/route.ts`, GET), the inventory list returns
+`stock` and `codesAvailable` per variant, and the dashboard sums raw `stock`
+(`src/lib/data.ts:968`). So a product can show "มีสินค้า" on one screen and zero
+sellable units on another — exactly the confusion PIX-01A described.
+
+### 1.2 There are no holds today — and that is the load-bearing fact for PIX-I01
+
+* `GiftCode.reservedAt` exists in the schema but **no code writes it**: a
+  repository-wide search for `reservedAt` returns zero hits outside
+  `prisma/schema.prisma`.
+* `POST /api/v1/orders` writes **no** stock and **no** `GiftCode`, but it is not
+  purely a reader: `createOrderInner` (`src/api/orders.ts:468–508`) subtracts a
+  derived hold inside its Serializable transaction and refuses the order that
+  would oversell. The hold is Σ`OrderItem.quantity` for `pending_payment`
+  orders created strictly after `now − order_payment_timeout_minutes`. It is
+  still not a reservation — no row is written, and `GiftCode.reservedAt` stays
+  null. **This corrects the first draft of this document**, which described the
+  submit path as validation-only.
+* `previewOrder` (cart/order preview) is deliberately optimistic and does not
+  subtract the hold; the catalogue and `/api/v1/internal/sellable-health`
+  advertise gross base sellable. That asymmetry is existing behaviour, not a
+  defect, and PIX-I01 changed none of it.
+* Codes are claimed **inside fulfilment**, at payment confirmation, by a guarded
+  `updateMany` on `status: 'available'` (`src/lib/fulfilment.ts:179`, `:192`).
+  If the pool is short the paid order is parked in `pending_manual_fulfilment`
+  (`fulfilment.ts:268–276`) — the oversell path already exists and is deliberate.
+* Unpaid orders are killed by `src/lib/orderExpiry.ts` after the configured
+  `order_payment_timeout_minutes` window (clamped 1 min … 24 h, default 30).
+
+**Consequence:** "hold-adjusted availability" cannot be read from a column. It
+must be *computed* (strict `>`, matching checkout):
+
+```
+pendingUnpaidDemand(variant) = Σ OrderItem.quantity
+                               where order.status = 'pending_payment'
+                                 and order.createdAt > now - paymentWindow
+estimatedAvailable(variant)  = max(0, baseSellable - pendingUnpaidDemand)
+```
+
+That is a pure read-model: **no migration, no new writer, no change to
+reservation semantics.** PIX-I01 does not change what customers can buy — the
+catalogue keeps advertising base sellable and checkout keeps its existing
+submit-time deduction. The computed quantity is labelled **pending unpaid
+demand** and the deduction an **estimate**, not reserved or guaranteed stock
+(`src/lib/availability.ts`). D2 confirmed this boundary.
+
+### 1.3 Permissions and their current boundaries
+
+`src/types/auth.ts` defines `products:read|write|publish|delete` and
+`inventory:read|upload|void|export|reveal`, plus a route→permission map used by
+`tests/admin-authz-matrix.test.ts`.
+
+Verified gaps that the PIX batches will touch:
+
+* `DELETE /api/v1/admin/products/[id]` requires **`products:write`**, while
+  `products:delete` exists and is granted to `super_admin` only — and is used by
+  nothing. Any new "quick" destructive action must not quietly inherit the wider
+  permission (see D1).
+* The paste route requires `products:write`, not `inventory:upload`
+  (`src/types/auth.ts:171`), while manual restock requires `inventory:upload`.
+  Two different permissions for the same act of adding stock.
+* Masked inventory listing is gated on `inventory:read`; plaintext reveal is
+  `inventory:reveal` (super-admin only). `maskCode` (`src/lib/crypto/giftCode.ts:176`)
+  is the boundary implementation.
+
+### 1.4 Reusable UI and client primitives (no new design language needed)
+
+| Need | Existing component |
+| --- | --- |
+| Modal surface | `src/components/feedback/Modal.tsx`, `Dialog.tsx` |
+| Side/bottom sheet | `src/components/feedback/Drawer.tsx` (focus trap, Escape, body scroll lock, `side="bottom"`) |
+| Destructive confirm with server-reason rendering | `src/components/feedback/DeleteConfirmDialog.tsx` + `useDeleteFlow` |
+| Feedback banners / toasts | `src/components/admin/OperationalSurface.tsx` (`StatusBanner`), `feedback/Toast.tsx`, `SuccessToast.tsx` |
+| List chrome | `src/components/admin/ListToolbar.tsx`, `DataTable.tsx` |
+| Inputs | `src/components/ui/{Input,Select,Toggle,Checkbox,RadioGroup,Button,IconButton,Badge}` |
+| Admin HTTP + CSRF | `adminFetch` / `adminJson` (`src/lib/adminSession.ts:87,103`), `x-csrf-token` (`src/lib/adminCsrf.ts:31`) |
+| Role-aware gating | `useAdminIdentity()` + `ROLE_PERMISSIONS` (pattern already used in `management/inventory/page.tsx:165`) |
+
+Note: the product editor is **not** built on `Drawer` — it is a page-local
+`fixed inset-0 z-[80]` panel (`management/products/page.tsx:993`). PIX-I04 should
+migrate the quick surfaces onto the primitives so the existing
+`tests/admin-drawer-a11y.test.tsx` and `tests/fixed-positioning-guard.test.ts`
+contracts cover them.
+
+### 1.5 Persistence and migration state
+
+Provider `mysql` (`prisma/migrations/migration_lock.toml`), two migrations
+(`20261115000000_baseline`, `20261117093000_giftcode_available_requires_variant`),
+applied with `prisma migrate deploy`. **PIX-I01 … PIX-I04 require no migration.**
+PIX-I05 does, and is not implemented here.
+
+---
+
+## 2. PIX-I01 — Stock availability clarity
+
+### 2.1 Existing reusable components and APIs
+
+* `sellableStock` (`src/lib/stock.ts`) — the definition of base sellable; reuse,
+  never re-derive.
+* `GET /api/v1/admin/inventory` — already returns `variants[].stock` and
+  `variants[].codesAvailable`, so only the derived fields are missing.
+* `GET /api/v1/admin/products` — already returns every variant; add derived
+  fields in the same response.
+* `GET /api/v1/internal/sellable-health` + `summarizeSellable` — the gross
+  definition is pinned there and must stay gross.
+* `StockBadge` (`src/components/product/StockBadge.tsx`) — customer-facing; not
+  changed by this batch.
+* `held` has no source today; the projection is new but read-only.
+
+### 2.2 Required API changes
+
+| Endpoint | Change | Notes |
+| --- | --- | --- |
+| `GET /api/v1/admin/inventory` | Additive: per variant `held`, `sellable`, `nominalStock` (alias of `stock`), `readyInventory` (alias of `codesAvailable`), `updatedAt`; per product `held` and `sellable` totals | Two extra queries total, not per row: one `orderItem.groupBy` for holds, one existing `_count` |
+| `GET /api/v1/admin/products` | Additive: per variant `codesAvailable`, `held`, `sellable` | One grouped `giftCode` count + one grouped `orderItem` sum for the whole page |
+| No new public endpoint | — | Customer-facing numbers must not change in I01 |
+
+New pure module `src/lib/availability.ts`:
+
+```ts
+export interface AvailabilityInput {
+  stock: number;          // nominal
+  codesAvailable: number; // ready inventory
+  held: number;           // Σ unpaid-order quantity, window-bounded
+}
+export interface Availability {
+  nominalStock: number; readyInventory: number;
+  baseSellable: number;   // sellableStock(stock, codes)
+  held: number;
+  sellableNow: number;    // max(0, baseSellable - held)
+}
+```
+
+The hold projection itself lives in one place, `src/lib/holds.ts`:
+`heldByVariant(variantIds, windowMinutes)`, using `orderItem.groupBy({ by: ['variantId'], where: { order: { status: 'pending_payment', createdAt: { gte: cutoff } } } })`
+with the cutoff derived from `PAYMENT_TIMEOUT_SETTING_KEY` in
+`src/lib/orderExpiry.ts` — one window definition, shared with the sweep, so the
+screen and the expirer can never disagree.
+
+### 2.3 Migration requirements
+
+None. No column is added, no backfill, no data write.
+
+### 2.4 Security and concurrency risks
+
+| Risk | Assessment |
+| --- | --- |
+| Cross-tenant leakage | None — both endpoints already require `products:read` / `inventory:read`; the projection reads only `quantity`, never customer identity. |
+| Permission boundary | The hold count reveals demand volume to `inventory:read` staff. Acceptable (same class as `stock`); no per-customer data exposed. |
+| Stale reads | The projection is read-only and bounded by `createdAt`; a hold that expires mid-render is at most one window old. |
+| Expiry race | A hold counted at `t` may be expired at `t+1s`. Tolerable because the number is advisory; it is *not* used to block checkout. |
+| N+1 / performance | Must be a page-level groupBy; a per-variant query would add 39 round trips on the inventory page against a remote MySQL (`~200 ms` each, per the `data.ts:584` note). |
+| Silent contract change | The gross definition is pinned by `tests/prod-health-monitor.test.ts` and `tests/sellable-stock.test.ts`; refactoring `sellableStock` call sites is how the monitor gets muted. Do not touch them. |
+
+### 2.5 Regression coverage
+
+Existing: `tests/sellable-stock.test.ts`, `tests/catalog-stock-ordering.test.ts`,
+`tests/prod-health-monitor.test.ts`, `tests/inventory-variants-shelf.test.ts`,
+`tests/low-stock`-related dashboard assertions, `e2e/management.spec.ts`.
+
+New:
+
+1. `tests/availability.test.ts` — pure arithmetic: `min` clamp, negative/overflow
+   guards, held > base → 0, held with no codes → 0, window boundary.
+2. `tests/holds.test.ts` — projection: only `pending_payment`, only inside the
+   window, groups by variant, ignores cancelled/expired/paid orders, ignores
+   detached (`variantId: null`) lines.
+3. `tests/db/hold-availability.test.ts` — real MariaDB (**the synthetic
+   positive unpaid-order hold the assignment requires**), see §7.
+
+### 2.6 Implementation dependencies
+
+None. This batch can land first and is independently shippable.
+
+### 2.7 Acceptance criteria
+
+* Inventory page shows, per package: **nominal / ready / base sellable / held /
+  sellable now**, with one Thai explanation line; the numbers agree with
+  `sellableStock` for every row (no second implementation).
+* With a synthetic `pending_payment` order for 2 units of a package holding 10
+  stock / 10 codes: nominal 10, ready 10, base 10, held 2, sellable now 8.
+* After the expiry sweep runs on that order: held 0, sellable now 10, and one
+  `StockMove`/order-status trail exists — with **no** stock value changed by I01
+  itself (I01 performs zero writes; assert the variant's `stock` and `updatedAt`
+  are unchanged by page loads).
+* The storefront still advertises base sellable; `/api/v1/internal/sellable-health`
+  output is byte-identical in shape.
+* Existing stock numbers are never rewritten (§8, D3).
+
+---
+
+## 3. PIX-I02 — Quick product management
+
+### 3.1 Existing reusable components and APIs
+
+* `POST /api/v1/admin/products` already accepts a **variants array** with
+  `label, price, stock, cost, memberPrice, dealerPrice, isActive`, plus
+  `name, categoryId, sku, description, shortDescription, imageUrl, isFeatured,
+  tagIds`. Quick Add is a UI over this, not a new write path.
+* `PUT /api/v1/admin/products/[id]` already reconciles variants **by id**
+  (keeps ids, creates new rows, purges dropped ones via `purgeVariantsInTx`) and
+  writes `StockMove` deltas — the "targeted variant updates preserving variant
+  IDs" requirement mostly exists.
+* `PATCH /api/v1/admin/variants/[id]` — in-place price/cost/tier/stock edit with
+  `StockMove`; the right primitive for Quick Edit's single-package save.
+* `POST /api/v1/admin/upload` — image upload returning a served path.
+* `POST /api/v1/admin/products/publish` — bulk visibility flip (unchanged).
+* `purgeProduct` / `purgeVariantsInTx` (`src/lib/catalogPurge.ts`) — the guard
+  set a duplicate/copy must never bypass.
+* Editor UI: `ProductEditor` (`management/products/page.tsx:823`) for field
+  layout; `Modal`/`Drawer` for the new quick surfaces.
+
+### 3.2 Required API changes
+
+| Endpoint | Change | Reason |
+| --- | --- | --- |
+| `POST /api/v1/admin/products` | Harden: pre-check SKU uniqueness → `409 SKU_TAKEN` instead of a Prisma `P2002` 500 (there is no `P2002` handling anywhere in the product routes); cap `variants` (≤ 50) and text field lengths; accept `isActive` explicitly so a quick add can be created as a draft | Quick Add writes through this |
+| `PATCH /api/v1/admin/products/[id]` | **New**: partial product update; `variants` entries are `{id, …fields}` updates/creates **only** — a missing row is *not* deleted (unlike PUT) | Quick Edit must never silently purge a package |
+| `POST /api/v1/admin/products/[id]/duplicate` | **New**: transactional copy | "Safe duplication with zero inventory" |
+| `DELETE /api/v1/admin/products/[id]` | Permission decision (D1) — require `products:delete` or document why not | Quick row actions must not widen rights |
+| `GET /api/v1/admin/products` | Additive derived fields (§2.2) | Quick screens need them |
+
+`duplicate` contract:
+
+* copies product fields, `tagIds`, `isActive: false` (draft), variants with
+  `stock: 0`, `isActive` preserved per source variant, `sortOrder` preserved;
+* copies **no** `GiftCode`, no `CodeUploadBatch`, no `StockMove`, no
+  `InventorySnapshot`, no `OrderItem` linkage — zero inventory, zero history;
+* new `slug` = `<source-slug>-copy` (+ numeric suffix on collision), `sku: null`;
+* writes one `AuditLog` row (`action: 'product.duplicate'`, source id in
+  metadata, count of variants copied, no code text);
+* failure modes: `404 NOT_FOUND`, `409 SLUG_CONFLICT` after retry budget.
+
+Publication/draft behaviour made explicit: `Product.isActive` stays the only
+publication flag. A quick-added product is a **draft** (`isActive: false`) unless
+the operator ticks "เผยแพร่ทันที"; a duplicate is always a draft. No new column,
+so no migration and no split brain between two flags.
+
+### 3.3 Migration requirements
+
+None. `slug`/`sku` uniqueness and `updatedAt` already exist.
+
+### 3.4 Security and concurrency risks
+
+| Risk | Detail / mitigation |
+| --- | --- |
+| Duplicate copying inventory | If duplication copied `GiftCode` rows it would double-sell the same credentials. Contract §3.2 forbids it; acceptance asserts 0 codes and 0 batches. |
+| Duplicate copying images | `imageUrl` is a shared served path; deleting the source product's image must not break the copy. Two options: share the path (documented) or re-upload. Recommend **share + document**, no copy of bytes, and never run a prune that considers shared references orphaned. |
+| SKU collision → 500 | Current POST lets a unique violation escape. Pre-check + catch `P2002` → `409`. |
+| Quick Edit vs full editor | PUT's "dropped rows are removed" semantics are destructive; a quick form that posts a partial array through PUT would delete packages. Hence the new PATCH. Reuse of PUT by the quick surface is a defect, not a shortcut. |
+| Stale variant writes | Quick Edit can overwrite a concurrent price/stock change. Send `expectedUpdatedAt` per variant; server compares inside the transaction → `409 STALE_VARIANT`. `ProductVariant.updatedAt` exists (§1.5). |
+| `VARIANT_NOT_FOUND` class | Already enforced in PUT (a row id from another product is rejected, `:392`). PATCH must repeat that check, not assume it. |
+| Destructive quick action | Deleting from a row menu with `products:write` means a catalogue editor can hard-delete products (history is detached, not destroyed). Resolve D1 before shipping the row menu. |
+| Audit gap | Product create/update currently write no `AuditLog` (only publish/purge/restock do). Quick actions raise the write rate; add `product.create`, `product.update`, `product.duplicate` audit rows. |
+
+### 3.5 Regression coverage
+
+Existing: `tests/catalog-purge.test.ts`, `tests/admin-authz-matrix.test.ts`,
+`tests/client-feedback-fixes.test.ts`, `tests/admin-list-surface.test.tsx`,
+`tests/inventory-variants-shelf.test.ts`, `e2e/management.spec.ts`.
+
+New: `tests/product-duplicate.test.ts` (copy shape, zero inventory, no code/batch
+rows, slug/sku handling, audit row), `tests/product-quick-edit.test.ts` (PATCH
+never deletes, stale `updatedAt` → 409, foreign variant id → 409), plus the
+authz matrix entries for the two new routes.
+
+### 3.6 Implementation dependencies
+
+* PIX-I01's derived fields (for the availability line inside the quick screens) —
+  or ship I02 with `sellableStock` computed client-side from `stock` +
+  `codesAvailable` and upgrade in I01. Recommended: I01 first.
+* **RP-02 (media isolation) must be code, not policy, before any upload is
+  exercised through the quick form.** §9.
+* D1 (delete permission) before row-level destructive actions ship.
+
+### 3.7 Acceptance criteria
+
+* Quick Add creates a product with three package rows in one modal; response
+  carries all three variant ids; the product appears in the list with correct
+  totals; when "เผยแพร่ทันที" is off it exists as a draft and is invisible to the
+  storefront (`GET /api/v1/products` and the product page 404 until published).
+* Quick Edit edits one package's price and leaves every other variant's `id`,
+  `stock` and `updatedAt` untouched — verified by comparing ids before/after.
+* Duplicating a product with 10 codes and 10 stock yields a draft with 10 stock
+  copied as **0**, 0 codes, 0 batches, and the source product unchanged
+  (row-for-row equality on stock/codes/isActive).
+* A duplicate SKU is rejected with `409 SKU_TAKEN` and Thai copy, not a 500.
+* Two concurrent Quick Edits with the same `expectedUpdatedAt`: exactly one 200,
+  one 409, and one `StockMove`/price change — no lost update.
+
+---
+
+## 4. PIX-I03 — Quick inventory management
+
+### 4.1 Existing reusable components and APIs
+
+* `src/lib/bulkRecords.ts` — `parseBulkRecords`, `routeBulkRecords`,
+  `countBulkRecords`, `bulkErrorMessage`. Shared by the dialog's live preview and
+  the route, deliberately, so client and server cannot drift.
+* `POST /api/v1/admin/stock/bulk` — preview (`apply:false`, returns plaintext
+  `plans[].codes`) and apply (`encryptCode` + `hashCode` + `CodeUploadBatch` +
+  `StockMove` + `writeAuditLog`, one transaction per variant). Already supports
+  `variantId` pinning, which is the "explicit package selection" primitive.
+* `BulkStockDialog` (`management/products/BulkStockDialog.tsx`) — format radios,
+  separator chips, drag-drop, live distribution chips, preview cap 50.
+* `VariantCodesDialog` — per-variant stored-account browsing (masked).
+* `POST /api/v1/admin/inventory` — atomic delta restock with `StockMove`.
+* `maskCode`, `encryptCode`, `hashCode`, `keyVersion` — the serialization and
+  masking primitives; **reuse, do not extend the crypto surface**.
+* `POST /api/v1/admin/stock/bulk-void` — batch undo by `batchId` (preserve).
+
+### 4.2 Required API changes
+
+| Endpoint | Change |
+| --- | --- |
+| `POST /api/v1/admin/stock/bulk` | Additive only: `previewMasked?: boolean` → `plans[]` carries `preview: string[]` (masked) and `count`, no plaintext; `raw` length cap (1 MiB) and record cap (5 000); per-record caps (≤ 100 lines, ≤ 4 000 chars); `expectedStock?: number` for stale-write protection; `createMany({ skipDuplicates: true })` so a racing duplicate cannot 500. Old request/response shapes unchanged. |
+| `POST /api/v1/admin/stock/record` | **New** single-record add: `{ variantId, record, structured?: {fields…}, idempotencyKey? }`. Delegates to a shared lib function extracted from the bulk route, so there is one writer. Returns `{ stockAfter, masked }` — never the plaintext. |
+| `POST /api/v1/admin/inventory` | Fix the clamp race (§4.4) without changing the contract |
+| `GET /api/v1/admin/inventory` | Additive: `variants[].updatedAt`, `held`, `sellable` (§2.2) |
+
+Structured entry by delivery method is **client-side composition only**: the
+operator's optional fields (delivery type, extra repeatable fields) are joined
+into the same text record the raw path produces, then encrypted by the existing
+serializer. No schema, no enum, no column — a structured record and a pasted one
+are indistinguishable to the DB, which is what keeps PIX-I05 (templates) from
+being a prerequisite.
+
+Validation is server-side and shared with the preview endpoint (one function,
+`validateRecord(record, deliveryMethod?)`):
+
+* non-empty, ≤ caps, no NUL/control characters except `\n`/`\t`;
+* destination syntax by delivery method: email (`x@y.tld`), URL (`https://`),
+  username/handle (no whitespace), free text (length only);
+* rejects a record that is only whitespace or a single separator;
+* returns a per-record reason code so the dialog can mark exactly the bad row
+  (never a whole-paste rejection for one bad line).
+
+### 4.3 Migration requirements
+
+None. `GiftCode`, `CodeUploadBatch`, `StockMove` and `AuditLog` already carry
+everything needed; idempotency rides on the existing `codeHash` unique index plus
+`skipDuplicates`.
+
+### 4.4 Security and concurrency risks
+
+| Risk | Detail / mitigation |
+| --- | --- |
+| Plaintext echo | The preview endpoint returns plaintext codes today. Masked preview becomes the default for the new surfaces; plaintext stays only for the legacy dialog path (operator already has it in the textarea). Never log a record; the bulk route already logs counts only. |
+| Decryption boundary | After a successful add the UI must not display the record. No reveal without `inventory:reveal`. |
+| Permission mismatch | Paste requires `products:write`; manual restock requires `inventory:upload`. Pick one (recommend `inventory:upload` for the new single-record route, `products:write` kept on bulk for compatibility) and record it in the authz matrix. |
+| Duplicate paste under race | Pre-check then `createMany` is TOCTOU; a concurrent identical paste throws on `codeHash`. `skipDuplicates` + count reconciliation makes re-paste a no-op (existing intent, `stock/bulk/route.ts:99`). |
+| `stockAfter` lie | The bulk route computes `stockAfter = variant.stock + rows.length` from a pre-read value, then increments. A concurrent restock or sale makes the recorded `stockAfter` wrong — the same class of defect fixed in fulfilment (`tests/fulfilment-stock-clamp.test.ts`). Fix: `update({ data: { stock: { increment: n } }, select: { stock: true } })` *after* the inserts, and record the returned value. |
+| Negative-stock clamp race | `POST /api/v1/admin/inventory` decrements, then unconditionally writes `0` if negative — a concurrent restock between the two statements is erased. Use a conditional floor (`updateMany … where stock < 0`) exactly as fulfilment now does. |
+| Unbounded input | No size/record cap on `raw` today: one request can hash and encrypt an arbitrarily large paste inside a transaction. Add the caps above. |
+| Audit | Every write path must keep its `inventory.restock` audit row; the single-record route adds one with `accountsAdded: 1`, never the record. |
+| CSRF / auth | All new calls go through `adminFetch`/`adminJson` (`x-csrf-token`); no new auth mechanism. |
+
+### 4.5 Regression coverage
+
+Existing: `tests/bulk-stock-records.test.ts`, `tests/inventory-bulk-void.test.ts`,
+`tests/giftcode-available-invariant.test.ts`, `tests/admin-stored-accounts.test.ts`,
+`tests/inventory-orphans.test.ts`, `tests/admin-restock-howto.test.ts`,
+`tests/admin-concurrency.test.ts`, `tests/db/slip-attempt-race.test.ts` (pattern).
+
+New: `tests/record-validation.test.ts` (destination rules, caps, per-record
+reason codes), `tests/stock-bulk-compat.test.ts` (legacy request/response shape
+unchanged; masked preview never includes plaintext), `tests/db/stock-write-race.test.ts`
+(two concurrent pastes → both accounted, `stockAfter` monotone and truthful; a
+concurrent restock is not erased by the negative clamp).
+
+### 4.6 Implementation dependencies
+
+* PIX-I01's `held`/`sellable` fields for the row context (optional).
+* The captured-record format must not change, or PIX-I05's "historical delivery
+  compatibility" claim weakens. Freeze the serialization here.
+* Existing bulk workflows (`stock/bulk`, `stock/bulk-void`, `ImportDialog`,
+  `BulkPricingDialog`) stay reachable and unchanged — the new panel is additive.
+
+### 4.7 Field-specific constraint from the assignment
+
+"Masked delivery preview" must be produced server-side. A client-only mask would
+be cosmetic: the server already knows the record, so masking must happen where
+the plaintext lives (the route), and the response must carry only the masked
+form plus counts.
+
+### 4.8 Acceptance criteria
+
+* From an inventory row: pick product → pick package → paste one record → see a
+  masked preview → save. The success message shows the new sellable count; the
+  textarea is cleared; the record is never echoed back.
+* Structured entry by delivery method produces a record that is byte-identical
+  to pasting the same text, and it decrypts to the same expected string.
+* A record with a malformed destination is rejected for **that record only**
+  (others still land), with a per-row reason; nothing is partially written for a
+  rejected record.
+* Stale write: a save carrying `expectedStock` that no longer matches returns
+  `409 STALE_STOCK` and performs no write.
+* Re-pasting the same paste is a no-op (0 added, `duplicates` reported), never a
+  500.
+* Bulk paste of 500 records still works with the pre-I03 dialog (same shape,
+  same outcome); `stockAfter` in the history equals the variant's actual stock
+  after concurrent activity.
+* One `GiftCode` row, one `StockMove`, one audit row per accepted record.
+
+---
+
+## 5. PIX-I04 — Client workflow efficiency
+
+### 5.1 Existing reusable components and APIs
+
+* `Modal`, `Drawer` (`side="bottom"`), `DeleteConfirmDialog`/`useDeleteFlow`,
+  `StatusBanner`, `Toast`/`SuccessToast`, `useFocusTrap`.
+* Row menus already exist on the products table: publish toggle, stock paste,
+  stored codes, edit, delete (`management/products/page.tsx:653–721`). The
+  inventory table has inline draft editing plus the same dialogs.
+* `adminJson` error messages are upper-snake codes; `bulkErrorMessage` shows the
+  established Thai-first mapping pattern — new surfaces must follow it (the
+  charter forbids raw codes on screen).
+
+### 5.2 Required API changes
+
+**None.** I04 is client behaviour over I01–I03 endpoints, except:
+
+| Behaviour | Mechanism |
+| --- | --- |
+| Save & Add Another | Reuse the same POST; no server change. Must clear `sku` (unique) and rely on the existing auto-suffixed slug. |
+| Retain non-sensitive values | Client state: category, tags, package labels, price/cost shells, image — cleared: paste textarea, any credential field, SKU. |
+| Clear credentials after success | Only after a confirmed 2xx with a count; on error the text stays so nothing is retyped. |
+| Direct row actions | Existing endpoints; ensure `products:delete` decision (D1) is applied before exposing delete in a row menu. |
+| Responsive modal/drawer | `Modal` on ≥ md, `Drawer side="bottom"` below; existing primitives already handle focus/scroll. |
+
+### 5.3 Migration requirements
+
+None.
+
+### 5.4 Security and concurrency risks
+
+| Risk | Detail / mitigation |
+| --- | --- |
+| Retained credentials | "Retain reusable information" must exclude every secret-ish field. A retained password/2FA field across "Add Another" is a confidentiality defect, not a convenience. |
+| Double submit | Save & Add Another invites a double click; disable while in flight and rely on the server's unique constraints (SKU, `codeHash`) as the backstop. |
+| Focus / a11y | Migrating the editor onto `Drawer` must keep the pinned contracts (focus enters, Tab cycles, Escape closes, focus returns, body locked). |
+| Responsive layout | Fixed-position panels on iOS safaris are covered by `tests/fixed-positioning-guard.test.ts`; the bottom drawer must not be hidden by the keyboard. |
+| Unsaved-changes loss | Closing the quick surface with typed data should confirm — losing a half-typed 20-record paste is the failure mode this batch exists to prevent. |
+
+### 5.5 Regression coverage
+
+Existing: `tests/admin-drawer-a11y.test.tsx`, `tests/admin-list-surface.test.tsx`,
+`tests/fixed-positioning-guard.test.ts`, `tests/admin-operational-surface.test.tsx`,
+`e2e/responsive-a11y.spec.ts`, `e2e/touch-targets.spec.ts`, `e2e/management.spec.ts`.
+
+New: `tests/quick-add-flow.test.tsx` (state reset matrix: which fields survive,
+which are cleared; submit disabled in flight), `tests/quick-inventory-flow.test.tsx`
+(masked preview render, per-row error mapping, textarea retained on failure).
+
+### 5.6 Implementation dependencies
+
+I01 → I02 → I03 must exist first; I04 is a UI pass over their endpoints. RP-01
+is not a blocker for implementation but is a blocker for claiming phone
+verification (§9).
+
+### 5.7 Acceptance criteria
+
+* "บันทึกแล้วเพิ่มต่อ" saves and returns to a form with category/tags/package
+  shells intact, SKU empty, and no credential text.
+* Focus lands on the first field of the reopened form; Escape closes with a
+  confirmation when data is dirty; focus returns to the row button.
+* At 390 px the quick surfaces are bottom drawers, fully visible with the
+  keyboard open, with 44 px touch targets; at 1440 px they are centred modals.
+* Row actions are permission-gated exactly as the server gate (no button that
+  would 403), and every action's failure shows Thai copy, never a raw code.
+* The dedicated workspaces (`/management/products`, `/management/inventory`,
+  bulk dialogs) remain reachable and unchanged for advanced work.
+
+---
+
+## 6. PIX-I05 — Persistent delivery templates (proposal only)
+
+**Not implemented. Requires separate approval.** The technical proposal must
+answer, at minimum:
+
+* **Storage:** `DeliveryTemplate` (name, productId/variantId binding nullable,
+  `deliveryMethod`, `isArchived`, `createdById`, timestamps),
+  `DeliveryTemplateVersion` (templateId, version int, field schema JSON,
+  instructions text, `publishedAt`, immutable once published),
+  `DeliveryTemplateField` (versionId, key, label, type, required, order,
+  validation regex/limits). Immutable versions are the compatibility mechanism.
+* **Versioning:** every edit creates a new version; codes store the rendered
+  plaintext at upload (today's behaviour), so no historical delivery depends on
+  a template. Deleting a template never touches stored codes.
+* **Permissions:** propose `templates:read|write|publish` (new role entries) or
+  reuse `products:write` — owner decision; masking rules unchanged.
+* **Reusable instructions:** per product/package, shown in the paste panel, never
+  encrypted, never containing credentials.
+* **Custom field definitions:** drive the I03 structured composer; the output is
+  still one text record, so I03's serializer stays the only writer.
+* **Historical compatibility:** no retro-rendering; GiftCodes remain
+  self-contained ciphertext; a template change cannot alter a delivered code.
+* **Rollout:** migration + backfill (none needed for existing codes), feature
+  flag, and a stated acceptance that templates never gate delivery.
+
+---
+
+## 7. Hold verification with synthetic positive unpaid-order holds
+
+Required by the assignment, and the only way PIX-I01's numbers can be believed.
+New spec `tests/db/hold-availability.test.ts`, run with `npm run test:db`
+(real MariaDB, loopback-only guard from `vitest.db.config.ts`), seeded and torn
+down per run with a unique suffix (pattern: `tests/admin-concurrency.test.ts`):
+
+1. Create category → product → variant with `stock: 10`; insert 10 `available`
+   `GiftCode` rows (encrypted with the test key) via the real client.
+2. Assert baseline: `nominal 10`, `ready 10`, `baseSellable 10`, `held 0`,
+   `sellableNow 10`.
+3. Create an `Order` (`status: 'pending_payment'`, `createdAt: now`) with one
+   `OrderItem` for **2** units of that variant. No codes are touched, no stock
+   moves — assert both, and assert `GiftCode.reservedAt` is still null (documents
+   that holds are derived, not stored).
+4. Assert: `held 2`, `sellableNow 8`, `baseSellable 10`, and the storefront
+   module (`getCatalogProducts` / `getProductBySlug`) still reports 10 — the
+   decision in §1.2 is pinned by this assertion.
+5. Move the hold's `createdAt` beyond the payment window, run `runOrderExpiry`,
+   assert `status: 'expired'`, `held 0`, `sellableNow 10`, and **no**
+   `StockMove` row was created by expiry.
+6. Holds beyond `baseSellable` (order for 15 with 10 codes): `sellableNow 0`,
+   never negative.
+7. Two unpaid orders for 6 + 6 with 10 codes: `held 12`, `sellableNow 0` — and
+   fulfilment of one of them still parks `pending_manual_fulfilment` exactly as
+   today, proving I01 changed no delivery behaviour.
+
+The same fixture, run manually against `nk_e2e` during acceptance, is the
+"positive unpaid-order hold" proof the owner asked for; the automated spec is
+what keeps it true.
+
+---
+
+## 8. Cross-batch concerns
+
+### 8.1 Sequencing
+
+```
+I01 (read model, no writes)
+  └─ I02 (product write hardening + duplicate + quick UI)
+       └─ I03 (inventory single-record + caps + race fixes)
+            └─ I04 (flow/a11y pass over I01–I03 endpoints)
+I05 proposal — separate track, no code
+```
+
+Each batch is independently shippable and independently revertible: I01 adds
+read fields only; I02 adds routes and hardens existing ones; I03 is additive with
+a compat path; I04 touches no server code.
+
+### 8.2 Verification gates (per batch, before handover)
+
+| Gate | Command | Baseline at `b79e602` |
+| --- | --- | --- |
+| Types | `npx tsc --noEmit` | 0 errors |
+| Lint | `npm run lint` | 0 warnings/errors |
+| Unit | `npx vitest run` | 1 519 passed / 5 skipped / 0 failed |
+| Real DB | `npm run test:db` (loopback MariaDB) | `tests/db/*` green |
+| Build | `npx next build` | success |
+| E2E | `npx playwright test` | 256 passed / 10 skipped / 0 failed |
+
+Media-upload verification additionally requires a throwaway `NK_MEDIA_DIR`
+(§9). No gate may be closed by weakening an assertion.
+
+### 8.3 Risk register (ranked)
+
+| # | Risk | Where | Mitigation |
+| --- | --- | --- | --- |
+| 1 | A second stock definition appears (client-side `min()`) and drifts | I01/I02 UI | one module (`availability.ts`), one test asserting equality with `sellableStock` |
+| 2 | Quick Edit reuses PUT and deletes packages | I02 | new PATCH; test pins "missing rows are not deletions" |
+| 3 | Duplicate copies codes or history | I02 | transactional contract + assertion of 0 codes/batches |
+| 4 | `stockAfter` wrong under concurrency | I03 | post-increment `select`, real-DB race test |
+| 5 | Negative clamp erases a restock | I03 | conditional floor (`stock < 0`), mirroring fulfilment |
+| 6 | Plaintext echoed to the browser/logs | I03 | server-side masking; count-only responses; no record logging |
+| 7 | Paste DoS | I03 | raw/record caps, per-record caps |
+| 8 | Destructive row action under the wrong permission | I02/I04 | D1 decision before ship |
+| 9 | Shared image orphan pruning deletes a duplicate's picture | I02 | document shared references; never prune on copy |
+| 10 | Quick surfaces bypass the a11y contracts | I04 | build on `Drawer`/`Modal`; existing gates |
+| 11 | Upload verification prunes shared fixture media (repeat of 2026-11-28) | I02/I04 | RP-02 as code first |
+| 12 | Holds used to block checkout by accident | I01 | public numbers untouched; acceptance asserts storefront parity |
+
+### 8.4 Owner decisions required before implementation
+
+| ID | Decision | Status (2026-11-29) |
+| --- | --- | --- |
+| **D1** | Product delete requires `products:delete`, preserving historical order/inventory relationships | **Accepted.** Enforce in PIX-I02 before any destructive row action; `DELETE /admin/products/:id` is still `products:write` today. |
+| **D2** | No checkout/payment/fulfilment/reservation change in PIX-I01 | **Accepted.** Reconciled with source: submit already deducts a derived (unwritten) hold, preview/cart/catalogue stay gross. I01 labels the projection **pending unpaid demand** and the deduction an **estimate**, and changes none of those paths. |
+| **D3** | Existing stock values are never rewritten | **Resolved by this authorization.** I01 performs zero writes (verified by the real-DB fixture: variant `stock` and `updatedAt` unchanged). I02–I03 may only append/adjust through explicit operator actions. |
+| **D4** | Paste caps (5 000 records / 1 MiB per request) | **Open.** Not needed by I01 (no paste surface touched); decide before PIX-I03. |
+| **D5** | I05 permission model (`templates:*` vs reuse `products:write`) | **Open.** I05 remains proposal-only; decide with the I05 technical proposal. |
+| **D6** | Revoke the PIX-01B research account and remove its credential file | **Resolved.** Owner confirms `nk_research@localhost` was revoked and the env file removed; the checkout now contains only `tmp/pix01b/{provision,verify}.mjs`, no credential file. |
+
+---
+
+## 9. Release-preparation gates that constrain this work
+
+The redesign workstream is closed and its appearance frozen; these gates are
+still **outstanding** and this plan must not be used to close any of them.
+
+| Gate | Impact on PIX |
+| --- | --- |
+| **RP-01 Physical handset verification** | PIX-I04's value is phone workflow; emulation (Chromium DPR 2, Playwright WebKit) cannot close it. Quick-surface acceptance is emulated only until RP-01 runs, and must be labelled as such. |
+| **RP-02 Media-storage isolation** | PIX-I02 adds image upload to a new surface. Before any upload verification, `NK_MEDIA_DIR` must point at a per-run throwaway directory, `mediaDir()` must be asserted, and a before/after listing must prove no shared fixture media was pruned (policy in `docs/quality-gates.md`; enforcement must exist as code or harness check first). This is a hard prerequisite, not advice. |
+| **RP-03 Repository security review** | PIX adds two or three admin endpoints and new write surfaces. They must be inside the scoped review: input handling, permission map, rate/size limits, audit, and confirmation that no environment value enters the tree. The passwordless local MariaDB root found during PIX-01B auditing remains open and belongs to RP-03. |
+| **RP-04 Collaboration reconciliation** | Work continues on `redesign/nong-kati-2.0` at `b79e602`. The eight worktrees, `stash@{0}` and the single modified `capture.mjs` must stay untouched; the batches must not be rebased onto other lines before reconciliation. |
+
+---
+
+## 10. What was and was not done here
+
+* **Done:** read-only inspection of the schema, admin routes, admin UI, stock and
+  fulfilment modules, bulk-record helpers, crypto helpers, permission map,
+  migration state and the relevant test suite; this consolidated plan.
+* **Not done (by instruction and by choice):** no source change, no new endpoint,
+  no migration, no database write, no inventory mutation, no upload, no test run
+  that touches the application database beyond read-only inspection, no
+  production access, no push, no deployment. The redesign, the capture guard, the
+  stash, the worktrees and every approved asset are untouched.
+* **Not verified:** end-to-end behaviour of the proposed surfaces (they do not
+  exist yet); phone behaviour (no physical handset, RP-01); anything on the
+  deployed environment.
+
+PIX-I01 was authorized after this review; see §11 for the implementation record.
+The owner's D1/D2/D6 decisions and the D3–D5 status are recorded in §8.4.
+
+---
+
+## 11. PIX-I01 implementation record (2026-11-29)
+
+Authorized scope: PIX-I01 only. Committed locally; **not pushed, not deployed,
+no migration, no production access, no inventory mutation.**
+
+### 11.1 What shipped
+
+| File | Change |
+| --- | --- |
+| `src/lib/availability.ts` (new) | The one read-model: `nominalStock`, `readyInventory`, `baseSellable` (= `sellableStock`), `pendingUnpaidDemand`, `estimatedAvailable`; `sumAvailability` sums per-package minima; Thai labels state that demand is not a reservation and the deduction is an estimate. No I/O. |
+| `src/lib/holds.ts` (new) | Read-only projection over `OrderItem`: one `groupBy`, `pending_payment` only, strict `createdAt > cutoff`, cutoff from the same `order_payment_timeout_minutes` the sweep and submit use. No row is written; detached lines are excluded. |
+| `GET /api/v1/admin/inventory` | Additive per variant: `nominalStock`, `readyInventory`, `baseSellable`, `pendingUnpaidDemand`, `estimatedAvailable`, `updatedAt`; per product the summed totals; top-level `pendingDemand { windowMinutes, cutoff, isReservation: false }`. Existing `stock`/`codesAvailable` unchanged. |
+| `GET /api/v1/admin/products` | Additive per variant: `codesAvailable` plus the same availability fields (one grouped code count + one grouped demand query per page). |
+| `GET /api/v1/admin/dashboard` | Stock block now reports nominal/ready/base/demand/estimate totals, and the low-stock list is driven by `estimatedAvailable` with the breakdown attached. `totalUnits` remains the nominal alias. |
+| `/management/inventory` | Columns renamed to สต๊อกที่กรอก / โค้ดพร้อมใช้ / คาดว่าจะขายได้; one legend line; per-package breakdown for multi-variant products; alert counts the estimate. |
+| `/management/dashboard` | “สินค้าที่ขายได้ใกล้หมด”, showing estimate with กรอก/พร้อม/รอชำระ under it. |
+| `/management/products` | Variant chips show `≈estimated` with the full breakdown in the title; the stock cell shows the estimate beneath the editable nominal value; delete-confirm copy now counts available codes instead of nominal stock. |
+
+No public/storefront endpoint, checkout, payment, fulfilment or inventory
+write path was touched. Existing `sellableStock` remains the only min().
+
+### 11.2 Verification
+
+- `tests/availability.test.ts` — arithmetic, zero-ready, nominal-limited,
+  ready-limited, demand clamp, per-package totals and label wording.
+- `tests/holds.test.ts` — window derivation, strict `gt`, status filter, id
+  dedupe, detached/zero groups, empty-id no-query.
+- `tests/inventory-variants-shelf.test.ts` — additive contract plus 401/403
+  permission boundary (pending demand is not visible through `products:read`).
+- `tests/db/hold-availability.test.ts` — **synthetic positive unpaid order on
+  real MariaDB in a throwaway schema**: 10/10 baseline; +2 demand → estimate 8
+  with stock, codes and `reservedAt` untouched; aged past the window → demand 0
+  and the sweep flips it to `expired` with no `StockMove`; +15 demand clamps the
+  estimate at 0. (Excluded from `npm test`, which mocks Prisma.)
+- Gates: `npx tsc --noEmit`, `npm run lint`, `npx vitest run`, `npm run test:db`
+  against the throwaway schema, `npx next build`.
+- Storefront and checkout behaviour were not modified; the runtime evidence for
+  their unchanged numbers is the real-DB fixture's gross `baseSellable` plus the
+  existing `sellable-stock` / `catalog-stock-ordering` suites.
+
+### 11.3 Newly discovered defects, recorded for their batches
+
+| Batch | Defect | Evidence / risk |
+| --- | --- | --- |
+| **I02** | `/management/inventory` inline save PUTs `variants: [{ label: 'default', … }]` **without an id** for single-variant products. PUT reconciles by id and purges missing rows, so the variant row can be replaced (new id) and its codes/history detached rather than edited. | `management/inventory/page.tsx` `saveDraft`; `products/[id]/route.ts` reconcile/purge. Must be fixed before quick destructive edits; I01 only relabelled the surface. |
+| **I02** | Product create still lets a duplicate SKU escape as a Prisma `P2002` 500, and product delete remains `products:write` while `products:delete` is unused. | §3.2/§3.4; D1 accepted. |
+| **I03** | `POST /admin/inventory` decrements then unconditionally writes `0` (a concurrent restock can be erased); bulk paste records `stockAfter` from a pre-read value; preview echoes plaintext; no raw size cap. | §4.4; unchanged by I01. |
+| **I03** | Bulk paste still requires `products:write` rather than `inventory:upload`, so two permissions govern the same act of adding stock. | `src/types/auth.ts:171`. |
+| **RP-03** | Local MariaDB `root` remains passwordless (found during PIX-01B auditing). | Not touched by I01. |
+
+### 11.4 Explicitly not done
+
+No reservation table, no `GiftCode.reservedAt` writer, no checkout/cart change,
+no automatic stock reconciliation, no number rewritten, no migration, no
+production query, no upload (RP-02 media isolation was therefore not
+exercised), no push or deploy, and no PIX-I02 work. The redesign, Admin UI 2.0
+styling, capture guard, stash and worktrees are untouched.

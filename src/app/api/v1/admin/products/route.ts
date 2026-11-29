@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { checkPermission } from '@/lib/rbac';
 import { getAdminToken } from '@/lib/adminRequest';
+import { computeAvailability } from '@/lib/availability';
+import { readPendingUnpaidDemand } from '@/lib/holds';
 import { normalizeProductShortDescription } from '@/lib/ogShareSettings';
 
 export const dynamic = 'force-dynamic';
@@ -34,6 +36,23 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     orderBy: { createdAt: 'desc' },
   });
 
+  // Availability is additive and read-only (PIX-I01). Two grouped queries for
+  // the whole page: available codes per variant, and pending unpaid demand per
+  // variant. Neither reads customer identity and neither writes a row.
+  const variantIds = products.flatMap((p) => p.variants.map((v) => v.id));
+  const codesByVariant = new Map<string, number>();
+  if (variantIds.length > 0) {
+    const codeRows = await prisma.giftCode.groupBy({
+      by: ['variantId'],
+      where: { variantId: { in: variantIds }, status: 'available' },
+      _count: { _all: true },
+    });
+    for (const row of codeRows) {
+      if (row.variantId) codesByVariant.set(row.variantId, row._count._all);
+    }
+  }
+  const demand = await readPendingUnpaidDemand(variantIds);
+
   return NextResponse.json(
     products.map((p) => ({
       id: p.id,
@@ -48,17 +67,26 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       isActive: p.isActive,
       isFeatured: p.isFeatured,
       tags: p.tags.map((pt) => ({ id: pt.tag.id, name: pt.tag.name, slug: pt.tag.slug })),
-      variants: p.variants.map((v) => ({
-        id: v.id,
-        label: v.label,
-        price: Number(v.price),
-        cost: v.costThb === null ? null : Number(v.costThb),
-        memberPrice: v.memberPrice === null ? null : Number(v.memberPrice),
-        dealerPrice: v.dealerPrice === null ? null : Number(v.dealerPrice),
-        stock: v.stock,
-        isActive: v.isActive,
-        sortOrder: v.sortOrder,
-      })),
+      variants: p.variants.map((v) => {
+        const codesAvailable = codesByVariant.get(v.id) ?? 0;
+        return {
+          id: v.id,
+          label: v.label,
+          price: Number(v.price),
+          cost: v.costThb === null ? null : Number(v.costThb),
+          memberPrice: v.memberPrice === null ? null : Number(v.memberPrice),
+          dealerPrice: v.dealerPrice === null ? null : Number(v.dealerPrice),
+          stock: v.stock,
+          codesAvailable,
+          ...computeAvailability({
+            nominalStock: v.stock,
+            readyInventory: codesAvailable,
+            pendingUnpaidDemand: demand.byVariant.get(v.id) ?? 0,
+          }),
+          isActive: v.isActive,
+          sortOrder: v.sortOrder,
+        };
+      }),
       createdAt: p.createdAt.toISOString(),
     })),
   );

@@ -52,6 +52,11 @@ const { prismaMock, auditMock } = vi.hoisted(() => {
       findUnique: vi.fn(async (_w?: unknown) => ({ stock: 5 })),
       update: vi.fn(async (_d: Record<string, unknown>) => ({})),
     },
+    // PIX-I01: GET /admin/inventory projects pending unpaid demand in one
+    // grouped query. No fixture order here, so every variant reports 0.
+    orderItem: {
+      groupBy: vi.fn(async (_a?: unknown) => [] as Record<string, unknown>[]),
+    },
     stockMove: {
       create: vi.fn(async (_d: Record<string, unknown>) => ({})),
       findMany: vi.fn(async () => [] as Record<string, unknown>[]),
@@ -200,8 +205,26 @@ describe('GET /admin/inventory — full variants[] per product', () => {
         isFeatured: false,
         category: { name: 'Streaming' },
         variants: [
-          { id: 'var_30', label: '30 วัน', stock: 5, price: 107, costThb: 90, _count: { giftCodes: 3 } },
-          { id: 'var_60', label: '60 วัน', stock: 2, price: 199, costThb: 170, _count: { giftCodes: 1 } },
+          {
+            id: 'var_30',
+            label: '30 วัน',
+            stock: 5,
+            price: 107,
+            costThb: 90,
+            isActive: true,
+            updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+            _count: { giftCodes: 3 },
+          },
+          {
+            id: 'var_60',
+            label: '60 วัน',
+            stock: 2,
+            price: 199,
+            costThb: 170,
+            isActive: true,
+            updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+            _count: { giftCodes: 1 },
+          },
         ],
       },
     ]);
@@ -221,9 +244,69 @@ describe('GET /admin/inventory — full variants[] per product', () => {
     // Old fields intact (Hyrum: existing screens depend on them)…
     expect(item.variantId).toBe('var_30');
     // …and the panel gets the full list, not just the first variant.
+    // PIX-I01 adds the derived availability fields additively; `stock` and
+    // `codesAvailable` keep their previous meaning.
+    // PIX-I01: the product total is the SUM of per-package minima.
+    expect((body.items[0] as unknown as { baseSellable: number }).baseSellable).toBe(4);
+
     expect(item.variants).toEqual([
-      { id: 'var_30', label: '30 วัน', stock: 5, codesAvailable: 3 },
-      { id: 'var_60', label: '60 วัน', stock: 2, codesAvailable: 1 },
+      {
+        id: 'var_30',
+        label: '30 วัน',
+        stock: 5,
+        codesAvailable: 3,
+        nominalStock: 5,
+        readyInventory: 3,
+        baseSellable: 3,
+        pendingUnpaidDemand: 0,
+        estimatedAvailable: 3,
+        isActive: true,
+        updatedAt: '2026-01-01T00:00:00.000Z',
+      },
+      {
+        id: 'var_60',
+        label: '60 วัน',
+        stock: 2,
+        codesAvailable: 1,
+        nominalStock: 2,
+        readyInventory: 1,
+        baseSellable: 1,
+        pendingUnpaidDemand: 0,
+        estimatedAvailable: 1,
+        isActive: true,
+        updatedAt: '2026-01-01T00:00:00.000Z',
+      },
     ]);
+  });
+});
+
+describe('GET /admin/inventory — the availability read stays permission-scoped', () => {
+  const get = async (cookie?: string): Promise<Response> => {
+    const mod = (await import(/* @vite-ignore */ INVENTORY)) as Record<string, unknown>;
+    const fn = mod['GET'] as (r: NextRequest) => Promise<Response>;
+    return fn(
+      new NextRequest('http://localhost/x', {
+        headers: cookie ? { cookie } : {},
+      }),
+    );
+  };
+
+  it('401 without an admin token and performs no read', async () => {
+    const res = await get();
+    expect(res.status).toBe(401);
+    expect(prismaMock.product.findMany).not.toHaveBeenCalled();
+  });
+
+  it('403 without inventory:read — pending demand is not visible through products:read', async () => {
+    // A catalogue role that can list products still must not see the demand
+    // projection on the inventory endpoint.
+    const { issueAdminJwt } = await import('@/lib/jwt');
+    const limited = await issueAdminJwt('adm_catalogue', 'cat@test.local', 'super_admin', [
+      'products:read',
+    ]);
+    const res = await get(`nk_admin_at=${limited}`);
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({ error: 'INSUFFICIENT_PERMISSIONS' });
+    expect(prismaMock.product.findMany).not.toHaveBeenCalled();
   });
 });
