@@ -858,27 +858,30 @@ approved brand mark as the navigation"), so it ships in this same hotfix:
 
 ### 14.8 Regression gates on this candidate
 
+Run on the final candidate (**stamped production build**, served by `next start
+-H 127.0.0.1 -p 4200` against the isolated `nk_e2e_hotfix` database):
+
 | Gate | Result |
 | --- | --- |
 | `npm run lint` (`eslint . --max-warnings=0`) | 0 warnings, 0 errors |
 | `npm run typecheck` (`tsc --noEmit`) | 0 errors |
-| `npm test` (`vitest run`) | **1694 passed**, 5 skipped, 0 failed (168 files passed, 2 skipped) |
-| `npx next build` | success |
-| `npm run test:e2e` (full Playwright, isolated `nk_e2e_hotfix`) | **250 passed**, 8 failed, 10 skipped (21.4 m) — all 8 in `e2e/smoke.spec.ts`, all CSP-nonce assertions |
-| `npx playwright test e2e/smoke.spec.ts` against `next start` of the same build | **22/22 passed** |
+| `npm test` (`vitest run`) | **1699 passed**, 5 skipped, 0 failed (169 files passed, 2 skipped) |
+| `NEXT_PUBLIC_SITE_URL=https://nongkatistore.com npm run build` | success — `BUILD_ID STc27Tyvs1JrgGJMN1RGN`, `GIT_SHA 4f3a64d…`, `BUILD_NUMBER 674`, `VERSION 1.2.6`, stamps clean |
+| `npm run test:e2e` (full Playwright: chromium + android-chrome + iphone-safari, `E2E_BASE_URL` → that `next start`) | **258 passed**, **0 failed**, 10 skipped (10.0 m, 268 specs) |
 
-The eight failures are an artefact of the harness, not of the release: the E2E
-config starts `next dev`, whose CSP omits the per-request nonce and allows
-`unsafe-inline`/`unsafe-eval`; the same spec against the production server of
-this candidate passes every assertion, including `script-src` nonce presence,
-no `unsafe-inline`, `frame-ancestors 'none'` and the `/api/v1/version` identity.
-The suite ran against a throwaway loopback database (`nk_e2e_hotfix`); the shop
-and production databases were not touched.
+Every suite is green on the artifact itself, including the CSP-nonce assertions
+in `e2e/smoke.spec.ts` that failed in the earlier run only because the E2E
+harness started `next dev` (whose CSP has no per-request nonce and allows
+`unsafe-inline`/`unsafe-eval`). Running the suite against `next start` of the
+stamped build removes the harness artefact instead of suppressing it: no spec
+was skipped, weakened or retried. The suite used a throwaway loopback database
+(`nk_e2e_hotfix`); the shop and production databases were not touched.
 
 ### 14.9 Release preparation (prepared, NOT deployed)
 
-The hotfix is five source files plus one new component (below) and the two
-documents that record it, committed nothing, deployed nothing:
+The hotfix is five source files, one new component, one new component test and
+the documents that record it — committed as **`4f3a64d`** on
+`redesign/nong-kati-2.0`, not pushed and not deployed:
 
 ```
 src/components/brand/MascotArt.tsx          (modified — facesLeft on the <img>)
@@ -887,16 +890,18 @@ src/components/layout/FacebookNavbar.tsx    (modified — <NavBrandMark/> only)
 src/components/layout/Footer.tsx            (modified — <NavBrandMark size={38}/>)
 src/components/brand/NavBrandMark.tsx       (new — mark + admin-upload branch)
 tests/storefront-stage.test.ts              (modified — corrected + footer contract)
+tests/nav-brand-mark.test.tsx               (new — mark, upload, fallback, 38px pin)
 docs/review/premium-integration-03-implementation.md  (§14)
-docs/quality-gates.md                       (PI-R01 supersession note)
+docs/quality-gates.md                       (PI-R01 note + NAV-BRAND gate)
 ```
 
 Release path, to be executed only on the owner's authorization, through the
 console procedure that shipped #672 (`docs/deploy-nodejs-console.md`):
 
-1. Commit the five files (no other file), `NEXT_PUBLIC_SITE_URL=https://nongkatistore.com npm run build`
-   so `.next/GIT_SHA` equals the new HEAD, then pack with `bash scripts/deploy-artifact.sh`
-   and record the BUILD_ID/sha it prints as the release identity.
+1. ~~Commit, build, pack~~ — **done locally, not pushed**: commit `4f3a64d`,
+   `NEXT_PUBLIC_SITE_URL=https://nongkatistore.com npm run build` (stamps equal
+   `4f3a64d`, clean), packed with `DRY_RUN=1 SKIP_BUILD=1 bash scripts/deploy-artifact.sh`.
+   The identity to verify on the host is in §14.11.
 2. Ship `nk-deploy.mjs` by temporary tag, then `--check` → `--migrate` → `--apply`.
    This hotfix adds **no migration**; `--migrate` is run only to prove the
    installed schema is current, and must report nothing pending.
@@ -930,3 +935,51 @@ write path was touched; the cloud bank geometry, the footer composition (only
 the mark's artwork inside its 38 px box changes), FAQ, trust band, Celebrate V5
 and typography are unchanged. Nothing is pushed or deployed, and the
 Post-Release Operational Investigation stays paused.
+
+### 14.11 Verified artifact and the rollback-preservation step
+
+The artifact was packed from the committed tree (`DRY_RUN=1 SKIP_BUILD=1 bash
+scripts/deploy-artifact.sh`), so it exists locally and is **not pushed**:
+
+| Field | Value |
+| --- | --- |
+| File | `deploy-bundle.tar.gz` |
+| Bytes | 16,460,141 |
+| SHA-256 | `922a5dbd8db800b277247590baedc9c3326b55dba02183d520f486c40722a867` |
+| `BUILD_ID` | `STc27Tyvs1JrgGJMN1RGN` |
+| `GIT_SHA` | `4f3a64ddda3a4977f53fa8cf8eeb3b388300b53f` |
+| Build number | 674 |
+| Version | 1.2.6 |
+| Pack guard | stamps read back out of the tar and matched (`clean`) |
+
+**Rollback correction (owner-reported).** `.next.rollback-20261130050303` holds
+build **#576**, not #672. The immediate rollback for this release is the
+*currently live* #672 build, captured as its own verified copy before `.next` is
+moved. In the Plesk Node.js console, before `--apply`:
+
+```bash
+cd /var/www/vhosts/nongkatistore.com/httpdocs
+mv .next.rollback-20261130050303 .next.rollback-20261130050303-576
+cp -a .next .next.rollback-$(date -u +%Y%m%d%H%M%S)-672
+cat .next.rollback-*-672/.next/BUILD_ID; echo; cat .next.rollback-*-672/.next/GIT_SHA; echo; cat .next.rollback-*-672/.next/BUILD_NUMBER
+```
+
+Expect `yh2mJwkQu8yZc00lkG9hm` / `192fec3…` / `672` before the swap is allowed.
+#672 is this release's rollback; the `-576` copy stays as the earlier recovery
+artifact. Both are retired only after this release is accepted.
+
+**No-touch verification.** The release commit differs from its parent in nine
+files only — five components, two tests, two documents:
+
+* no entry under `prisma/` (the schema is byte-identical,
+  sha256 `51cfce94…6dcd`), no `package.json` / `package-lock.json`,
+  `next.config.js`, `server.js`, `server-bootstrap.js`, `.github/` or env file;
+* no payment-integrity path (slip verification, manual transfer,
+  reconciliation, `/api/v1/payments`, `/api/v1/admin/orders`), no inventory
+  path (`/api/v1/admin/inventory`, `src/lib/inventory`), no `imageStore.ts` —
+  admin-upload storage and pruning are untouched;
+* **PIX-I05 stays off:** `NK_DELIVERY_TEMPLATES` is unset and the commit adds no
+  reference to `isDeliveryTemplatesEnabled()` or the flag.
+
+Production settings, panel environment variables and the database are unchanged
+by this candidate; nothing was run against them.
