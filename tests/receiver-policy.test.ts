@@ -181,3 +181,34 @@ describe('receiverIsProven — a compatible mask is not proof of identity', () =
     ).toMatchObject({ proven: false, reason: 'store-account-unset' });
   });
 });
+
+describe('Thai numerals are digits, not decoration (audit 2026-11-25)', () => {
+  const STORE = '199-1-73578-6';
+  const THAI = '๑๙๙-๑-๗๓๕๗๘-๖';
+
+  it('translates ๐-๙ before stripping, so both sides are comparable', () => {
+    expect(normalizeAccountDigits(THAI)).toBe('1991735786');
+    expect(storeReceiverDigits(THAI)).toBe('1991735786');
+    expect(checkReceiverMatch(STORE, THAI)).toEqual({ ok: true });
+  });
+
+  it('rejects a Thai-numeral slip to a DIFFERENT account instead of trusting the provider', () => {
+    // The old `\D` deleted Thai numerals, so this compared '' against the store
+    // account and checkReceiverMatch answered "too short, trust the provider".
+    const other = '๑๙๙-๑-๗๓๕๗๘-๙';
+    const verdict = checkReceiverMatch(STORE, other);
+    expect(verdict.ok).toBe(false);
+    if (!verdict.ok) expect(verdict.detail).toContain('…5789');
+  });
+
+  it('proves a full account printed in Thai numerals', () => {
+    expect(
+      receiverIsProven({
+        storeAccountNumber: STORE,
+        storeAccountName: 'กนกนาถ โรจนวุฒิ',
+        slipReceiverAccount: THAI,
+        slipReceiverName: null,
+      }),
+    ).toEqual({ proven: true, by: 'full-account' });
+  });
+});

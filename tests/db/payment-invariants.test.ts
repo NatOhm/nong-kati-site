@@ -11,14 +11,20 @@
  *   2. Once a reference IS recorded, no second order can take it, so one
  *      transfer can never confirm two orders (the duplicate-payment guard the
  *      customer retry meets).
- *   3. A manual confirmation records no reference at all — the documented gap,
- *      asserted here so it stays visible instead of being assumed covered.
+ *   3. A manual confirmation records its reference on the SAME column and
+ *      index, so a hand confirmation cannot reuse another order's transfer —
+ *      including when the two confirmations run concurrently.
+ *   4. (Removed 2026-11-30) The old third claim asserted the opposite: the
+ *      manual path wrote no reference at all. That gap is closed now, so the
+ *      assertion moved from "the index cannot see it" to "the index refuses".
  *
  * Excluded from `npm test` (see `vitest.db.config.ts`); run with
  * `npm run test:db`. The spec refuses a non-loopback host.
  */
 import { Prisma, PrismaClient } from '@prisma/client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { settleManualPayment } from '@/lib/payment/manualConfirmation';
 
 const url = process.env['DATABASE_URL'] ?? '';
 const loopback = /@(127\.0\.0\.1|localhost)[:/]/.test(url);
@@ -130,28 +136,61 @@ describe.skipIf(!loopback)('bank-reference invariants on the real engine', () =>
     expect(await prisma.paymentAttempt.count({ where: { slipVerifiedRef: ref } })).toBe(1);
   });
 
-  it('records NO reference on a manual confirmation — the documented gap, not a guarantee', async () => {
+  it('records the manual confirmation reference and refuses it to a second order', async () => {
     const first = await makeOrder();
     const second = await makeOrder();
+    const ref = `PINV-${crypto.randomUUID()}`;
 
-    // `/admin/orders/[id]/verify-payment` settles an order without a provider
-    // read, so it writes no `slipVerifiedRef`. Two hand-confirmations of the
-    // same transfer are therefore indistinguishable to the database.
-    await prisma.paymentAttempt.create({
-      data: { ...attemptData(first), status: 'succeeded', slipVerifiedBy: 'admin:manual' },
-    });
-    await prisma.paymentAttempt.create({
-      data: { ...attemptData(second), status: 'succeeded', slipVerifiedBy: 'admin:manual' },
-    });
+    // The shape `/admin/orders/[id]/verify-payment` now writes: settle through
+    // `settleManualPayment`, inside the confirmation transaction.
+    const one = await prisma.$transaction((tx) =>
+      settleManualPayment(tx, { orderId: first, amountThb: 9, bankRef: ref, verifiedBy: 'admin:a' }),
+    );
+    expect(one.ok).toBe(true);
 
-    const rows = await prisma.paymentAttempt.findMany({
+    const two = await prisma.$transaction((tx) =>
+      settleManualPayment(tx, { orderId: second, amountThb: 9, bankRef: ref, verifiedBy: 'admin:b' }),
+    );
+    expect(two).toEqual({ ok: false, reason: 'BANK_REF_ALREADY_USED' });
+    expect(await prisma.paymentAttempt.count({ where: { slipVerifiedRef: ref } })).toBe(1);
+  });
+
+  it('lets exactly one of two CONCURRENT confirmations take the reference', async () => {
+    const first = await makeOrder();
+    const second = await makeOrder();
+    const ref = `PINV-${crypto.randomUUID()}`;
+
+    // Both transactions read "nobody holds it" before either writes, so the
+    // pre-check cannot be the thing that decides — the unique index is. A
+    // loser must reject (P2002 surfaces from settleManualPayment's write) and
+    // leave nothing settled behind.
+    const settle = (orderId: string) =>
+      prisma
+        .$transaction((tx) =>
+          settleManualPayment(tx, { orderId, amountThb: 9, bankRef: ref, verifiedBy: 'admin:race' }),
+        )
+        .then((result) => ({ ok: true as const, result }))
+        .catch((e: unknown) => ({ ok: false as const, e }));
+
+    const [a, b] = await Promise.all([settle(first), settle(second)]);
+    const winners = [a, b].filter((r) => r.ok && r.result.ok);
+    expect(winners).toHaveLength(1);
+
+    const loser = [a, b].find((r) => r !== winners[0]);
+    // Either the pre-check saw the winner's committed row or the index refused
+    // the write — both are refusals, neither may look like a success.
+    expect(loser).toBeDefined();
+    if (loser && loser.ok) {
+      expect(loser.result).toEqual({ ok: false, reason: 'BANK_REF_ALREADY_USED' });
+    } else if (loser) {
+      expect(isUniqueViolation(loser.e)).toBe(true);
+    }
+
+    expect(await prisma.paymentAttempt.count({ where: { slipVerifiedRef: ref } })).toBe(1);
+    const settled = await prisma.paymentAttempt.findMany({
       where: { orderId: { in: [first, second] } },
-      select: { slipVerifiedRef: true },
+      select: { status: true },
     });
-    expect(rows).toHaveLength(2);
-    // Asserted so the gap stays visible: the unique index does not protect the
-    // manual path. Closing it needs a required bank-reference field, which is a
-    // product change, not a test change.
-    expect(rows.every((r) => r.slipVerifiedRef === null)).toBe(true);
+    expect(settled.filter((row) => row.status === 'succeeded')).toHaveLength(1);
   });
 });

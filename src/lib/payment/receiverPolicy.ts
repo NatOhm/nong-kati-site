@@ -39,9 +39,27 @@
  * same total length), never tail equality.
  */
 
-/** Digits only — strips spaces/dashes/mask chars from account numbers. */
+/** Thai numerals ๐-๙ → 0-9. Banks print account numbers in either set. */
+const THAI_DIGITS = '\u0E50\u0E51\u0E52\u0E53\u0E54\u0E55\u0E56\u0E57\u0E58\u0E59';
+
+/**
+ * Digits only — strips spaces/dashes/mask chars from account numbers.
+ *
+ * Thai numerals are DIGITS, not decoration: `\D` used to delete them, so an
+ * account printed `๑๙๙-๑-๗๓๕๗๘-๖` normalized to '' and every compare that
+ * depended on it fell through to "too short to compare, trust the provider".
+ * On the slip side that silently switched the receiver check off, and a slip
+ * whose receiver came back in Thai numerals was refused as unreadable instead
+ * of being compared. Translate first, then strip (2026-11-25 audit).
+ */
 export function normalizeAccountDigits(v: string | null | undefined): string {
-  return (v ?? '').replace(/\D/g, '');
+  const ascii = Array.from(v ?? '')
+    .map((ch) => {
+      const i = THAI_DIGITS.indexOf(ch);
+      return i === -1 ? ch : String(i);
+    })
+    .join('');
+  return ascii.replace(/\D/g, '');
 }
 
 /**

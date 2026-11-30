@@ -6,6 +6,11 @@ import { getAdminToken } from '@/lib/adminRequest';
 import { writeAuditLog } from '@/lib/auditLog';
 import { claimOrderForConfirmation, getOrderById } from '@/api/orders';
 import { fulfilOrder, scheduleOutboxDrain } from '@/lib/fulfilment';
+import {
+  MANUAL_BANK_REF_MIN_LENGTH,
+  normalizeBankRef,
+  settleManualPayment,
+} from '@/lib/payment/manualConfirmation';
 import { recordPaymentReconciliation } from '@/lib/paymentReconciliation';
 import { notifyPaymentConfirmed, notifyStockAlertsForVariants } from '@/lib/notify';
 
@@ -18,6 +23,18 @@ function bearer(req: NextRequest): string | null {
 }
 
 type VerifyTx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
+
+/**
+ * A reference reaching the unique index at the same moment as another order's
+ * confirmation. Prisma reports P2002; the message check keeps a driver that
+ * only hands back text from turning a race into a generic 500.
+ */
+function isSlipRefCollision(e: unknown): boolean {
+  const code = (e as { code?: unknown } | null)?.code;
+  if (code === 'P2002') return true;
+  const msg = e instanceof Error ? e.message : String(e);
+  return msg.includes('Unique constraint') && msg.includes('slipVerifiedRef');
+}
 
 /**
  * Audit evidence for an admin payment verification.
@@ -186,6 +203,40 @@ export async function POST(
     });
   }
 
+  // ── The bank reference is required for a NEW settlement ────────────────
+  // The slip-verify path learns the reference from the provider and stores it
+  // on `PaymentAttempt.slipVerifiedRef`, whose unique index is what stops one
+  // transfer confirming two orders. A hand confirmation used to write no
+  // reference at all, so the same transfer could settle any number of orders
+  // and the database had nothing to compare (audit 2026-11-25). The operator
+  // has the slip in front of them — asking for the reference it prints is the
+  // only way the manual path can meet the same constraint.
+  //
+  // Resuming a parked order does NOT ask again: that settlement already
+  // happened (it returns above), and re-keying a reference would invite a typo
+  // to change what was recorded.
+  const body = (await req.json().catch(() => ({}))) as { bankRef?: unknown };
+  const requestedRef = normalizeBankRef(body.bankRef);
+  if (!requestedRef) {
+    return NextResponse.json(
+      {
+        error: 'BANK_REF_REQUIRED',
+        message:
+          'ต้องกรอกหมายเลขอ้างอิงการโอนจากสลิปก่อนยืนยัน — ใช้รหัสเดียวกับที่ธนาคารแสดง เพื่อกันการนำสลิปเดียวไปยืนยันหลายออเดอร์',
+      },
+      { status: 422 },
+    );
+  }
+  if (requestedRef.length < MANUAL_BANK_REF_MIN_LENGTH) {
+    return NextResponse.json(
+      {
+        error: 'BANK_REF_TOO_SHORT',
+        message: `หมายเลขอ้างอิงสั้นเกินไป (ต้องอย่างน้อย ${MANUAL_BANK_REF_MIN_LENGTH} ตัวอักษร)`,
+      },
+      { status: 422 },
+    );
+  }
+
   // Fresh confirmation path (review High): claim + coupon reservation +
   // fulfilment + attempt settlement must commit as ONE unit — separate steps
   // could leave a paid order with coupons committed and its attempt still
@@ -204,12 +255,18 @@ export async function POST(
         // rethrows and rolls the whole confirmation back.
         const fulfilment = await fulfilOrder(id, tx, { strict: true });
         if (!fulfilment.success) throw new Error(fulfilment.error ?? 'FULFILMENT_FAILED');
-        // Settle the pending attempt (slip verified manually) inside the
-        // same unit — a completed order never keeps a pending attempt.
-        await tx.paymentAttempt.updateMany({
-          where: { orderId: id, status: 'pending' },
-          data: { status: 'succeeded', webhookReceivedAt: new Date() },
+        // Settle the attempt with the transfer's reference inside the same
+        // unit — a completed order never keeps a pending attempt, and the
+        // unique `slipVerifiedRef` refuses a reference another order holds.
+        const settlement = await settleManualPayment(tx, {
+          orderId: id,
+          amountThb: Number(claimedInTx.totalAmountThb ?? existing.totalAmountThb ?? 0),
+          bankRef: requestedRef,
+          verifiedBy: `admin:${adminId}`,
         });
+        // Thrown deliberately: a refusal must roll back the claim, the coupon
+        // reservation and the fulfilment, not answer around them.
+        if (!settlement.ok) throw new Error(settlement.reason);
         await auditPaymentVerified(tx, {
           orderId: id,
           orderNumber: claimedInTx.orderNumber,
@@ -229,6 +286,19 @@ export async function POST(
     codesDelivered = result.codes;
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
+    // One transfer, one order. Answer without naming the order that holds the
+    // reference: the operator can open the slip and check, and a response that
+    // identified somebody else's order would leak it to whoever has the ref.
+    if (msg === 'BANK_REF_ALREADY_USED' || isSlipRefCollision(e)) {
+      return NextResponse.json(
+        {
+          error: 'BANK_REF_ALREADY_USED',
+          message:
+            'หมายเลขอ้างอิงนี้ถูกใช้ยืนยันคำสั่งซื้ออื่นไปแล้ว — ตรวจสลิปอีกครั้งก่อนยืนยัน ยอดนี้ยังไม่ถูกตัดสถานะ',
+        },
+        { status: 409 },
+      );
+    }
     if (msg === 'NOT_PAYABLE') {
       if (existing.status === 'completed') {
         return NextResponse.json(
@@ -262,10 +332,16 @@ export async function POST(
           async (tx) => {
             const recl = await claimOrderForConfirmation(id, tx);
             if (!recl) throw new Error('ALREADY_CLAIMED');
-            await tx.paymentAttempt.updateMany({
-              where: { orderId: id, status: 'pending' },
-              data: { status: 'succeeded', webhookReceivedAt: new Date() },
+            // The money IS recorded here even though delivery is deferred, so
+            // the reference has to be recorded with it — otherwise a parked
+            // order is a settled transfer the unique index cannot see.
+            const settlement = await settleManualPayment(tx, {
+              orderId: id,
+              amountThb: Number(recl.totalAmountThb ?? existing.totalAmountThb ?? 0),
+              bankRef: requestedRef,
+              verifiedBy: `admin:${adminId}`,
             });
+            if (!settlement.ok) throw new Error(settlement.reason);
             await tx.order.update({
               where: { id },
               data: {
@@ -293,6 +369,19 @@ export async function POST(
         );
       } catch (recoveryErr) {
         const recMsg = recoveryErr instanceof Error ? recoveryErr.message : String(recoveryErr);
+        // The reference was free at the pre-check and taken by the time the
+        // parking transaction ran. Nothing committed, so this is a refusal, not
+        // an unreconciled payment: answer it as one.
+        if (recMsg === 'BANK_REF_ALREADY_USED' || isSlipRefCollision(recoveryErr)) {
+          return NextResponse.json(
+            {
+              error: 'BANK_REF_ALREADY_USED',
+              message:
+                'หมายเลขอ้างอิงนี้ถูกใช้ยืนยันคำสั่งซื้ออื่นไปแล้ว — ยอดนี้ยังไม่ถูกตัดสถานะ',
+            },
+            { status: 409 },
+          );
+        }
         if (recMsg === 'ALREADY_CLAIMED') {
           const cur = await prisma.order.findUnique({
             where: { id },

@@ -79,7 +79,13 @@ export interface OrderDetailWorkspaceProps {
   statusClassName?: string | undefined;
   statusLabel: string;
   onClose: () => void;
-  onVerify: (id: string) => void;
+  /**
+   * Second argument is the bank reference read off the slip. It is required
+   * for a fresh confirmation (the unique `slipVerifiedRef` index is what stops
+   * one transfer confirming two orders) and empty when resuming a parked
+   * order, whose settlement was already recorded.
+   */
+  onVerify: (id: string, bankRef: string) => void;
   verifying: boolean;
   onResend: (id: string) => void;
   resending: boolean;
@@ -110,6 +116,7 @@ export function OrderDetailWorkspace({
 }: OrderDetailWorkspaceProps): React.JSX.Element {
   // useId keeps the four refund fields unique across twin mounts (R6).
   const formId = useId();
+  const [bankRefInput, setBankRefInput] = useState('');
   const [draft, setDraft] = useState<RefundDraft>({
     gatewayRef: '',
     amount: '',
@@ -119,6 +126,10 @@ export function OrderDetailWorkspace({
     toCredit: false,
   });
   const patch = (next: Partial<RefundDraft>): void => setDraft((prev) => ({ ...prev, ...next }));
+
+  /** Six is the server's minimum (`MANUAL_BANK_REF_MIN_LENGTH`). */
+  const bankRef = order.status === 'pending_payment' ? bankRefInput.trim() : '';
+  const bankRefTooShort = order.status === 'pending_payment' && bankRef.length < 6;
 
   return (
     <Drawer
@@ -273,10 +284,32 @@ export function OrderDetailWorkspace({
 
         {(order.status === 'pending_payment' || order.status === 'pending_manual_fulfilment') && (
           <section className="border-t border-line-subtle pt-4">
+            {order.status === 'pending_payment' && (
+              <div className="mb-3">
+                <label htmlFor={`${formId}-bank-ref`} className="block text-xs font-medium text-fg-secondary">
+                  หมายเลขอ้างอิงการโอนจากสลิป
+                </label>
+                <input
+                  id={`${formId}-bank-ref`}
+                  type="text"
+                  value={bankRefInput}
+                  onChange={(e) => setBankRefInput(e.target.value)}
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="เช่น 016301135420CTF09818"
+                  className="mt-1 w-full rounded-lg border border-line-subtle bg-surface-base px-3 py-2 font-mono text-xs text-fg placeholder:text-fg-placeholder focus:border-jade-500 focus:outline-none"
+                />
+                {/* One transfer, one order: the reference is what the unique
+                    index compares, so it is required, not advisory. */}
+                <p className="mt-1 text-[11px] text-fg-muted">
+                  ต้องกรอกทุกครั้ง — ระบบใช้รหัสนี้กันไม่ให้สลิปเดียวยืนยันหลายออเดอร์
+                </p>
+              </div>
+            )}
             <button
               type="button"
-              onClick={() => onVerify(order.id)}
-              disabled={verifying}
+              onClick={() => onVerify(order.id, bankRef)}
+              disabled={verifying || bankRefTooShort}
               className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-jade-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-jade-500 disabled:opacity-60"
             >
               <CheckCircle size={16} aria-hidden="true" />

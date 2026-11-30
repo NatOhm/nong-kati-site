@@ -222,14 +222,18 @@ export default function AdminOrdersPage(): React.JSX.Element {
   /**
    * ระบบตรวจสอบการชำระเงิน — confirm the slip: server fulfils codes + stock.
    */
-  const verifyPayment = async (id: string) => {
+  const verifyPayment = async (id: string, bankRef: string) => {
     setVerifyingId(id);
     setActionMessage(null);
     setActionError(null);
     try {
       const res = await adminJson<{ status: string; codesDelivered?: number; message?: string }>(
         `/api/v1/admin/orders/${id}/verify-payment`,
-        { method: 'POST' },
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ bankRef }),
+        },
       );
       if (res.status === 'completed') {
         setActionMessage(`ยืนยันสำเร็จ — ส่งโค้ดแล้ว ${res.codesDelivered ?? 0} รายการ`);
@@ -243,9 +247,13 @@ export default function AdminOrdersPage(): React.JSX.Element {
       setActionError(
         msg.includes('ALREADY_CONFIRMED')
           ? 'ออเดอร์นี้ถูกยืนยันไปแล้ว'
-          : msg.includes('FORBIDDEN')
-            ? 'ไม่มีสิทธิ์ยืนยันการชำระเงิน'
-            : 'ยืนยันไม่สำเร็จ กรุณาลองใหม่',
+          : msg.includes('BANK_REF_ALREADY_USED')
+            ? 'หมายเลขอ้างอิงนี้ใช้ยืนยันออเดอร์อื่นไปแล้ว — ตรวจสลิปอีกครั้ง'
+            : msg.includes('BANK_REF')
+              ? 'กรอกหมายเลขอ้างอิงการโอนจากสลิปให้ถูกต้องก่อนยืนยัน'
+              : msg.includes('FORBIDDEN')
+                ? 'ไม่มีสิทธิ์ยืนยันการชำระเงิน'
+                : 'ยืนยันไม่สำเร็จ กรุณาลองใหม่',
       );
     } finally {
       setVerifyingId(null);
@@ -633,7 +641,14 @@ export default function AdminOrdersPage(): React.JSX.Element {
                       {(order.status === 'pending_payment' ||
                         order.status === 'pending_manual_fulfilment') && (
                         <button
-                          onClick={() => void verifyPayment(order.id)}
+                          onClick={() =>
+                            order.status === 'pending_payment'
+                              ? // The reference is required, so a fresh
+                                // confirmation opens the detail panel instead
+                                // of confirming on a button that has no field.
+                                void openDetail(order.id)
+                              : void verifyPayment(order.id, '')
+                          }
                           disabled={verifyingId === order.id}
                           className="inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-jade-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-jade-500 disabled:opacity-60"
                         >
@@ -736,7 +751,7 @@ export default function AdminOrdersPage(): React.JSX.Element {
             statusClassName={STATUS_LABELS[selectedOrder.status]?.color}
             statusLabel={STATUS_LABELS[selectedOrder.status]?.label ?? selectedOrder.status}
             onClose={() => setSelectedOrder(null)}
-            onVerify={(id) => void verifyPayment(id)}
+            onVerify={(id, bankRef) => void verifyPayment(id, bankRef)}
             verifying={verifyingId === selectedOrder.id}
             onResend={(id) => void resendEmail(id)}
             resending={resendingId === selectedOrder.id}

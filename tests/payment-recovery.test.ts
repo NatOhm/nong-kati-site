@@ -44,6 +44,9 @@ const { prismaMock, auditCreate, ordersMock, fulfilmentMock, rbacMock } = vi.hoi
       findUnique: vi.fn(),
       update: vi.fn(async () => ({})),
       updateMany: vi.fn(async () => ({ count: 1 })),
+      // `settleManualPayment` creates the row when the order has no pending
+      // attempt (manual-transfer checkout never calls /payments/initiate).
+      create: vi.fn(async () => ({ id: 'att-manual' })),
     },
     order: {
       findUnique: vi.fn(),
@@ -341,13 +344,18 @@ describe('POST /api/v1/admin/orders/[id]/verify-payment — recovery honesty (au
   };
 
   function post(): NextRequest {
+    // A manual confirmation must carry the transfer's reference: that is what
+    // the unique index compares (one transfer, one order).
     return new NextRequest('http://localhost/api/v1/admin/orders/ord-adm/verify-payment', {
       method: 'POST',
-      headers: { authorization: 'Bearer admin-token' },
+      body: JSON.stringify({ bankRef: 'REF-ADM-0001' }),
+      headers: { authorization: 'Bearer admin-token', 'content-type': 'application/json' },
     });
   }
 
   beforeEach(() => {
+    // No order holds this reference yet.
+    prismaMock.paymentAttempt.findFirst.mockResolvedValue(null);
     ordersMock.getOrderById.mockResolvedValue({
       id: 'ord-adm',
       orderNumber: 'NK-4001',
@@ -406,10 +414,16 @@ describe('POST /api/v1/admin/orders/[id]/verify-payment — audit evidence', () 
   const post = (): NextRequest =>
     new NextRequest('http://localhost/api/v1/admin/orders/ord-adm/verify-payment', {
       method: 'POST',
-      headers: { authorization: 'Bearer admin-token', 'x-forwarded-for': '203.0.113.9, 10.0.0.1' },
+      body: JSON.stringify({ bankRef: 'REF-AUDIT-0001' }),
+      headers: {
+        authorization: 'Bearer admin-token',
+        'content-type': 'application/json',
+        'x-forwarded-for': '203.0.113.9, 10.0.0.1',
+      },
     });
 
   function seedOrder(status: string): void {
+    prismaMock.paymentAttempt.findFirst.mockResolvedValue(null);
     ordersMock.getOrderById.mockResolvedValue({
       id: 'ord-adm',
       orderNumber: 'NK-4001',
@@ -566,8 +580,10 @@ describe('post-commit stock policy delegation', () => {
     const route = (await import(routePath)) as Record<string, unknown>;
     const req = new NextRequest('http://localhost/api/v1/admin/orders/ord-adm/verify-payment', {
       method: 'POST',
-      headers: { authorization: 'Bearer admin-token' },
+      body: JSON.stringify({ bankRef: 'REF-STOCK-0001' }),
+      headers: { authorization: 'Bearer admin-token', 'content-type': 'application/json' },
     });
+    prismaMock.paymentAttempt.findFirst.mockResolvedValue(null);
 
     ordersMock.getOrderById.mockResolvedValue({
       id: 'ord-adm',

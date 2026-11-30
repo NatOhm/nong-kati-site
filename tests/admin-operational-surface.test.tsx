@@ -144,7 +144,9 @@ describe('OrderDetailWorkspace', () => {
     const props = renderWorkspace();
     expect(screen.getByRole('status').textContent).toContain('รอส่งโค้ด');
     fireEvent.click(screen.getByRole('button', { name: /ส่งโค้ดอีกครั้ง/ }));
-    expect(props.onVerify).toHaveBeenCalledWith('ord_1');
+    // No reference on a resume: that settlement was recorded at the first
+    // confirmation, and re-keying it would invite a typo to change the record.
+    expect(props.onVerify).toHaveBeenCalledWith('ord_1', '');
     expect(screen.queryByText('คืนเงิน')).toBeNull();
     expect(screen.queryByRole('button', { name: /ส่งอีเมลยืนยันซ้ำ/ })).toBeNull();
   });
