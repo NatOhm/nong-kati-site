@@ -1,5 +1,11 @@
 # Nong Kati 2.0 — final production preflight
 
+> **Superseded** by `release-2.0-final.md`. This report describes candidate `7dfacbf`
+> (`c8k02DhZuHpJvD822Imcz`, `#665`); the candidate was rebuilt as `136f439`
+> (`L2f915B0DNBu85z67qCTT`, `#669`) to pick up the Next.js security patch. The deploy order,
+> abort conditions and smoke tests below still apply; the stamps, checksum, artifact commit and
+> verdict are the ones in the final report.
+
 **Candidate** `redesign/nong-kati-2.0` @ `7dfacbf` (`c8k02DhZuHpJvD822Imcz`, `#665`)
 **Live production today** `master` @ `e6d41cb` (`JBpY7G0ckMlV7w0pMDgXV`, `#576`, v1.2.6)
 **Verdict** **CONDITIONAL GO** — see §9. Nothing is published, migrated or switched.
@@ -169,7 +175,7 @@ cookie exposure on Edge-runtime routes; cross-client response injection when for
 responses), all fixed in **15.5.29** (non-major). Upgrading means a new build, i.e. a new candidate.
 Findings:
 1. **Exposed supplier account example** — live `master` (`e6d41cb`) and all history contain
-   `mansdevt@gmail.com` / a password literal as the bulk-paste example, in the admin UI placeholder
+   the supplier mailbox and its password literal as the bulk-paste example, in the admin UI placeholder
    (`BulkStockDialog.tsx`), `docs/admin-restock-howto-th.md` and `tests/bulk-stock-records.test.ts`.
    The RC replaces all three with fictional values (`b4a6cd5`, `84df9fd`) — but the string stays in
    **git history** on every branch, and stays on the live site until the switch. gitleaks has no rule
@@ -312,8 +318,9 @@ a code change to this build:
 
 1. **Accept or fix the three moderate Next.js advisories** (fixed in 15.5.29). Accepting keeps this
    exact artifact; fixing means rebuilding and re-running the gates, which re-opens the freeze.
-2. **Rotate the supplier mailbox** exposed in live `master`, docs, tests and history
-   (`mansdevt@gmail.com` / its password). The 2.0 build stops serving it; history still holds it.
+2. **Rotate the supplier mailbox** exposed in live `master`, docs, tests and history (the address
+   and its password). The 2.0 build stops serving it; history still holds it. Scope is measured in
+   `release-2.0-final.md` §4; no value is reproduced in either report.
 3. **Accept the four unshipped payment-hardening commits** on `fix/payment-duplicate-hotfix` as
    post-2.0 work (Thai-numeral accounts, canonical bank ref, manual-confirmation reference,
    review-window bound) — pre-existing gaps, scheduled immediately after this release.

@@ -1,5 +1,11 @@
 # Nong Kati 2.0 — release candidate report
 
+> **Superseded** by `release-2.0-final.md`. This report describes the candidate frozen at
+> `7dfacbf` (`c8k02DhZuHpJvD822Imcz`, `#665`). That build was rebuilt once, to pick up the
+> Next.js security patch, as `136f439` (`L2f915B0DNBu85z67qCTT`, `#669`). The gate set, migration
+> analysis and rollback reasoning below still describe the release; substitute the final report's
+> stamps, checksum and artifact commit where values appear.
+
 **Branch** `redesign/nong-kati-2.0` · **tip** `7dfacbf` (PI-R03) · **not pushed**, **not deployed**
 **Status** Release candidate complete and verified locally. Production deployment is **blocked on the
 owner's explicit authorisation** — nothing in this report changes production.
