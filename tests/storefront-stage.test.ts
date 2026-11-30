@@ -45,6 +45,8 @@ const GLOBALS = read('src/app/globals.css');
 const HERO_STAGE = read('src/components/home/HeroStage.tsx');
 const POKE = read('src/components/home/HeroMascotPoke.tsx');
 const MASCOT_ART = read('src/components/brand/MascotArt.tsx');
+const NAV_BRAND = read('src/components/brand/NavBrandMark.tsx');
+const FOOTER = read('src/components/layout/Footer.tsx');
 
 /** The scoped environment blocks, light and dark. */
 function stageTokenBlocks(): string[] {
@@ -243,11 +245,35 @@ describe('Premium Art Direction 03 · hero, polka layers and brand signature', (
     expect(GLOBALS).toMatch(/@media \(min-width: 768px\)[\s\S]*?\.nav-brand-mark\s*\{\s*width: 38px/);
     expect(NAVBAR).toContain('nav-brand-mark');
     expect(NAVBAR).toContain('nav-brand-lockup');
+    // The built-in mark is the approved mascot-base artwork, not the icon-only
+    // clay face this bar used to draw on its own.
+    expect(NAVBAR).toContain('<NavBrandMark />');
+    expect(NAV_BRAND).toContain("BRAND_ILLUSTRATIONS['mascot-base']");
+    expect(NAV_BRAND).toContain('nav-brand-mark');
     // No plate, no ring, no drop shadow on the logo mark's container.
     const logo = NAVBAR.slice(NAVBAR.indexOf('aria-label="Nong-Kati หน้าหลัก"'));
     const lockup = logo.slice(0, logo.indexOf('</Link>'));
     expect(lockup).not.toContain('rounded-full');
     expect(lockup).not.toContain('shadow-clay');
+  });
+
+  it('renders the footer signature with the same approved mark as the header (PI-R03)', () => {
+    const footer = stripComments(FOOTER);
+    // One component, two surfaces. The footer used to draw the pre-raster
+    // ClayIcons `HamsterMascot` SVG through SiteMascot while the header had
+    // already moved to the approved `mascot-base` master, so the page carried
+    // two different brand marks end to end (owner-authorised 2026-11-30).
+    expect(footer).toContain('<NavBrandMark size={38} />');
+    expect(footer).not.toContain('SiteMascot');
+    // PA-R03's lockup wrapper and its measured signature size stay put.
+    expect(footer).toContain('nav-brand-lockup');
+    expect(stripComments(NAV_BRAND)).toContain('size ? { width: size, height: size }');
+    expect(stripComments(NAV_BRAND)).toContain('style={box}');
+    // The admin upload still wins inside the shared component — the footer can
+    // no longer lose the shop owner's mark just because the header kept it.
+    const brand = stripComments(NAV_BRAND);
+    expect(brand).toContain('useMascotUrl()');
+    expect(brand.indexOf('if (mascotUrl)')).toBeLessThan(brand.indexOf('brandFallback(MARK)'));
   });
 
   it('adds no new easter egg beyond the approved three', () => {
@@ -257,16 +283,23 @@ describe('Premium Art Direction 03 · hero, polka layers and brand signature', (
     expect(POKE).not.toMatch(/confetti|sparkle|coin|slot/i);
   });
 
-  it('keeps the hero mascot in the approved PA03 orientation (PI-R01)', () => {
-    // The reference art and the source file face the same way (remote on the
-    // viewer's right, popcorn left). The old R8 mirror turned the hero away
-    // from the reference; it is removed, not countered with another flip.
-    expect(stripComments(POKE)).not.toContain('mirrored');
-    expect(stripComments(MASCOT_ART)).not.toMatch(/-scale-x-|scaleX\(/);
+  it('turns the hero toward the headline and leaves every other pose alone (PI-R01)', () => {
+    // The approved storefront draws the hero with the popcorn on the right and
+    // the remote in the left paw, i.e. facing the copy on its left. The master
+    // PNG is the other way round, so the hero slot mirrors it presentationally.
+    const poke = stripComments(POKE);
+    expect(poke).toContain('facesLeft');
+    // Exactly one caller asks for the flip: the three step poses keep the
+    // direction they were drawn in.
+    expect(poke.match(/facesLeft/g)?.length).toBe(1);
+    const art = stripComments(MASCOT_ART);
+    expect(art).toMatch(/facesLeft && '-scale-x-100'/);
+    // The flip is on the <img>: the poke animation animates the <picture>'s
+    // transform, so a flip on the wrapper would cancel mid-reaction.
+    expect(art.indexOf('-scale-x-100')).toBeGreaterThan(art.indexOf('className={cn(\'h-full w-full object-contain'));
     // The admin override branch renders SiteMascot before any transform, so an
     // owner's upload keeps its own orientation.
-    const code = stripComments(MASCOT_ART);
-    expect(code.indexOf('<SiteMascot')).toBeLessThan(code.indexOf('object-contain'));
+    expect(art.indexOf('<SiteMascot')).toBeLessThan(art.indexOf('object-contain'));
   });
 });
 

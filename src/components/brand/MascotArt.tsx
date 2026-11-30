@@ -43,6 +43,7 @@ export function MascotArt({
   sizes,
   priority = false,
   fallbackSize = 64,
+  facesLeft = false,
 }: {
   asset: BrandAssetId;
   /** Box + animation classes. The box must be sized here; the image fills it. */
@@ -53,6 +54,14 @@ export function MascotArt({
   priority?: boolean;
   /** Size for the SVG fallback / admin override. */
   fallbackSize?: number;
+  /**
+   * Present this pose facing the copy on its left. Only the hero asks for it:
+   * the owner's approved storefront draws the hero with the popcorn on the
+   * right, the remote in the left paw and the gaze toward the headline, which
+   * is this master mirrored. The other three poses already look the way they
+   * are drawn, so the flip is opt-in and never global.
+   */
+  facesLeft?: boolean;
 }): React.JSX.Element {
   const [failed, setFailed] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
@@ -90,11 +99,14 @@ export function MascotArt({
       {/* eslint-disable-next-line @next/next/no-img-element -- a hashed static
           SVG-free raster with an explicit srcset; next/image would re-optimize
           an already-optimized derivative and lose the content-hashed name. */}
-      {/* PI-R01 — deliberately no horizontal mirror. The approved PA03 hero
-          art is drawn facing the copy (remote on the viewer's right, popcorn
-          left), and that reference matches the source file byte-for-byte in
-          orientation. A scale here would double-reverse it; the admin override
-          branch above is likewise never transformed. */}
+      {/* PI-R01 (rev 2) — the approved storefront draws the hero facing the
+          headline: popcorn on the viewer's right, remote in the viewer's left
+          paw. The master PNG is the opposite way round (popcorn left, remote
+          right), so the hero slot mirrors it back with a presentational flip.
+          The flip lives on the <img>, not the <picture>, so the poke
+          animation's own `transform` cannot cancel it, and the admin-override
+          branch above is never transformed — an upload keeps its own
+          orientation. */}
       <img
         ref={imgRef}
         src={fallback.path}
@@ -106,7 +118,7 @@ export function MascotArt({
         decoding="async"
         loading={priority ? 'eager' : 'lazy'}
         {...priorityProps}
-        className={cn('h-full w-full object-contain')}
+        className={cn('h-full w-full object-contain', facesLeft && '-scale-x-100')}
         onError={() => setFailed(true)}
       />
     </picture>

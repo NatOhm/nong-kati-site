@@ -1,7 +1,7 @@
 import { BrandImage } from '@/components/brand/BrandImage';
+import { NavBrandMark } from '@/components/brand/NavBrandMark';
 import { MascotArt } from '@/components/brand/MascotArt';
 import { PawIcon } from '@/components/ui/ClayIcons';
-import { SiteMascot } from '@/components/ui/SiteMascot';
 import { getStoreInfo } from '@/lib/data';
 
 const FOOTER_COLUMNS: Array<{ title: string; links: Array<{ label: string; href: string }> }> = [
@@ -152,13 +152,16 @@ export async function Footer(): Promise<React.JSX.Element> {
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
           <div>
             {/* PA-R03 applied to the closing signature: the same mark as the
-                header, at the same optical size, with no circular plate — one
-                brand treatment at both ends of the page. The admin mascot
-                override still wins inside SiteMascot. */}
+                header, with no circular plate — one brand treatment at both
+                ends of the page. The mark was still the pre-raster ClayIcons
+                SVG while the header had already moved to the approved
+                `mascot-base` master, so the footer now renders the very same
+                `NavBrandMark` the header does (owner-authorised 2026-11-30).
+                `size={38}` pins PA-R03's measured 38px signature at every
+                width, so the footer composition is untouched; the admin mascot
+                override still wins inside the component. */}
             <div className="nav-brand-lockup flex items-center">
-              <span className="nav-brand-optical block">
-                <SiteMascot size={38} />
-              </span>
+              <NavBrandMark size={38} />
               <span className="font-display text-xl font-bold text-footer-brand">Nong-Kati</span>
             </div>
             <p className="mt-3 text-sm text-footer-muted">

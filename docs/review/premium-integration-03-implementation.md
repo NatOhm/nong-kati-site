@@ -524,6 +524,13 @@ shopping path was touched. Nothing is pushed or deployed. The pre-existing
 
 ## 11. PI-R01 — hero mascot orientation (2026-11-28)
 
+> **SUPERSEDED 2026-11-30 — see §14.** The orientation decision recorded in
+> this section and in §12 (that removing the R8 mirror matched the approved
+> artwork) is withdrawn by the owner's production visual acceptance: the hero
+> must face the headline, which is the master mirrored. The text below is kept
+> unchanged as the historical record; the current contract is the opt-in
+> `facesLeft` flip in §14.
+
 Client feedback takes precedence over the Codex visual recommendations. The
 overall direction is accepted and the proposed nine-point refinement scope was
 **not** executed. The only visual change is the hero mascot's orientation.
@@ -602,6 +609,11 @@ deployed.
 ---
 
 ## 12. Final closeout — orientation re-verification (2026-11-28)
+
+> **SUPERSEDED 2026-11-30 — see §14.** The measurements below compare the
+> shipped art against a PA03 study composited from that same art, so they
+> cannot see a direction error against the owner's approved storefront. The
+> direction verdict in §12.1 is withdrawn; §14 records the corrected result.
 
 The owner's checkpoint `38497b8` predates the orientation fix. The work tree
 already carries it as `349cd20`; **a build from `38497b8` still shows the
@@ -720,3 +732,201 @@ Work stops here. The next action is the owner's separate release-preparation
 authorization; until then this branch remains at `4c0369f`, unpushed and
 undeployed, with the working tree holding only the pre-existing
 `docs/review/sprint-01-integrated/capture.mjs` modification.
+
+---
+
+## 14. Production visual acceptance — orientation correction (2026-11-30)
+
+After build #672 went live, the owner's production visual acceptance raised two
+discrepancies against the approved artwork: the hero mascot must **face the
+headline**, and the navigation brand mark must be the **approved mascot
+artwork**. Both are code-level presentation/asset fixes; no artwork, no new
+image, no redesign, nothing deployed.
+
+### 14.1 What this supersedes
+
+§11 and §12 recorded the opposite orientation verdict and are now marked
+superseded in place, unedited below their banner. They were wrong for a
+structural reason, not a measurement one: the PI-R01 check compared the shipped
+master with a PA03 study that had been composited **from that same master**, so
+both sides carried the same direction error and the comparison could only agree
+with itself. The owner's reference is the approved storefront
+(`01-reference/original-is02-pa03.png`, panel 1): popcorn on the viewer's right,
+remote in the viewer's left paw, gaze toward the headline. The shipped master
+is the reverse of that.
+
+### 14.2 Hero — presentation flip, opt-in at one call site
+
+* `src/components/brand/MascotArt.tsx` — a `facesLeft` prop applies
+  `-scale-x-100` **to the `<img>`**, not to the `<picture>`. The `<picture>` owns
+  `mascot-wave` / `mascot-poke`; a flip on the picture would be replaced by
+  those keyframes mid-animation, and a flip on a transformed parent was how the
+  R8 state ended up cancelling itself.
+* `src/components/home/HeroMascotPoke.tsx` — the only `facesLeft` caller.
+* The admin-override branch still returns before any raster styling, so an
+  uploaded mascot keeps the owner's own orientation (`matrix(1,0,0,1,0,0)`).
+* `tests/storefront-stage.test.ts` — the PI-R01 contract now encodes the
+  corrected direction: the hero **must** ask for `facesLeft`, `MascotArt` must
+  apply the flip on the `<img>` and not on the `<picture>`, and the override
+  branch must stay above it. The gate was rewritten, not weakened.
+
+### 14.3 Navigation — wrong asset, not a styling difference
+
+`FacebookNavbar` drew the ClayIcons `HamsterFace` SVG — the pre-raster fallback
+— while the admin shell and the login card already used the approved
+`mascot-base` master (rev 3). A new client component `NavBrandMark` renders the
+same registry entry (`BRAND_ILLUSTRATIONS['mascot-base']`, AVIF/WebP `<picture>`,
+`<HamsterFace>` only as a decode fallback) inside the existing
+`.nav-brand-mark` / `.nav-brand-optical` box, so the 38 px desktop / 31 px phone
+size, the 44 px menu target, the 0.5 px optical lift and the admin-override
+footprint are all unchanged.
+
+### 14.4 Measured result (local production build of the candidate)
+
+| State | Hero art | `<img>` transform | Layout box |
+| --- | --- | --- | --- |
+| 1440 light, resting | `hero-960…avif` | `matrix(-1, 0, 0, 1, 0, 0)` | 364 × 364 (offset) |
+| 1440 dark, resting | same | `matrix(-1, 0, 0, 1, 0, 0)` | 364 × 364 |
+| 390 light, resting | `hero-352…avif` | `matrix(-1, 0, 0, 1, 0, 0)` | 140 × 140 |
+| 1440 poke, t = 70 ms | same | `matrix(-1, 0, 0, 1, 0, 0)` | picture `1.021` scale + −3.95 px Y |
+| 1440 reduced motion | `hero-480…avif` | `matrix(-1, 0, 0, 1, 0, 0)` | picture `transform: none`, duration `1e-05s` |
+| Nav, 1440 / 390 | `mascot-base-128…avif` / `-64…avif` | — | 38 × 38 / 31 × 31, lockup 135.4 / 115.9 × 44 |
+
+Evidence sheets: `tmp/visual/hero-before-after.png`,
+`tmp/visual/nav-before-after.png` (before side = build #672),
+`tmp/visual/hotfix-cloudbank-alignment.png`,
+`tmp/visual/hotfix-motion-orientation.png`,
+`tmp/visual/hotfix-footer-mark-compare.png`; raw captures and the geometry dump
+are `tmp/visual/ev-*.png` and `tmp/visual/hotfix-facts.json`.
+
+### 14.5 Cloud Bank V3 alignment — unchanged, and it cannot move
+
+| Element | 1440 light | 1440 dark | 390 |
+| --- | --- | --- | --- |
+| Cloud Bank V3 | x 747.6, y 299, 579.6 × 214 | identical | not rendered (phone keeps the Vol. 1 pair) |
+| Stage disc | x 865.4, y 107, 344 × 344 | identical | 130.7 × 130.7 |
+| Hero picture (offset box) | 364 × 364 | 364 × 364 | 140 × 140 |
+
+The bank, the disc and the stage terrain are siblings of the art slot and were
+not touched; the flip changes only the drawing inside the image's own box, so
+the mascot keeps its seat on the disc and the bank keeps wrapping the foot of
+the scene. Measured before/after by toggling the one class in the same build:
+banks and discs byte-identical, `offsetWidth/offsetHeight` 364 × 364 in both.
+
+### 14.6 Motion and reduced motion
+
+The flip is on the `<img>`; every animation class is on the `<picture>`, so the
+orientation survives both states. Verified from computed styles and
+screenshots at t = 70 ms into `mascot-poke` (the poke also drew the three
+footprints and the greeting), and with `prefers-reduced-motion: reduce`, where
+the global rule clamps animation to `0.01 ms` and the picture's transform is
+`none` while the image keeps `matrix(-1, 0, 0, 1, 0, 0)`.
+
+### 14.7 Footer brand mark — discrepancy confirmed, then corrected on the owner's authorization
+
+Compared against the approved `08-footer/thank-you-footer-light.png` study and
+against the header it is meant to mirror (PA-R03: "the same mark as the header"):
+
+| | Approved reference | Current footer (#672 = hotfix) | Hotfix header |
+| --- | --- | --- | --- |
+| Mark | face glyph on a rounded plate | ClayIcons `HamsterMascot` SVG, no plate | `mascot-base` raster |
+| Box | plate ~46 × 52 | 38 × 34.2 at x 112 | 38 × 38 |
+
+**Discrepancy confirmed:** the footer rendered the pre-raster ClayIcons SVG
+through `SiteMascot`, i.e. the same class of fault as the navigation — it is not
+the approved artwork and it no longer matched the corrected header. The first
+pass left the footer untouched, awaiting the owner's decision.
+
+**Owner authorized the correction on 2026-11-30** ("Footer uses the same
+approved brand mark as the navigation"), so it ships in this same hotfix:
+
+* `src/components/brand/NavBrandMark.tsx` now also owns the admin-upload branch
+  (`useMascotUrl`, the same immutable `<img>` the navbar drew) and an optional
+  `size` pin. The header and the footer resolve the mark through one component,
+  so the artwork, the plate-less box, the 0.5 px lift and the owner's upload can
+  no longer drift apart between the two ends of the page.
+* `src/components/layout/Footer.tsx` renders `<NavBrandMark size={38} />` inside
+  the unchanged `.nav-brand-lockup` instead of `SiteMascot`.
+* `src/components/layout/FacebookNavbar.tsx` drops its own duplicate override
+  branch and renders `<NavBrandMark />` (no size pin), so the header keeps the
+  responsive 38 px desktop / 31 px phone box.
+* `size={38}` pins PA-R03's measured signature at every width: the footer keeps
+  the size build #672 serves, so the footer composition (thank-you scene, hills,
+  columns, legal row, cloud/alignment) is preserved and only the drawing
+  changes. The admin-uploaded mark still wins in both places, at the same box
+  and in its own orientation.
+
+### 14.8 Regression gates on this candidate
+
+| Gate | Result |
+| --- | --- |
+| `npm run lint` (`eslint . --max-warnings=0`) | 0 warnings, 0 errors |
+| `npm run typecheck` (`tsc --noEmit`) | 0 errors |
+| `npm test` (`vitest run`) | **1694 passed**, 5 skipped, 0 failed (168 files passed, 2 skipped) |
+| `npx next build` | success |
+| `npm run test:e2e` (full Playwright, isolated `nk_e2e_hotfix`) | **250 passed**, 8 failed, 10 skipped (21.4 m) — all 8 in `e2e/smoke.spec.ts`, all CSP-nonce assertions |
+| `npx playwright test e2e/smoke.spec.ts` against `next start` of the same build | **22/22 passed** |
+
+The eight failures are an artefact of the harness, not of the release: the E2E
+config starts `next dev`, whose CSP omits the per-request nonce and allows
+`unsafe-inline`/`unsafe-eval`; the same spec against the production server of
+this candidate passes every assertion, including `script-src` nonce presence,
+no `unsafe-inline`, `frame-ancestors 'none'` and the `/api/v1/version` identity.
+The suite ran against a throwaway loopback database (`nk_e2e_hotfix`); the shop
+and production databases were not touched.
+
+### 14.9 Release preparation (prepared, NOT deployed)
+
+The hotfix is five source files plus one new component (below) and the two
+documents that record it, committed nothing, deployed nothing:
+
+```
+src/components/brand/MascotArt.tsx          (modified — facesLeft on the <img>)
+src/components/home/HeroMascotPoke.tsx      (modified — passes facesLeft)
+src/components/layout/FacebookNavbar.tsx    (modified — <NavBrandMark/> only)
+src/components/layout/Footer.tsx            (modified — <NavBrandMark size={38}/>)
+src/components/brand/NavBrandMark.tsx       (new — mark + admin-upload branch)
+tests/storefront-stage.test.ts              (modified — corrected + footer contract)
+docs/review/premium-integration-03-implementation.md  (§14)
+docs/quality-gates.md                       (PI-R01 supersession note)
+```
+
+Release path, to be executed only on the owner's authorization, through the
+console procedure that shipped #672 (`docs/deploy-nodejs-console.md`):
+
+1. Commit the five files (no other file), `NEXT_PUBLIC_SITE_URL=https://nongkatistore.com npm run build`
+   so `.next/GIT_SHA` equals the new HEAD, then pack with `bash scripts/deploy-artifact.sh`
+   and record the BUILD_ID/sha it prints as the release identity.
+2. Ship `nk-deploy.mjs` by temporary tag, then `--check` → `--migrate` → `--apply`.
+   This hotfix adds **no migration**; `--migrate` is run only to prove the
+   installed schema is current, and must report nothing pending.
+3. `--apply` verifies the rollback copy before it moves `.next`, touches
+   `tmp/restart.txt`, and prints `APPLY-RESULT PASS`.
+4. Verify live: `/api/v1/version` shows the new build number/sha, `/api/v1/health`
+   healthy with rising uptime, `/` `/api/v1/products` `/api/v1/categories` 200,
+   then the two 1440/390 light/dark captures against §14.4's expectations.
+
+**Rollback candidates, corrected (2026-11-30).** The immediate rollback for this
+release is the **live #672 artifact** — `yh2mJwkQu8yZc00lkG9hm` /
+`192fec312890b08caa3f287bf41249222820f81b` / build number 672, v1.2.6, artifact
+commit `235ab8aa9335a08263eab2481449b7f5f0125270` — captured on the host as its
+own verified copy **before** `.next` is moved. `.next.rollback-20261130050303`
+is **not** #672: it holds build **#576** (`JBpY7G0ckMlV7w0pMDgXV` /
+`e6d41cb5…`) and is retained as the earlier recovery artifact, not as this
+release's rollback. Both stay until this release is accepted.
+
+**PIX-I05:** remains disabled. `isDeliveryTemplatesEnabled()` reads
+`NK_DELIVERY_TEMPLATES`, which is unset in production; this hotfix adds no
+flag, no env var and no template route, and the release steps above change no
+panel environment.
+
+### 14.10 Boundaries of this change
+
+No artwork, master or derivative was created, re-exported or edited — every
+surface, the footer included, reuses the already-approved `mascot-base` rev 3
+derivative. No admin-uploaded asset, SiteSetting, payment-integrity path (slip
+verification, manual transfer, reconciliation), database schema or inventory
+write path was touched; the cloud bank geometry, the footer composition (only
+the mark's artwork inside its 38 px box changes), FAQ, trust band, Celebrate V5
+and typography are unchanged. Nothing is pushed or deployed, and the
+Post-Release Operational Investigation stays paused.

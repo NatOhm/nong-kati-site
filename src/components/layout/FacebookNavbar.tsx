@@ -14,7 +14,7 @@ import { MotionToggle } from './MotionToggle';
 import { ProfileMenu } from './ProfileMenu';
 import { useCustomerSession } from './useCustomerSession';
 import { AcornIcon, HamsterFace } from '@/components/ui/ClayIcons';
-import { useMascotUrl } from '@/providers/MascotProvider';
+import { NavBrandMark } from '@/components/brand/NavBrandMark';
 import { useCart } from '@/hooks/useCart';
 import { useComboboxKeyboard } from '@/hooks/useComboboxKeyboard';
 
@@ -55,10 +55,6 @@ export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: Facebo
   // Real session state — the support desk and profile links depend on it
   const sessionState = useCustomerSession();
   const isAuthenticated = sessionState === 'authed';
-  // Admin-uploaded brand mark (ตั้งค่า → ธีมและแอนิเมชัน). The logo used to be
-  // the hardcoded clay hamster even after an upload, so the one place a shop
-  // recognises itself never changed.
-  const mascotUrl = useMascotUrl();
   const { cart, updateQuantity, removeItem, itemCount } = useCart();
   const [searchFocused, setSearchFocused] = useState(false);
   /* a11y gate (duplicate-ID): listbox id is per-instance (useId). */
@@ -157,27 +153,22 @@ export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: Facebo
                 the circular plate behind it is gone — the drawing sits directly
                 on the bar surface, lifted half a pixel to meet the wordmark's
                 cap height. Sizes come from `.nav-brand-mark` so the built-in
-                face and an admin upload stay identical; the header's height,
-                the navigation and the 44px menu target are untouched. */}
+                mark and an admin upload stay identical; the header's height,
+                the navigation and the 44px menu target are untouched.
+
+                The mark itself is NavBrandMark — the approved `mascot-base`
+                artwork, not the icon-only clay face the navbar alone drew — and
+                the footer renders the same component, so the header, the footer,
+                the admin shell and the login card carry one mascot. The
+                admin-uploaded mark (ตั้งค่า → ธีมและแอนิเมชัน) still wins inside
+                the component. */}
             <Link
               href="/"
               aria-label="Nong-Kati หน้าหลัก"
               className="nav-brand-lockup group flex min-h-[44px] shrink-0 items-center"
             >
               <span className="block transition-transform duration-interactive ease-spring group-hover:scale-105 group-active:scale-95">
-                {mascotUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- admin upload served immutable from /api/v1/images
-                  <img
-                    src={mascotUrl}
-                    alt=""
-                    aria-hidden="true"
-                    width={38}
-                    height={38}
-                    className="nav-brand-mark nav-brand-optical"
-                  />
-                ) : (
-                  <HamsterFace size={38} className="nav-brand-mark nav-brand-optical" />
-                )}
+                <NavBrandMark />
               </span>
               <span className="font-display text-base font-bold leading-none text-fg-brand-strong sm:text-lg">
                 Nong-Kati
