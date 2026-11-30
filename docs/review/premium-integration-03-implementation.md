@@ -932,9 +932,10 @@ surface, the footer included, reuses the already-approved `mascot-base` rev 3
 derivative. No admin-uploaded asset, SiteSetting, payment-integrity path (slip
 verification, manual transfer, reconciliation), database schema or inventory
 write path was touched; the cloud bank geometry, the footer composition (only
-the mark's artwork inside its 38 px box changes), FAQ, trust band, Celebrate V5
-and typography are unchanged. Nothing is pushed or deployed, and the
-Post-Release Operational Investigation stays paused.
+the mark's artwork inside its 38 px box changes), FAQ, trust band, Celebrate V5 and typography are unchanged. Nothing is pushed or deployed at the
+time of writing, and the Post-Release Operational Investigation stays paused.
+*(Superseded by §14.12: the owner authorized the release on 2026-11-30 and #674
+is live.)*
 
 ### 14.11 Verified artifact and the rollback-preservation step
 
@@ -983,3 +984,83 @@ files only — five components, two tests, two documents:
 
 Production settings, panel environment variables and the database are unchanged
 by this candidate; nothing was run against them.
+
+### 14.12 Release record — #674 is live (2026-11-30)
+
+Released on the owner's authorization through the console procedure of
+`docs/deploy-nodejs-console.md` (no SSH, no scheduled task). **The visual hotfix
+workstream is closed; the storefront design is frozen.**
+
+**Source and artifact**
+
+| Field | Value |
+| --- | --- |
+| Source commits | `4f3a64d` (hotfix) + `8cd4ec8` (release record), branch `redesign/nong-kati-2.0`, pushed |
+| Artifact commit | `be801116299dfd648d69f79013f0eb366087f61d` on `deploy-artifact` (force-pushed) |
+| Bytes / SHA-256 | 16,460,141 / `922a5dbd…22a867` — re-downloaded from the raw URL and hashed, byte-identical to the authorized artifact |
+| Stamps | `STc27Tyvs1JrgGJMN1RGN` / `4f3a64ddda3a4977f53fa8cf8eeb3b388300b53f` / 674 |
+
+The bundle was published byte-for-byte (an orphan commit over the existing tar,
+not a re-pack), so the artifact the host verified is the artifact the owner
+approved.
+
+**Outgoing artifact security scan.** `gitleaks 8.30.1` over the extracted bundle:
+6 findings, **all** Next.js build-time generated values inside `.next/`
+(`prerender-manifest.json` previewMode signing/encryption keys,
+`server-reference-manifest.json` `encryptionKey`,
+`middleware-manifest.json` `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` and the two
+`__NEXT_PREVIEW_MODE_*` mirrors). None is a project or operator credential; the
+tar carries no `.env*`, `.dev.vars`, `.pem`, `.key`, `id_rsa` or `.git/` entry
+(the two `*.map` files are Next's own edge/middleware maps).
+
+**Production backup refreshed** before the swap:
+`/var/www/vhosts/nongkatistore.com/backups/nong_kati-pre-674-20261130092149.sql.gz`,
+29,668,289 B, sha256 `8e41e2dd…29edb`, `gzip -t` ok, MariaDB dump header ok, no
+`.partial` left behind.
+
+**Host preflight** (`--check`): TLS `authorized=true` (`*.github.io`, real CA),
+16,460,141 B, SHA-256 matched, three stamps matched, migrations live 3 =
+candidate 3 (**0 pending**), schema `51cfce94…` identical on both sides.
+
+**Rollback candidates, verified before the swap**
+
+| Directory | Build | Stamps |
+| --- | --- | --- |
+| `.next.rollback-20261130050303-576` | 576 (earlier recovery) | `JBpY7G0ckMlV7w0pMDgXV` / `e6d41cb5…` / 576 |
+| `.next.rollback-20261130092533-672` | **672 (immediate rollback)** | `yh2mJwkQu8yZc00lkG9hm` / `192fec3…` / 672 |
+| `.next.prev-20261130092612` | 672 (pre-swap tree, duplicate) | — |
+
+Restore with `--rollback 20261130092533-672`. Both copies are retired only when
+the next release is accepted.
+
+**Swap:** `--migrate` reported `No pending migrations to apply.`;
+`--apply` printed `APPLY-RESULT PASS STc27Tyvs1JrgGJMN1RGN /
+4f3a64dd… / 674`, Prisma Client regenerated (5.22.0), `tmp/restart.txt` touched.
+
+**Live verification**
+
+* `/api/v1/version` → `{"buildId":"STc27Tyvs1JrgGJMN1RGN","buildNumber":674,"gitSha":"4f3a64dd…"}`
+* `/api/v1/health` → `healthy`, `database: ok`, `uptime` 9.6 → 13.8 → 18.0 s (climbing)
+* `/`, `/api/v1/products`, `/api/v1/categories`, `/checkout`, `/search?q=kati`,
+  `/management/login` → 200
+* authenticated admin: `/management/dashboard` renders live data and the sidebar
+  reads `build v1.2.6 · commit 4f3a64dd… · ref master`; `/api/v1/admin/orders` 200
+* visual (production measurements): header and footer both resolve
+  `mascot-base-128.39074f79a3b5.avif` — header 38×38 at (24, 12.5), 31×31 at
+  (72, …) at 390; footer 38×38 with `style="width:38px;height:38px"` at x 112;
+  hero `<img>` `matrix(-1, 0, 0, 1, 0, 0)` at 1440 and 390, light and dark; poke
+  keeps the flip while the `<picture>` scales 1.0409; reduced motion is
+  `picture transform: none`, `1e-05s`, flip intact; cloud bank 747.6 / 299 /
+  579.6 × 214 — the pre-deploy composition, unchanged
+* **PIX-I05 stays disabled:** `/api/v1/admin/delivery-templates` → 404
+  `{"error":"FEATURE_DISABLED"}`
+
+Evidence sheets: `tmp/visual/prod/prod-sheet-themes.png`, `prod-sheet-brands.png`,
+`prod-sheet-hero.png` (captured from the live site by `tmp/visual/prod-evidence.mjs`).
+
+**Cleanup:** all `nk-deploy*.mjs` helpers removed from `httpdocs`, the temporary
+helper tags deleted, no diagnostic file left reachable through the website.
+
+**Next:** the Post-Release Operational Investigation is resumed. A separate
+creative direction is being explored outside this repository; nothing about it
+is implemented or assumed here.
