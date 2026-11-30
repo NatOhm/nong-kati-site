@@ -111,8 +111,15 @@ in the chroot; Run Now executes the field **without saving**; a refused bundle l
 and `b.tgz` for inspection and the next run clears them.
 
 Filling the placeholders is mechanical and must be done in this order: publish → the script prints
-the artifact commit → paste that commit into the URL → confirm the two stamps it prints are
-`c8k02DhZuHpJvD822Imcz` / `7dfacbfa6…` (they are fixed for this build) → Run Now.
+the artifact commit → paste that commit into the URL → confirm the stamps it prints are
+`c8k02DhZuHpJvD822Imcz` / `7dfacbfa6…` / `665` (they are fixed for this build) → Run Now.
+
+**Publish with `SKIP_BUILD=1`.** This candidate is frozen: the documentation and the rehearsal script
+were committed *after* it was built, so `HEAD` is now two commits past the build. A rebuild would
+stamp a different `GIT_SHA` and produce a different artifact; `SKIP_BUILD=1 bash scripts/deploy-artifact.sh`
+reuses `.next` and prints the **bundle's** stamps (the script warns when HEAD differs — that warning
+is expected here and is the reason the Step-2 literals come from the tar, never from `HEAD`).
+`/api/v1/version` will report `7dfacbfa6…`, not the documentation commit.
 
 ## 4. Checksum and the generated build-key findings
 
