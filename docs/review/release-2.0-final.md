@@ -1,5 +1,10 @@
 # Nong Kati 2.0 — final release candidate (corrective pass)
 
+> **Superseded for candidate identity** by `release-2.0-payment-gate.md`. The High-severity manual
+> confirmation defect described here as inherited was fixed; the release is now `192fec3` /
+> `yh2mJwkQu8yZc00lkG9hm` / `#672`. Everything else in this report — abort conditions, restore drill,
+> rollback proof, deploy order, smoke tests — still applies.
+
 **Candidate** `redesign/nong-kati-2.0` @ `136f4399f3a95cec6f7a034e8831b85664a169c6`
 **Supersedes** `release-2.0-rc.md` and `release-2.0-preflight.md` (both written against `7dfacbf`).
 **Verdict** **GO** for the artifact below, with one owner-side action required before the switch
