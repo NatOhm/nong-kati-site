@@ -225,7 +225,15 @@ test.describe('P0 purchase flow (guest -> order -> slip -> admin confirm -> conf
     await page.getByRole('button', { name: /^รอชำระเงิน \(\d+\)$/ }).click();
     const row = page.getByRole('row', { name: new RegExp(created!.orderNumber) });
     await expect(row, 'the new order is listed as pending').toBeVisible({ timeout: 20_000 });
+    // A fresh confirmation now requires the reference printed on the slip: it
+    // is what the unique `slipVerifiedRef` index compares, so one transfer
+    // cannot settle two orders. The row button opens the detail drawer, which
+    // carries the field and the confirm button.
     await row.getByRole('button', { name: 'ยืนยันการชำระเงิน' }).click();
+    await page
+      .getByLabel('หมายเลขอ้างอิงการโอนจากสลิป')
+      .fill(`E2E-${created!.id.slice(-8).toUpperCase()}`);
+    await page.getByRole('button', { name: /ส่งโค้ดทันที/ }).click();
 
     // The order must flip to completed through fulfilment.
     await expect

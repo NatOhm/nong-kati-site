@@ -193,4 +193,27 @@ describe.skipIf(!loopback)('bank-reference invariants on the real engine', () =>
     });
     expect(settled.filter((row) => row.status === 'succeeded')).toHaveLength(1);
   });
+
+  it('keeps existing payments valid: the index allows many rows with no reference', async () => {
+    // Backward compatibility. Every attempt settled before this change — and
+    // every QR/wallet attempt that never carries a bank reference — holds
+    // NULL, and MySQL's UNIQUE permits many NULLs. Requiring a reference on a
+    // NEW settlement must not invalidate or collide with what is already
+    // recorded.
+    const first = await makeOrder();
+    const second = await makeOrder();
+    for (const orderId of [first, second]) {
+      await prisma.paymentAttempt.create({
+        data: { ...attemptData(orderId), status: 'succeeded', slipVerifiedBy: 'admin:legacy' },
+      });
+    }
+
+    const rows = await prisma.paymentAttempt.findMany({
+      where: { orderId: { in: [first, second] } },
+      select: { slipVerifiedRef: true, status: true },
+    });
+    expect(rows).toHaveLength(2);
+    expect(rows.every((row) => row.slipVerifiedRef === null)).toBe(true);
+    expect(rows.every((row) => row.status === 'succeeded')).toBe(true);
+  });
 });
