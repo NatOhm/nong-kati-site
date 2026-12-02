@@ -1,5 +1,5 @@
 import { BrandImage } from '@/components/brand/BrandImage';
-import { NavBrandMark } from '@/components/brand/NavBrandMark';
+import { BrandLockup } from '@/components/brand/BrandLockup';
 import { MascotArt } from '@/components/brand/MascotArt';
 import { PawIcon } from '@/components/ui/ClayIcons';
 import { getStoreInfo } from '@/lib/data';
@@ -160,10 +160,10 @@ export async function Footer(): Promise<React.JSX.Element> {
                 `size={38}` pins PA-R03's measured 38px signature at every
                 width, so the footer composition is untouched; the admin mascot
                 override still wins inside the component. */}
-            <div className="nav-brand-lockup flex items-center">
-              <NavBrandMark size={38} />
-              <span className="font-display text-xl font-bold text-footer-brand">Nong-Kati</span>
-            </div>
+            {/* CR-01B: the footer renders the SAME shared lockup as the header
+                and the drawer — one mark, one wordmark, one size scale — with
+                only the colour pointed at the footer's own brand token. */}
+            <BrandLockup wordmarkClassName="text-footer-brand" />
             <p className="mt-3 text-sm text-footer-muted">
               {store.description ?? 'ซื้อง่าย จ่ายเร็ว โค้ดถึงมือหลังทีมงานยืนยันการชำระเงิน'}
             </p>

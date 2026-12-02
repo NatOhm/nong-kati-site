@@ -15,7 +15,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { cn } from '@/utils/cn';
-import { HamsterFace } from '@/components/ui/ClayIcons';
+import { BrandLockup } from '@/components/brand/BrandLockup';
 import { CategoryIcon } from '@/components/product/CategoryIcon';
 import { useScrollLock } from '@/hooks/useMobileOverlay';
 import { useState, useEffect, useRef, useCallback, type MouseEventHandler } from 'react';
@@ -57,6 +57,35 @@ interface SidebarCategory {
   name: string;
   slug: string;
   icon?: string | null;
+  productCount?: number;
+  imageUrl?: string | null;
+  /**
+   * The same response nests children under each root (see
+   * getCategoriesWithProductCounts). The app shortcuts read them; nothing else
+   * in the drawer needs the second level.
+   */
+  children?: SidebarCategory[];
+}
+
+/**
+ * CR-01D — the eight real streaming apps, in catalogue order.
+ *
+ * The approved shortcut strip is honest data, not a hand-written list: it takes
+ * the `streaming-app` children the drawer already downloads, keeps the ones a
+ * customer can actually buy (`productCount > 0`) and the ones that carry the
+ * admin's square app art, and stops at eight. A store with five apps shows
+ * five, and an app that sells out leaves the strip instead of linking to an
+ * empty listing.
+ */
+const SHORTCUT_LIMIT = 8;
+const SHORTCUT_ROOT = 'streaming-app';
+
+function shortcutApps(categories: SidebarCategory[] | null): SidebarCategory[] {
+  if (!categories) return [];
+  const root = categories.find((c) => c.slug === SHORTCUT_ROOT);
+  return (root?.children ?? [])
+    .filter((c) => (c.productCount ?? 0) > 0 && Boolean(c.imageUrl))
+    .slice(0, SHORTCUT_LIMIT);
 }
 
 // One SUCCESSFUL fetch per browser session: the drawer remounts on every open,
@@ -113,6 +142,10 @@ function SidebarContent({ onClose }: { onClose?: (() => void) | undefined }) {
 
   const loading = categories === null && !failed;
 
+  // CR-01D: same cached response, no second request.
+  const shortcuts = shortcutApps(categories);
+  const streamingRoot = categories?.find((c) => c.slug === SHORTCUT_ROOT);
+
   // Categories splice in where the hardcoded ones used to sit, so the drawer
   // order stays หน้าหลัก … รายการโปรด · categories … คำสั่งซื้อ. While they
   // are in flight the same slot holds placeholder rows, so a first open on a
@@ -160,12 +193,9 @@ function SidebarContent({ onClose }: { onClose?: (() => void) | undefined }) {
       {/* Mobile close button */}
       {onClose && (
         <div className="flex items-center justify-between border-b border-line-subtle px-4 py-3">
-          <div className="flex items-center gap-3">
-            <span className="block rounded-full shadow-[2px_3px_8px_rgba(124,45,18,0.25)]">
-              <HamsterFace size={40} />
-            </span>
-            <span className="text-lg font-bold text-fg">Nong-Kati</span>
-          </div>
+          {/* CR-01B: the drawer header renders the approved header lockup, not
+              the old circular clay face with a `text-lg` label. */}
+          <BrandLockup wordmarkClassName="text-fg" />
           <button
             onClick={onClose}
             aria-label="ปิดเมนู"
@@ -177,6 +207,58 @@ function SidebarContent({ onClose }: { onClose?: (() => void) | undefined }) {
       )}
 
       <div className="drawer-scroll flex-1 overflow-y-auto px-4 py-4">
+        {/* CR-01D — app shortcuts. Inside `.drawer-scroll` on purpose: the
+            strip scrolls with the existing navigation, so the rows below it
+            stay reachable instead of being pinned off a 728px viewport. */}
+        {shortcuts.length > 0 && (
+          // `aria-label` rather than an id: a reusable component may not hold a
+          // literal DOM id (R6) — the drawer can mount more than once.
+          <section
+            aria-label="แอพยอดนิยม"
+            className="mb-3 rounded-[20px] border border-line-subtle bg-surface/70 p-2 pb-3"
+          >
+            <div className="mb-1 flex items-center justify-between px-1">
+              <h2 className="font-display text-[15px] font-bold text-fg-brand-strong">
+                แอพยอดนิยม
+              </h2>
+              {streamingRoot && (
+                <Link
+                  href={`/search?category=${encodeURIComponent(streamingRoot.slug)}`}
+                  onClick={linkClickHandler}
+                  className="inline-flex min-h-[44px] items-center px-2 text-xs font-semibold text-fg-muted hover:text-fg"
+                >
+                  ดูทั้งหมด →
+                </Link>
+              )}
+            </div>
+            <div className="grid grid-cols-4 gap-x-1 gap-y-0.5">
+              {shortcuts.map((app) => (
+                <Link
+                  key={app.id}
+                  href={`/search?category=${encodeURIComponent(app.slug)}`}
+                  data-app={app.slug}
+                  onClick={linkClickHandler}
+                  className="flex min-h-[88px] flex-col items-center gap-1.5 py-1.5"
+                >
+                  <span className="block h-12 w-12 shrink-0 overflow-hidden rounded-2xl bg-surface-sunken shadow-clay-xs">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- admin-upload/data-URL source: served immutable via /api/v1/images */}
+                    <img
+                      src={app.imageUrl ?? ''}
+                      alt=""
+                      aria-hidden="true"
+                      className="h-full w-full object-cover"
+                      loading="lazy"
+                    />
+                  </span>
+                  <span className="line-clamp-2 max-w-full text-center text-[9.5px] font-medium leading-[1.15] tracking-[-0.03em] text-fg">
+                    {app.name}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Navigation Items */}
         <nav className="space-y-1" aria-busy={loading}>
           {loading && <span className="sr-only">กำลังโหลดหมวดหมู่</span>}

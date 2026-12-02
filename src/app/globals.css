@@ -877,28 +877,56 @@ html[data-consent-open='1'] nav[data-mobile-taskbar] {
   container-type: inline-size;
 }
 
-.category-art {
+/* CR-01E — the artwork is a CORNER BADGE, not a full-height right column.
+   Measured: the admin `<img>` was a 96px disc at `-right-4 -bottom-4`, so on a
+   320px phone it covered the label and the count. It is now a 40px badge
+   (48px on a wide tile) pinned 8px from the bottom-right corner, and ONLY the
+   count reserves its width: the name keeps the full header width it had.
+
+   THRESHOLDS ARE CONTENT-BOX VALUES. The approved rule is stated on the tile's
+   border box — hidden below 148px, 48px badge from 208px — while
+   `container-type: inline-size` queries the CONTENT box, i.e. the tile minus
+   its own horizontal padding (p-2.5 = 10px a side on phones, md:p-4 = 16px).
+   148 − 20 = 128 and 208 − 32 = 176, so the approved outcomes are:
+
+     320px tile 138 → 118 content  → hidden   (approved: hidden)
+     360px tile 158 → 138 content  → 40px     (approved: 40px)
+     390px tile 173 → 153 content  → 40px     (approved: 40px)
+     430px tile 193 → 173 content  → 40px     (approved: 40px)
+     desktop tile 244 → 212 content → 48px    (approved: 48px)
+
+   130 keeps two pixels of slack over the 360 case; 176 is the measured
+   desktop value. */
+.category-art,
+.category-badge {
   display: none;
 }
 
-@container (min-width: 148px) {
-  .category-tile .category-art {
+@container (min-width: 130px) {
+  .category-tile .category-art,
+  .category-tile .category-badge {
     display: block;
-    width: 48px;
-    height: 48px;
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    top: auto;
+    width: 40px;
+    height: 40px;
+    transform: none;
   }
-  .category-tile .category-copy {
+  .category-tile .category-count {
     padding-right: 48px;
   }
 }
 
-@container (min-width: 208px) {
-  .category-tile .category-art {
-    width: 64px;
-    height: 64px;
+@container (min-width: 176px) {
+  .category-tile .category-art,
+  .category-tile .category-badge {
+    width: 48px;
+    height: 48px;
   }
-  .category-tile .category-copy {
-    padding-right: 68px;
+  .category-tile .category-count {
+    padding-right: 56px;
   }
 }
 
@@ -1227,21 +1255,103 @@ html[data-consent-open='1'] nav[data-mobile-taskbar] {
   }
 }
 
-/* ── PA-03 · display lettering ────────────────────────────────────────────
-   The stroke sits BEHIND the fill (`paint-order: stroke fill`), so it widens
-   the silhouette without eating the Thai counters. Width grows on desktop as
-   the concept asks; the value is a scene token, so night gets cocoa instead of
-   cream. `rotate` is used rather than `transform` so the second line tilts
-   without introducing a transform on an ancestor of the sticky chrome. */
+/* ── CR-01A · hero sizing ─────────────────────────────────────────────────
+   The approved phone stage keeps an 8px gutter and a 4px column gap and gives
+   the art an exact track, so the copy column is whatever is left:
+
+     320px  → 140px art   (copy ~160px)
+     360px  → 175px art   (copy ~165px)
+     390–430px → 189px art (copy 181–221px)
+
+The art is centred on the disc and the headline is a sibling, never a wrapper:
+no transform lands on an ancestor of the sticky chrome. From md the grid
+returns to the concept's 1fr / 0.95fr split with the 364px art, i.e. desktop is
+unchanged.
+
+   The `sizes` attribute in HeroMascotPoke mirrors these five numbers, so the
+   browser never downloads the 960px derivative for a 140px box. */
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--hero-art-size);
+  column-gap: 4px;
+  align-items: center;
+  --hero-art-size: 140px;
+}
+
+@media (min-width: 341px) {
+  .hero-grid {
+    --hero-art-size: 175px;
+  }
+}
+
+@media (min-width: 390px) {
+  .hero-grid {
+    --hero-art-size: 189px;
+  }
+}
+
+@media (min-width: 640px) {
+  .hero-grid {
+    --hero-art-size: 200px;
+  }
+}
+
+@media (min-width: 768px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+    column-gap: 2.5rem;
+    --hero-art-size: 364px;
+  }
+}
+
+.hero-art-size {
+  width: var(--hero-art-size);
+  height: var(--hero-art-size);
+}
+
+.hero-art-col {
+  width: var(--hero-art-size);
+  max-width: var(--hero-art-size);
+}
+
+@media (min-width: 768px) {
+  .hero-art-col {
+    width: 100%;
+    max-width: 400px;
+  }
+}
+
+/* ── CR-01C · C5 sticker headline ─────────────────────────────────────────
+   Two real HTML lines, not an image: cocoa first, strawberry second, one
+   cream outer outline behind both fills (`paint-order: stroke fill`, so the
+   stroke widens the silhouette without eating the Thai counters) and a soft
+   dimensional shadow that lifts the sticker off the stage. The shadow and the
+   outline are scene tokens, so night swaps colours without moving any glyph.
+   `rotate` (not `transform`) tilts the second line without introducing a
+   transform on an ancestor of the sticky chrome.
+
+   The 4px outline is the approved weight at every width — it is what makes the
+   two fills read as one die-cut sticker, so it does not thin out on a phone. */
 .stage-headline {
-  -webkit-text-stroke-width: 1.5px;
-  -webkit-text-stroke-color: var(--stage-headline-stroke);
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  -webkit-text-stroke-width: 4px;
+  -webkit-text-stroke-color: var(--stage-headline-outline);
   paint-order: stroke fill;
+  text-shadow: var(--stage-headline-shadow);
+}
+
+.stage-headline-line1 {
+  color: var(--stage-headline-cocoa);
+}
+
+.stage-headline-line2 {
+  color: var(--stage-headline-pink);
 }
 
 @media (min-width: 768px) {
   .stage-headline {
-    -webkit-text-stroke-width: 3px;
+    line-height: 1.05;
   }
   .stage-headline-line2 {
     rotate: -2deg;
@@ -1453,29 +1563,53 @@ html[data-consent-open='1'] nav[data-mobile-taskbar] {
    wave is now the only edge, and the dotted field below it is flat.
    `--thank-you-hill` stays in tokens.css until another surface wants it. */
 
-/* ── PA-03 · header brand signature (PA-R03) ──────────────────────────────
-   The approved mark grows to 38px on desktop and 31px on phones and loses the
-   circular plate behind it. Sizes live here so the admin-uploaded mark and the
-   built-in face stay the same size — the header's height, navigation and 44px
-   menu target are untouched. */
+/* ── CR-01B · one brand lockup across header, drawer and footer ───────────
+   Sizes live here so the admin-uploaded mark, the built-in face, the drawer
+   header and the footer signature can never disagree. Approved recipe:
+
+     under 390px  → Option A: 38px mark / 19px wordmark, 8px gap
+     from 390px   → Option B: 44px mark / 22px wordmark, 10px gap,
+                    desktop included
+
+   The mark lost its circular plate and keeps the half-pixel optical lift; the
+   header bar, the navigation and the 44px menu target are untouched. */
 .nav-brand-mark {
   display: block;
-  width: 31px;
-  height: 31px;
+  width: 38px;
+  height: 38px;
   object-fit: contain;
 }
 
-.nav-brand-lockup {
-  gap: 4px;
+.nav-brand-mark-box {
+  display: block;
+  flex: none;
 }
 
-@media (min-width: 768px) {
+.nav-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-brand-wordmark {
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+@media (min-width: 390px) {
   .nav-brand-mark {
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
   }
   .nav-brand-lockup {
-    gap: 8px;
+    gap: 10px;
+  }
+  .nav-brand-wordmark {
+    font-size: 22px;
+    letter-spacing: -0.02em;
   }
 }
 

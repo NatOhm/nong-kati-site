@@ -14,7 +14,7 @@ import { MotionToggle } from './MotionToggle';
 import { ProfileMenu } from './ProfileMenu';
 import { useCustomerSession } from './useCustomerSession';
 import { AcornIcon, HamsterFace } from '@/components/ui/ClayIcons';
-import { NavBrandMark } from '@/components/brand/NavBrandMark';
+import { BrandLockup } from '@/components/brand/BrandLockup';
 import { useCart } from '@/hooks/useCart';
 import { useComboboxKeyboard } from '@/hooks/useComboboxKeyboard';
 
@@ -165,14 +165,12 @@ export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: Facebo
             <Link
               href="/"
               aria-label="Nong-Kati หน้าหลัก"
-              className="nav-brand-lockup group flex min-h-[44px] shrink-0 items-center"
+              className="group flex min-h-[44px] shrink-0 items-center"
             >
-              <span className="block transition-transform duration-interactive ease-spring group-hover:scale-105 group-active:scale-95">
-                <NavBrandMark />
-              </span>
-              <span className="font-display text-base font-bold leading-none text-fg-brand-strong sm:text-lg">
-                Nong-Kati
-              </span>
+              <BrandLockup
+                markClassName="transition-transform duration-interactive ease-spring group-hover:scale-105 group-active:scale-95"
+                wordmarkClassName="text-fg-brand-strong"
+              />
             </Link>
 
             {/* Search bar — suggestions slide down Google-style as you type.

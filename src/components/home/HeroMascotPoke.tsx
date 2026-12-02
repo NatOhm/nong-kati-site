@@ -77,9 +77,12 @@ export function HeroMascotPoke(): React.JSX.Element {
           priority
           facesLeft
           fallbackSize={150}
-          sizes="(min-width: 768px) 364px, (min-width: 640px) 200px, 140px"
+          // CR-01A: the approved phone steps are 140 / 175 / 189px; md keeps
+          // the 364px concept art. `.hero-art-size` reads the same track the
+          // grid uses, so the box, the disc and the copy column cannot drift.
+          sizes="(min-width: 768px) 364px, (min-width: 640px) 200px, (min-width: 390px) 189px, (min-width: 341px) 175px, 140px"
           className={cn(
-            'mascot-wave block !h-[140px] !w-[140px] drop-shadow-[0_6px_10px_rgba(147,107,73,0.26)] sm:!h-[200px] sm:!w-[200px] md:!h-[364px] md:!w-[364px]',
+            'mascot-wave hero-art-size block drop-shadow-[0_6px_10px_rgba(147,107,73,0.26)]',
             reacting && !reducedMotion && 'mascot-poke',
           )}
         />
@@ -106,11 +109,18 @@ export function HeroMascotPoke(): React.JSX.Element {
       )}
 
       {/* Greeting — mounted only while revealed, so nothing sits in the
-          accessibility tree (or the tab order) before the visitor asks. */}
+          accessibility tree (or the tab order) before the visitor asks.
+
+          CR-01: anchored to the BOTTOM EDGE of the art box (`top-full`), not to
+          a fixed offset, so it follows the 140/175/189/364px mascot instead of
+          drifting into the mascot or off the stage as the art grows. It sits
+          above the decorations (z-20), may use the whole art column, and
+          keeps a solid surface so 11px Thai text stays legible on the dotted
+          stage in both themes. */}
       {greeting && (
         <p
           role="status"
-          className="absolute inset-x-0 -bottom-4 mx-auto w-fit max-w-full rounded-full bg-surface/95 px-3 py-1 text-center text-[11px] font-semibold text-fg shadow-clay-xs md:text-xs"
+          className="absolute inset-x-0 top-full z-20 mx-auto mt-1 w-fit max-w-full rounded-full bg-surface/95 px-3 py-1 text-center text-[11px] font-semibold leading-tight text-fg shadow-clay-xs md:text-xs"
         >
           <span className="dark:hidden">อรุณสวัสดิ์นะคะ ☀️</span>
           <span className="hidden dark:inline">ราตรีสวัสดิ์นะคะ 🌙</span>

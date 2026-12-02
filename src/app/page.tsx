@@ -470,33 +470,37 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                               390 tile and broke "มากกว่า N รายการ" into three
                               lines; left-aligned it clears the reserved art
                               column and stays on one. */}
-                          <span className="mt-1.5 block text-[11px] font-medium leading-tight text-fg">
+                          {/* CR-01E: only the count reserves the corner
+                              badge's width; the name keeps the full header. */}
+                          <span className="category-count mt-1.5 block text-[11px] font-medium leading-tight text-fg">
                             มากกว่า {group.productCount ?? 0} รายการ
                           </span>
                         </div>
                         {illustration && (
-                          // D12: the illustration appears by CARD width, not
-                          // viewport width (container query in globals.css).
-                          // Below 180px the SVG chip and the wrapping label keep
-                          // the full width; 180–239px gets a compact 40px inset
-                          // with the copy column reserved; 240px and up gets the
-                          // full 56px inset. The copy is padded by the same rule
-                          // that reveals the art, so text can never sit under it.
-                          <span className="category-art pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 opacity-90 transition-transform duration-moderate ease-out-quart group-hover:scale-105">
+                          // D12 / CR-01E: the illustration appears by CARD width,
+                          // not viewport width (container query in globals.css):
+                          // hidden below 148px of content, a 40px corner badge
+                          // from 148px, 48px from 208px. Only the count reserves
+                          // the badge, so copy can never sit under it.
+                          <span className="category-art pointer-events-none opacity-90 transition-transform duration-moderate ease-out-quart group-hover:scale-105">
                             <BrandImage
                               asset={illustration}
                               className="h-full w-full"
-                              sizes="(min-width: 240px) 56px, 40px"
+                              sizes="(min-width: 208px) 48px, 40px"
                             />
                           </span>
                         )}
                         {group.imageUrl && (
+                          // CR-01E: the admin image is a 40px corner badge
+                          // (48px on a wide tile), not a 96px disc that sat on
+                          // the label. `.category-badge` owns the size, the
+                          // position and the below-148px hide.
                           // eslint-disable-next-line @next/next/no-img-element -- admin-upload/data-URL source: served immutable via /api/v1/images
                           <img
                             src={group.imageUrl}
                             alt=""
                             aria-hidden="true"
-                            className="pointer-events-none absolute -bottom-4 -right-4 h-24 w-24 rounded-full object-cover opacity-85 shadow-clay-sm transition-transform duration-moderate ease-out-quart group-hover:scale-105"
+                            className="category-badge pointer-events-none rounded-full object-cover opacity-85 shadow-clay-sm transition-transform duration-moderate ease-out-quart group-hover:scale-105"
                             loading="lazy"
                           />
                         )}

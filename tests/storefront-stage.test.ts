@@ -160,7 +160,10 @@ describe('Premium Art Direction 03 · hero, polka layers and brand signature', (
         '--stage-dot-opacity',
         '--stage-halo-opacity',
         '--stage-texture-opacity',
-        '--stage-headline-stroke',
+        '--stage-headline-cocoa',
+        '--stage-headline-pink',
+        '--stage-headline-outline',
+        '--stage-headline-shadow',
       ]) {
         expect(block, `${key} in the scoped stage block`).toContain(key);
       }
@@ -172,7 +175,9 @@ describe('Premium Art Direction 03 · hero, polka layers and brand signature', (
     expect(light).toContain('--stage-texture-dot: #f0d5ae');
     const dark = TOKENS.match(/\[data-theme='dark'\]\s+\.storefront-stage\s*\{[^}]*\}/)?.[0] ?? '';
     expect(dark).toContain('--stage-dot: #e8c79b');
-    expect(dark).toContain('--stage-headline-stroke: #5a3f2c');
+    expect(dark).toContain('--stage-headline-outline: #fff4e6');
+    expect(dark).toContain('--stage-headline-cocoa: #f0cfa6');
+    expect(dark).toContain('--stage-headline-pink: #f78aa8');
   });
 
   it('paints two independent dot layers, both behind the art', () => {
@@ -195,7 +200,7 @@ describe('Premium Art Direction 03 · hero, polka layers and brand signature', (
     // A tilt with `rotate`, not `transform`: the containing-block guard reads
     // `transform:` declarations, and this element is not an ancestor of the
     // sticky bar anyway.
-    const tilt = GLOBALS.match(/\.stage-headline-line2\s*\{([^}]*)\}/)?.[1] ?? '';
+    const tilt = GLOBALS.match(/\.stage-headline-line2\s*\{([^}]*rotate[^}]*)\}/)?.[1] ?? '';
     expect(tilt).toContain('rotate: -2deg');
     expect(tilt).not.toMatch(/(^|\s)transform:/);
   });
@@ -240,14 +245,14 @@ describe('Premium Art Direction 03 · hero, polka layers and brand signature', (
     expect(HERO_STAGE).not.toContain('เริ่ม ฿—');
   });
 
-  it('grows the header mark and drops its circular plate (PA-R03)', () => {
-    expect(GLOBALS).toMatch(/\.nav-brand-mark\s*\{[^}]*width: 31px/);
-    expect(GLOBALS).toMatch(/@media \(min-width: 768px\)[\s\S]*?\.nav-brand-mark\s*\{\s*width: 38px/);
-    expect(NAVBAR).toContain('nav-brand-mark');
-    expect(NAVBAR).toContain('nav-brand-lockup');
+  it('grows the header mark and drops its circular plate (PA-R03 / CR-01B)', () => {
+    // CR-01B's approved step: 38px mark under 390, 44px from 390 up.
+    expect(GLOBALS).toMatch(/\.nav-brand-mark\s*\{[^}]*width: 38px/);
+    expect(GLOBALS).toMatch(/@media \(min-width: 390px\)[\s\S]*?\.nav-brand-mark\s*\{\s*width: 44px/);
+    expect(NAVBAR).toContain('<BrandLockup');
     // The built-in mark is the approved mascot-base artwork, not the icon-only
     // clay face this bar used to draw on its own.
-    expect(NAVBAR).toContain('<NavBrandMark />');
+    expect(read('src/components/brand/BrandLockup.tsx')).toContain('<NavBrandMark />');
     expect(NAV_BRAND).toContain("BRAND_ILLUSTRATIONS['mascot-base']");
     expect(NAV_BRAND).toContain('nav-brand-mark');
     // No plate, no ring, no drop shadow on the logo mark's container.
@@ -257,16 +262,17 @@ describe('Premium Art Direction 03 · hero, polka layers and brand signature', (
     expect(lockup).not.toContain('shadow-clay');
   });
 
-  it('renders the footer signature with the same approved mark as the header (PI-R03)', () => {
+  it('renders the footer signature with the same approved mark as the header (PI-R03 / CR-01B)', () => {
     const footer = stripComments(FOOTER);
-    // One component, two surfaces. The footer used to draw the pre-raster
-    // ClayIcons `HamsterMascot` SVG through SiteMascot while the header had
-    // already moved to the approved `mascot-base` master, so the page carried
-    // two different brand marks end to end (owner-authorised 2026-11-30).
-    expect(footer).toContain('<NavBrandMark size={38} />');
+    // One component, three surfaces (CR-01B): header, drawer and footer all
+    // render `BrandLockup`, so the identity cannot drift again.
+    expect(footer).toContain('<BrandLockup');
     expect(footer).not.toContain('SiteMascot');
-    // PA-R03's lockup wrapper and its measured signature size stay put.
-    expect(footer).toContain('nav-brand-lockup');
+    // The lockup itself draws `NavBrandMark`; the footer no longer assembles
+    // its own mark + wordmark pair.
+    expect(footer).not.toContain('NavBrandMark');
+    expect(read('src/components/brand/BrandLockup.tsx')).toContain('<NavBrandMark />');
+    // The pinned-box API stays available for any surface that needs it.
     expect(stripComments(NAV_BRAND)).toContain('size ? { width: size, height: size }');
     expect(stripComments(NAV_BRAND)).toContain('style={box}');
     // The admin upload still wins inside the shared component — the footer can

@@ -166,3 +166,21 @@ compatible, and every gate passes on the rebuilt artifact.
 No push, migration or deployment was performed. The artifact commit `235ab8aa` exists only locally,
 task 250 still holds the foreign `2e46b18e…` pin, and production still serves
 `JBpY7G0ckMlV7w0pMDgXV` / `#576`.
+
+## 9. Deployed — 2026-11-30
+
+Live. #672 went out through the Plesk Node.js console (no SSH, no scheduled task); the procedure is
+[deploy-nodejs-console.md](../deploy-nodejs-console.md) and the post-release state is
+[release-2.0-stabilization.md](release-2.0-stabilization.md).
+
+| Item | Value |
+| --- | --- |
+| Live build | `yh2mJwkQu8yZc00lkG9hm` / `192fec312890b08caa3f287bf41249222820f81b` / **672** / `1.2.6` |
+| Migrations applied | `20261117093000_giftcode_available_requires_variant`, `20261129120000_delivery_templates` (both were pending; live DB held only the baseline) |
+| Rollback copy on host | `.next.rollback-20261130050303` — `JBpY7G0ckMlV7w0pMDgXV` / `e6d41cb5…` / 576 |
+| `NK_DELIVERY_TEMPLATES` | unset → off; `/api/v1/admin/delivery-templates` answers `404 FEATURE_DISABLED` |
+| Task 250 | untouched and **obsolete** — do not run it |
+
+The artifact shipped is the one pinned in §1 (`48005aa5…`, 16,447,992 B), verified again inside the
+helper before the swap. The deploy aborted three times on helper checks before it ever moved a live
+file; the last two runs (`--apply`) passed and the second was idempotent.

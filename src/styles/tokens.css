@@ -577,7 +577,14 @@ Declared unlayered, like the other admin rules at the end of globals.css. */
   --stage-dot-opacity: 0.83;
   --stage-halo-opacity: 0.44;
   --stage-texture-opacity: 0.76;
-  --stage-headline-stroke: #fff6ea;
+
+  /* CR-01C · C5 sticker headline: cocoa first line, strawberry second, one
+     cream die-cut outline behind both and a soft dimensional shadow. Scene
+     values like the rest of the block, never the administrator's accent. */
+  --stage-headline-cocoa: #5b3726;
+  --stage-headline-pink: #c73c64;
+  --stage-headline-outline: #fffaf0;
+  --stage-headline-shadow: 0 2px 0 rgb(120 76 52 / 0.22), 0 8px 16px rgb(120 76 52 / 0.3);
 }
 
 [data-theme='dark'] .storefront-stage {
@@ -592,14 +599,21 @@ Declared unlayered, like the other admin rules at the end of globals.css. */
   --stage-glow: rgb(120 78 48 / 0.42);
   --stage-caption: #fdf8ee;
 
-  /* Night twins of the PA-03 layers: champagne dots, dimmer stage halo, and a
-     deeper cocoa stroke so the display lettering keeps its edge on cocoa. */
+  /* Night twins of the PA-03 layers: champagne dots and a dimmer stage halo.
+     The display lettering's own night values live in the C5 pair below. */
   --stage-dot: #e8c79b;
   --stage-texture-dot: #e8c79b;
   --stage-dot-opacity: 0.59;
   --stage-halo-opacity: 0.3;
   --stage-texture-opacity: 0.47;
-  --stage-headline-stroke: #5a3f2c;
+
+  /* Night twins of C5: the cocoa fill is lifted to champagne so it clears the
+     dark stage, the strawberry warms, and the outline stays cream — the same
+     die-cut read with night values. */
+  --stage-headline-cocoa: #f0cfa6;
+  --stage-headline-pink: #f78aa8;
+  --stage-headline-outline: #fff4e6;
+  --stage-headline-shadow: 0 2px 0 rgb(16 10 6 / 0.55), 0 8px 16px rgb(0 0 0 / 0.5);
 }
 
 /* The FAQ's closing ground: one warm step up from the page base so the last

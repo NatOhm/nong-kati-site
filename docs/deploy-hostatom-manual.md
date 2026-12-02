@@ -9,12 +9,16 @@ below is what actually shipped the live build.
 > same flow spelled out manually; keep them as the fallback and as the explanation of what the
 > script does. This file predates the script.
 
-> **Current live build (Nov 13, 2026): `d731fa1`, v1.2.0 #425, BUILD_ID `cd-f9HRtjjej-SFkkmc3X`.** Repo HEAD is
-> level with live: 1.2.0 ships the client's eight-item list (bank top-ups with admin approval,
-> refund-to-credit, cart re-pricing and package labels, dashboard auto-refresh, the 1.1.21
-> stacked-chrome fix, and the VAT/query speed work). See the deploy log in
-> [hostatom-live.md](hostatom-live.md) §5. The `3cfd380..HEAD` range has **no `prisma/` changes**, so no
-> migration is needed, and `package.json` only bumps its version — the slow `npm ci` deps task can be skipped.
+> **Current live build (Nov 30, 2026): Nong Kati 2.0 — `192fec3`, v1.2.6 #672, BUILD_ID
+> `yh2mJwkQu8yZc00lkG9hm`.** Deployed through the Plesk Node.js console, not the scheduled task — see
+> [deploy-nodejs-console.md](deploy-nodejs-console.md). That release applied two migrations the
+> previous deploy had left pending (`20261117093000_giftcode_available_requires_variant`,
+> `20261129120000_delivery_templates`) and left a verified #576 rollback copy on the host.
+> Post-release state and open findings: [review/release-2.0-stabilization.md](review/release-2.0-stabilization.md).
+
+> **Task 250 ("deploy bundle pull") is obsolete — do not run it.** It still pins a foreign build, has
+> no migration or `prisma generate` step, and its guard rejects every current release. It stays
+> deactivated until it is rewritten and re-pinned for a named release.
 
 > **⛔ Never read the `INFISICAL_CLIENT_SECRET` value in the Plesk panel.** It renders in clear text
 > and reading it has now burned that credential twice (Sep 30 and Oct 3). Presence checks only.

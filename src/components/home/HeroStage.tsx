@@ -41,12 +41,14 @@ export function HeroStage({ price }: { price: number | null }): React.JSX.Elemen
   const hasPrice = typeof price === 'number' && Number.isFinite(price) && price > 0;
 
   return (
-    <section className="storefront-stage relative overflow-hidden px-4 pb-9 pt-4 md:px-8 md:pb-16 md:pt-8">
+    <section className="storefront-stage relative overflow-hidden px-2 pb-9 pt-4 md:px-8 md:pb-16 md:pt-8">
       {/* PA-R02 — the wider dot field. Behind everything, inside the stage. */}
       <span aria-hidden="true" className="stage-texture" />
       <span aria-hidden="true" className="stage-glow" />
 
-      <div className="relative mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] items-center gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] md:gap-10">
+      {/* CR-01A: `.hero-grid` owns the phone recipe (8px gutter, 4px gap, an
+          exact 140/175/189px art track) and keeps the desktop split. */}
+      <div className="hero-grid relative mx-auto max-w-[1200px]">
         <div className="relative z-10 min-w-0 text-left">
           {/* Phones drop the badge: IS-03's narrow stage has none, and its ~26px
               is exactly the room the larger art needs under the 562px gate. */}
@@ -59,8 +61,11 @@ export function HeroStage({ price }: { price: number | null }): React.JSX.Elemen
               stroke BEHIND the glyphs (`paint-order: stroke fill`), and the
               second line tilts on desktop only — both are paint, so the copy
               keeps its box, its reading order and its combining marks. */}
+          {/* CR-01C: two real HTML lines — cocoa, then strawberry — sharing
+              one cream die-cut outline. The fills and the outline are scene
+              tokens, so night swaps colour without touching a glyph. */}
           <h1 className="stage-headline mt-1 break-words font-display text-[1.7rem] font-bold leading-[1.12] text-fg sm:mt-2 sm:text-4xl md:text-[4.4rem] md:leading-[1.05] lg:text-[4.75rem]">
-            <span className="block">น้องกะทิ</span>
+            <span className="stage-headline-line1 block">น้องกะทิ</span>
             <span className="stage-headline-line2 block">แอพพรีเมียม</span>
           </h1>
 
@@ -99,15 +104,17 @@ export function HeroStage({ price }: { price: number | null }): React.JSX.Elemen
           />
         </div>
 
-        {/* Artwork slot. Phone art is capped at 140px (decision D3): the
-            concept's larger phone pose is only reachable by spending fold
-            budget this page does not have. Desktop is the concept's ~364px. */}
-        <div className="relative mx-auto flex w-full max-w-[152px] items-end justify-center sm:max-w-[240px] md:max-w-[400px]">
+        {/* Artwork slot. CR-01A: the phone art is 140px at 320, 175px at 360
+            and 189px from 390 up — the approved consolidation — and desktop
+            keeps the concept's 364px. `.hero-art-col` takes the art track's
+            exact width so the disc is a true circle, and the copy column is
+            whatever the grid has left. */}
+        <div className="hero-art-col relative mx-auto flex items-end justify-center">
           {/* PA-R01 halo — a soft extension of the disc pattern, desktop only. */}
           <span aria-hidden="true" className="stage-halo" />
           <span
             aria-hidden="true"
-            className="stage-disc pointer-events-none absolute left-1/2 top-1/2 z-0 aspect-square w-[86%] -translate-x-1/2 -translate-y-1/2 rounded-full"
+            className="stage-disc pointer-events-none absolute left-1/2 top-1/2 z-0 aspect-square w-full -translate-x-1/2 -translate-y-1/2 rounded-full"
           />
 
           {/* The art slot is one interactive region (IS-06): the approved art

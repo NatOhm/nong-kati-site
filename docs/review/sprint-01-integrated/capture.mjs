@@ -21,6 +21,89 @@ import { chromium } from 'playwright';
 
 const BASE = process.env['E2E_BASE_URL'] ?? 'http://127.0.0.1:4200';
 const OUT = 'docs/review/sprint-01-integrated';
+
+/**
+ * Fail closed before anything is opened.
+ *
+ * This script WRITES: it expires review orders, raises stock and completes a
+ * real checkout. In this repo `DATABASE_URL` is also the shop's connection
+ * string (`.env.local`), so it must never be used implicitly here. The four
+ * rules below are the same ones `e2e/test-db-url.ts` enforces, applied to an
+ * explicitly supplied review database:
+ *
+ *   1. `DATABASE_URL` must be set by the caller — no default, no fallback;
+ *   2. the database is exactly `nk_e2e` or `nk_e2e_<slug>`, whole token;
+ *   3. the slug may not mark a copy of real data (prd/prod/live/backup/…);
+ *   4. the host must be loopback or a test-container service, and `NODE_ENV`
+ *      must not be `production`.
+ *
+ * The target page origin must be loopback too, so the browser cannot be pointed
+ * at a deployed instance while the guard talks to a local database.
+ */
+const TEST_DATABASE = /^nk_e2e(_[a-z0-9]{1,24})?$/i;
+const REAL_DATA_SLUG = /(^|_)(prd|prod|production|live|backup|bak|dump|restore|old|staging|copy)(_|$)/i;
+const APPROVED_TEST_HOSTS = new Set(['127.0.0.1', 'localhost', '::1', 'mysql', 'db', 'mariadb']);
+const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
+
+function isolatedReviewDatabase() {
+  if (process.env['NODE_ENV'] === 'production') {
+    throw new Error('review capture: refusing to run with NODE_ENV=production — this script writes to the database.');
+  }
+
+  const url = process.env['DATABASE_URL'];
+  if (!url) {
+    throw new Error(
+      'review capture: DATABASE_URL is required and must name an isolated test database ' +
+        '(e.g. mysql://root@127.0.0.1:3306/nk_e2e). It is deliberately not read from .env.local, ' +
+        'because that points at the shop.',
+    );
+  }
+
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new Error('review capture: DATABASE_URL is not a valid database URL.');
+  }
+
+  const name = parsed.pathname.replace(/^\//, '');
+  if (!TEST_DATABASE.test(name) || REAL_DATA_SLUG.test(name)) {
+    throw new Error(
+      `review capture: refusing to touch database "${name}" — it must be "nk_e2e" or "nk_e2e_<slug>" ` +
+        'and must not be named like a copy of real data.',
+    );
+  }
+
+  const host = parsed.hostname.replace(/^\[|\]$/g, '').toLowerCase();
+  if (!APPROVED_TEST_HOSTS.has(host)) {
+    throw new Error(
+      `review capture: refusing to touch database on host "${host}" — only loopback or a test ` +
+        `container (${[...APPROVED_TEST_HOSTS].join(', ')}) is allowed.`,
+    );
+  }
+
+  const base = new URL(BASE);
+  if (!LOOPBACK_HOSTS.has(base.hostname.replace(/^\[|\]$/g, '').toLowerCase())) {
+    throw new Error(`review capture: refusing to capture "${BASE}" — the capture origin must be loopback.`);
+  }
+
+  return url;
+}
+
+const REVIEW_DB_URL = isolatedReviewDatabase();
+const REVIEW_STARTED_AT = new Date();
+
+/** `SELECT DATABASE()` must name the database the URL asked for. */
+async function assertConnectedDatabase(prisma) {
+  const expected = new URL(REVIEW_DB_URL).pathname.replace(/^\//, '');
+  const rows = await prisma.$queryRawUnsafe('SELECT DATABASE() AS db');
+  const actual = rows?.[0]?.db;
+  if (actual !== expected) {
+    throw new Error(
+      `review capture: connected to database "${actual ?? '(unknown)'}" but "${expected}" was requested — refusing to write.`,
+    );
+  }
+}
 const ORDER_UUID = '14040061-46bd-42e1-b4f4-6f9b6863b526'; // NK-2026-000017, completed, codes delivered
 const PRODUCT_SLUG = 'hbo-max-7-4k-4';
 const REVIEW_EMAIL = 'review-capture@nong-kati.test';
@@ -36,8 +119,9 @@ const REVIEW_EMAIL = 'review-capture@nong-kati.test';
  * Only rows this script created (REVIEW_EMAIL) are touched.
  */
 async function resetReviewData() {
-  const prisma = new PrismaClient();
+  const prisma = new PrismaClient({ datasources: { db: { url: REVIEW_DB_URL } } });
   try {
+    await assertConnectedDatabase(prisma);
     await prisma.order.updateMany({
       where: { customerEmail: REVIEW_EMAIL, status: 'pending_payment' },
       data: { status: 'expired' },
@@ -48,6 +132,37 @@ async function resetReviewData() {
         data: { stock: 10 },
       });
     }
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+/**
+ * Prove the browser and this script are on the same database: the checkout the
+ * capture just completed must be readable through the guarded connection. A
+ * server still pointing at another database fails here instead of producing a
+ * set of frames nobody can trace.
+ */
+async function proveServerWritesAreVisible(checkoutReached) {
+  const prisma = new PrismaClient({ datasources: { db: { url: REVIEW_DB_URL } } });
+  try {
+    await assertConnectedDatabase(prisma);
+    const order = await prisma.order.findFirst({
+      where: { customerEmail: REVIEW_EMAIL, createdAt: { gte: REVIEW_STARTED_AT } },
+      orderBy: { createdAt: 'desc' },
+      select: { orderNumber: true, createdAt: true },
+    });
+    if (!order) {
+      throw new Error(
+        checkoutReached
+          ? `review capture: the checkout completed in the browser is not visible in "${new URL(REVIEW_DB_URL).pathname.slice(1)}" — ` +
+              'the server is writing to a different database, so the frames cannot be trusted.'
+          : 'review capture: checkout never reached payment entry, so no review order was created. ' +
+              'The shop blocked it (sold out / no payment channel); fix the fixture state before ' +
+              'regenerating — no report was written.',
+      );
+    }
+    return order;
   } finally {
     await prisma.$disconnect();
   }
@@ -519,6 +634,12 @@ for (const vp of VIEWPORTS) {
 
 await browser.close();
 
+// Same-database proof, before the report is written.
+const checkoutReached = report.captures.some((b) =>
+  b.captures.some((c) => c.surface === 'checkout' && c.step === 2),
+);
+const reviewOrder = await proveServerWritesAreVisible(checkoutReached);
+
 // ── Integrity gate: the set is only useful if it is clean ────────────────────
 const problems = [];
 for (const bucket of report.captures) {
@@ -609,6 +730,12 @@ report.placeholders = {
 
 report.problems = problems;
 report.ok = problems.length === 0;
+
+report.reviewDatabase = {
+  database: new URL(REVIEW_DB_URL).pathname.replace(/^\//, ''),
+  host: new URL(REVIEW_DB_URL).hostname,
+  checkoutOrder: reviewOrder.orderNumber,
+};
 
 writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2));
 console.log(
