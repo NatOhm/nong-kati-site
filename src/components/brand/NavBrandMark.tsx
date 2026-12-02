@@ -31,7 +31,7 @@ import { cn } from '@/utils/cn';
  */
 const MARK = BRAND_ILLUSTRATIONS['mascot-base'];
 
-export function NavBrandMark({ size }: { size?: number }): React.JSX.Element {
+export function NavBrandMark({ size }: { size?: number | undefined }): React.JSX.Element {
   const [failed, setFailed] = useState(false);
   const mascotUrl = useMascotUrl();
 

@@ -79,7 +79,7 @@ export function ProductCard({
     <>
       <div
         className={cn(
-          'clay-card product-card-premium group flex flex-col overflow-hidden rounded-xl transition-transform duration-fast ease-out-quart',
+          'clay-card product-card-premium product-card-cream group flex flex-col overflow-hidden rounded-2xl transition-transform duration-fast ease-out-quart',
           'hover:-translate-y-0.5',
           className,
         )}
@@ -141,7 +141,7 @@ export function ProductCard({
                 </span>
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <del className="text-xs text-fg-muted">{formatThb(promotion.originalPriceThb)}</del>
-                  <span className="text-base font-extrabold leading-none tabular-nums text-fg-brand-strong md:text-lg">
+                  <span className="product-price text-base font-extrabold leading-none tabular-nums md:text-lg">
                     {formatThb(promotion.discountedPriceThb)}
                   </span>
                 </div>
@@ -154,7 +154,7 @@ export function ProductCard({
                  small sunken pill under the name, now it leads the card at
                  display weight with tabular figures so a ฿1,290 and a ฿99
                  still line up across a row. */
-              <span className="text-lg font-extrabold leading-none tabular-nums text-fg-brand-strong md:text-xl">
+              <span className="product-price text-lg font-extrabold leading-none tabular-nums md:text-xl">
                 {formatThb(price)}
               </span>
             )}
@@ -185,7 +185,7 @@ export function ProductCard({
                   'clay-btn transition-smart inline-flex h-11 min-h-[44px] w-full items-center justify-center gap-2 rounded-full text-sm font-semibold duration-interactive ease-ease-out',
                   buyState === 'added'
                     ? 'bg-jade-500 text-white shadow-clay-sm'
-                    : 'bg-surface-brand text-fg-inverse shadow-clay-brand hover:scale-[1.03] hover:shadow-clay-lg active:scale-[0.96] active:shadow-clay-press',
+                    : 'product-buy bg-surface-brand text-fg-inverse shadow-clay-brand hover:scale-[1.03] hover:shadow-clay-lg active:scale-[0.96] active:shadow-clay-press',
                   buyState === 'pending' && 'cursor-wait opacity-90',
                 )}
               >

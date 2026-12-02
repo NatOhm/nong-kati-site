@@ -3,65 +3,66 @@
 import { useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { HomeArt } from '@/components/brand/HomeArt';
 import { BrandImage } from '@/components/brand/BrandImage';
 import { sanitizeFaqHtml } from '@/lib/faqRichText';
 import type { FaqItem } from '@/lib/faqSettings';
 
 /**
- * Public FAQ accordion. Rows are fetched server-side by the force-dynamic
- * homepage (getFaqSettings) and passed in as props — visitors never call the
- * permission-gated admin endpoint. Answers are sanitized rich text
- * (bold/links) rendered through dangerouslySetInnerHTML after allowlisting.
- */
-/**
- * Section heading carries the Vol. 2 organic ornament so the FAQ block reads as
- * part of the illustrated system rather than a bare white card.
+ * Public FAQ accordion — the left column of the farewell band in the NK 2.0
+ * reference composition.
+ *
+ * Rows are fetched server-side by the force-dynamic homepage (getFaqSettings)
+ * and passed in as props, so visitors never call the permission-gated admin
+ * endpoint. Answers are sanitized rich text (bold/links) rendered through
+ * dangerouslySetInnerHTML after allowlisting.
+ *
+ * The heading is the approved GT-09 lettering with its own gold crown; the Thai
+ * words stay as a hidden `<h2>` so the section keeps a real heading for search
+ * engines, screen readers and the accordion's document outline.
  */
 function FaqHeading(): React.JSX.Element {
   return (
-    <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-fg md:mb-6 md:text-xl">
-      <BrandImage asset="decor-vol2-02" className="h-6 w-6" sizes="24px" />
-      คำถามที่พบบ่อย
-    </h2>
+    <div className="mb-3 flex items-center gap-1.5 md:mb-4">
+      <HomeArt asset="section-gold-crown" className="h-5 w-5 shrink-0 md:h-7 md:w-7" />
+      <HomeArt asset="gt-09-faq" className="h-6 w-auto md:h-8" />
+      <h2 className="sr-only">คำถามที่พบบ่อย</h2>
+    </div>
   );
 }
 
 export function FAQAccordion({ items }: { items: FaqItem[] }): React.JSX.Element {
   if (items.length === 0) {
     return (
-      <section className="stage-faq border-y px-4 py-8 md:px-8">
-        <div className="mx-auto max-w-[1200px]">
-          <FaqHeading />
-          {/* Empty state: the resting pose belongs where there is nothing to
-              read, and the acorn keeps the brand language on a blank card. */}
-          <div className="clay-card flex max-w-2xl flex-col items-center gap-3 rounded-2xl border border-line-subtle bg-surface p-6 text-center text-sm text-fg-placeholder">
-            <BrandImage asset="sleep" className="h-24 w-auto sm:h-28" sizes="(min-width: 640px) 112px, 96px" />
-            <span className="flex items-center gap-1.5">
-              <BrandImage asset="decor-vol2-01" className="h-5 w-5" sizes="20px" />
-              ยังไม่มีคำถาม
-            </span>
-          </div>
+      <div>
+        <FaqHeading />
+        {/* Empty state: the resting pose belongs where there is nothing to
+            read, and the acorn keeps the brand language on a blank card. */}
+        <div className="clay-card flex max-w-2xl flex-col items-center gap-3 rounded-2xl border border-line-subtle bg-surface p-6 text-center text-sm text-fg-placeholder">
+          <BrandImage asset="sleep" className="h-24 w-auto sm:h-28" sizes="(min-width: 640px) 112px, 96px" />
+          <span className="flex items-center gap-1.5">
+            <BrandImage asset="decor-vol2-01" className="h-5 w-5" sizes="20px" />
+            ยังไม่มีคำถาม
+          </span>
         </div>
-      </section>
+      </div>
     );
   }
 
   return (
-    <section className="stage-faq border-y px-4 py-8 md:px-8">
-      <div className="mx-auto max-w-[1200px]">
-        <FaqHeading />
-        <div className="clay-card max-w-3xl rounded-2xl">
-          {items.map((item, i) => (
-            <FAQItem
-              key={`${item.question}-${i}`}
-              id={`faq-${i + 1}`}
-              q={item.question}
-              a={item.answer}
-            />
-          ))}
-        </div>
+    <div>
+      <FaqHeading />
+      <div className="clay-card overflow-hidden rounded-2xl border border-line-subtle bg-surface">
+        {items.map((item, i) => (
+          <FAQItem
+            key={`${item.question}-${i}`}
+            id={`faq-${i + 1}`}
+            q={item.question}
+            a={item.answer}
+          />
+        ))}
       </div>
-    </section>
+    </div>
   );
 }
 

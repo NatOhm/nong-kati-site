@@ -1620,3 +1620,547 @@ unchanged.
   top: -0.5px;
 }
 
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   NK 2.0 · REFERENCE HOMEPAGE (2026-12-02)
+   The supplied flat desktop/mobile references are the visual specification,
+   so every section below is assembled from the accepted production layer set
+   (`public/brand/homepage/`, registry `src/lib/homepageArt.ts`).
+
+   Rules of the block:
+   1. Paint and position only. No rule here sets `transform`, `filter` or
+      `will-change` on an ancestor of fixed chrome (the sticky navbar and the
+      phone taskbar must anchor to the viewport — tests/fixed-positioning-guard).
+   2. Two art directions: every layer is positioned in percentages for phones
+      and re-placed from `md` up, so desktop and mobile are independent
+      compositions over the same markup.
+   3. The artwork is decoration; all copy, prices, links and controls are real
+      DOM and keep their own surfaces.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── GT-02 brand wordmark ────────────────────────────────────────────────── */
+.brand-wordmark-art {
+  width: auto;
+  height: 34px;
+}
+
+.brand-wordmark-art--footer {
+  height: 38px;
+}
+
+@media (min-width: 390px) {
+  .brand-wordmark-art {
+    height: 38px;
+  }
+  .brand-wordmark-art--footer {
+    height: 40px;
+  }
+}
+
+@media (min-width: 768px) {
+  .brand-wordmark-art {
+    height: 42px;
+  }
+  .brand-wordmark-art--footer {
+    height: 46px;
+  }
+}
+
+/* ── Hero ─────────────────────────────────────────────────────────────────
+   One layered scene (organic peach + strawberry backgrounds, polka disc, TV,
+   plush chair, Hero Mascot V2, props, app tiles, cloud bank, cream
+   foreground) and one protected copy column. The panel's height comes from the
+   copy on desktop and from a measured min-height on phones, so the scene
+   always has room for the character. */
+.nk-hero-panel {
+  min-height: 430px;
+  background-color: #fdeee4;
+  box-shadow:
+    0 26px 50px -32px rgb(124 45 18 / 0.5),
+    inset 0 0 0 1px rgb(255 255 255 / 0.55);
+}
+
+[data-theme='dark'] .nk-hero-panel {
+  background-color: #3a2a21;
+  box-shadow:
+    0 26px 50px -32px rgb(0 0 0 / 0.6),
+    inset 0 0 0 1px rgb(255 240 218 / 0.08);
+}
+
+.nk-hero-copy {
+  max-width: 70%;
+  padding: 16px 12px 20px;
+}
+
+.nk-hero-copy .nk-hero-headline--desktop {
+  display: none;
+}
+
+.nk-hero-copy .nk-hero-headline--mobile {
+  width: 176px;
+  height: auto;
+}
+
+/* Phone scene — the reference's narrow composition. */
+.nk-hero-scene {
+  z-index: 0;
+}
+
+.nk-hero-disc {
+  left: 40%;
+  top: 3%;
+  width: 66%;
+  z-index: 1;
+}
+
+.nk-hero-tv {
+  left: 73%;
+  top: 2%;
+  width: 24%;
+  z-index: 4;
+}
+
+.nk-hero-ribbon {
+  left: 61%;
+  top: -1%;
+  width: 13%;
+  z-index: 5;
+}
+
+.nk-hero-star {
+  left: 33%;
+  top: 4%;
+  width: 11%;
+  z-index: 4;
+}
+
+.nk-hero-sparkle {
+  display: none;
+}
+
+.nk-hero-seat {
+  left: 24%;
+  bottom: 1%;
+  width: 80%;
+  z-index: 2;
+}
+
+.nk-hero-mascot {
+  left: 40%;
+  bottom: 5%;
+  width: 58%;
+  z-index: 3;
+}
+
+.nk-hero-popcorn {
+  left: 27%;
+  bottom: 26%;
+  width: 16%;
+  z-index: 5;
+}
+
+.nk-hero-popcorn-loose {
+  left: 63%;
+  bottom: 16%;
+  width: 20%;
+  z-index: 5;
+}
+
+.nk-hero-tile {
+  width: 13%;
+  z-index: 5;
+  filter: drop-shadow(0 4px 6px rgb(124 45 18 / 0.18));
+}
+
+.nk-hero-tile-netflix {
+  left: 41%;
+  top: 12%;
+}
+
+.nk-hero-tile-spotify {
+  left: 41%;
+  top: 30%;
+}
+
+.nk-hero-tile-disney {
+  left: 74%;
+  top: 29%;
+}
+
+.nk-hero-tile-youtube {
+  left: 77%;
+  top: 47%;
+}
+
+.nk-hero-cloudbank {
+  left: -8%;
+  bottom: -2%;
+  width: 116%;
+  z-index: 6;
+  opacity: 0.95;
+}
+
+/* Desktop scene — the reference's wide composition, with the enlarged
+   lettering and mascot the brief asks for (GT-01 400px, mascot ~31%). */
+@media (min-width: 768px) {
+  .nk-hero-panel {
+    min-height: 468px;
+  }
+
+  .nk-hero-copy {
+    max-width: 46%;
+    padding: 42px 0 42px 5%;
+  }
+
+  .nk-hero-copy .nk-hero-headline--desktop {
+    display: block;
+    width: 400px;
+    height: auto;
+  }
+
+  .nk-hero-copy .nk-hero-headline--mobile {
+    display: none;
+  }
+
+  .nk-hero-disc {
+    left: 45%;
+    top: 3%;
+    width: 40%;
+  }
+  .nk-hero-tv {
+    left: 78%;
+    top: 3%;
+    width: 17%;
+  }
+  .nk-hero-ribbon {
+    left: 82%;
+    top: -1%;
+    width: 6%;
+  }
+  .nk-hero-star {
+    left: 35%;
+    top: 4%;
+    width: 6%;
+  }
+  .nk-hero-sparkle {
+    display: block;
+    left: 59%;
+    top: 2%;
+    width: 4%;
+    z-index: 4;
+  }
+  .nk-hero-seat {
+    left: 36%;
+    bottom: 0;
+    width: 48%;
+  }
+  .nk-hero-mascot {
+    left: 48%;
+    bottom: 6%;
+    width: 31%;
+  }
+  .nk-hero-popcorn {
+    left: 43%;
+    bottom: 12%;
+    width: 8.5%;
+  }
+  .nk-hero-popcorn-loose {
+    left: 69%;
+    bottom: 5%;
+    width: 10%;
+  }
+  .nk-hero-tile {
+    width: 7%;
+  }
+  .nk-hero-tile-netflix {
+    left: 38%;
+    top: 11%;
+  }
+  .nk-hero-tile-spotify {
+    left: 37.5%;
+    top: 29%;
+  }
+  .nk-hero-tile-disney {
+    left: 70%;
+    top: 29%;
+  }
+  .nk-hero-tile-youtube {
+    left: 78%;
+    top: 46%;
+  }
+  .nk-hero-cloudbank {
+    left: 20%;
+    bottom: -4%;
+    width: 74%;
+  }
+}
+
+/* ── Category cards ───────────────────────────────────────────────────────
+   The card art is the precomposed CAT-0x export (background + motif + the
+   peeking mascot), authored with the left column free, so the live name and
+   count never sit under decoration. A phone shows a two-up card; the third
+   card runs full width as the reference draws it. */
+.nk-cat-card {
+  aspect-ratio: 640 / 312;
+}
+
+.nk-cat-card--wide {
+  aspect-ratio: 720 / 208;
+}
+
+@media (min-width: 768px) {
+  .nk-cat-card,
+  .nk-cat-card--wide {
+    aspect-ratio: 720 / 252;
+  }
+}
+
+/* ── Promotion ────────────────────────────────────────────────────────────
+   The approved pink campaign strip: organic base + dot overlay, Sleeping V2
+   with her flourish, hearts, popcorn, clapperboard, the GT-07 headline and
+   ribbon, GT-08 desktop badge and the cream cloud foreground. The live CTA is
+   the only control on the surface and sits clear of every ornament. */
+.nk-promo {
+  aspect-ratio: 390 / 272;
+  min-height: 240px;
+  background-color: #f7a8c4;
+}
+
+.nk-promo-copy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 16px 20px;
+  text-align: center;
+}
+
+.nk-promo-sleep {
+  left: -2%;
+  bottom: -6%;
+  width: 54%;
+  z-index: 3;
+}
+
+.nk-promo-flourish {
+  left: 26%;
+  top: 3%;
+  width: 14%;
+  z-index: 4;
+}
+
+.nk-promo-heart-a {
+  left: 33%;
+  top: 7%;
+  width: 8%;
+  z-index: 4;
+}
+
+.nk-promo-heart-b {
+  right: 4%;
+  top: 36%;
+  width: 7%;
+  z-index: 4;
+}
+
+.nk-promo-popcorn {
+  right: 20%;
+  bottom: 2%;
+  width: 11%;
+  z-index: 4;
+}
+
+.nk-promo-clapper {
+  right: 2%;
+  bottom: 3%;
+  width: 13%;
+  z-index: 4;
+}
+
+.nk-promo-headline-desktop {
+  display: none;
+}
+
+.nk-promo-headline-mobile {
+  left: 38%;
+  top: 7%;
+  width: 60%;
+  z-index: 4;
+}
+
+.nk-promo-ribbon {
+  left: 40%;
+  top: 49%;
+  width: 56%;
+  z-index: 4;
+}
+
+.nk-promo-badge {
+  display: none;
+}
+
+.nk-promo-cloud {
+  left: -2%;
+  bottom: -4%;
+  width: 72%;
+  z-index: 5;
+  opacity: 0.95;
+}
+
+@media (min-width: 768px) {
+  .nk-promo {
+    aspect-ratio: 1062 / 238;
+    min-height: 0;
+  }
+
+  .nk-promo-copy {
+    align-items: flex-start;
+    justify-content: center;
+    padding: 0 6% 0 46%;
+    text-align: left;
+  }
+
+  .nk-promo-sleep {
+    left: 1%;
+    bottom: -14%;
+    width: 31%;
+  }
+  .nk-promo-flourish {
+    left: 24%;
+    top: 3%;
+    width: 9%;
+  }
+  .nk-promo-heart-a {
+    left: 34%;
+    top: 6%;
+    width: 4%;
+  }
+  .nk-promo-heart-b {
+    left: 53%;
+    top: 2%;
+    width: 3%;
+    right: auto;
+  }
+  .nk-promo-popcorn {
+    right: 25%;
+    bottom: 0;
+    width: 8%;
+  }
+  .nk-promo-clapper {
+    right: 6%;
+    bottom: 2%;
+    width: 9%;
+  }
+  .nk-promo-headline-desktop {
+    display: block;
+    left: 35%;
+    top: 8%;
+    width: 47%;
+    z-index: 4;
+  }
+  .nk-promo-headline-mobile {
+    display: none;
+  }
+  .nk-promo-ribbon {
+    left: 37%;
+    top: 58%;
+    width: 24%;
+  }
+  .nk-promo-badge {
+    display: block;
+    right: 3%;
+    top: 5%;
+    width: 13%;
+    z-index: 4;
+  }
+  .nk-promo-cloud {
+    left: 18%;
+    bottom: -6%;
+    width: 48%;
+  }
+}
+
+/* ── Farewell ─────────────────────────────────────────────────────────────
+   The gold flourish and the pink heart sit clear of the thank-you lettering
+   and the mascot, so the composition reads on both breakpoints. */
+.nk-farewell-flourish {
+  left: 6%;
+  top: 6%;
+  width: 22%;
+}
+
+.nk-farewell-heart {
+  right: 6%;
+  bottom: 12%;
+  width: 22px;
+  height: 22px;
+}
+
+@media (min-width: 768px) {
+  .nk-farewell-flourish {
+    left: 2%;
+    top: 14%;
+    width: 20%;
+  }
+  .nk-farewell-heart {
+    right: 10%;
+    bottom: 18%;
+    width: 28px;
+    height: 28px;
+  }
+}
+
+/* ── Footer hand-over ─────────────────────────────────────────────────────
+   One shallow organic cocoa wave, the approved `footer-cocoa-transition.svg`,
+   between the page cream and the cocoa band. */
+.nk-footer-wave {
+  height: 46px;
+  background-color: var(--bg-base);
+}
+
+.nk-footer-wave > img {
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+@media (min-width: 768px) {
+  .nk-footer-wave {
+    height: 76px;
+  }
+}
+
+/* ── Product cards (NK 2.0) ───────────────────────────────────────────────
+   The reference's warm cream-white card, strawberry price and pink purchase
+   button. The card, its image slot, badges and controls are unchanged — only
+   the surface, the price colour and the button fill are repainted. */
+.product-card-cream {
+  background-color: #fffcf5;
+}
+
+[data-theme='dark'] .product-card-cream {
+  background-color: #4a3426;
+}
+
+.product-price {
+  color: #b32a4f;
+}
+
+[data-theme='dark'] .product-price {
+  color: #ffa8bb;
+}
+
+.product-buy {
+  background-color: #cc3a5e;
+  color: #ffffff;
+}
+
+html .product-buy:hover {
+  background-color: #b32a4f;
+}
+
+[data-theme='dark'] .product-buy {
+  background-color: #d94f70;
+  color: #ffffff;
+}

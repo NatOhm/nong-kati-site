@@ -21,3 +21,26 @@ export function categoryIllustration(slug: string | null | undefined): BrandIllu
   if (!slug) return null;
   return RULES.find((rule) => rule.test.test(slug))?.asset ?? null;
 }
+
+/**
+ * NK 2.0 reference compositions. The production package ships three category
+ * card sets (CAT-01 streaming, CAT-02 productivity, CAT-03 Chinese series), so
+ * a catalogue slug is grouped by meaning rather than by exact slug: the shop
+ * owner can rename or add a child category and the right card art still
+ * follows, while an unknown slug falls back to a plain tinted card.
+ *
+ * Order matters — a Chinese-series child of a streaming group must match
+ * `chinese` before the generic streaming test.
+ */
+export type CategoryArtGroup = 'streaming' | 'productivity' | 'chinese';
+
+const GROUP_RULES: Array<{ test: RegExp; group: CategoryArtGroup }> = [
+  { test: /chinese|miniseries|mini-series|cdrama|asian|จีน/i, group: 'chinese' },
+  { test: /tool|workspace|productiv|design|vpn|office|micro|canva/i, group: 'productivity' },
+  { test: /stream|netflix|hbo|disney|video|anime|series|music|spotify/i, group: 'streaming' },
+];
+
+export function categoryArtGroup(slug: string | null | undefined): CategoryArtGroup | null {
+  if (!slug) return null;
+  return GROUP_RULES.find((rule) => rule.test.test(slug))?.group ?? null;
+}

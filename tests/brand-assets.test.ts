@@ -16,6 +16,7 @@ import { describe, expect, it } from 'vitest';
 
 import { BRAND_ASSETS, brandFallback, brandSrcSet, type BrandAssetId } from '@/lib/brandAssets';
 import { BRAND_ILLUSTRATIONS, type BrandIllustrationId } from '@/lib/brandIllustrations';
+import { HOMEPAGE_ART } from '@/lib/homepageArt';
 
 const ROOT = path.join(__dirname, '..');
 const PUBLIC_BRAND = path.join(ROOT, 'public', 'brand');
@@ -88,12 +89,69 @@ describe('brand asset registry', () => {
   });
 
   it('serves no PNG (and therefore no protected master) from public/brand', () => {
-    const files = readdirSync(PUBLIC_BRAND);
+    // Directories are the isolated namespaces (`brand/homepage/` holds the
+    // NK 2.0 reference artwork); only FILES are held to the naming rule.
+    const files = readdirSync(PUBLIC_BRAND).filter((f) =>
+      statSync(path.join(PUBLIC_BRAND, f)).isFile(),
+    );
     expect(files.filter((f) => /\.png$/i.test(f))).toEqual([]);
     // Ids are kebab-case (`category-streaming`, `decor-vol1-01`, `sleep`), then
     // the display width, then the content hash.
     for (const file of files)
       expect(file).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*-\d+\.[0-9a-f]{12}\.(avif|webp)$/);
+  });
+});
+
+describe('NK 2.0 homepage artwork namespace', () => {
+  const IDS = Object.keys(HOMEPAGE_ART) as Array<keyof typeof HOMEPAGE_ART>;
+  const HOMEPAGE_BRAND = path.join(PUBLIC_BRAND, 'homepage');
+
+  it('registers the accepted production set in an isolated namespace', () => {
+    expect(IDS.length).toBe(70);
+    for (const id of IDS) {
+      const art = HOMEPAGE_ART[id];
+      expect(art.src.startsWith('/brand/homepage/')).toBe(true);
+      expect(art.master.length).toBeGreaterThan(0);
+      expect(art.masterSha256).toMatch(/^[0-9a-f]{64}$/);
+      expect(['webp', 'svg']).toContain(art.format);
+    }
+    // Lettering ships as outlined vector; illustration as WebP.
+    expect(HOMEPAGE_ART['gt-10-thank-you'].format).toBe('svg');
+    expect(HOMEPAGE_ART['mascot-hero-v2'].format).toBe('webp');
+    expect(HOMEPAGE_ART['gt-02-brand-wordmark-r2'].format).toBe('webp');
+  });
+
+  it('serves every registered file, weighs what the registry says, and is content hashed', async () => {
+    for (const id of IDS) {
+      const art = HOMEPAGE_ART[id];
+      const file = path.join(ROOT, 'public', art.src.replace(/^\//, ''));
+      expect(existsSync(file), `${id}: missing ${art.src}`).toBe(true);
+      const bytes = readFileSync(file);
+      expect(statSync(file).size, `${id}: byte count`).toBe(art.bytes);
+      const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+      expect(art.src, `${id}: content-hashed filename`).toContain(`.${hash}.`);
+
+      if (art.format === 'webp') {
+        const meta = await sharp(bytes).metadata();
+        expect(meta.format, `${id}: format`).toBe('webp');
+        expect(meta.width, `${id}: width`).toBe(art.width);
+        expect(meta.height, `${id}: height`).toBe(art.height);
+        expect(meta.hasAlpha, `${id}: keeps the transparent channel`).toBe(true);
+      } else {
+        expect(bytes.toString('utf8', 0, 200)).toContain('<svg');
+      }
+    }
+  });
+
+  it('keeps protected masters out of the public tree and out of PNG format', () => {
+    const files = readdirSync(HOMEPAGE_BRAND);
+    expect(files.filter((f) => /\.png$/i.test(f))).toEqual([]);
+    for (const file of files)
+      expect(file).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*-\d+\.[0-9a-f]{12}\.(webp|svg)$/);
+    // The whole above-the-fold scene stays inside a small payload budget.
+    const heroFamily = IDS.filter((id) => /^he-0[1-6]-|^mascot-hero-v2$/.test(id));
+    const bytes = heroFamily.reduce((sum, id) => sum + HOMEPAGE_ART[id].bytes, 0);
+    expect(bytes).toBeLessThan(1_600_000);
   });
 });
 

@@ -130,13 +130,17 @@ describe('hero stage composition', () => {
     );
   });
 
-  it('asks for the large approved derivative and reserves intrinsic space', () => {
-    expect(POKE).toContain('asset="hero"');
+  it('renders the production Hero Mascot V2 as the hero art (NK 2.0)', () => {
+    // NK 2.0 (2026-12-02): the hero art is the accepted production export,
+    // which already contains the pose's own cushion, not the old cropped
+    // `hero` derivative. Both are the same approved master, but the reference
+    // composition places the full square export (seating included).
+    expect(POKE).toContain('asset="mascot-hero-v2"');
     expect(POKE).toContain('priority');
-    expect(POKE).toContain('364px');
-    // Phone art is capped below the concept's 163px (decision D3) so the
-    // 390×844 fold gate keeps its budget.
-    expect(POKE).toContain('140px');
+    // Size is owned by the scene's CSS (`.nk-hero-mascot` 58% phone / 31%
+    // desktop of a 1240px panel), so the art cannot drift from the layout.
+    expect(GLOBALS).toMatch(/\.nk-hero-mascot\s*\{[^}]*width: 58%/);
+    expect(GLOBALS).toMatch(/@media \(min-width: 768px\)[\s\S]*?\.nk-hero-mascot \{[^}]*width: 31%/);
   });
 
   it('ships the 480/960 widths the larger slot asks for', () => {
@@ -180,62 +184,46 @@ describe('Premium Art Direction 03 · hero, polka layers and brand signature', (
     expect(dark).toContain('--stage-headline-pink: #f78aa8');
   });
 
-  it('paints two independent dot layers, both behind the art', () => {
-    // PA-R02 field, PA-R01 halo and PA-R01 disc pattern are three separate
-    // rules: none of them is derived from another, and the halo is desktop
-    // only because the phone shows the disc pattern alone.
-    expect(GLOBALS).toMatch(/\.stage-texture\s*\{[^}]*radial-gradient/);
-    expect(GLOBALS).toMatch(/\.stage-halo\s*\{[^}]*radial-gradient/);
-    expect(GLOBALS).toMatch(/\.stage-disc::before\s*\{[^}]*radial-gradient/);
-    expect(HERO_STAGE).toContain('className="stage-texture"');
-    expect(HERO_STAGE).toContain('className="stage-halo"');
-    // The phone mask keeps the halo out entirely.
-    expect(GLOBALS).toMatch(/@media \(max-width: 767px\)[\s\S]*?\.stage-halo\s*\{\s*display: none;/);
+  it('paints the approved polka disc behind the mascot (NK 2.0)', () => {
+    // NK 2.0 replaces the two CSS dot fields with the accepted artwork layer:
+    // the pink polka disc is a scene asset, positioned behind the mascot and
+    // under every prop, and it never reads the administrator's accent.
+    expect(HERO_STAGE).toContain('asset="he-01-pink-polka-disc"');
+    // The disc layer is declared before the mascot's slot, so it paints behind
+    // it in the scene's own DOM order.
+    expect(HERO_STAGE.indexOf('he-01-pink-polka-disc')).toBeLessThan(
+      HERO_STAGE.indexOf('nk-hero-mascot'),
+    );
+    expect(GLOBALS).toMatch(/\.nk-hero-disc\s*\{[^}]*z-index: 1;/);
+    // The old CSS dot utilities are gone from the hero markup; the tokens stay
+    // for the FAQ/other stage surfaces that still use them.
+    expect(HERO_STAGE).not.toContain('stage-texture');
   });
 
-  it('strokes the headline behind the fill and tilts only the second line', () => {
-    expect(HERO_STAGE).toContain('stage-headline ');
-    expect(HERO_STAGE).toContain('stage-headline-line2');
-    expect(GLOBALS).toMatch(/paint-order:\s*stroke fill/);
-    // A tilt with `rotate`, not `transform`: the containing-block guard reads
-    // `transform:` declarations, and this element is not an ancestor of the
-    // sticky bar anyway.
-    const tilt = GLOBALS.match(/\.stage-headline-line2\s*\{([^}]*rotate[^}]*)\}/)?.[1] ?? '';
-    expect(tilt).toContain('rotate: -2deg');
-    expect(tilt).not.toMatch(/(^|\s)transform:/);
+  it('renders the accepted GT-01 lettering with the Thai words still in the DOM', () => {
+    // NK 2.0: the headline is the approved graphic lettering (desktop and
+    // mobile exports), and the words remain real text for search engines and
+    // screen readers — the artwork is `alt=""` decoration.
+    expect(HERO_STAGE).toContain('asset="gt-01-hero-headline-desktop-r2"');
+    expect(HERO_STAGE).toContain('asset="gt-01-hero-headline-mobile-r2"');
+    expect(HERO_STAGE).toContain('<h1 className="sr-only">');
+    expect(HERO_STAGE).toContain('น้องกะทิ แอพพรีเมียม');
+    // Enlarged from the placement proof, as the brief asks: 400px desktop.
+    expect(GLOBALS).toMatch(/\.nk-hero-copy \.nk-hero-headline--desktop \{[^}]*width: 400px/);
   });
 
-  it('integrates Cloud Bank V3 as a reserved, phone-free foreground layer', () => {
+  it('carries the approved Cloud Bank V3 and the cream foreground in the scene (NK 2.0)', () => {
+    // NK 2.0 uses the package's own 1200px cloud bank and the reference's cream
+    // foreground wave, both absolutely positioned at the foot of the panel, so
+    // a failed decode costs decoration and never moves the hero.
+    expect(HERO_STAGE).toContain('asset="he-06-cloud-bank-v3"');
+    expect(HERO_STAGE).toContain('asset="he-06-cream-foreground"');
+    expect(GLOBALS).toMatch(/\.nk-hero-cloudbank \{[^}]*z-index: 6/);
+    // The older PA-03 bank registry entry is untouched, so the contracts that
+    // pin its approved master still hold.
     const bank = BRAND_ILLUSTRATIONS['cloud-bank-v3'];
     expect(bank.revision).toBe(3);
     expect(bank.master).toBe('pa03-hero-cloudbank-v3.png');
-    expect(bank.sources.filter((s) => s.format === 'avif').map((s) => s.width)).toEqual([320, 640, 960]);
-    expect(bank.sources.filter((s) => s.format === 'webp').map((s) => s.width)).toEqual([320, 640, 960]);
-    // The handoff's budget: ≤35 KB of additional above-fold decoration.
-    const avif960 = bank.sources.find((s) => s.format === 'avif' && s.width === 960);
-    expect(avif960?.bytes ?? Infinity).toBeLessThanOrEqual(35 * 1024);
-    // Phones keep the approved Cloud Vol. 1 pair, so the bank is hidden there.
-    expect(GLOBALS).toMatch(/@media \(max-width: 767px\)[\s\S]*?\.stage-bank\s*\{\s*display: none;/);
-    // Absolutely positioned => a failed decode cannot move the hero.
-    expect(GLOBALS).toMatch(/\.stage-bank\s*\{[^}]*position: absolute/);
-    expect(HERO_STAGE).toContain('asset="cloud-bank-v3"');
-  });
-
-  it('centres the Cloud Bank on the mascot column instead of the frame edge (PI-R02)', () => {
-    const rule = GLOBALS.match(/\.stage-bank\s*\{([^}]*)\}/)?.[1] ?? '';
-    // Anchored by its CENTRE: half the stage plus the art column's offset, minus
-    // half its own width. Pinning it with `right` is what put the tail against
-    // the frame and made the bank read as the cushion stretching rightwards.
-    expect(rule).not.toMatch(/(^|\s)right:/);
-    expect(rule).toMatch(/left:\s*calc\(50% \+ var\(--bank-column-centre\) - var\(--bank-width\) \/ 2\)/);
-    // The offset is the grid's art column centre: (grid − gap) / (1fr + 0.95fr) / 2
-    // + gap / 2, capped at the 1200px grid and measured inside the section's px-8.
-    expect(rule).toMatch(/--bank-column-centre:\s*calc\(\(min\(100% - 64px, 1200px\) - 40px\) \/ 3\.9 \+ 20px\)/);
-    // Width stays derived from the height clamp, so the box reserves itself.
-    expect(rule).toMatch(/--bank-width:\s*calc\(var\(--bank-height\) \* 1430 \/ 528\)/);
-    // A transform here would be dead weight at best and a containing block at
-    // worst — the placement is pure arithmetic.
-    expect(rule).not.toMatch(/(^|\s)transform:/);
   });
 
   it('never renders a starting price without real data', () => {
@@ -289,22 +277,17 @@ describe('Premium Art Direction 03 · hero, polka layers and brand signature', (
     expect(POKE).not.toMatch(/confetti|sparkle|coin|slot/i);
   });
 
-  it('turns the hero toward the headline and leaves every other pose alone (PI-R01)', () => {
-    // The approved storefront draws the hero with the popcorn on the right and
-    // the remote in the left paw, i.e. facing the copy on its left. The master
-    // PNG is the other way round, so the hero slot mirrors it presentationally.
+  it('keeps the admin mascot override in front of the production hero art (NK 2.0)', () => {
+    // The production export is already drawn facing the copy, so the hero no
+    // longer mirrors it (the old PI-R01 flip was for the cropped master). The
+    // owner's upload still replaces the illustration, untransformed.
     const poke = stripComments(POKE);
-    expect(poke).toContain('facesLeft');
-    // Exactly one caller asks for the flip: the three step poses keep the
-    // direction they were drawn in.
-    expect(poke.match(/facesLeft/g)?.length).toBe(1);
+    expect(poke).toContain('useMascotUrl()');
+    expect(poke.indexOf('mascotUrl ?')).toBeLessThan(poke.indexOf('mascot-hero-v2'));
+    expect(poke).toContain('SiteMascot');
+    // The other poses keep MascotArt's optional mirror, still opt-in.
     const art = stripComments(MASCOT_ART);
     expect(art).toMatch(/facesLeft && '-scale-x-100'/);
-    // The flip is on the <img>: the poke animation animates the <picture>'s
-    // transform, so a flip on the wrapper would cancel mid-reaction.
-    expect(art.indexOf('-scale-x-100')).toBeGreaterThan(art.indexOf('className={cn(\'h-full w-full object-contain'));
-    // The admin override branch renders SiteMascot before any transform, so an
-    // owner's upload keeps its own orientation.
     expect(art.indexOf('<SiteMascot')).toBeLessThan(art.indexOf('object-contain'));
   });
 });
@@ -332,6 +315,9 @@ describe('Poke Kati easter eggs (IS-06 / D4)', () => {
     expect(POKE).toContain('aria-label="ลูบหัวน้องกะทิ"');
     expect(POKE).toContain('type="button"');
     expect(POKE).not.toMatch(/onKeyDown|preventDefault\(\)/);
-    expect(POKE).toMatch(/140px/);
+    // The art box is the whole mascot column, which is ≥140px at every
+    // approved width, so the tap target is always larger than 44px.
+    expect(POKE).toContain('block w-full cursor-pointer');
+    expect(GLOBALS).toMatch(/\.nk-hero-mascot \{[^}]*width: 58%/);
   });
 });

@@ -281,14 +281,21 @@
      page → hill → footer reads cream → apricot → peach. Measured on #F8DEC1:
      primary #65412C 7.5:1, muted #7A5236 5.7:1, brand #903B1D 6.2:1, divider
      #D5A87E 1.8:1 (same quiet weight the cocoa divider had). */
-  --bg-footer: #f8dec1;
-  --fg-footer: #65412c;
-  --fg-footer-muted: #7a5236;
-  --fg-footer-brand: #903b1d;
-  --border-footer: #d3a67c;
+  /* NK 2.0 (2026-12-02) — the reference's footer is COCOA in the light theme
+     too, not the apricot slab of R9: the page hands over through the approved
+     organic cocoa wave and the band underneath is #3F2A1C. Measured on it:
+     primary #FFF4E4 13.6:1, muted #E9D3B8 9.1:1, brand gold #FFD9A6 10.4:1,
+     divider #6B4A33 2.1:1 (the quiet weight the old divider had). */
+  --bg-footer: #3f2a1c;
+  --fg-footer: #fff4e4;
+  --fg-footer-muted: #e9d3b8;
+  --fg-footer-brand: #ffd9a6;
+  --border-footer: #6b4a33;
   /* The single page→footer hill crest. One owner per theme, read by
-     `.footer-hill` in globals.css — never a second hardcoded colour. */
-  --footer-hill: #f4d0ab;
+     `.footer-hill` in globals.css — never a second hardcoded colour.
+     NK 2.0: the hand-over is the approved cocoa wave, so the crest step is the
+     cocoa one step up from the band. */
+  --footer-hill: #533727;
 
   /* ── Polka texture (docs/design-system.md §2, spec nk-00 §7.1) ──
      The gradient stop is a RADIUS, not a diameter: 2px → 4px dots on a
