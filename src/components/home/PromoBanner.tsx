@@ -92,12 +92,12 @@ export function PromoBanner({ settings }: { settings: PromoBannerSettings }): Re
             {settings.headline}
           </h2>
           {settings.body && (
-            <p className="mt-1.5 max-w-[34ch] text-[11px] leading-relaxed text-[#7a3a45] md:text-sm">
+            <p className="mt-1 max-w-[30ch] self-end text-right text-[10px] leading-snug text-[#7a3a45] md:mt-0 md:max-w-[24ch] md:self-auto md:text-left md:text-[11px] md:leading-snug">
               {settings.body}
             </p>
           )}
           {showCta && (
-            <div className="mt-3 md:mt-4">
+            <div className="mt-2 md:mt-0 md:shrink-0">
               {isExternal ? (
                 <a
                   href={settings.ctaHref}

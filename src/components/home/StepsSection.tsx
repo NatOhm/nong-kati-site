@@ -59,19 +59,23 @@ export function StepsSection(): React.JSX.Element {
               key={item.step}
               className="nk-step-card group relative flex flex-col items-center rounded-2xl border border-line-subtle bg-surface px-2 pb-0 pt-3 text-center shadow-clay md:flex-row md:items-center md:gap-3 md:px-5 md:pb-4 md:pt-4 md:text-left"
             >
-              <div className="flex items-center gap-1.5 md:w-[58%] md:shrink-0 md:flex-col md:items-start md:gap-2">
+              {/* Phone: the disc, then the copy beneath it at full card width.
+                  Desktop: the same disc above the copy in the left column. The
+                  number is never repeated as live text beside the disc, which
+                  on a 3-up phone card used to squeeze the Thai copy into a
+                  narrow column and break it mid-word. */}
+              <div className="flex flex-col items-center gap-1 md:w-[58%] md:shrink-0 md:items-start md:gap-2">
                 <span className="flex items-center gap-1">
                   <HomeArt asset={item.marker} className="h-5 w-5 md:h-6 md:w-6" />
                   <span className="sr-only">ขั้นตอนที่ {item.step}</span>
-                  <span className="text-[11px] font-bold text-peach-700 md:hidden">
-                    ขั้นที่ {item.step}
-                  </span>
                 </span>
                 <div className="min-w-0">
-                  <h3 className="text-[12px] font-bold leading-tight text-fg md:text-base">
+                  <h3 className="text-[11px] font-bold leading-tight text-fg md:text-lg">
                     {item.title}
                   </h3>
-                  <p className="mt-0.5 hidden text-[11px] leading-snug text-fg-muted md:block md:text-xs">
+                  {/* The mobile reference keeps a readable one-line promise
+                      under each step name, not an empty card. */}
+                  <p className="mt-0.5 text-[10px] leading-tight text-fg-muted md:mt-1 md:text-[13px] md:leading-snug">
                     {item.desc}
                   </p>
                 </div>
@@ -81,7 +85,7 @@ export function StepsSection(): React.JSX.Element {
                 <span aria-hidden="true" className="step-hill" />
                 <HomeArt
                   asset={item.art}
-                  className="relative z-10 h-[62px] w-auto translate-y-[6px] drop-shadow-[0_6px_8px_rgba(147,107,73,0.18)] transition-transform duration-moderate ease-out-quart group-hover:-translate-y-0.5 md:h-[118px] md:translate-y-0"
+                  className="relative z-10 h-[84px] w-auto translate-y-[6px] drop-shadow-[0_6px_8px_rgba(147,107,73,0.18)] transition-transform duration-moderate ease-out-quart group-hover:-translate-y-0.5 md:h-[150px] md:translate-y-0"
                 />
               </span>
 

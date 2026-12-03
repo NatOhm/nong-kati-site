@@ -137,10 +137,10 @@ describe('hero stage composition', () => {
     // composition places the full square export (seating included).
     expect(POKE).toContain('asset="mascot-hero-v2"');
     expect(POKE).toContain('priority');
-    // Size is owned by the scene's CSS (`.nk-hero-mascot` 58% phone / 31%
+    // Size is owned by the scene's CSS (`.nk-hero-mascot` 66% phone / 38%
     // desktop of a 1240px panel), so the art cannot drift from the layout.
-    expect(GLOBALS).toMatch(/\.nk-hero-mascot\s*\{[^}]*width: 58%/);
-    expect(GLOBALS).toMatch(/@media \(min-width: 768px\)[\s\S]*?\.nk-hero-mascot \{[^}]*width: 31%/);
+    expect(GLOBALS).toMatch(/\.nk-hero-mascot\s*\{[^}]*width: 66%/);
+    expect(GLOBALS).toMatch(/@media \(min-width: 768px\)[\s\S]*?\.nk-hero-mascot \{[^}]*width: 38%/);
   });
 
   it('ships the 480/960 widths the larger slot asks for', () => {
@@ -208,8 +208,8 @@ describe('Premium Art Direction 03 · hero, polka layers and brand signature', (
     expect(HERO_STAGE).toContain('asset="gt-01-hero-headline-mobile-r2"');
     expect(HERO_STAGE).toContain('<h1 className="sr-only">');
     expect(HERO_STAGE).toContain('น้องกะทิ แอพพรีเมียม');
-    // Enlarged from the placement proof, as the brief asks: 400px desktop.
-    expect(GLOBALS).toMatch(/\.nk-hero-copy \.nk-hero-headline--desktop \{[^}]*width: 400px/);
+    // Enlarged from the placement proof, as the brief asks: 472px desktop.
+    expect(GLOBALS).toMatch(/\.nk-hero-copy \.nk-hero-headline--desktop \{[^}]*width: 472px/);
   });
 
   it('carries the approved Cloud Bank V3 and the cream foreground in the scene (NK 2.0)', () => {
@@ -318,6 +318,6 @@ describe('Poke Kati easter eggs (IS-06 / D4)', () => {
     // The art box is the whole mascot column, which is ≥140px at every
     // approved width, so the tap target is always larger than 44px.
     expect(POKE).toContain('block w-full cursor-pointer');
-    expect(GLOBALS).toMatch(/\.nk-hero-mascot \{[^}]*width: 58%/);
+    expect(GLOBALS).toMatch(/\.nk-hero-mascot \{[^}]*width: 66%/);
   });
 });

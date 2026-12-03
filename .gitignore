@@ -83,3 +83,6 @@ deploy-bundle.tar.gz
 # scripts/capture-review-screenshots.mjs. The catalogue data in them is
 # business-specific and this repository is public.
 /docs/review-2026-11-25/*.png
+
+# NK 2.0 homepage reproduction captures: same rule, regenerated on demand.
+/docs/review/nk2-homepage/*.png

@@ -1473,12 +1473,14 @@ unchanged.
    Repeating this on the phone strip keeps the two layouts the same drawing. */
 /* An ELLIPSE pinned to the bottom edge, not a full circle: a circle 1.3× the
    card's width read as a beige disc behind the artwork rather than as ground. */
+/* The ellipse ends ON the art box's bottom edge: any deeper and the "ground"
+   hung outside the white step card as a floating peach blob. */
 .step-hill {
   position: absolute;
   left: 50%;
-  bottom: -34%;
+  bottom: 0;
   width: 132%;
-  height: 72%;
+  height: 62%;
   translate: -50% 0;
   border-radius: 50%;
   background-color: var(--step-hill, #fbd6bd);
@@ -1673,7 +1675,7 @@ unchanged.
    copy on desktop and from a measured min-height on phones, so the scene
    always has room for the character. */
 .nk-hero-panel {
-  min-height: 430px;
+  min-height: 458px;
   background-color: #fdeee4;
   box-shadow:
     0 26px 50px -32px rgb(124 45 18 / 0.5),
@@ -1697,7 +1699,7 @@ unchanged.
 }
 
 .nk-hero-copy .nk-hero-headline--mobile {
-  width: 176px;
+  width: 202px;
   height: auto;
 }
 
@@ -1745,10 +1747,14 @@ unchanged.
   z-index: 2;
 }
 
+/* Hero Mascot V2 is authored with its cushion cropped flush to the artwork's
+   bottom edge. Pushing the box a little past the panel edge hides that straight
+   cut behind the rounded frame instead of leaving a flat line above the cream
+   foreground (the panel clips it). */
 .nk-hero-mascot {
-  left: 40%;
-  bottom: 5%;
-  width: 58%;
+  left: 38%;
+  bottom: -3%;
+  width: 66%;
   z-index: 3;
 }
 
@@ -1804,17 +1810,17 @@ unchanged.
    lettering and mascot the brief asks for (GT-01 400px, mascot ~31%). */
 @media (min-width: 768px) {
   .nk-hero-panel {
-    min-height: 468px;
+    min-height: 500px;
   }
 
   .nk-hero-copy {
-    max-width: 46%;
-    padding: 42px 0 42px 5%;
+    max-width: 48%;
+    padding: 44px 0 44px 5%;
   }
 
   .nk-hero-copy .nk-hero-headline--desktop {
     display: block;
-    width: 400px;
+    width: 472px;
     height: auto;
   }
 
@@ -1828,9 +1834,9 @@ unchanged.
     width: 40%;
   }
   .nk-hero-tv {
-    left: 78%;
+    left: 79%;
     top: 3%;
-    width: 17%;
+    width: 15%;
   }
   .nk-hero-ribbon {
     left: 82%;
@@ -1855,9 +1861,9 @@ unchanged.
     width: 48%;
   }
   .nk-hero-mascot {
-    left: 48%;
-    bottom: 6%;
-    width: 31%;
+    left: 46%;
+    bottom: -3%;
+    width: 38%;
   }
   .nk-hero-popcorn {
     left: 43%;
@@ -1921,7 +1927,10 @@ unchanged.
    ribbon, GT-08 desktop badge and the cream cloud foreground. The live CTA is
    the only control on the surface and sits clear of every ornament. */
 .nk-promo {
-  aspect-ratio: 390 / 272;
+  /* A little taller than the artwork's own 390×272 proof so the live headline,
+     ribbon, body and CTA stack without touching; the layers are placed in %,
+     so the extra height simply gives the copy its own band. */
+  aspect-ratio: 390 / 300;
   min-height: 240px;
   background-color: #f7a8c4;
 }
@@ -1933,7 +1942,7 @@ unchanged.
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  padding: 0 16px 20px;
+  padding: 0 16px 12px;
   text-align: center;
 }
 
@@ -1992,7 +2001,7 @@ unchanged.
 
 .nk-promo-ribbon {
   left: 40%;
-  top: 49%;
+  top: 47%;
   width: 56%;
   z-index: 4;
 }
@@ -2016,9 +2025,13 @@ unchanged.
   }
 
   .nk-promo-copy {
-    align-items: flex-start;
-    justify-content: center;
-    padding: 0 6% 0 46%;
+    flex-direction: row;
+    /* Bottom-aligned so the live body and CTA sit in their own band under the
+       GT-07 ribbon artwork instead of across it. */
+    align-items: flex-end;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 0 34% 16px 30%;
     text-align: left;
   }
 
@@ -2055,18 +2068,19 @@ unchanged.
   }
   .nk-promo-headline-desktop {
     display: block;
-    left: 35%;
-    top: 8%;
-    width: 47%;
-    z-index: 4;
+    left: 29%;
+    top: 4%;
+    width: 42%;
+    z-index: 6;
   }
   .nk-promo-headline-mobile {
     display: none;
   }
   .nk-promo-ribbon {
-    left: 37%;
-    top: 58%;
-    width: 24%;
+    left: 31%;
+    top: 45%;
+    width: 17%;
+    z-index: 5;
   }
   .nk-promo-badge {
     display: block;
@@ -2076,9 +2090,10 @@ unchanged.
     z-index: 4;
   }
   .nk-promo-cloud {
-    left: 18%;
-    bottom: -6%;
-    width: 48%;
+    left: 9%;
+    bottom: -12%;
+    width: 31%;
+    z-index: 2;
   }
 }
 
@@ -2152,11 +2167,13 @@ unchanged.
 }
 
 .product-buy {
+  background-image: none;
   background-color: #cc3a5e;
   color: #ffffff;
 }
 
 html .product-buy:hover {
+  background-image: none;
   background-color: #b32a4f;
 }
 

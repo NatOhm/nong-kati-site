@@ -140,21 +140,15 @@ export function CategoryShowcase({
                 {/* Live region — the protected left column the compositions
                     leave free. Fixed min-height keeps a two-up phone card and a
                     wide desktop card reading as the same object. */}
-                <div className="relative z-10 flex min-h-[104px] w-[62%] flex-col justify-center gap-1 p-3 md:min-h-[126px] md:gap-1.5 md:p-4">
+                <div className="relative z-10 flex min-h-[96px] w-[78%] flex-col justify-center gap-1 p-3 md:min-h-[126px] md:w-[62%] md:gap-1.5 md:p-4">
                   <span className="flex items-center gap-1.5 md:gap-2">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-surface/90 shadow-clay-xs md:h-11 md:w-11">
-                      <CategoryIcon
-                        name={item.icon}
-                        size={20}
-                        className="text-fg-brand-strong md:hidden"
-                      />
-                      <CategoryIcon
-                        name={item.icon}
-                        size={24}
-                        className="hidden text-fg-brand-strong md:block"
-                      />
+                    {/* The phone compositions already carry the app motif, so
+                        the chip only appears beside the wide desktop name —
+                        this keeps the Thai name on one line on a 178px card. */}
+                    <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface/90 shadow-clay-xs md:flex">
+                      <CategoryIcon name={item.icon} size={24} className="text-fg-brand-strong" />
                     </span>
-                    <span className="min-w-0 break-words text-[13px] font-extrabold leading-snug text-clay-900 md:text-lg">
+                    <span className="min-w-0 break-words text-[13px] font-extrabold leading-tight text-clay-900 md:text-xl md:leading-snug">
                       {item.name}
                     </span>
                   </span>

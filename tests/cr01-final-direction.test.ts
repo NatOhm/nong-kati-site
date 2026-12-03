@@ -60,13 +60,13 @@ describe('CR-01A — hero art 140 / 175 / 189', () => {
     // NK 2.0 (2026-12-02): the reference composition replaces the two-column
     // art track with one layered scene. The 8px phone gutter and the protected
     // copy column survive; the mascot's size is owned by `.nk-hero-mascot`
-    // (58% of the panel on a phone, 31% from md up), so the art, the disc and
+    // (66% of the panel on a phone, 38% from md up), so the art, the disc and
     // the copy cannot drift apart. `stage-*` CSS remains for the surfaces that
     // still use it, and the tokens keep their night twins.
     expect(STAGE).toContain('px-2 pt-2 md:px-6');
     expect(STAGE).toContain('nk-hero-copy');
-    expect(GLOBALS).toMatch(/\.nk-hero-mascot \{[^}]*width: 58%/);
-    expect(GLOBALS).toMatch(/@media \(min-width: 768px\)[\s\S]*?\.nk-hero-mascot \{[^}]*width: 31%/);
+    expect(GLOBALS).toMatch(/\.nk-hero-mascot \{[^}]*width: 66%/);
+    expect(GLOBALS).toMatch(/@media \(min-width: 768px\)[\s\S]*?\.nk-hero-mascot \{[^}]*width: 38%/);
     expect(GLOBALS).toMatch(/\.nk-hero-copy \{[^}]*max-width: 70%/);
     // The art no longer carries a fixed utility chain.
     expect(stripComments(POKE)).not.toMatch(/!h-\[140px\]/);
@@ -140,11 +140,11 @@ describe('CR-01C — hero lettering', () => {
   });
 
   it('scales the lettering with the panel instead of a text utility chain', () => {
-    // 400px desktop (the brief's +15–25% over the placement proof) and a
-    // 176px phone lockup, both from the scene CSS so the artwork and the copy
+    // 472px desktop (the brief's +15-25% over the placement proof, applied) and a
+    // 202px phone lockup, both from the scene CSS so the artwork and the copy
     // column stay in one coordinate system.
-    expect(GLOBALS).toMatch(/\.nk-hero-copy \.nk-hero-headline--desktop \{[^}]*width: 400px/);
-    expect(GLOBALS).toMatch(/\.nk-hero-copy \.nk-hero-headline--mobile \{[^}]*width: 176px/);
+    expect(GLOBALS).toMatch(/\.nk-hero-copy \.nk-hero-headline--desktop \{[^}]*width: 472px/);
+    expect(GLOBALS).toMatch(/\.nk-hero-copy \.nk-hero-headline--mobile \{[^}]*width: 202px/);
     expect(GLOBALS).toContain('.nk-hero-copy .nk-hero-headline--desktop {\n  display: none;');
   });
 
