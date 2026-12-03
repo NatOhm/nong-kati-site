@@ -86,3 +86,6 @@ deploy-bundle.tar.gz
 
 # NK 2.0 homepage reproduction captures: same rule, regenerated on demand.
 /docs/review/nk2-homepage/*.png
+
+# Client preview captures: same rule, regenerated on demand.
+/docs/review/nk2-homepage/client/*.png

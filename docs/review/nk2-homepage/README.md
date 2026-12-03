@@ -18,6 +18,30 @@ band and four FAQ entries so the page can be judged with real content; the
 development database was not touched. Recreate it with `tmp/nk2-demo-db.mjs`
 and `tmp/nk2-demo-settings.mjs`.
 
+## Client progress milestone (2026-12-03)
+
+First presentable preview of the reference reproduction. Screenshots are in
+`client/` (light colour scheme, consent dismissed, all lazy images loaded):
+
+| File | What |
+| --- | --- |
+| `client/desktop-1440x900.png` | Desktop viewport, 1440 × 900 |
+| `client/desktop-1440x900-full.png` | Desktop full page (1440 × 3907) |
+| `client/mobile-390x844.png` | Mobile viewport, 390 × 844 |
+| `client/mobile-390x844-full.png` | Mobile full page (390 × 5220) |
+| `client/capture-client.mjs` | Regenerates the four files above |
+
+Done in this milestone: header, illustrated hero (lettering, full mascot scene,
+CTA, trust chips), how-to-order steps, category band (3-up desktop, 2+1
+mobile), product card styling and the 5-column recommended grid.
+
+The promotion band, FAQ + farewell block and cocoa footer are also implemented
+and visible in the captures, but this milestone only puts the five priority
+sections up for review. Still outstanding: the asset-by-asset comparison round,
+the spacing differences listed under “Remaining differences” below, and the
+final accessibility sign-off on the new sections. Product photography in these
+captures is demo seed data, not the shop's real catalogue imagery.
+
 ## What was built
 
 One `HeroStage` scene instead of stacked sections: organic peach/strawberry
