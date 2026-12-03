@@ -1,210 +1,142 @@
+320 first-visit          [0.0107,0.0107,0.0003]
+320 returning            [0,0.022,0.022]
+390 first-visit          [0.0003,0.0192,0.0003]
+390 returning            [0.0132,0,0]
+430 first-visit          [0.0001,0.0186,0.0131]
+430 returning            [0,0.0148,0]
+1440 first-visit         [0.0013,0.0013,0]
+1440 returning           [0,0,0]
 {
  "announcement": "announcement-off",
- "results": [
+ "reps": 3,
+ "rows": [
   {
-   "label": "announcement-off",
    "width": 320,
    "tier": "first-visit",
-   "cls": 0.0003,
-   "shifts": [
+   "values": [
+    0.0107,
+    0.0107,
     0.0003
    ],
-   "bannerVisible": true,
-   "bannerHeight": 124,
-   "announcementHeight": 0,
-   "navTop": 124,
-   "taskbarHidden": true,
-   "cookie": false,
-   "consentOpenAttr": "1"
+   "statuses": [
+    200,
+    200,
+    200
+   ],
+   "median": 0.0107,
+   "max": 0.0107
   },
   {
-   "label": "announcement-off",
    "width": 320,
    "tier": "returning",
-   "cls": 0.022,
-   "shifts": [
+   "values": [
+    0,
+    0.022,
     0.022
    ],
-   "bannerVisible": false,
-   "bannerHeight": 0,
-   "announcementHeight": 0,
-   "navTop": 0,
-   "taskbarHidden": false,
-   "cookie": true,
-   "consentOpenAttr": null
-  },
-  {
-   "label": "announcement-off",
-   "width": 320,
-   "tier": "legacy",
-   "cls": 0.1558,
-   "shifts": [
-    0.0178,
-    0.1379
+   "statuses": [
+    200,
+    200,
+    200
    ],
-   "bannerVisible": false,
-   "bannerHeight": 0,
-   "announcementHeight": 0,
-   "navTop": 0,
-   "taskbarHidden": false,
-   "cookie": true,
-   "consentOpenAttr": null
+   "median": 0.022,
+   "max": 0.022
   },
   {
-   "label": "announcement-off",
    "width": 390,
    "tier": "first-visit",
-   "cls": 0.0003,
-   "shifts": [
+   "values": [
+    0.0003,
+    0.0192,
     0.0003
    ],
-   "bannerVisible": true,
-   "bannerHeight": 124,
-   "announcementHeight": 0,
-   "navTop": 124,
-   "taskbarHidden": true,
-   "cookie": false,
-   "consentOpenAttr": "1"
+   "statuses": [
+    200,
+    200,
+    200
+   ],
+   "median": 0.0003,
+   "max": 0.0192
   },
   {
-   "label": "announcement-off",
    "width": 390,
    "tier": "returning",
-   "cls": 0,
-   "shifts": [],
-   "bannerVisible": false,
-   "bannerHeight": 0,
-   "announcementHeight": 0,
-   "navTop": 0,
-   "taskbarHidden": false,
-   "cookie": true,
-   "consentOpenAttr": null
-  },
-  {
-   "label": "announcement-off",
-   "width": 390,
-   "tier": "legacy",
-   "cls": 0.1382,
-   "shifts": [
-    0.0003,
-    0.1379
-   ],
-   "bannerVisible": false,
-   "bannerHeight": 0,
-   "announcementHeight": 0,
-   "navTop": 0,
-   "taskbarHidden": false,
-   "cookie": true,
-   "consentOpenAttr": null
-  },
-  {
-   "label": "announcement-off",
-   "width": 430,
-   "tier": "first-visit",
-   "cls": 0.0001,
-   "shifts": [
-    0.0001
-   ],
-   "bannerVisible": true,
-   "bannerHeight": 103,
-   "announcementHeight": 0,
-   "navTop": 103,
-   "taskbarHidden": true,
-   "cookie": false,
-   "consentOpenAttr": "1"
-  },
-  {
-   "label": "announcement-off",
-   "width": 430,
-   "tier": "returning",
-   "cls": 0.0168,
-   "shifts": [
-    0.0168
-   ],
-   "bannerVisible": false,
-   "bannerHeight": 0,
-   "announcementHeight": 0,
-   "navTop": 0,
-   "taskbarHidden": false,
-   "cookie": true,
-   "consentOpenAttr": null
-  },
-  {
-   "label": "announcement-off",
-   "width": 430,
-   "tier": "legacy",
-   "cls": 0.1141,
-   "shifts": [
-    0.0001,
-    0.1139
-   ],
-   "bannerVisible": false,
-   "bannerHeight": 0,
-   "announcementHeight": 0,
-   "navTop": 0,
-   "taskbarHidden": false,
-   "cookie": true,
-   "consentOpenAttr": null
-  },
-  {
-   "label": "announcement-off",
-   "width": 1440,
-   "tier": "first-visit",
-   "cls": 0,
-   "shifts": [
+   "values": [
+    0.0132,
+    0,
     0
    ],
-   "bannerVisible": true,
-   "bannerHeight": 77,
-   "announcementHeight": 0,
-   "navTop": 0,
-   "taskbarHidden": true,
-   "cookie": false,
-   "consentOpenAttr": "1"
+   "statuses": [
+    200,
+    200,
+    200
+   ],
+   "median": 0,
+   "max": 0.0132
   },
   {
-   "label": "announcement-off",
+   "width": 430,
+   "tier": "first-visit",
+   "values": [
+    0.0001,
+    0.0186,
+    0.0131
+   ],
+   "statuses": [
+    200,
+    200,
+    200
+   ],
+   "median": 0.0131,
+   "max": 0.0186
+  },
+  {
+   "width": 430,
+   "tier": "returning",
+   "values": [
+    0,
+    0.0148,
+    0
+   ],
+   "statuses": [
+    200,
+    200,
+    200
+   ],
+   "median": 0,
+   "max": 0.0148
+  },
+  {
+   "width": 1440,
+   "tier": "first-visit",
+   "values": [
+    0.0013,
+    0.0013,
+    0
+   ],
+   "statuses": [
+    200,
+    200,
+    200
+   ],
+   "median": 0.0013,
+   "max": 0.0013
+  },
+  {
    "width": 1440,
    "tier": "returning",
-   "cls": 0.0013,
-   "shifts": [
-    0.0013
+   "values": [
+    0,
+    0,
+    0
    ],
-   "bannerVisible": false,
-   "bannerHeight": 0,
-   "announcementHeight": 0,
-   "navTop": 0,
-   "taskbarHidden": true,
-   "cookie": true,
-   "consentOpenAttr": null
-  },
-  {
-   "label": "announcement-off",
-   "width": 1440,
-   "tier": "legacy",
-   "cls": 0.0014,
-   "shifts": [
-    0.0014
+   "statuses": [
+    200,
+    200,
+    200
    ],
-   "bannerVisible": false,
-   "bannerHeight": 0,
-   "announcementHeight": 0,
-   "navTop": 0,
-   "taskbarHidden": true,
-   "cookie": true,
-   "consentOpenAttr": null
-  },
-  {
-   "label": "announcement-off",
-   "width": 390,
-   "tier": "accept-flow",
-   "cookie": true,
-   "stored": true,
-   "bannerInDom": false,
-   "consentOpenAttr": null,
-   "taskbarHidden": false,
-   "bannerVisible": false,
-   "status": 200
+   "median": 0,
+   "max": 0
   }
  ]
 }

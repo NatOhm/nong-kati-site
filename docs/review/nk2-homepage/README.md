@@ -626,34 +626,37 @@ with a test announcement in the DB the same load measured 0.212.
 
 ### Measured (cold load, Chromium, `docs/review/nk2-homepage/cls-announcement-*.json`)
 
+Three cold loads per cell; each file keeps every value, the median and the max
+alongside the status codes (all 200).
+
 Announcement disabled — the shipping configuration:
 
-| Width | before (build 688) | after, first visit | after, returning |
+| Width | before (build 688) | after, first visit (median / max) | after, returning (median / max) |
 | --- | --- | --- | --- |
-| 320 | 0.155 | **0.0003** | 0.022 |
-| 390 | 0.149 | **0.0003** | 0.000 |
-| 430 | 0.11–0.29 (noisy) | **0.0001** | 0.017 |
-| 1440 | 0.001 | 0.000 | 0.001 |
+| 320 | 0.155 | 0.0107 / 0.0107 | 0.022 / 0.022 |
+| 390 | 0.149 | 0.0003 / 0.0192 | 0.000 / 0.0132 |
+| 430 | 0.11–0.29 (noisy) | 0.0131 / 0.0186 | 0.000 / 0.0148 |
+| 1440 | 0.001 | 0.0013 / 0.0013 | 0.000 / 0.000 |
 
-Announcement enabled with a deliberately long test message:
+Announcement enabled with a deliberately long test message (worse case — it
+wraps at every phone width):
 
-| Width | before (build 688) | after, first visit | after, returning |
+| Width | before (build 688) | after, first visit (median / max) | after, returning (median / max) |
 | --- | --- | --- | --- |
-| 320 | not measured before | 0.017 | 0.015 |
-| 390 | 0.212 / 0.217 (two runs) | 0.000 | 0.000 |
-| 430 | not measured before | 0.165 | 0.015 |
-| 1440 | not measured before | 0.001 | 0.000 |
+| 320 | 0.212 | 0.0104 / 0.0106 | 0.000 / 0.0152 |
+| 390 | 0.217 | 0.0193 / 0.0193 | 0.000 / 0.0134 |
+| 430 | not measured before | 0.0187 / 0.0187 | 0.000 / 0.0149 |
+| 1440 | not measured before | 0.0014 / 0.0014 | 0.000 / 0.0013 |
 
 - **Legacy visitor** (localStorage consent, no cookie — the one-time migration
   load): 0.11–0.16, then the cookie is set and the next load is in the returning
   column. Nothing is lost: the answer itself is unchanged.
-- **Enabled announcement at 430 px** is the one cell above budget. The test
-  message is two lines in the fallback and one line in Playpen, so the band is
-  still 25 px shorter after the font lands. The strip is disabled in production;
-  at 320/390 the same long message stays one band and measures 0.000–0.017.
-  Making that band
-  wrap-proof means reserving a two-line height on phones, which changes the
-  strip's height for one-line messages — an owner decision, not a bug fix.
+- **Two reservations make the top of the page height-stable**, both invisible
+  once the fonts have landed: `min-height: 2lh` on the consent copy (it already
+  occupies two lines at 320–390 px, so only the widest phones are affected —
+  they now start at that height instead of shrinking 21 px when the 600 face
+  loads) and the metric-matched font stand-ins. Before them the same build
+  measured 0.1613 at 430 px on a first visit, reproducibly.
 - Behaviour checks: accept flow stores both records, removes the banner, restores
   the taskbar, and the next load has no banner in the HTML (`accept-flow` rows in
   the JSON, `bannerVisibleAfterReload: false`). Returning visitors never see the
@@ -665,5 +668,10 @@ Build 688's captures are preserved untouched in
 `docs/review/nk2-homepage/baseline-build688/` (with `BUILD.txt`), and are the
 independent visual QA baseline for this change. The post-fix captures in
 `client/` were regenerated from the same preview; the typography, artwork and
-composition are identical — the only visible difference is *when* the consent
-banner appears (first frame instead of after hydration).
+composition are identical: same pixel dimensions (390x844, 390x4488 full page,
+1440x900, 1440x3402), and a channel-by-channel comparison of the RGBA buffers
+differs on about 0.1 percent of the pixels (antialiasing only, max delta 185 on
+a handful of glyph edges). The one intended visual difference is the consent
+banner: it is painted in the first frame instead of after hydration, and on the
+widest phones it now starts at two lines of copy (the reservation above) rather
+than growing into them.

@@ -848,6 +848,20 @@ html[data-consent-open='1'] nav[data-mobile-taskbar] {
   display: none;
 }
 
+/*
+ * The consent question is server-rendered and sits in flow at the very top of a
+ * phone page, so its height is the baseline every other pixel is measured
+ * from. Its copy mixes a bold label with regular text, and the line count
+ * changes when the 600 face lands — 124 px to 103 px at 430 px wide, which
+ * moved the whole page (CLS 0.16 on a first visit). Two line boxes are reserved
+ * so the band is the same height in the first frame and after the swap; the
+ * banner already occupies two lines at 320–390 px, so only the widest phones
+ * are affected and only while the question is open.
+ */
+.nk-consent p {
+  min-height: 2lh;
+}
+
 
 /* ── Phase A · hero oval (D11) ────────────────────────────────────────────
    The approved Hero A composition puts the mascot on ONE soft oval instead of
