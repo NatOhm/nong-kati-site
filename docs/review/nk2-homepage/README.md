@@ -644,8 +644,8 @@ wraps at every phone width):
 | Width | before (build 688) | after, first visit (median / max) | after, returning (median / max) |
 | --- | --- | --- | --- |
 | 320 | 0.212 | 0.0104 / 0.0106 | 0.000 / 0.0152 |
-| 390 | 0.217 | 0.0193 / 0.0193 | 0.000 / 0.0134 |
-| 430 | not measured before | 0.0187 / 0.0187 | 0.000 / 0.0149 |
+| 390 | 0.217 | 0.0193 / 0.0193 | 0.0134 / 0.0134 |
+| 430 | not measured before | 0.0187 / 0.0187 | 0.0149 / 0.0149 |
 | 1440 | not measured before | 0.0014 / 0.0014 | 0.000 / 0.0013 |
 
 - **Legacy visitor** (localStorage consent, no cookie — the one-time migration
