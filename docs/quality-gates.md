@@ -1877,3 +1877,19 @@ A Bangkok Bank / GSB transfer is published to the provider 2–3 minutes after i
 - **AC-02/03 (draft):** เปลี่ยนแพ็กเกจหรือเทมเพลตเมื่อมีค่าที่กรอก = ถามก่อนเสมอ · 409 `TEMPLATE_SCOPE_MISMATCH` คงค่าและเทมเพลตเดิม · บันทึกแล้วเพิ่มต่อ = ล้างค่า, ทิ้ง override, กลับไปใช้เทมเพลตเริ่มต้นของแพ็กเกจ (กำกวม/ไม่มี = บอกตรง ๆ ไม่เดา) · ไม่เขียน draft ลง browser storage
 - **แก้อย่างไรเมื่อแดง:** ถ้าแก้รูปแบบการเรนเดอร์ ต้องแก้ `composeStructuredRecord` และเทมเพลตพร้อมกันแล้วอัปเดต golden fixture — ห้ามให้มี renderer ที่สอง; ถ้าเพิ่มสมาชิกใน field/content ต้องอัปเดต whitelist และเพิ่ม negative test ว่า `values`/ค่าเริ่มต้นยังถูกปฏิเสธ; อย่าผ่อน assertion ของ ONED เป็น \"ใกล้เคียง\"
 - **negative control:** ใส่ `value` ลงใน field definition → DT-CORE แดง; ให้ preview ใช้ `currentVersion` แทนเวอร์ชันที่ pin → DT-QA/DB แดง; ให้ flag ปิดแล้ว route ตอบ 200 → DT-FLAG แดง; ให้ "บันทึกแล้วเพิ่มต่อ" คงเทมเพลตที่ override ไว้ → DT-QA แดง; ให้ archive ยิง PATCH ทันทีโดยไม่ถาม → DT-PAGE แดง; ให้ assignment ถูก PATCH แยกก่อนสร้างเวอร์ชัน → DB (AC-01) แดง
+
+## Catalogue artwork + category environments (NK 2.0, 2026-12-03) — `tests/catalogue-artwork-integration.test.ts`
+
+- **enforce อะไร:** งานศิลป์สินค้าที่ Codex ตรวจแล้ว 5 ตัว (Netflix, Disney+ Hotstar, Spotify, YouTube, iQIYI) ต้องอยู่ใน registry เดียว ไฟล์มีจริงและไม่ว่าง; HBO GO / VIU / Apple Music และงาน seasonal ต้องไม่อยู่ใน registry (ใช้ fallback ภาพหมวดหมู่เดิม) · การ์ดสินค้าแสดง mark แบบ `object-contain` แต่ภาพถ่าย/อัปโหลดของแอดมินยัง `cover`, `ProductFrame` ยังห่อ `imageUrl` จริง · **หมวดหมู่**: ภาพสินค้าที่สืบทอดมา (representative image ของ drawer) ต้องไม่ถูกอ่านเป็น “แอดมินแทนที่ภาพหมวดหมู่” — สล็อต override คือ `artworkUrl` เท่านั้น · mapping ตามความหมาย: movie-series → CAT-01 ชมพู, music → พื้น golden-peach + งานหูฟัง/โน้ต `category-music`, chinese-apps → CAT-03 โคม/ดอกไม้
+- **อยู่ไฟล์ไหน:** `src/lib/catalogueArtwork.ts`, `public/brand/catalogue/`, `src/components/product/ProductCard.tsx`, `src/components/home/CategoryShowcase.tsx`, `src/lib/categoryArt.ts`, `src/app/page.tsx`
+- **รันยังไง:** `npx vitest run tests/catalogue-artwork-integration.test.ts`
+- **แก้อย่างไรเมื่อแดง:** ถ้าเพิ่ม mark ใหม่ ต้องมาจากแพ็กเกจที่ตรวจแล้วเท่านั้น และอัปเดต `UNVERIFIED_SERVICE_MARKS` พร้อมกัน; ห้ามแก้ด้วยการใส่ภาพสินค้าลง `imageUrl` ของหมวดหมู่เพื่อให้ badge กลับมา — นั่นคือRegression ที่เทสนี้กัน; ถ้าเปลี่ยนชื่อกลุ่ม ให้แก้ `EXACT_GROUPS` ไม่ใช่เพิ่ม regex ที่กว้างขึ้น
+- **negative control:** ใส่ `'hbo-go'` ใน `CATALOGUE_MARKS` → A แดง; เปลี่ยนการ์ดกลับเป็น `object-cover` อย่างเดียว → B แดง; ใส่ `if (item.imageUrl) return null;` กลับไป → C แดง; ให้ `music` ชี้ `cat-02-productivity` → D แดง
+
+## Promotional CTA destination safety (2026-12-03) — `tests/promo-destination-safety.test.ts`
+
+- **enforce อะไร:** ปลายทางภายในของปุ่มโปรโมชันต้องถูกจัดประเภทได้ว่า “มีหน้านี้จริง” หรือ “ไม่พบ” — `/promotions` (สาเหตุ 404 ของพรีวิว) ต้องเป็น unknown ขณะที่ `/search`, `/product/<slug>`, `/category/<slug>`, query string และ trailing slash ต้องผ่าน; ลิงก์ภายนอก http(s) ถือว่าอยู่นอกขอบเขตของแอป ไม่ตัดสิน · การเตือนต้อง **ไม่บล็อกการบันทึก** (ไม่มีการตอบ 400 สำหรับ path ที่รูปแบบถูก) และตัวแก้ไขต้องแสดงคำเตือนพร้อมบอกว่า 404
+- **อยู่ไฟล์ไหน:** `src/lib/storefrontRoutes.ts`, `src/app/api/v1/admin/settings/promo-banner/route.ts`, `src/app/management/promo-banner/page.tsx`
+- **รันยังไง:** `npx vitest run tests/promo-destination-safety.test.ts`
+- **แก้อย่างไรเมื่อแดง:** ถ้าเพิ่มหน้าใหม่ ให้เพิ่มใน `STATIC_PATHS`/`DYNAMIC_PREFIXES` — อย่าผ่อนเป็นการตรวจแค่ขึ้นต้นด้วย “/”; ห้ามเปลี่ยนคำเตือนเป็นการปฏิเสธการบันทึก เพราะร้านอาจชี้ไปหน้าที่จะเพิ่มภายหลัง
+- **negative control:** ลบ `/search` ออกจาก `STATIC_PATHS` → เทส “accepts the storefront routes” แดง; เปลี่ยน route ให้ตอบ 400 เมื่อ `CTA_DESTINATION_UNKNOWN` → เทส “stays a warning” แดง

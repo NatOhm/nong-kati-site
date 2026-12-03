@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
+import { BrandImage } from '@/components/brand/BrandImage';
 import { HomeArt } from '@/components/brand/HomeArt';
 import { CategoryIcon } from '@/components/product/CategoryIcon';
+import type { BrandIllustrationId } from '@/lib/brandIllustrations';
 import { categoryArtGroup, type CategoryArtGroup } from '@/lib/categoryArt';
 import type { HomepageArtId } from '@/lib/homepageArt';
 import { cn } from '@/utils/cn';
@@ -13,8 +15,16 @@ export interface CategoryShowcaseItem {
   name: string;
   icon?: string | null | undefined;
   productCount?: number | null | undefined;
-  /** Administrator artwork still wins its slot (CR-01E corner badge). */
-  imageUrl?: string | null | undefined;
+  /**
+   * Explicit administrator artwork for THIS category (CR-01E corner badge).
+   *
+   * Deliberately not the representative product image: a category inherits its
+   * first product's image for the drawer and app-tile grids, and treating that
+   * as an override made every ordinary product-art assignment silently erase
+   * the designed environment (Codex catalogue handoff, 2026-12-03). Only a
+   * value set on the category itself may occupy this slot.
+   */
+  artworkUrl?: string | null | undefined;
 }
 
 /**
@@ -24,14 +34,31 @@ export interface CategoryShowcaseItem {
  * the reference gives Streaming strawberry pink, Productivity golden peach and
  * Chinese Series a deeper rose.
  */
-const GROUP_ART: Record<
-  CategoryArtGroup,
-  { art: HomepageArtId; motif: HomepageArtId; tint: string }
-> = {
+interface GroupArt {
+  tint: string;
+  /** Production-package CAT-0x character / motif. */
+  art?: HomepageArtId;
+  motif?: HomepageArtId;
+  /** Second-registry artwork, for a group whose motif predates the package. */
+  brandArt?: BrandIllustrationId;
+  brandMotif?: BrandIllustrationId;
+}
+
+const GROUP_ART: Record<CategoryArtGroup, GroupArt> = {
   streaming: {
     art: 'cat-01-streaming-desktop-art-only',
     motif: 'cat-01-streaming-motif',
     tint: 'linear-gradient(120deg, #ffd9e2 0%, #ffc0d0 55%, #ffb0c6 100%)',
+  },
+  /* 2026-12-03 catalogue integration: music is its own environment instead of
+     the third duplicate of Streaming. Golden-peach ground with the approved
+     category-music headphones-and-note artwork as the tile's right-hand art —
+     no calendar and no second playback badge. The artwork is a complete
+     illustration rather than a cut-out character, so it is placed at its own
+     scale (`.nk-cat-brandmotif`) instead of the 182% character bleed. */
+  music: {
+    brandMotif: 'category-music',
+    tint: 'linear-gradient(120deg, #ffeacb 0%, #ffd9a6 55%, #ffc98c 100%)',
   },
   productivity: {
     art: 'cat-02-productivity-desktop-art-only',
@@ -84,10 +111,9 @@ export function CategoryShowcase({
      The plan below keeps a confident match when it is unique and otherwise
      deals out the remaining approved environments in order, so the band is
      always three distinct treatments without inventing categories. */
-  const ORDER: CategoryArtGroup[] = ['streaming', 'productivity', 'chinese'];
+  const ORDER: CategoryArtGroup[] = ['streaming', 'music', 'productivity', 'chinese'];
   const used = new Set<CategoryArtGroup>();
   const plan = items.map((item, i) => {
-    if (item.imageUrl) return null;
     const detected = categoryArtGroup(item.slug);
     if (detected && !used.has(detected)) {
       used.add(detected);
@@ -136,26 +162,40 @@ export function CategoryShowcase({
                 className={cn(
                   'category-tile nk-cat-card group relative block overflow-hidden rounded-2xl transition-transform duration-fast ease-out-quart hover:-translate-y-0.5 active:scale-[0.99] md:rounded-3xl',
                   wideOnPhone && 'nk-cat-card--wide col-span-2 md:col-span-1',
-                  !art && !item.imageUrl && FALLBACK_TINTS[i % FALLBACK_TINTS.length],
+                  !art && FALLBACK_TINTS[i % FALLBACK_TINTS.length],
                   art && 'shadow-[0_8px_18px_-14px_rgb(124_45_18_/_0.55),inset_0_0_0_1px_rgb(255_255_255_/_0.45)]',
                 )}
                 style={art ? { backgroundImage: art.tint } : undefined}
               >
                 {art && (
                   <>
-                    <HomeArt asset={art.motif} className="nk-cat-motif absolute" />
-                    <HomeArt asset={art.art} className="nk-cat-art absolute" />
+                    {art.motif && <HomeArt asset={art.motif} className="nk-cat-motif absolute" />}
+                    {art.art && <HomeArt asset={art.art} className="nk-cat-art absolute" />}
+                    {art.brandMotif && (
+                      <BrandImage
+                        asset={art.brandMotif}
+                        className="nk-cat-brandart absolute"
+                        sizes="(min-width: 768px) 140px, 110px"
+                      />
+                    )}
+                    {art.brandArt && (
+                      <BrandImage
+                        asset={art.brandArt}
+                        className="nk-cat-art absolute"
+                        sizes="(min-width: 768px) 120px, 90px"
+                      />
+                    )}
                   </>
                 )}
 
-                {item.imageUrl && (
+                {item.artworkUrl && (
                   // CR-01E is authoritative for administrator uploads: the
                   // uploaded image is a corner badge (40px, 48px on a wide
                   // tile) whose box is owned by `.category-badge`, never a
                   // full-bleed picture under the name and count.
                   // eslint-disable-next-line @next/next/no-img-element -- admin-upload/data-URL source: served immutable via /api/v1/images
                   <img
-                    src={item.imageUrl}
+                    src={item.artworkUrl}
                     alt=""
                     aria-hidden="true"
                     className="category-badge pointer-events-none rounded-full object-cover opacity-85 shadow-clay-sm transition-transform duration-moderate ease-out-quart group-hover:scale-105"

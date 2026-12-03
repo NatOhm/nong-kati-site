@@ -10,6 +10,7 @@ import { useProductFramePreset } from '@/providers/ProductFrameProvider';
 import { QuickViewModal, type QuickViewVariant } from './QuickViewModal';
 import { StockBadge } from './StockBadge';
 import { WishlistButton } from './WishlistButton';
+import { isCatalogueMark } from '@/lib/catalogueArtwork';
 import { ProductArt } from './ProductArt';
 import { ProductFrame } from './ProductFrame';
 
@@ -79,6 +80,10 @@ export function ProductCard({
   // campaign is active. Null (the default, and always while the feature is
   // off) means the card renders exactly the image treatment it always has.
   const framePresetId = useProductFramePreset(id);
+  // A verified service mark is a square tile with its own transparent padding;
+  // `object-cover` (correct for photography) would crop it, so marks are
+  // contained. Admin uploads and photography keep the cover treatment.
+  const markArt = isCatalogueMark(imageUrl);
 
   const canQuickView = variantCount > 1 && stock > 0;
 
@@ -106,7 +111,7 @@ export function ProductCard({
                 imageUrl={imageUrl}
                 alt={name}
                 sizes="(min-width: 1024px) 190px, (min-width: 640px) 30vw, 45vw"
-                imageClassName="group-hover:scale-105"
+                imageClassName={markArt ? 'object-contain p-2 group-hover:scale-105' : 'group-hover:scale-105'}
               />
             ) : (
               <ProductArt

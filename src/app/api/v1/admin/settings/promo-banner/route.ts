@@ -10,6 +10,7 @@ import {
   promoBannerVisible,
   type PromoBannerSettings,
 } from '@/lib/promoBanner';
+import { checkCtaDestination } from '@/lib/storefrontRoutes';
 
 export type { PromoBannerSettings, PromoBannerTone } from '@/lib/promoBanner';
 
@@ -71,8 +72,17 @@ export async function PUT(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: 'HEADLINE_REQUIRED' }, { status: 400 });
   }
 
+  // Warn (never block): a destination this build cannot answer is stored as
+  // given — the shop may add that page later or use its own host — but the
+  // response says so, so no client has to discover the 404 in production.
+  const destination = checkCtaDestination(next.ctaHref);
+  const ctaWarning =
+    destination.kind === 'unknown'
+      ? { code: 'CTA_DESTINATION_UNKNOWN', href: next.ctaHref, path: destination.path }
+      : null;
+
   if (sameSettings(next, currentSettings)) {
-    return NextResponse.json(currentSettings, { status: 200 });
+    return NextResponse.json({ ...currentSettings, ctaWarning }, { status: 200 });
   }
 
   const value = JSON.stringify(next);
@@ -82,5 +92,5 @@ export async function PUT(req: NextRequest): Promise<NextResponse> {
     create: { key: 'promoBanner', value, updatedBy: check.payload?.sub ?? null },
   });
 
-  return NextResponse.json(parsePromoBanner(saved.value), { status: 200 });
+  return NextResponse.json({ ...parsePromoBanner(saved.value), ctaWarning }, { status: 200 });
 }

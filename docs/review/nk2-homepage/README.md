@@ -334,6 +334,108 @@ component change.
 - Product cards show the category fallback art until the catalogue has real
   product images (§D).
 
+## Correction 03 — catalogue artwork integration (2026-12-03)
+
+Round 02 left the cards on category fallback because every preview product had
+`imageUrl = null`. Codex's `Nong-Kati-Catalogue-Artwork` package delivered the
+reviewed production set; this round binds what was verified and nothing else.
+
+### What was integrated
+
+- **Five verified service marks** — Netflix, Disney+ Hotstar, Spotify, YouTube,
+  iQIYI — copied into `public/brand/catalogue/` (square webp, 82–256 px) and
+  registered in `src/lib/catalogueArtwork.ts`. Provenance, source file names and
+the gap list are in `public/brand/catalogue/README.md`.
+- **Binding is data, not code.** The five preview products carry the mark in
+  `Product.imageUrl`; `tmp/nk2-demo-db.mjs` (the seed) does the same, so a fresh
+demo DB reproduces this. `ProductFrame` still wraps a real `imageUrl`, which
+  means an administrator upload and a seasonal preset behave exactly as before.
+- **Presentation.** `isCatalogueMark()` lets the card render a reviewed mark
+  with `object-contain` (it is a square tile with its own padding) while
+  photography and admin uploads keep `object-cover`.
+- **Unverified services keep the approved fallback.** HBO GO, VIU, Prime Video,
+  WeTV, Apple Music, Bilibili and Youku still show the category illustration
+  (`ProductArt`). No art was generated for them and no `ProductFrame` preset was
+  enabled to hide the gap.
+
+### The category-artwork regression Codex warned about
+
+`getCategoryImageMaps` publishes the first active product's image as a
+category's representative image. `CategoryShowcase` read that field as “an
+administrator replaced this category's artwork”, so the moment products got
+real images the designed environment would have been suppressed.
+
+- The showcase no longer receives or reads a product image at all
+  (`src/app/page.tsx` stops forwarding it).
+- The explicit override slot is renamed `artworkUrl` and renders as the tile
+  badge; it is not wired to any inherited product image.
+- The semantic mapping is now exact: `movie-series` → strawberry playback
+  (CAT-01), `music` → the golden-peach environment with the approved
+  headphones-and-note artwork, `chinese-apps` → lantern-and-blossom (CAT-03).
+  Music previously fell through the shared “streaming” deal and borrowed the
+  productivity calendar.
+- Phone tiles: the 32 px brand chip is dropped below 768 px and the copy is
+  raised above the decoration, so “หนังและซีรีส์” and the count stay on their
+  lines instead of running under the mascot.
+
+Regression coverage: `tests/catalogue-artwork-integration.test.ts`.
+
+### Promotion destination
+
+The preview CTA is the working `/search` destination and was not changed. The
+404 it used to produce came from an administrator saving `/promotions`, which
+is not a storefront route (the admin page is `/management/promotions`).
+`src/lib/storefrontRoutes.ts` now classifies a saved destination, the promo PUT
+handler returns a non-blocking `ctaWarning`, and
+`/management/promo-banner` shows it inline. Nothing about the save is refused and
+no existing custom destination is rewritten — production data was not touched.
+
+Coverage: `tests/promo-destination-safety.test.ts`.
+
+### Checks for this round
+
+- `npx tsc --noEmit` exit 0, `npm run lint` exit 0, `npm run build` exit 0.
+- `npm test` 170 files / 1730 tests passed (4 files / 16 skipped).
+- Homepage at 1440 × 900 and 390 × 844: scrollWidth equals clientWidth, zero
+  broken images, zero console errors; the three category tiles keep their
+  designed art and the marks load (naturalWidth 82–256).
+- Fresh captures: `desktop-1440x900{,-full}.png`, `mobile-390x844{,-full}.png`,
+  `desktop-1440x900-{products,categories}.png`,
+  `mobile-390x844-{products,categories}.png`, `compare-v3-{desktop,mobile}.png`.
+
+### Preview smoke tests (127.0.0.1:3101 only)
+
+| Flow | Result |
+| --- | --- |
+| Product grid renders | pass — 12 cards |
+| Quick view | not reachable — every demo product is single-variant, so the card offers the direct buy button instead of “เลือกราคา” |
+| Add to cart | pass — toast “เพิ่มลงตะกร้าแล้ว”, `nk_cart:v2` = 1 line |
+| Cart quantity ± | pass — 1 → 2 → 1, subtotal follows |
+| Remove from cart | pass — drawer returns to its empty state |
+| Checkout entry | pass — wizard opens at “ชำระเงิน”; no order submitted |
+| Wishlist | pass (guest path) — heart sends a signed-out visitor to `/account/login?next=` |
+| Promotional CTA | pass — `/search`, 26 results, no 404 |
+| Category navigation | pass — `/category/movie-series`, 6 cards |
+| Product search | pass — “ผลการค้นหา”, 1/1 for netflix |
+| Mascot interaction | pass — poke reveals the greeting bubble |
+
+Known preview-data limits, reported rather than worked around:
+
+- The checkout page's own preview call answers `400 OUT_OF_STOCK` for the demo
+  product because a demo variant has stock but no sellable codes; the cart,
+  drawer and wizard still work. Payment is closed in this environment anyway
+  (“ช่องทางชำระเงินยังไม่เปิดให้ใช้งาน”).
+- Wishlist persistence needs a signed-in customer; no preview account was used.
+- `/cart` does not exist in this app (the cart lives at `/checkout`); the 404 it
+  returns is not linked from the storefront.
+
+### Outstanding
+
+- Licensing/usage confirmation for the five service marks is the owner's call.
+- HBO GO, VIU, Prime Video, WeTV, Apple Music, Bilibili and Youku still have no
+  verified product artwork.
+- Visual acceptance of this round remains with ChatGPT and the project owner.
+
 ## Re-running the captures
 
 ```bash

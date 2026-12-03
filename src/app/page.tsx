@@ -201,7 +201,6 @@ export default async function HomePage(): Promise<React.JSX.Element> {
             name: group.name,
             icon: group.icon,
             productCount: group.productCount,
-            imageUrl: group.imageUrl,
           }))}
         />
 

@@ -32,15 +32,31 @@ export function categoryIllustration(slug: string | null | undefined): BrandIllu
  * Order matters — a Chinese-series child of a streaming group must match
  * `chinese` before the generic streaming test.
  */
-export type CategoryArtGroup = 'streaming' | 'productivity' | 'chinese';
+export type CategoryArtGroup = 'streaming' | 'music' | 'productivity' | 'chinese';
+
+/**
+ * Exact, semantic slugs first (the three real NK 2.0 categories), then the
+ * keyword rules for renamed or child categories. `music` has its own group so
+ * the shop's music category stops being dealt the Productivity calendar: the
+ * approved category-music headphones-and-note artwork is the music motif, on
+ * the golden-peach environment.
+ */
+const EXACT_GROUPS: Record<string, CategoryArtGroup> = {
+  'movie-series': 'streaming',
+  music: 'music',
+  'chinese-apps': 'chinese',
+};
 
 const GROUP_RULES: Array<{ test: RegExp; group: CategoryArtGroup }> = [
   { test: /chinese|miniseries|mini-series|cdrama|asian|จีน/i, group: 'chinese' },
+  { test: /music|spotify|song|เพลง/i, group: 'music' },
   { test: /tool|workspace|productiv|design|vpn|office|micro|canva/i, group: 'productivity' },
-  { test: /stream|netflix|hbo|disney|video|anime|series|music|spotify/i, group: 'streaming' },
+  { test: /stream|netflix|hbo|disney|video|anime|series/i, group: 'streaming' },
 ];
 
 export function categoryArtGroup(slug: string | null | undefined): CategoryArtGroup | null {
   if (!slug) return null;
+  const exact = EXACT_GROUPS[slug.trim().toLowerCase()];
+  if (exact) return exact;
   return GROUP_RULES.find((rule) => rule.test.test(slug))?.group ?? null;
 }

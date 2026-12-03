@@ -2097,21 +2097,24 @@ unchanged.
   min-height: 120px;
 }
 
+/* Phone: the copy sits above the decoration so a Thai name never runs under
+   the mascot, and the 32px brand chip is dropped — on a two-up card it pushed
+   "หนังและซีรีส์" onto a second line that collided with the art. */
 .nk-cat-copy {
-  width: 68%;
+  position: relative;
+  z-index: 2;
+  width: 74%;
   padding: 10px 8px;
 }
 
 .nk-cat-icon {
-  width: 32px;
-  height: 32px;
-  padding: 2px;
+  display: none;
 }
 
 .nk-cat-name {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.2;
   color: #5b3726;
 }
 
@@ -2127,10 +2130,10 @@ unchanged.
    way the reference lets the mascot break its tile; the motif floats on the
    opposite corner. Both stay out of the protected copy column. */
 .nk-cat-art {
-  right: 4%;
-  bottom: -2%;
+  right: -12%;
+  bottom: -16%;
   width: auto;
-  height: 182%;
+  height: 128%;
   filter: drop-shadow(0 4px 6px rgb(124 45 18 / 0.16));
   transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -2147,6 +2150,22 @@ unchanged.
   opacity: 0.95;
 }
 
+/* A whole illustration (the approved music headphones + note) rather than a
+   cut-out character: it sits inside the tile on the right, clear of the copy
+   column, instead of bleeding 182% like the CAT-0x art. */
+.nk-cat-brandart {
+  right: 2%;
+  bottom: 4%;
+  width: auto;
+  height: 74%;
+  filter: drop-shadow(0 4px 6px rgb(124 45 18 / 0.14));
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nk-cat-card:hover .nk-cat-brandart {
+  transform: translateY(-2px) scale(1.03);
+}
+
 @media (min-width: 768px) {
   .nk-cat-card,
   .nk-cat-card--wide {
@@ -2159,6 +2178,7 @@ unchanged.
   }
 
   .nk-cat-icon {
+    display: inline-flex;
     width: 46px;
     height: 46px;
     padding: 2px;
@@ -2184,6 +2204,12 @@ unchanged.
     right: 9%;
     top: -10%;
     width: 15%;
+  }
+
+  .nk-cat-brandart {
+    right: 5%;
+    bottom: 6%;
+    height: 78%;
   }
 }
 

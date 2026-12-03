@@ -14,6 +14,7 @@ import {
   type EditorSavePhase,
 } from '@/components/admin/VisualEditor';
 import { adminJson } from '@/lib/adminSession';
+import { checkCtaDestination } from '@/lib/storefrontRoutes';
 import {
   DEFAULT_PROMO_BANNER,
   PROMO_BODY_MAX,
@@ -65,6 +66,14 @@ export default function AdminPromoBannerPage(): React.JSX.Element {
 
   const canSave = !loading && !saving && (!form.enabled || form.headline.trim().length > 0);
   const phase: EditorSavePhase = saving ? 'saving' : saved ? 'saved' : 'idle';
+  // Warn, never block: an unknown internal path still saves (the shop may add
+  // that page), but the editor says the link answers 404 today instead of
+  // letting the mistake reach the storefront.
+  const ctaCheck = checkCtaDestination(form.ctaHref);
+  const ctaWarning =
+    form.ctaLabel.trim().length > 0 && ctaCheck.kind === 'unknown'
+      ? `ปลายทาง “${ctaCheck.path}” ไม่ใช่หน้าที่มีอยู่ในร้านค้านี้ — บันทึกได้ แต่ปุ่มจะตอบ 404 จนกว่าหน้านั้นจะมีจริง (หน้าโปรโมชันของแอดมินคือ /management/promotions)`
+      : null;
 
   async function handleSave() {
     setSaving(true);
@@ -193,6 +202,12 @@ export default function AdminPromoBannerPage(): React.JSX.Element {
                   />
                 </EditorField>
               </div>
+
+              {ctaWarning && (
+                <p role="status" className="rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
+                  {ctaWarning}
+                </p>
+              )}
 
               <p className="text-xs text-fg-placeholder">
                 ปุ่มจะแสดงเมื่อมีทั้งข้อความและปลายทางที่ถูกต้อง — ปลายทางภายในต้องขึ้นต้นด้วย “/”
