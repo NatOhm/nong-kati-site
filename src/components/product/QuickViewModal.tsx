@@ -179,7 +179,7 @@ export function QuickViewModal({
             // Tall variant lists must scroll inside the sheet: centred in the
             // viewport with no cap, the add button could sit off-screen on a
             // short phone once a product had many denominations.
-            'clay-card max-h-[85dvh] overflow-y-auto overscroll-contain rounded-2xl p-5',
+            'clay-card nk-scroll max-h-[85dvh] overflow-y-auto overscroll-contain rounded-2xl p-5',
             closing ? 'animate-modal-exit' : 'animate-modal-enter',
           )}
         >

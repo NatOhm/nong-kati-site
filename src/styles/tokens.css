@@ -183,6 +183,15 @@
   --shadow-code-glow: 0 0 0 1px rgba(249, 115, 22, 0.3), 0 2px 12px rgba(249, 115, 22, 0.22),
     inset 0 1px 0 rgba(255, 255, 255, 0.5);
   --shadow-focus-ring: 0 0 0 2px var(--bg-base), 0 0 0 4px rgba(249, 115, 22, 0.6);
+
+  /* ── Branded scrollbar (storefront only; `.nk-store` on <html>) ──
+     Cozy Day: strawberry thumb on the cream-peach track. The dark block
+     restates the same four names as Movie Night. */
+  --scrollbar-thumb: #f2557d;
+  --scrollbar-thumb-hover: #df416b;
+  --scrollbar-track: #f9e5d9;
+  --scrollbar-size: 10px;
+
   --shadow-inset-sm: inset 2px 2px 4px rgba(124, 45, 18, 0.1);
   --shadow-inset-md: inset 3px 3px 8px rgba(124, 45, 18, 0.14);
 
@@ -407,6 +416,12 @@
   --shadow-inset-sm: inset 0 1px 3px rgba(0, 0, 0, 0.35);
   --shadow-inset-md: inset 0 2px 6px rgba(0, 0, 0, 0.4);
   --shadow-focus-ring: 0 0 0 2px var(--bg-base), 0 0 0 4px rgba(245, 176, 126, 0.7);
+
+  /* Movie Night: warm caramel thumb on the cocoa track. */
+  --scrollbar-thumb: #e5a16c;
+  --scrollbar-thumb-hover: #f6b982;
+  --scrollbar-track: #4d3026;
+  --scrollbar-size: 10px;
 
   /* Alpha-capable channels — dark counterparts (see the light block). */
   --bg-base-rgb: 56 41 31;

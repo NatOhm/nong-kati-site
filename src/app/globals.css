@@ -574,20 +574,111 @@ body {
   animation: drawer-slide-out 550ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
-/* Clay-coherent scrollbar for the drawer (thumb follows theme). */
-.drawer-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: var(--clay-700) transparent;
+/* ── Branded scrollbar (storefront only) ──────────────────────────────────
+   Native CSS only — no JS scrolling, no wrapper element, so keyboard scrolling
+   and the browser's own scroll behaviour are exactly the UA's. The scope is
+   `.nk-store` on <html> (set by the root layout from `x-nk-path`), which means
+   the viewport scrollbar is branded on the storefront and untouched in
+   /management; drawers and panels opt in with `.drawer-scroll` / `.nk-scroll`.
+
+   Two code paths on purpose:
+   · Chromium + Safari use the `::-webkit-scrollbar` pseudos — that is the only
+     way to get a 10px track AND a rounded, hover-aware thumb.
+   · Firefox (and only Firefox: `-moz-appearance` does not parse anywhere else)
+     gets `scrollbar-width` + `scrollbar-color`, where hover colour does not
+     exist and the thumb radius is the UA's.
+   Setting `scrollbar-width`/`scrollbar-color` in Chromium would switch it off
+   the pseudo-element path, so the Firefox block is feature-gated. */
+/* One gate for the whole paint: a 10px bar only exists on a desktop pointer.
+   Touch devices keep the UA's overlay scrolling with no scrollbar CSS at all
+   (the requirement is to preserve native mobile scrolling, not to restyle it). */
+@media (min-width: 768px) and (pointer: fine) {
+  .nk-store::-webkit-scrollbar {
+    width: var(--scrollbar-size);
+    height: var(--scrollbar-size);
+  }
+
+  .nk-store .drawer-scroll::-webkit-scrollbar,
+  .nk-store .nk-scroll::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  .nk-store::-webkit-scrollbar,
+.nk-store::-webkit-scrollbar-track,
+.nk-store .drawer-scroll::-webkit-scrollbar,
+.nk-store .drawer-scroll::-webkit-scrollbar-track,
+.nk-store .nk-scroll::-webkit-scrollbar,
+  .nk-store .nk-scroll::-webkit-scrollbar-track {
+    background-color: var(--scrollbar-track);
+  }
+
+  .nk-store::-webkit-scrollbar-thumb,
+  .nk-store .drawer-scroll::-webkit-scrollbar-thumb,
+  .nk-store .nk-scroll::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background-color: var(--scrollbar-thumb);
+  }
+
+  .nk-store::-webkit-scrollbar-thumb:hover,
+  .nk-store .drawer-scroll::-webkit-scrollbar-thumb:hover,
+  .nk-store .nk-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+  }
+
+  .nk-store::-webkit-scrollbar-corner,
+  .nk-store .drawer-scroll::-webkit-scrollbar-corner,
+  .nk-store .nk-scroll::-webkit-scrollbar-corner {
+    background-color: var(--scrollbar-track);
+  }
+
+  @supports (-moz-appearance: none) {
+    .nk-store,
+    .nk-store .drawer-scroll,
+    .nk-store .nk-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+  }
 }
-.drawer-scroll::-webkit-scrollbar {
-  width: 6px;
-}
-.drawer-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-.drawer-scroll::-webkit-scrollbar-thumb {
-  background: var(--clay-700);
-  border-radius: 999px;
+
+/* Forced colors: hand the scrollbar back to the OS. A branded thumb in a
+   high-contrast theme is paint the user cannot override, so the system colours
+   (Canvas / CanvasText) win. */
+@media (forced-colors: active) {
+  .nk-store,
+  .nk-store .drawer-scroll,
+  .nk-store .nk-scroll {
+    scrollbar-color: auto;
+    scrollbar-width: auto;
+  }
+
+  .nk-store::-webkit-scrollbar,
+  .nk-store .drawer-scroll::-webkit-scrollbar,
+  .nk-store .nk-scroll::-webkit-scrollbar {
+    width: auto;
+    height: auto;
+    background-color: Canvas;
+  }
+
+  .nk-store::-webkit-scrollbar-track,
+  .nk-store .drawer-scroll::-webkit-scrollbar-track,
+  .nk-store .nk-scroll::-webkit-scrollbar-track {
+    background-color: Canvas;
+  }
+
+  .nk-store::-webkit-scrollbar-thumb,
+  .nk-store .drawer-scroll::-webkit-scrollbar-thumb,
+  .nk-store .nk-scroll::-webkit-scrollbar-thumb {
+    border-radius: 0;
+    background-color: CanvasText;
+  }
+
+  .nk-store::-webkit-scrollbar-thumb:hover,
+  .nk-store .drawer-scroll::-webkit-scrollbar-thumb:hover,
+  .nk-store .nk-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: CanvasText;
+  }
 }
 
 /* Google-style search suggestions: slide-down 550ms ease-out (client ask). */

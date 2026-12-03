@@ -121,6 +121,10 @@ export default async function RootLayout({
     <html
       lang="th"
       suppressHydrationWarning
+      /* `nk-store` is the storefront's scrollbar scope: native scrollbar paint
+         must reach the root scrolling element, and the admin keeps the UA's.
+         `storefront` already drives the font preloads below. */
+      className={storefront ? 'nk-store' : 'nk-admin'}
       data-consent-open={consentAnswered ? undefined : '1'}
     >
       <head>

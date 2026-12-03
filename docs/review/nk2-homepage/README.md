@@ -746,3 +746,42 @@ the recomposition the brief describes is a design change, not a spacing fix.
 Verification: `npx tsc --noEmit` 0, `npm run lint` 0, `npm run build` 0,
 `npm test` 172 files / 1751 passed / 16 skipped, smoke 12/12, captures
 regenerated (`docs/review/nk2-homepage/*-{hero,products,farewell,footer}.png`).
+
+## Correction 09 — branded scrollbar (storefront only)
+
+Native CSS only: no scrolling library, no wrapper element, no `scrollbar-gutter`
+— keyboard scrolling, wheel/trackpad behaviour and the browser's own scroll
+mechanics are untouched, so nothing about accessibility or layout changed.
+
+- **Scope.** `src/app/layout.tsx` puts `nk-store` on `<html>` for storefront
+  routes and `nk-admin` for `/management` (the same `storefront` flag that
+  already decides the font preloads). Scrollbar paint has to live on the root
+  scrolling element, so this class is the scope. Verified: `/` renders
+  `class="nk-store"`, `/management/login` renders `class="nk-admin"` with no
+  scrollbar rules applied.
+- **Tokens.** `src/styles/tokens.css` gained four names in both theme blocks —
+  `--scrollbar-thumb`, `--scrollbar-thumb-hover`, `--scrollbar-track`,
+  `--scrollbar-size: 10px`. Cozy Day `#F2557D` / `#DF416B` on `#F9E5D9`; Movie
+  Night `#E5A16C` / `#F6B982` on `#4D3026`. The theme toggle already flips
+  `data-theme`, so no extra wiring.
+- **Engines.** Chromium and Safari take the `::-webkit-scrollbar` path (10px,
+  `border-radius: 999px`, `:hover` colour); Firefox takes `scrollbar-width:
+  thin` + `scrollbar-color` inside `@supports (-moz-appearance: none)`, which no
+  Chromium build parses — setting those two in Chromium would switch it off the
+  pseudo-element path and lose the hover state and the radius.
+- **Phones.** All of the above sits behind
+  `@media (min-width: 768px) and (pointer: fine)`, so touch devices get the UA's
+  overlay scrolling with no scrollbar CSS at all (probe at 390px: width `auto`,
+  transparent track and thumb).
+- **Panels.** `.drawer-scroll` (storefront drawer) and the new `.nk-scroll`
+  (cart drawer, quick-view modal) get the same treatment at 10px.
+- **Forced colors.** `@media (forced-colors: active)` hands the bar back to the
+  OS: `scrollbar-color: auto`, auto width, `Canvas`/`CanvasText`, radius 0.
+
+Measured on the rebuilt preview (Chromium 1xx, 1280×800): gutter is exactly
+10px in both themes (was the UA's 15px — vertical only, no horizontal
+overflow: `scrollWidth − clientWidth = 0`), thumb `rgb(242, 85, 125)` /
+`rgb(229, 161, 108)`, track `rgb(249, 229, 217)` / `rgb(77, 48, 38)`, radius
+`999px`. `docs/review/nk2-homepage/scrollbar-{light,dark}.png` are the captured
+edges. Firefox's own rendering was not exercised (no Gecko in this workspace);
+its block is the standard, feature-gated pair.

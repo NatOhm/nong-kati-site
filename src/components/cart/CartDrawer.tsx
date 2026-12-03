@@ -116,7 +116,7 @@ export function CartDrawer({
         </div>
 
         {/* Items */}
-        <div className="flex-1 overflow-y-auto overscroll-contain p-4">
+        <div className="nk-scroll flex-1 overflow-y-auto overscroll-contain p-4">
           {items.length === 0 ? (
             <EmptyCart />
           ) : (
