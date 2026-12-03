@@ -73,7 +73,7 @@ export function FacebookLayout({ children, searchCategory, surface }: FacebookLa
         <main
           id="main-content"
           tabIndex={-1}
-          className="relative min-w-0 flex-1 bg-surface-base pb-[calc(4rem_+_var(--nk-safe-bottom))] outline-none lg:pb-0"
+          className="nk-type relative min-w-0 flex-1 bg-surface-base pb-[calc(4rem_+_var(--nk-safe-bottom))] outline-none lg:pb-0"
         >
           <div className="relative mx-auto max-w-[1440px]">
             <PageTransition>{children}</PageTransition>

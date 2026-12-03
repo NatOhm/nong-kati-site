@@ -16,6 +16,7 @@ import { publicOrigin } from '@/lib/siteConfig';
 import { ToastMount } from './ToastMount';
 
 import './fonts.css';
+import './nk-typography.css';
 import './globals.css';
 
 /**

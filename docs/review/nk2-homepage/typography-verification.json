@@ -1,0 +1,3655 @@
+{
+  "base": "http://127.0.0.1:3101",
+  "runs": [
+    {
+      "width": 320,
+      "scale": 1,
+      "networkIdleMs": 1241,
+      "fontRequests": [
+        [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-500.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-500.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2 status",
+          200
+        ]
+      ],
+      "fonts": [
+        {
+          "family": "Mitr",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "600",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "600",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "500",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "600",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "600",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "JetBrains Mono",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "JetBrains Mono",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "NK Playpen Thai",
+          "weight": "600 700",
+          "status": "loaded"
+        },
+        {
+          "family": "NK Anuphan",
+          "weight": "400 700",
+          "status": "loaded"
+        }
+      ],
+      "families": {
+        "body": "\"Noto Sans Thai Looped\", Nunito, system-ui, sans-serif",
+        "main": "\"NK Anuphan\", Tahoma, sans-serif",
+        "admin": null
+      },
+      "roles": {
+        "heroLead": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "16px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 4
+        },
+        "heroPrice": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "13px",
+          "weight": "500",
+          "color": "rgb(93, 56, 47)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "heroCta": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "700",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(rgb(255, 182, 72), rgb(247, 154, 43), rgb(239, 138, 24))",
+          "lines": 2
+        },
+        "heroTrustTitle": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "13px",
+          "weight": "600",
+          "color": "rgb(106, 60, 34)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "heroTrustDesc": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "13px",
+          "weight": "500",
+          "color": "rgb(93, 56, 47)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 3
+        },
+        "step": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "14px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "category": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "16px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "productName": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "600",
+          "color": "rgb(76, 43, 28)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "price": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "19px",
+          "weight": "700",
+          "color": "rgb(156, 36, 72)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "buy": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "700",
+          "color": "rgb(56, 27, 20)",
+          "background": "rgb(242, 85, 125)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "promoBody": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "16px",
+          "weight": "600",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 4
+        },
+        "promoVat": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "700",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(rgb(255, 182, 72), rgb(247, 154, 43), rgb(239, 138, 24))",
+          "lines": 2
+        },
+        "faq": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "600",
+          "color": "rgb(140, 109, 70)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "nav": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "600",
+          "color": "rgb(107, 79, 46)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 0
+        },
+        "footer": {
+          "family": "\"Noto Sans Thai Looped\", Nunito, system-ui, sans-serif",
+          "size": "16px",
+          "weight": "400",
+          "color": "rgb(78, 56, 32)",
+          "background": "rgb(63, 42, 28)",
+          "backgroundImage": "none",
+          "lines": 28
+        }
+      },
+      "leadLines": 4,
+      "overflow": false,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "cls": 0.15463429113804353,
+      "toneMarks": {
+        "lineHeight": "24.8px",
+        "size": "16px"
+      },
+      "baht": "เริ่ม ฿55 · ส่งโค้ดถึงอีเมลในไม่กี่นาที",
+      "shot": "tmp\\shots\\type\\type-320.png"
+    },
+    {
+      "width": 320,
+      "scale": 2,
+      "networkIdleMs": 1074,
+      "fontRequests": [
+        [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-500.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-500.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2 status",
+          200
+        ]
+      ],
+      "fonts": [
+        {
+          "family": "Mitr",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "600",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "600",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "500",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "600",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "600",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "JetBrains Mono",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "JetBrains Mono",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "NK Playpen Thai",
+          "weight": "600 700",
+          "status": "loaded"
+        },
+        {
+          "family": "NK Anuphan",
+          "weight": "400 700",
+          "status": "loaded"
+        }
+      ],
+      "families": {
+        "body": "\"Noto Sans Thai Looped\", Nunito, system-ui, sans-serif",
+        "main": "\"NK Anuphan\", Tahoma, sans-serif",
+        "admin": null
+      },
+      "roles": {
+        "heroLead": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "32px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 7
+        },
+        "heroPrice": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "26px",
+          "weight": "500",
+          "color": "rgb(93, 56, 47)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 3
+        },
+        "heroCta": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "30px",
+          "weight": "700",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(rgb(255, 182, 72), rgb(247, 154, 43), rgb(239, 138, 24))",
+          "lines": 2
+        },
+        "heroTrustTitle": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "26px",
+          "weight": "600",
+          "color": "rgb(106, 60, 34)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 4
+        },
+        "heroTrustDesc": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "26px",
+          "weight": "500",
+          "color": "rgb(93, 56, 47)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 7
+        },
+        "step": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "28px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 4
+        },
+        "category": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "32px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 3
+        },
+        "productName": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "30px",
+          "weight": "600",
+          "color": "rgb(76, 43, 28)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "price": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "38px",
+          "weight": "700",
+          "color": "rgb(156, 36, 72)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "buy": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "30px",
+          "weight": "700",
+          "color": "rgb(56, 27, 20)",
+          "background": "rgb(242, 85, 125)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "promoBody": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "32px",
+          "weight": "600",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 9
+        },
+        "promoVat": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "30px",
+          "weight": "700",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(rgb(255, 182, 72), rgb(247, 154, 43), rgb(239, 138, 24))",
+          "lines": 2
+        },
+        "faq": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "30px",
+          "weight": "600",
+          "color": "rgb(140, 109, 70)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 3
+        },
+        "nav": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "30px",
+          "weight": "600",
+          "color": "rgb(107, 79, 46)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 0
+        },
+        "footer": {
+          "family": "\"Noto Sans Thai Looped\", Nunito, system-ui, sans-serif",
+          "size": "32px",
+          "weight": "400",
+          "color": "rgb(78, 56, 32)",
+          "background": "rgb(63, 42, 28)",
+          "backgroundImage": "none",
+          "lines": 28
+        }
+      },
+      "leadLines": 7,
+      "overflow": false,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "cls": 1.045867942199481,
+      "toneMarks": {
+        "lineHeight": "49.6px",
+        "size": "32px"
+      },
+      "baht": "เริ่ม ฿55 · ส่งโค้ดถึงอีเมลในไม่กี่นาที",
+      "shot": "tmp\\shots\\type\\type-320-200pct.png"
+    },
+    {
+      "width": 360,
+      "scale": 1,
+      "networkIdleMs": 1195,
+      "fontRequests": [
+        [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-500.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-500.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2 status",
+          200
+        ]
+      ],
+      "fonts": [
+        {
+          "family": "Mitr",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "600",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "600",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "500",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "600",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "600",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "JetBrains Mono",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "JetBrains Mono",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "NK Playpen Thai",
+          "weight": "600 700",
+          "status": "loaded"
+        },
+        {
+          "family": "NK Anuphan",
+          "weight": "400 700",
+          "status": "loaded"
+        }
+      ],
+      "families": {
+        "body": "\"Noto Sans Thai Looped\", Nunito, system-ui, sans-serif",
+        "main": "\"NK Anuphan\", Tahoma, sans-serif",
+        "admin": null
+      },
+      "roles": {
+        "heroLead": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "16px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 3
+        },
+        "heroPrice": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "13px",
+          "weight": "500",
+          "color": "rgb(93, 56, 47)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "heroCta": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "700",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(rgb(255, 182, 72), rgb(247, 154, 43), rgb(239, 138, 24))",
+          "lines": 2
+        },
+        "heroTrustTitle": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "13px",
+          "weight": "600",
+          "color": "rgb(106, 60, 34)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "heroTrustDesc": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "13px",
+          "weight": "500",
+          "color": "rgb(93, 56, 47)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 3
+        },
+        "step": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "14px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "category": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "16px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "productName": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "600",
+          "color": "rgb(76, 43, 28)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "price": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "19px",
+          "weight": "700",
+          "color": "rgb(156, 36, 72)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "buy": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "700",
+          "color": "rgb(56, 27, 20)",
+          "background": "rgb(242, 85, 125)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "promoBody": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "16px",
+          "weight": "600",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 3
+        },
+        "promoVat": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "700",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(rgb(255, 182, 72), rgb(247, 154, 43), rgb(239, 138, 24))",
+          "lines": 2
+        },
+        "faq": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "600",
+          "color": "rgb(140, 109, 70)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "nav": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "600",
+          "color": "rgb(107, 79, 46)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 0
+        },
+        "footer": {
+          "family": "\"Noto Sans Thai Looped\", Nunito, system-ui, sans-serif",
+          "size": "16px",
+          "weight": "400",
+          "color": "rgb(78, 56, 32)",
+          "background": "rgb(63, 42, 28)",
+          "backgroundImage": "none",
+          "lines": 25
+        }
+      },
+      "leadLines": 3,
+      "overflow": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "cls": 0.14873060888946915,
+      "toneMarks": {
+        "lineHeight": "24.8px",
+        "size": "16px"
+      },
+      "baht": "เริ่ม ฿55 · ส่งโค้ดถึงอีเมลในไม่กี่นาที",
+      "shot": "tmp\\shots\\type\\type-360.png"
+    },
+    {
+      "width": 360,
+      "scale": 2,
+      "networkIdleMs": 1150,
+      "fontRequests": [
+        [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-500.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-500.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2 status",
+          200
+        ]
+      ],
+      "fonts": [
+        {
+          "family": "Mitr",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "600",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "600",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "500",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "600",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "600",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "JetBrains Mono",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "JetBrains Mono",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "NK Playpen Thai",
+          "weight": "600 700",
+          "status": "loaded"
+        },
+        {
+          "family": "NK Anuphan",
+          "weight": "400 700",
+          "status": "loaded"
+        }
+      ],
+      "families": {
+        "body": "\"Noto Sans Thai Looped\", Nunito, system-ui, sans-serif",
+        "main": "\"NK Anuphan\", Tahoma, sans-serif",
+        "admin": null
+      },
+      "roles": {
+        "heroLead": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "32px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 6
+        },
+        "heroPrice": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "26px",
+          "weight": "500",
+          "color": "rgb(93, 56, 47)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 3
+        },
+        "heroCta": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "30px",
+          "weight": "700",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(rgb(255, 182, 72), rgb(247, 154, 43), rgb(239, 138, 24))",
+          "lines": 2
+        },
+        "heroTrustTitle": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "26px",
+          "weight": "600",
+          "color": "rgb(106, 60, 34)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 4
+        },
+        "heroTrustDesc": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "26px",
+          "weight": "500",
+          "color": "rgb(93, 56, 47)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 5
+        },
+        "step": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "28px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 3
+        },
+        "category": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "32px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 3
+        },
+        "productName": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "30px",
+          "weight": "600",
+          "color": "rgb(76, 43, 28)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "price": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "38px",
+          "weight": "700",
+          "color": "rgb(156, 36, 72)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "buy": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "30px",
+          "weight": "700",
+          "color": "rgb(56, 27, 20)",
+          "background": "rgb(242, 85, 125)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "promoBody": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "32px",
+          "weight": "600",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 7
+        },
+        "promoVat": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "30px",
+          "weight": "700",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(rgb(255, 182, 72), rgb(247, 154, 43), rgb(239, 138, 24))",
+          "lines": 1
+        },
+        "faq": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "30px",
+          "weight": "600",
+          "color": "rgb(140, 109, 70)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "nav": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "30px",
+          "weight": "600",
+          "color": "rgb(107, 79, 46)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 0
+        },
+        "footer": {
+          "family": "\"Noto Sans Thai Looped\", Nunito, system-ui, sans-serif",
+          "size": "32px",
+          "weight": "400",
+          "color": "rgb(78, 56, 32)",
+          "background": "rgb(63, 42, 28)",
+          "backgroundImage": "none",
+          "lines": 27
+        }
+      },
+      "leadLines": 6,
+      "overflow": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "cls": 0.9078970696607905,
+      "toneMarks": {
+        "lineHeight": "49.6px",
+        "size": "32px"
+      },
+      "baht": "เริ่ม ฿55 · ส่งโค้ดถึงอีเมลในไม่กี่นาที",
+      "shot": "tmp\\shots\\type\\type-360-200pct.png"
+    },
+    {
+      "width": 390,
+      "scale": 1,
+      "networkIdleMs": 993,
+      "fontRequests": [
+        [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-500.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-500.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2 status",
+          200
+        ]
+      ],
+      "fonts": [
+        {
+          "family": "Mitr",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "600",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "600",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "500",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "600",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "600",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "JetBrains Mono",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "JetBrains Mono",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "NK Playpen Thai",
+          "weight": "600 700",
+          "status": "loaded"
+        },
+        {
+          "family": "NK Anuphan",
+          "weight": "400 700",
+          "status": "loaded"
+        }
+      ],
+      "families": {
+        "body": "\"Noto Sans Thai Looped\", Nunito, system-ui, sans-serif",
+        "main": "\"NK Anuphan\", Tahoma, sans-serif",
+        "admin": null
+      },
+      "roles": {
+        "heroLead": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "16px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 3
+        },
+        "heroPrice": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "13px",
+          "weight": "500",
+          "color": "rgb(93, 56, 47)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "heroCta": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "700",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(rgb(255, 182, 72), rgb(247, 154, 43), rgb(239, 138, 24))",
+          "lines": 2
+        },
+        "heroTrustTitle": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "13px",
+          "weight": "600",
+          "color": "rgb(106, 60, 34)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "heroTrustDesc": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "13px",
+          "weight": "500",
+          "color": "rgb(93, 56, 47)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "step": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "14px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "category": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "16px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "productName": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "600",
+          "color": "rgb(76, 43, 28)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "price": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "19px",
+          "weight": "700",
+          "color": "rgb(156, 36, 72)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "buy": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "700",
+          "color": "rgb(56, 27, 20)",
+          "background": "rgb(242, 85, 125)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "promoBody": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "16px",
+          "weight": "600",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 3
+        },
+        "promoVat": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "700",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(rgb(255, 182, 72), rgb(247, 154, 43), rgb(239, 138, 24))",
+          "lines": 2
+        },
+        "faq": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "600",
+          "color": "rgb(140, 109, 70)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "nav": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "600",
+          "color": "rgb(107, 79, 46)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 0
+        },
+        "footer": {
+          "family": "\"Noto Sans Thai Looped\", Nunito, system-ui, sans-serif",
+          "size": "16px",
+          "weight": "400",
+          "color": "rgb(78, 56, 32)",
+          "background": "rgb(63, 42, 28)",
+          "backgroundImage": "none",
+          "lines": 25
+        }
+      },
+      "leadLines": 3,
+      "overflow": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "cls": 0.15438741782678975,
+      "toneMarks": {
+        "lineHeight": "24.8px",
+        "size": "16px"
+      },
+      "baht": "เริ่ม ฿55 · ส่งโค้ดถึงอีเมลในไม่กี่นาที",
+      "shot": "tmp\\shots\\type\\type-390.png"
+    },
+    {
+      "width": 390,
+      "scale": 2,
+      "networkIdleMs": 1059,
+      "fontRequests": [
+        [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-500.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-500.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2 status",
+          200
+        ]
+      ],
+      "fonts": [
+        {
+          "family": "Mitr",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "600",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "600",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "500",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "600",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "600",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "JetBrains Mono",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "JetBrains Mono",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "NK Playpen Thai",
+          "weight": "600 700",
+          "status": "loaded"
+        },
+        {
+          "family": "NK Anuphan",
+          "weight": "400 700",
+          "status": "loaded"
+        }
+      ],
+      "families": {
+        "body": "\"Noto Sans Thai Looped\", Nunito, system-ui, sans-serif",
+        "main": "\"NK Anuphan\", Tahoma, sans-serif",
+        "admin": null
+      },
+      "roles": {
+        "heroLead": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "32px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 6
+        },
+        "heroPrice": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "26px",
+          "weight": "500",
+          "color": "rgb(93, 56, 47)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 3
+        },
+        "heroCta": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "30px",
+          "weight": "700",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(rgb(255, 182, 72), rgb(247, 154, 43), rgb(239, 138, 24))",
+          "lines": 2
+        },
+        "heroTrustTitle": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "26px",
+          "weight": "600",
+          "color": "rgb(106, 60, 34)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 3
+        },
+        "heroTrustDesc": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "26px",
+          "weight": "500",
+          "color": "rgb(93, 56, 47)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 5
+        },
+        "step": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "28px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 3
+        },
+        "category": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "32px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 3
+        },
+        "productName": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "30px",
+          "weight": "600",
+          "color": "rgb(76, 43, 28)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "price": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "38px",
+          "weight": "700",
+          "color": "rgb(156, 36, 72)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "buy": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "30px",
+          "weight": "700",
+          "color": "rgb(56, 27, 20)",
+          "background": "rgb(242, 85, 125)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "promoBody": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "32px",
+          "weight": "600",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 7
+        },
+        "promoVat": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "30px",
+          "weight": "700",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(rgb(255, 182, 72), rgb(247, 154, 43), rgb(239, 138, 24))",
+          "lines": 1
+        },
+        "faq": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "30px",
+          "weight": "600",
+          "color": "rgb(140, 109, 70)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "nav": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "30px",
+          "weight": "600",
+          "color": "rgb(107, 79, 46)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 0
+        },
+        "footer": {
+          "family": "\"Noto Sans Thai Looped\", Nunito, system-ui, sans-serif",
+          "size": "32px",
+          "weight": "400",
+          "color": "rgb(78, 56, 32)",
+          "background": "rgb(63, 42, 28)",
+          "backgroundImage": "none",
+          "lines": 27
+        }
+      },
+      "leadLines": 6,
+      "overflow": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "cls": 0.8672531700301579,
+      "toneMarks": {
+        "lineHeight": "49.6px",
+        "size": "32px"
+      },
+      "baht": "เริ่ม ฿55 · ส่งโค้ดถึงอีเมลในไม่กี่นาที",
+      "shot": "tmp\\shots\\type\\type-390-200pct.png"
+    },
+    {
+      "width": 430,
+      "scale": 1,
+      "networkIdleMs": 1031,
+      "fontRequests": [
+        [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-500.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-500.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2 status",
+          200
+        ]
+      ],
+      "fonts": [
+        {
+          "family": "Mitr",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "600",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "600",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "500",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "600",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "600",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "JetBrains Mono",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "JetBrains Mono",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "NK Playpen Thai",
+          "weight": "600 700",
+          "status": "loaded"
+        },
+        {
+          "family": "NK Anuphan",
+          "weight": "400 700",
+          "status": "loaded"
+        }
+      ],
+      "families": {
+        "body": "\"Noto Sans Thai Looped\", Nunito, system-ui, sans-serif",
+        "main": "\"NK Anuphan\", Tahoma, sans-serif",
+        "admin": null
+      },
+      "roles": {
+        "heroLead": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "16px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 3
+        },
+        "heroPrice": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "13px",
+          "weight": "500",
+          "color": "rgb(93, 56, 47)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "heroCta": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "700",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(rgb(255, 182, 72), rgb(247, 154, 43), rgb(239, 138, 24))",
+          "lines": 2
+        },
+        "heroTrustTitle": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "13px",
+          "weight": "600",
+          "color": "rgb(106, 60, 34)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "heroTrustDesc": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "13px",
+          "weight": "500",
+          "color": "rgb(93, 56, 47)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "step": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "14px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "category": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "16px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "productName": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "600",
+          "color": "rgb(76, 43, 28)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "price": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "19px",
+          "weight": "700",
+          "color": "rgb(156, 36, 72)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "buy": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "700",
+          "color": "rgb(56, 27, 20)",
+          "background": "rgb(242, 85, 125)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "promoBody": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "16px",
+          "weight": "600",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 3
+        },
+        "promoVat": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "700",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(rgb(255, 182, 72), rgb(247, 154, 43), rgb(239, 138, 24))",
+          "lines": 2
+        },
+        "faq": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "600",
+          "color": "rgb(140, 109, 70)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "nav": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "600",
+          "color": "rgb(107, 79, 46)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 0
+        },
+        "footer": {
+          "family": "\"Noto Sans Thai Looped\", Nunito, system-ui, sans-serif",
+          "size": "16px",
+          "weight": "400",
+          "color": "rgb(78, 56, 32)",
+          "background": "rgb(63, 42, 28)",
+          "backgroundImage": "none",
+          "lines": 25
+        }
+      },
+      "leadLines": 3,
+      "overflow": false,
+      "scrollWidth": 430,
+      "clientWidth": 430,
+      "cls": 0.214806802950205,
+      "toneMarks": {
+        "lineHeight": "24.8px",
+        "size": "16px"
+      },
+      "baht": "เริ่ม ฿55 · ส่งโค้ดถึงอีเมลในไม่กี่นาที",
+      "shot": "tmp\\shots\\type\\type-430.png"
+    },
+    {
+      "width": 430,
+      "scale": 2,
+      "networkIdleMs": 1307,
+      "fontRequests": [
+        [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-500.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-500.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2 status",
+          200
+        ]
+      ],
+      "fonts": [
+        {
+          "family": "Mitr",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "600",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "600",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "500",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "600",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "600",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "JetBrains Mono",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "JetBrains Mono",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "NK Playpen Thai",
+          "weight": "600 700",
+          "status": "loaded"
+        },
+        {
+          "family": "NK Anuphan",
+          "weight": "400 700",
+          "status": "loaded"
+        }
+      ],
+      "families": {
+        "body": "\"Noto Sans Thai Looped\", Nunito, system-ui, sans-serif",
+        "main": "\"NK Anuphan\", Tahoma, sans-serif",
+        "admin": null
+      },
+      "roles": {
+        "heroLead": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "32px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 5
+        },
+        "heroPrice": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "26px",
+          "weight": "500",
+          "color": "rgb(93, 56, 47)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "heroCta": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "30px",
+          "weight": "700",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(rgb(255, 182, 72), rgb(247, 154, 43), rgb(239, 138, 24))",
+          "lines": 1
+        },
+        "heroTrustTitle": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "26px",
+          "weight": "600",
+          "color": "rgb(106, 60, 34)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 3
+        },
+        "heroTrustDesc": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "26px",
+          "weight": "500",
+          "color": "rgb(93, 56, 47)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 4
+        },
+        "step": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "28px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "category": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "32px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 3
+        },
+        "productName": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "30px",
+          "weight": "600",
+          "color": "rgb(76, 43, 28)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "price": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "38px",
+          "weight": "700",
+          "color": "rgb(156, 36, 72)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "buy": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "30px",
+          "weight": "700",
+          "color": "rgb(56, 27, 20)",
+          "background": "rgb(242, 85, 125)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "promoBody": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "32px",
+          "weight": "600",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 7
+        },
+        "promoVat": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "30px",
+          "weight": "700",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(rgb(255, 182, 72), rgb(247, 154, 43), rgb(239, 138, 24))",
+          "lines": 1
+        },
+        "faq": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "30px",
+          "weight": "600",
+          "color": "rgb(140, 109, 70)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "nav": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "30px",
+          "weight": "600",
+          "color": "rgb(107, 79, 46)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 0
+        },
+        "footer": {
+          "family": "\"Noto Sans Thai Looped\", Nunito, system-ui, sans-serif",
+          "size": "32px",
+          "weight": "400",
+          "color": "rgb(78, 56, 32)",
+          "background": "rgb(63, 42, 28)",
+          "backgroundImage": "none",
+          "lines": 22
+        }
+      },
+      "leadLines": 5,
+      "overflow": false,
+      "scrollWidth": 430,
+      "clientWidth": 430,
+      "cls": 0.7973814120042417,
+      "toneMarks": {
+        "lineHeight": "49.6px",
+        "size": "32px"
+      },
+      "baht": "เริ่ม ฿55 · ส่งโค้ดถึงอีเมลในไม่กี่นาที",
+      "shot": "tmp\\shots\\type\\type-430-200pct.png"
+    },
+    {
+      "width": 1280,
+      "scale": 1,
+      "networkIdleMs": 1157,
+      "fontRequests": [
+        [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2 status",
+          200
+        ]
+      ],
+      "fonts": [
+        {
+          "family": "Mitr",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "600",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "600",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "600",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "600",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "JetBrains Mono",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "JetBrains Mono",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "NK Playpen Thai",
+          "weight": "600 700",
+          "status": "loaded"
+        },
+        {
+          "family": "NK Anuphan",
+          "weight": "400 700",
+          "status": "loaded"
+        }
+      ],
+      "families": {
+        "body": "\"Noto Sans Thai Looped\", Nunito, system-ui, sans-serif",
+        "main": "\"NK Anuphan\", Tahoma, sans-serif",
+        "admin": null
+      },
+      "roles": {
+        "heroLead": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "24px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "heroPrice": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "14px",
+          "weight": "500",
+          "color": "rgb(93, 56, 47)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "heroCta": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "17px",
+          "weight": "700",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(rgb(255, 182, 72), rgb(247, 154, 43), rgb(239, 138, 24))",
+          "lines": 2
+        },
+        "heroTrustTitle": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "600",
+          "color": "rgb(106, 60, 34)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "heroTrustDesc": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "14px",
+          "weight": "500",
+          "color": "rgb(93, 56, 47)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "step": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "18px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "category": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "19px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "productName": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "16px",
+          "weight": "600",
+          "color": "rgb(76, 43, 28)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "price": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "22px",
+          "weight": "700",
+          "color": "rgb(156, 36, 72)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "buy": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "17px",
+          "weight": "700",
+          "color": "rgb(56, 27, 20)",
+          "background": "rgb(242, 85, 125)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "promoBody": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "18px",
+          "weight": "600",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "promoVat": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "17px",
+          "weight": "700",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(rgb(255, 182, 72), rgb(247, 154, 43), rgb(239, 138, 24))",
+          "lines": 2
+        },
+        "faq": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "16px",
+          "weight": "600",
+          "color": "rgb(140, 109, 70)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "nav": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "16px",
+          "weight": "600",
+          "color": "rgb(107, 79, 46)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "footer": {
+          "family": "\"Noto Sans Thai Looped\", Nunito, system-ui, sans-serif",
+          "size": "16px",
+          "weight": "400",
+          "color": "rgb(78, 56, 32)",
+          "background": "rgb(63, 42, 28)",
+          "backgroundImage": "none",
+          "lines": 14
+        }
+      },
+      "leadLines": 2,
+      "overflow": false,
+      "scrollWidth": 1280,
+      "clientWidth": 1280,
+      "cls": 0.0012492821587456598,
+      "toneMarks": {
+        "lineHeight": "37.2px",
+        "size": "24px"
+      },
+      "baht": "เริ่ม ฿55 · ส่งโค้ดถึงอีเมลในไม่กี่นาที",
+      "shot": "tmp\\shots\\type\\type-1280.png"
+    },
+    {
+      "width": 1440,
+      "scale": 1,
+      "networkIdleMs": 1153,
+      "fontRequests": [
+        [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2 status",
+          200
+        ]
+      ],
+      "fonts": [
+        {
+          "family": "Mitr",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "600",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "600",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "600",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "600",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "JetBrains Mono",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "JetBrains Mono",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "NK Playpen Thai",
+          "weight": "600 700",
+          "status": "loaded"
+        },
+        {
+          "family": "NK Anuphan",
+          "weight": "400 700",
+          "status": "loaded"
+        }
+      ],
+      "families": {
+        "body": "\"Noto Sans Thai Looped\", Nunito, system-ui, sans-serif",
+        "main": "\"NK Anuphan\", Tahoma, sans-serif",
+        "admin": null
+      },
+      "roles": {
+        "heroLead": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "24px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "heroPrice": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "14px",
+          "weight": "500",
+          "color": "rgb(93, 56, 47)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "heroCta": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "17px",
+          "weight": "700",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(rgb(255, 182, 72), rgb(247, 154, 43), rgb(239, 138, 24))",
+          "lines": 2
+        },
+        "heroTrustTitle": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "600",
+          "color": "rgb(106, 60, 34)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "heroTrustDesc": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "14px",
+          "weight": "500",
+          "color": "rgb(93, 56, 47)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "step": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "18px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "category": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "19px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "productName": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "16px",
+          "weight": "600",
+          "color": "rgb(76, 43, 28)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "price": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "22px",
+          "weight": "700",
+          "color": "rgb(156, 36, 72)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "buy": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "17px",
+          "weight": "700",
+          "color": "rgb(56, 27, 20)",
+          "background": "rgb(242, 85, 125)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "promoBody": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "18px",
+          "weight": "600",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "promoVat": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "17px",
+          "weight": "700",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(rgb(255, 182, 72), rgb(247, 154, 43), rgb(239, 138, 24))",
+          "lines": 2
+        },
+        "faq": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "16px",
+          "weight": "600",
+          "color": "rgb(140, 109, 70)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "nav": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "16px",
+          "weight": "600",
+          "color": "rgb(107, 79, 46)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "footer": {
+          "family": "\"Noto Sans Thai Looped\", Nunito, system-ui, sans-serif",
+          "size": "16px",
+          "weight": "400",
+          "color": "rgb(78, 56, 32)",
+          "background": "rgb(63, 42, 28)",
+          "backgroundImage": "none",
+          "lines": 14
+        }
+      },
+      "leadLines": 2,
+      "overflow": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "cls": 0.0009870871377743486,
+      "toneMarks": {
+        "lineHeight": "37.2px",
+        "size": "24px"
+      },
+      "baht": "เริ่ม ฿55 · ส่งโค้ดถึงอีเมลในไม่กี่นาที",
+      "shot": "tmp\\shots\\type\\type-1440.png"
+    },
+    {
+      "width": 1920,
+      "scale": 1,
+      "networkIdleMs": 1227,
+      "fontRequests": [
+        [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2 status",
+          200
+        ]
+      ],
+      "fonts": [
+        {
+          "family": "Mitr",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "600",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "600",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Mitr",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "600",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "600",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "Noto Sans Thai Looped",
+          "weight": "700",
+          "status": "unloaded"
+        },
+        {
+          "family": "JetBrains Mono",
+          "weight": "400",
+          "status": "unloaded"
+        },
+        {
+          "family": "JetBrains Mono",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "NK Playpen Thai",
+          "weight": "600 700",
+          "status": "loaded"
+        },
+        {
+          "family": "NK Anuphan",
+          "weight": "400 700",
+          "status": "loaded"
+        }
+      ],
+      "families": {
+        "body": "\"Noto Sans Thai Looped\", Nunito, system-ui, sans-serif",
+        "main": "\"NK Anuphan\", Tahoma, sans-serif",
+        "admin": null
+      },
+      "roles": {
+        "heroLead": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "24px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "heroPrice": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "14px",
+          "weight": "500",
+          "color": "rgb(93, 56, 47)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "heroCta": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "17px",
+          "weight": "700",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(rgb(255, 182, 72), rgb(247, 154, 43), rgb(239, 138, 24))",
+          "lines": 2
+        },
+        "heroTrustTitle": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "15px",
+          "weight": "600",
+          "color": "rgb(106, 60, 34)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "heroTrustDesc": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "14px",
+          "weight": "500",
+          "color": "rgb(93, 56, 47)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "step": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "18px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "category": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "19px",
+          "weight": "700",
+          "color": "rgb(91, 55, 38)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "productName": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "16px",
+          "weight": "600",
+          "color": "rgb(76, 43, 28)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "price": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "22px",
+          "weight": "700",
+          "color": "rgb(156, 36, 72)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "buy": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "17px",
+          "weight": "700",
+          "color": "rgb(56, 27, 20)",
+          "background": "rgb(242, 85, 125)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "promoBody": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "18px",
+          "weight": "600",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "promoVat": {
+          "family": "\"NK Playpen Thai\", \"NK Anuphan\", Tahoma, sans-serif",
+          "size": "17px",
+          "weight": "700",
+          "color": "rgb(66, 31, 23)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(rgb(255, 182, 72), rgb(247, 154, 43), rgb(239, 138, 24))",
+          "lines": 2
+        },
+        "faq": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "16px",
+          "weight": "600",
+          "color": "rgb(140, 109, 70)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 1
+        },
+        "nav": {
+          "family": "\"NK Anuphan\", Tahoma, sans-serif",
+          "size": "16px",
+          "weight": "600",
+          "color": "rgb(107, 79, 46)",
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "lines": 2
+        },
+        "footer": {
+          "family": "\"Noto Sans Thai Looped\", Nunito, system-ui, sans-serif",
+          "size": "16px",
+          "weight": "400",
+          "color": "rgb(78, 56, 32)",
+          "background": "rgb(63, 42, 28)",
+          "backgroundImage": "none",
+          "lines": 14
+        }
+      },
+      "leadLines": 2,
+      "overflow": false,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "cls": 0.0005552365149980711,
+      "toneMarks": {
+        "lineHeight": "37.2px",
+        "size": "24px"
+      },
+      "baht": "เริ่ม ฿55 · ส่งโค้ดถึงอีเมลในไม่กี่นาที",
+      "shot": "tmp\\shots\\type\\type-1920.png"
+    }
+  ]
+}

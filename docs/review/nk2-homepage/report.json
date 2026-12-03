@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:3101",
-  "capturedAt": "2026-12-03T09:40:11.178Z",
+  "capturedAt": "2026-12-03T10:13:02.348Z",
   "runs": [
     {
       "viewport": {
@@ -22,20 +22,20 @@
           },
           "letteringMobile": {
             "x": 0,
-            "y": 2434,
+            "y": 2501,
             "w": 0,
             "h": 0
           },
           "mascot": {
             "x": 690,
-            "y": 101,
+            "y": 102,
             "w": 372,
             "h": 372
           },
           "cta": {
             "x": 82,
-            "y": 433,
-            "w": 168,
+            "y": 441,
+            "w": 171,
             "h": 52
           },
           "mascotImage": {
@@ -82,7 +82,7 @@
               "x": 40,
               "y": 1235,
               "w": 230,
-              "h": 245
+              "h": 267
             }
           },
           {
@@ -90,7 +90,7 @@
             "sel": ".nk-promo",
             "box": {
               "x": 24,
-              "y": 2051,
+              "y": 2117,
               "w": 1232,
               "h": 266
             }
@@ -100,7 +100,7 @@
             "sel": ".nk-farewell",
             "box": {
               "x": 0,
-              "y": 2341,
+              "y": 2407,
               "w": 1280,
               "h": 386
             }
@@ -110,7 +110,7 @@
             "sel": "footer",
             "box": {
               "x": 0,
-              "y": 2944,
+              "y": 3011,
               "w": 1280,
               "h": 390
             }
@@ -119,10 +119,10 @@
             "label": "taskbar",
             "sel": "nav[aria-label=\"เมนูหลัก\"]",
             "box": {
-              "x": 494,
-              "y": 2446,
-              "w": 415,
-              "h": 41
+              "x": 474,
+              "y": 2511,
+              "w": 456,
+              "h": 45
             }
           },
           {
@@ -132,7 +132,7 @@
               "x": 0,
               "y": 0,
               "w": 1280,
-              "h": 3334
+              "h": 3401
             }
           }
         ],
@@ -154,58 +154,58 @@
         "productCards": [
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           }
         ],
         "clipped": [
           {
             "text": "น้องกะทิ แอพพรีเมียม",
             "clientWidth": 1,
-            "scrollWidth": 146
+            "scrollWidth": 141
           },
           {
             "text": "วิธีการสั่งซื้อ ง่ายๆ ใน 3 ขั้นตอน",
@@ -215,102 +215,102 @@
           {
             "text": "ขั้นตอนที่ 1",
             "clientWidth": 1,
-            "scrollWidth": 73
+            "scrollWidth": 72
           },
           {
             "text": "ขั้นตอนที่ 2",
             "clientWidth": 1,
-            "scrollWidth": 73
+            "scrollWidth": 72
           },
           {
             "text": "ขั้นตอนที่ 3",
             "clientWidth": 1,
-            "scrollWidth": 73
+            "scrollWidth": 72
           },
           {
             "text": "หมวดหมู่สินค้า",
             "clientWidth": 1,
-            "scrollWidth": 97
+            "scrollWidth": 94
           },
           {
             "text": "สินค้าขายดีแนะนำ",
             "clientWidth": 1,
-            "scrollWidth": 116
+            "scrollWidth": 115
           },
           {
             "text": "แอปจีนยอดนิยม",
             "clientWidth": 1,
-            "scrollWidth": 109
+            "scrollWidth": 105
           },
           {
             "text": "แอปจีนยอดนิยม",
             "clientWidth": 1,
-            "scrollWidth": 109
+            "scrollWidth": 105
           },
           {
             "text": "แอปจีนยอดนิยม",
             "clientWidth": 1,
-            "scrollWidth": 109
+            "scrollWidth": 105
           },
           {
             "text": "เพลงและมิวสิก",
             "clientWidth": 1,
-            "scrollWidth": 98
+            "scrollWidth": 97
           },
           {
             "text": "เพลงและมิวสิก",
             "clientWidth": 1,
-            "scrollWidth": 98
+            "scrollWidth": 97
           },
           {
             "text": "เพลงและมิวสิก",
             "clientWidth": 1,
-            "scrollWidth": 98
+            "scrollWidth": 97
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
           },
           {
             "text": "ดูหนัง ดูซีรีส์ ได้แบบจุใจ",
             "clientWidth": 1,
-            "scrollWidth": 156
+            "scrollWidth": 149
           },
           {
             "text": "คำถามที่พบบ่อย",
             "clientWidth": 1,
-            "scrollWidth": 106
+            "scrollWidth": 105
           },
           {
             "text": "ขอบคุณที่สนับสนุนครับ จาก น้องกะทิ",
             "clientWidth": 1,
-            "scrollWidth": 242
+            "scrollWidth": 238
           }
         ],
         "brokenImages": [],
@@ -335,21 +335,25 @@
       "consoleErrors": [],
       "pageErrors": [],
       "failedRequests": [
+        "GET http://127.0.0.1:3101/search?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/recommended?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/wishlist?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/search?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/login?next=%2Faccount%2Fsupport&_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/account/orders?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/category/movie-series?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/category/music?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/category/chinese-apps?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-12-youku-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-11-iqiyi-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/product/nk2-demo-10-bilibili-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/product/nk2-demo-9-apple-music-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/product/nk2-demo-8-youtube-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-7-spotify-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-6-wetv-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-5-viu-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-4-prime-video-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/product/nk2-demo-3-hbo-go-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-2-disney-hotstar-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/product/nk2-demo-1-netflix-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/category/spotify?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/register?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/orders/lookup?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
@@ -379,20 +383,20 @@
           },
           "letteringMobile": {
             "x": 0,
-            "y": 2436,
+            "y": 2502,
             "w": 0,
             "h": 0
           },
           "mascot": {
             "x": 770,
-            "y": 101,
+            "y": 102,
             "w": 372,
             "h": 372
           },
           "cta": {
             "x": 162,
-            "y": 433,
-            "w": 168,
+            "y": 441,
+            "w": 171,
             "h": 52
           },
           "mascotImage": {
@@ -439,7 +443,7 @@
               "x": 120,
               "y": 1235,
               "w": 230,
-              "h": 245
+              "h": 267
             }
           },
           {
@@ -447,7 +451,7 @@
             "sel": ".nk-promo",
             "box": {
               "x": 100,
-              "y": 2051,
+              "y": 2117,
               "w": 1240,
               "h": 268
             }
@@ -457,7 +461,7 @@
             "sel": ".nk-farewell",
             "box": {
               "x": 0,
-              "y": 2343,
+              "y": 2409,
               "w": 1440,
               "h": 386
             }
@@ -467,7 +471,7 @@
             "sel": "footer",
             "box": {
               "x": 0,
-              "y": 2946,
+              "y": 3012,
               "w": 1440,
               "h": 390
             }
@@ -476,10 +480,10 @@
             "label": "taskbar",
             "sel": "nav[aria-label=\"เมนูหลัก\"]",
             "box": {
-              "x": 574,
-              "y": 2448,
-              "w": 415,
-              "h": 41
+              "x": 554,
+              "y": 2512,
+              "w": 456,
+              "h": 45
             }
           },
           {
@@ -489,7 +493,7 @@
               "x": 0,
               "y": 0,
               "w": 1440,
-              "h": 3336
+              "h": 3402
             }
           }
         ],
@@ -511,58 +515,58 @@
         "productCards": [
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           }
         ],
         "clipped": [
           {
             "text": "น้องกะทิ แอพพรีเมียม",
             "clientWidth": 1,
-            "scrollWidth": 146
+            "scrollWidth": 141
           },
           {
             "text": "วิธีการสั่งซื้อ ง่ายๆ ใน 3 ขั้นตอน",
@@ -572,102 +576,102 @@
           {
             "text": "ขั้นตอนที่ 1",
             "clientWidth": 1,
-            "scrollWidth": 73
+            "scrollWidth": 72
           },
           {
             "text": "ขั้นตอนที่ 2",
             "clientWidth": 1,
-            "scrollWidth": 73
+            "scrollWidth": 72
           },
           {
             "text": "ขั้นตอนที่ 3",
             "clientWidth": 1,
-            "scrollWidth": 73
+            "scrollWidth": 72
           },
           {
             "text": "หมวดหมู่สินค้า",
             "clientWidth": 1,
-            "scrollWidth": 97
+            "scrollWidth": 94
           },
           {
             "text": "สินค้าขายดีแนะนำ",
             "clientWidth": 1,
-            "scrollWidth": 116
+            "scrollWidth": 115
           },
           {
             "text": "แอปจีนยอดนิยม",
             "clientWidth": 1,
-            "scrollWidth": 109
+            "scrollWidth": 105
           },
           {
             "text": "แอปจีนยอดนิยม",
             "clientWidth": 1,
-            "scrollWidth": 109
+            "scrollWidth": 105
           },
           {
             "text": "แอปจีนยอดนิยม",
             "clientWidth": 1,
-            "scrollWidth": 109
+            "scrollWidth": 105
           },
           {
             "text": "เพลงและมิวสิก",
             "clientWidth": 1,
-            "scrollWidth": 98
+            "scrollWidth": 97
           },
           {
             "text": "เพลงและมิวสิก",
             "clientWidth": 1,
-            "scrollWidth": 98
+            "scrollWidth": 97
           },
           {
             "text": "เพลงและมิวสิก",
             "clientWidth": 1,
-            "scrollWidth": 98
+            "scrollWidth": 97
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
           },
           {
             "text": "ดูหนัง ดูซีรีส์ ได้แบบจุใจ",
             "clientWidth": 1,
-            "scrollWidth": 156
+            "scrollWidth": 149
           },
           {
             "text": "คำถามที่พบบ่อย",
             "clientWidth": 1,
-            "scrollWidth": 106
+            "scrollWidth": 105
           },
           {
             "text": "ขอบคุณที่สนับสนุนครับ จาก น้องกะทิ",
             "clientWidth": 1,
-            "scrollWidth": 242
+            "scrollWidth": 238
           }
         ],
         "brokenImages": [],
@@ -697,25 +701,22 @@
         "GET http://127.0.0.1:3101/account/wishlist?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/orders?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/login?next=%2Faccount%2Fsupport&_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/category/chinese-apps?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/category/movie-series?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/category/music?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/category/chinese-apps?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-12-youku-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-11-iqiyi-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-10-bilibili-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/product/nk2-demo-9-apple-music-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/product/nk2-demo-8-youtube-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-7-spotify-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/product/nk2-demo-6-wetv-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/product/nk2-demo-5-viu-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-4-prime-video-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/product/nk2-demo-3-hbo-go-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-2-disney-hotstar-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/product/nk2-demo-1-netflix-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/category/spotify?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/register?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/orders/lookup?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/support?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/legal/privacy-policy?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/legal/terms-of-service?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
+        "GET http://127.0.0.1:3101/legal/privacy-policy?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
       ]
     },
     {
@@ -738,20 +739,20 @@
           },
           "letteringMobile": {
             "x": 0,
-            "y": 2256,
+            "y": 2322,
             "w": 0,
             "h": 0
           },
           "mascot": {
             "x": 1010,
-            "y": 101,
+            "y": 102,
             "w": 372,
             "h": 372
           },
           "cta": {
             "x": 402,
-            "y": 433,
-            "w": 168,
+            "y": 441,
+            "w": 171,
             "h": 52
           },
           "mascotImage": {
@@ -798,7 +799,7 @@
               "x": 360,
               "y": 1235,
               "w": 230,
-              "h": 245
+              "h": 267
             }
           },
           {
@@ -806,7 +807,7 @@
             "sel": ".nk-promo",
             "box": {
               "x": 340,
-              "y": 2051,
+              "y": 2117,
               "w": 1240,
               "h": 268
             }
@@ -816,7 +817,7 @@
             "sel": ".nk-farewell",
             "box": {
               "x": 240,
-              "y": 2343,
+              "y": 2409,
               "w": 1440,
               "h": 386
             }
@@ -826,7 +827,7 @@
             "sel": "footer",
             "box": {
               "x": 0,
-              "y": 2946,
+              "y": 3012,
               "w": 1920,
               "h": 390
             }
@@ -835,10 +836,10 @@
             "label": "taskbar",
             "sel": "nav[aria-label=\"เมนูหลัก\"]",
             "box": {
-              "x": 814,
-              "y": 2268,
-              "w": 415,
-              "h": 41
+              "x": 794,
+              "y": 2332,
+              "w": 456,
+              "h": 45
             }
           },
           {
@@ -848,7 +849,7 @@
               "x": 0,
               "y": 0,
               "w": 1920,
-              "h": 3336
+              "h": 3402
             }
           }
         ],
@@ -870,58 +871,58 @@
         "productCards": [
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           },
           {
             "w": 230,
-            "h": 245
+            "h": 267
           }
         ],
         "clipped": [
           {
             "text": "น้องกะทิ แอพพรีเมียม",
             "clientWidth": 1,
-            "scrollWidth": 146
+            "scrollWidth": 141
           },
           {
             "text": "วิธีการสั่งซื้อ ง่ายๆ ใน 3 ขั้นตอน",
@@ -931,102 +932,102 @@
           {
             "text": "ขั้นตอนที่ 1",
             "clientWidth": 1,
-            "scrollWidth": 73
+            "scrollWidth": 72
           },
           {
             "text": "ขั้นตอนที่ 2",
             "clientWidth": 1,
-            "scrollWidth": 73
+            "scrollWidth": 72
           },
           {
             "text": "ขั้นตอนที่ 3",
             "clientWidth": 1,
-            "scrollWidth": 73
+            "scrollWidth": 72
           },
           {
             "text": "หมวดหมู่สินค้า",
             "clientWidth": 1,
-            "scrollWidth": 97
+            "scrollWidth": 94
           },
           {
             "text": "สินค้าขายดีแนะนำ",
             "clientWidth": 1,
-            "scrollWidth": 116
+            "scrollWidth": 115
           },
           {
             "text": "แอปจีนยอดนิยม",
             "clientWidth": 1,
-            "scrollWidth": 109
+            "scrollWidth": 105
           },
           {
             "text": "แอปจีนยอดนิยม",
             "clientWidth": 1,
-            "scrollWidth": 109
+            "scrollWidth": 105
           },
           {
             "text": "แอปจีนยอดนิยม",
             "clientWidth": 1,
-            "scrollWidth": 109
+            "scrollWidth": 105
           },
           {
             "text": "เพลงและมิวสิก",
             "clientWidth": 1,
-            "scrollWidth": 98
+            "scrollWidth": 97
           },
           {
             "text": "เพลงและมิวสิก",
             "clientWidth": 1,
-            "scrollWidth": 98
+            "scrollWidth": 97
           },
           {
             "text": "เพลงและมิวสิก",
             "clientWidth": 1,
-            "scrollWidth": 98
+            "scrollWidth": 97
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
           },
           {
             "text": "ดูหนัง ดูซีรีส์ ได้แบบจุใจ",
             "clientWidth": 1,
-            "scrollWidth": 156
+            "scrollWidth": 149
           },
           {
             "text": "คำถามที่พบบ่อย",
             "clientWidth": 1,
-            "scrollWidth": 106
+            "scrollWidth": 105
           },
           {
             "text": "ขอบคุณที่สนับสนุนครับ จาก น้องกะทิ",
             "clientWidth": 1,
-            "scrollWidth": 242
+            "scrollWidth": 238
           }
         ],
         "brokenImages": [],
@@ -1062,7 +1063,7 @@
         "GET http://127.0.0.1:3101/product/nk2-demo-12-youku-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-11-iqiyi-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-10-bilibili-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/product/nk2-demo-9-apple-music-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/product/nk2-demo-8-youtube-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-7-spotify-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-6-wetv-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-5-viu-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
@@ -1074,9 +1075,7 @@
         "GET http://127.0.0.1:3101/account/register?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/orders/lookup?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/support?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/legal/privacy-policy?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/legal/terms-of-service?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/legal/cookie-policy?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
+        "GET http://127.0.0.1:3101/legal/privacy-policy?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
       ]
     },
     {
@@ -1093,7 +1092,7 @@
           "panel": null,
           "letteringDesktop": {
             "x": 0,
-            "y": 3604,
+            "y": 3804,
             "w": 0,
             "h": 0
           },
@@ -1105,14 +1104,14 @@
           },
           "mascot": {
             "x": 198,
-            "y": 221,
+            "y": 228,
             "w": 144,
             "h": 144
           },
           "cta": {
             "x": 14,
-            "y": 387,
-            "w": 145,
+            "y": 435,
+            "w": 148,
             "h": 44
           },
           "mascotImage": {
@@ -1129,7 +1128,7 @@
               "x": 0,
               "y": 181,
               "w": 360,
-              "h": 392
+              "h": 437
             }
           },
           {
@@ -1137,9 +1136,9 @@
             "sel": ".nk-steps",
             "box": {
               "x": 0,
-              "y": 573,
+              "y": 618,
               "w": 360,
-              "h": 321
+              "h": 327
             }
           },
           {
@@ -1147,7 +1146,7 @@
             "sel": ".nk-cat-card",
             "box": {
               "x": 12,
-              "y": 939,
+              "y": 989,
               "w": 163,
               "h": 106
             }
@@ -1157,9 +1156,9 @@
             "sel": ".product-card-premium",
             "box": {
               "x": 12,
-              "y": 1227,
+              "y": 1277,
               "w": 162,
-              "h": 228
+              "h": 242
             }
           },
           {
@@ -1167,7 +1166,7 @@
             "sel": ".nk-promo",
             "box": {
               "x": 8,
-              "y": 2703,
+              "y": 2895,
               "w": 344,
               "h": 291
             }
@@ -1177,9 +1176,9 @@
             "sel": ".nk-farewell",
             "box": {
               "x": 0,
-              "y": 3006,
+              "y": 3198,
               "w": 360,
-              "h": 486
+              "h": 495
             }
           },
           {
@@ -1187,7 +1186,7 @@
             "sel": "footer",
             "box": {
               "x": 0,
-              "y": 3731,
+              "y": 3932,
               "w": 360,
               "h": 673
             }
@@ -1197,7 +1196,7 @@
             "sel": "nav[aria-label=\"เมนูหลัก\"]",
             "box": {
               "x": 0,
-              "y": 3604,
+              "y": 3804,
               "w": 0,
               "h": 0
             }
@@ -1209,7 +1208,7 @@
               "x": 0,
               "y": 0,
               "w": 360,
-              "h": 4404
+              "h": 4604
             }
           }
         ],
@@ -1231,58 +1230,58 @@
         "productCards": [
           {
             "w": 162,
-            "h": 228
+            "h": 242
           },
           {
             "w": 162,
-            "h": 228
+            "h": 242
           },
           {
             "w": 162,
-            "h": 228
+            "h": 265
           },
           {
             "w": 162,
-            "h": 228
+            "h": 265
           },
           {
             "w": 162,
-            "h": 243
+            "h": 265
           },
           {
             "w": 162,
-            "h": 243
+            "h": 265
           },
           {
             "w": 162,
-            "h": 228
+            "h": 242
           },
           {
             "w": 162,
-            "h": 228
+            "h": 242
           },
           {
             "w": 162,
-            "h": 228
+            "h": 242
           },
           {
             "w": 162,
-            "h": 228
+            "h": 242
           },
           {
             "w": 162,
-            "h": 228
+            "h": 265
           },
           {
             "w": 162,
-            "h": 228
+            "h": 265
           }
         ],
         "clipped": [
           {
             "text": "น้องกะทิ แอพพรีเมียม",
             "clientWidth": 1,
-            "scrollWidth": 146
+            "scrollWidth": 141
           },
           {
             "text": "วิธีการสั่งซื้อ ง่ายๆ ใน 3 ขั้นตอน",
@@ -1292,22 +1291,22 @@
           {
             "text": "ขั้นตอนที่ 1",
             "clientWidth": 1,
-            "scrollWidth": 73
+            "scrollWidth": 72
           },
           {
             "text": "ขั้นตอนที่ 2",
             "clientWidth": 1,
-            "scrollWidth": 73
+            "scrollWidth": 72
           },
           {
             "text": "ขั้นตอนที่ 3",
             "clientWidth": 1,
-            "scrollWidth": 73
+            "scrollWidth": 72
           },
           {
             "text": "หมวดหมู่สินค้า",
             "clientWidth": 1,
-            "scrollWidth": 97
+            "scrollWidth": 94
           },
           {
             "text": "หนังและซีรีส์มากกว่า 6 รายการ",
@@ -1322,82 +1321,142 @@
           {
             "text": "สินค้าขายดีแนะนำ",
             "clientWidth": 1,
-            "scrollWidth": 116
+            "scrollWidth": 115
+          },
+          {
+            "text": "บัญชีพร้อมใช้ รับรหัสทางอีเมลภายในไม่กี่",
+            "clientWidth": 146,
+            "scrollWidth": 151
           },
           {
             "text": "แอปจีนยอดนิยม",
             "clientWidth": 1,
-            "scrollWidth": 109
+            "scrollWidth": 105
+          },
+          {
+            "text": "บัญชีพร้อมใช้ รับรหัสทางอีเมลภายในไม่กี่",
+            "clientWidth": 146,
+            "scrollWidth": 151
           },
           {
             "text": "แอปจีนยอดนิยม",
             "clientWidth": 1,
-            "scrollWidth": 109
+            "scrollWidth": 105
+          },
+          {
+            "text": "บัญชีพร้อมใช้ รับรหัสทางอีเมลภายในไม่กี่",
+            "clientWidth": 146,
+            "scrollWidth": 151
           },
           {
             "text": "แอปจีนยอดนิยม",
             "clientWidth": 1,
-            "scrollWidth": 109
+            "scrollWidth": 105
+          },
+          {
+            "text": "บัญชีพร้อมใช้ รับรหัสทางอีเมลภายในไม่กี่",
+            "clientWidth": 146,
+            "scrollWidth": 151
           },
           {
             "text": "เพลงและมิวสิก",
             "clientWidth": 1,
-            "scrollWidth": 98
+            "scrollWidth": 97
+          },
+          {
+            "text": "บัญชีพร้อมใช้ รับรหัสทางอีเมลภายในไม่กี่",
+            "clientWidth": 146,
+            "scrollWidth": 151
           },
           {
             "text": "เพลงและมิวสิก",
             "clientWidth": 1,
-            "scrollWidth": 98
+            "scrollWidth": 97
+          },
+          {
+            "text": "บัญชีพร้อมใช้ รับรหัสทางอีเมลภายในไม่กี่",
+            "clientWidth": 146,
+            "scrollWidth": 151
           },
           {
             "text": "เพลงและมิวสิก",
             "clientWidth": 1,
-            "scrollWidth": 98
+            "scrollWidth": 97
+          },
+          {
+            "text": "บัญชีพร้อมใช้ รับรหัสทางอีเมลภายในไม่กี่",
+            "clientWidth": 146,
+            "scrollWidth": 151
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
+          },
+          {
+            "text": "บัญชีพร้อมใช้ รับรหัสทางอีเมลภายในไม่กี่",
+            "clientWidth": 146,
+            "scrollWidth": 151
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
+          },
+          {
+            "text": "บัญชีพร้อมใช้ รับรหัสทางอีเมลภายในไม่กี่",
+            "clientWidth": 146,
+            "scrollWidth": 151
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
+          },
+          {
+            "text": "บัญชีพร้อมใช้ รับรหัสทางอีเมลภายในไม่กี่",
+            "clientWidth": 146,
+            "scrollWidth": 151
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
+          },
+          {
+            "text": "บัญชีพร้อมใช้ รับรหัสทางอีเมลภายในไม่กี่",
+            "clientWidth": 146,
+            "scrollWidth": 151
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
+          },
+          {
+            "text": "บัญชีพร้อมใช้ รับรหัสทางอีเมลภายในไม่กี่",
+            "clientWidth": 146,
+            "scrollWidth": 151
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
           },
           {
             "text": "ดูหนัง ดูซีรีส์ ได้แบบจุใจ",
             "clientWidth": 1,
-            "scrollWidth": 156
+            "scrollWidth": 149
           },
           {
             "text": "คำถามที่พบบ่อย",
             "clientWidth": 1,
-            "scrollWidth": 106
+            "scrollWidth": 105
           },
           {
             "text": "ขอบคุณที่สนับสนุนครับ จาก น้องกะทิ",
             "clientWidth": 1,
-            "scrollWidth": 242
+            "scrollWidth": 238
           }
         ],
         "brokenImages": [],
@@ -1425,22 +1484,26 @@
         "GET http://127.0.0.1:3101/search?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/category/movie-series?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/category/music?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/checkout?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/category/chinese-apps?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/checkout?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/login?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/recommended?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-12-youku-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-10-bilibili-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-9-apple-music-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-8-youtube-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/product/nk2-demo-6-wetv-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-4-prime-video-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/product/nk2-demo-3-hbo-go-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-2-disney-hotstar-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-1-netflix-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/wishlist?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/category/spotify?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/register?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/orders?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/orders/lookup?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/account/support?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/legal/privacy-policy?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/legal/terms-of-service?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/legal/cookie-policy?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
       ]
     },
@@ -1458,7 +1521,7 @@
           "panel": null,
           "letteringDesktop": {
             "x": 0,
-            "y": 3551,
+            "y": 3768,
             "w": 0,
             "h": 0
           },
@@ -1470,14 +1533,14 @@
           },
           "mascot": {
             "x": 215,
-            "y": 221,
+            "y": 228,
             "w": 156,
             "h": 156
           },
           "cta": {
             "x": 14,
-            "y": 389,
-            "w": 145,
+            "y": 437,
+            "w": 148,
             "h": 44
           },
           "mascotImage": {
@@ -1494,7 +1557,7 @@
               "x": 0,
               "y": 181,
               "w": 390,
-              "h": 392
+              "h": 439
             }
           },
           {
@@ -1502,9 +1565,9 @@
             "sel": ".nk-steps",
             "box": {
               "x": 0,
-              "y": 573,
+              "y": 620,
               "w": 390,
-              "h": 300
+              "h": 306
             }
           },
           {
@@ -1512,7 +1575,7 @@
             "sel": ".nk-cat-card",
             "box": {
               "x": 12,
-              "y": 917,
+              "y": 970,
               "w": 178,
               "h": 106
             }
@@ -1522,9 +1585,9 @@
             "sel": ".product-card-premium",
             "box": {
               "x": 12,
-              "y": 1205,
+              "y": 1258,
               "w": 177,
-              "h": 228
+              "h": 242
             }
           },
           {
@@ -1532,7 +1595,7 @@
             "sel": ".nk-promo",
             "box": {
               "x": 8,
-              "y": 2667,
+              "y": 2875,
               "w": 374,
               "h": 316
             }
@@ -1542,9 +1605,9 @@
             "sel": ".nk-farewell",
             "box": {
               "x": 0,
-              "y": 2995,
+              "y": 3203,
               "w": 390,
-              "h": 486
+              "h": 495
             }
           },
           {
@@ -1552,7 +1615,7 @@
             "sel": "footer",
             "box": {
               "x": 0,
-              "y": 3720,
+              "y": 3937,
               "w": 390,
               "h": 675
             }
@@ -1562,7 +1625,7 @@
             "sel": "nav[aria-label=\"เมนูหลัก\"]",
             "box": {
               "x": 0,
-              "y": 3551,
+              "y": 3768,
               "w": 0,
               "h": 0
             }
@@ -1574,7 +1637,7 @@
               "x": 0,
               "y": 0,
               "w": 390,
-              "h": 4395
+              "h": 4612
             }
           }
         ],
@@ -1596,58 +1659,58 @@
         "productCards": [
           {
             "w": 177,
-            "h": 228
+            "h": 242
           },
           {
             "w": 177,
-            "h": 228
+            "h": 242
           },
           {
             "w": 177,
-            "h": 228
+            "h": 265
           },
           {
             "w": 177,
-            "h": 228
+            "h": 265
           },
           {
             "w": 177,
-            "h": 228
+            "h": 265
           },
           {
             "w": 177,
-            "h": 228
+            "h": 265
           },
           {
             "w": 177,
-            "h": 228
+            "h": 242
           },
           {
             "w": 177,
-            "h": 228
+            "h": 242
           },
           {
             "w": 177,
-            "h": 228
+            "h": 242
           },
           {
             "w": 177,
-            "h": 228
+            "h": 242
           },
           {
             "w": 177,
-            "h": 228
+            "h": 265
           },
           {
             "w": 177,
-            "h": 228
+            "h": 265
           }
         ],
         "clipped": [
           {
             "text": "น้องกะทิ แอพพรีเมียม",
             "clientWidth": 1,
-            "scrollWidth": 146
+            "scrollWidth": 141
           },
           {
             "text": "วิธีการสั่งซื้อ ง่ายๆ ใน 3 ขั้นตอน",
@@ -1657,22 +1720,22 @@
           {
             "text": "ขั้นตอนที่ 1",
             "clientWidth": 1,
-            "scrollWidth": 73
+            "scrollWidth": 72
           },
           {
             "text": "ขั้นตอนที่ 2",
             "clientWidth": 1,
-            "scrollWidth": 73
+            "scrollWidth": 72
           },
           {
             "text": "ขั้นตอนที่ 3",
             "clientWidth": 1,
-            "scrollWidth": 73
+            "scrollWidth": 72
           },
           {
             "text": "หมวดหมู่สินค้า",
             "clientWidth": 1,
-            "scrollWidth": 97
+            "scrollWidth": 94
           },
           {
             "text": "หนังและซีรีส์มากกว่า 6 รายการ",
@@ -1687,142 +1750,82 @@
           {
             "text": "สินค้าขายดีแนะนำ",
             "clientWidth": 1,
-            "scrollWidth": 116
-          },
-          {
-            "text": "บัญชีพร้อมใช้ รับรหัสทางอีเมลภายในไม่กี่",
-            "clientWidth": 161,
-            "scrollWidth": 165
+            "scrollWidth": 115
           },
           {
             "text": "แอปจีนยอดนิยม",
             "clientWidth": 1,
-            "scrollWidth": 109
-          },
-          {
-            "text": "บัญชีพร้อมใช้ รับรหัสทางอีเมลภายในไม่กี่",
-            "clientWidth": 161,
-            "scrollWidth": 165
+            "scrollWidth": 105
           },
           {
             "text": "แอปจีนยอดนิยม",
             "clientWidth": 1,
-            "scrollWidth": 109
-          },
-          {
-            "text": "บัญชีพร้อมใช้ รับรหัสทางอีเมลภายในไม่กี่",
-            "clientWidth": 161,
-            "scrollWidth": 165
+            "scrollWidth": 105
           },
           {
             "text": "แอปจีนยอดนิยม",
             "clientWidth": 1,
-            "scrollWidth": 109
-          },
-          {
-            "text": "บัญชีพร้อมใช้ รับรหัสทางอีเมลภายในไม่กี่",
-            "clientWidth": 161,
-            "scrollWidth": 165
+            "scrollWidth": 105
           },
           {
             "text": "เพลงและมิวสิก",
             "clientWidth": 1,
-            "scrollWidth": 98
-          },
-          {
-            "text": "บัญชีพร้อมใช้ รับรหัสทางอีเมลภายในไม่กี่",
-            "clientWidth": 161,
-            "scrollWidth": 165
+            "scrollWidth": 97
           },
           {
             "text": "เพลงและมิวสิก",
             "clientWidth": 1,
-            "scrollWidth": 98
-          },
-          {
-            "text": "บัญชีพร้อมใช้ รับรหัสทางอีเมลภายในไม่กี่",
-            "clientWidth": 161,
-            "scrollWidth": 165
+            "scrollWidth": 97
           },
           {
             "text": "เพลงและมิวสิก",
             "clientWidth": 1,
-            "scrollWidth": 98
-          },
-          {
-            "text": "บัญชีพร้อมใช้ รับรหัสทางอีเมลภายในไม่กี่",
-            "clientWidth": 161,
-            "scrollWidth": 165
+            "scrollWidth": 97
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
-          },
-          {
-            "text": "บัญชีพร้อมใช้ รับรหัสทางอีเมลภายในไม่กี่",
-            "clientWidth": 161,
-            "scrollWidth": 165
+            "scrollWidth": 80
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
-          },
-          {
-            "text": "บัญชีพร้อมใช้ รับรหัสทางอีเมลภายในไม่กี่",
-            "clientWidth": 161,
-            "scrollWidth": 165
+            "scrollWidth": 80
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
-          },
-          {
-            "text": "บัญชีพร้อมใช้ รับรหัสทางอีเมลภายในไม่กี่",
-            "clientWidth": 161,
-            "scrollWidth": 165
+            "scrollWidth": 80
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
-          },
-          {
-            "text": "บัญชีพร้อมใช้ รับรหัสทางอีเมลภายในไม่กี่",
-            "clientWidth": 161,
-            "scrollWidth": 165
+            "scrollWidth": 80
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
-          },
-          {
-            "text": "บัญชีพร้อมใช้ รับรหัสทางอีเมลภายในไม่กี่",
-            "clientWidth": 161,
-            "scrollWidth": 165
+            "scrollWidth": 80
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
           },
           {
             "text": "ดูหนัง ดูซีรีส์ ได้แบบจุใจ",
             "clientWidth": 1,
-            "scrollWidth": 156
+            "scrollWidth": 149
           },
           {
             "text": "คำถามที่พบบ่อย",
             "clientWidth": 1,
-            "scrollWidth": 106
+            "scrollWidth": 105
           },
           {
             "text": "ขอบคุณที่สนับสนุนครับ จาก น้องกะทิ",
             "clientWidth": 1,
-            "scrollWidth": 242
+            "scrollWidth": 238
           }
         ],
         "brokenImages": [],
@@ -1853,19 +1856,24 @@
         "GET http://127.0.0.1:3101/category/chinese-apps?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/checkout?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/login?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/recommended?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-12-youku-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/product/nk2-demo-11-iqiyi-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-10-bilibili-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-8-youtube-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-7-spotify-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-4-prime-video-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-3-hbo-go-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-2-disney-hotstar-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/product/nk2-demo-1-netflix-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/category/spotify?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/wishlist?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/category/spotify?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/account/register?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/orders?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/orders/lookup?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/support?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/legal/privacy-policy?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
+        "GET http://127.0.0.1:3101/legal/terms-of-service?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/legal/privacy-policy?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/legal/cookie-policy?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
       ]
     },
     {
@@ -1882,7 +1890,7 @@
           "panel": null,
           "letteringDesktop": {
             "x": 0,
-            "y": 3475,
+            "y": 3578,
             "w": 0,
             "h": 0
           },
@@ -1894,14 +1902,14 @@
           },
           "mascot": {
             "x": 237,
-            "y": 200,
+            "y": 204,
             "w": 172,
             "h": 172
           },
           "cta": {
             "x": 14,
-            "y": 368,
-            "w": 145,
+            "y": 396,
+            "w": 148,
             "h": 44
           },
           "mascotImage": {
@@ -1928,7 +1936,7 @@
               "x": 0,
               "y": 552,
               "w": 430,
-              "h": 300
+              "h": 306
             }
           },
           {
@@ -1936,7 +1944,7 @@
             "sel": ".nk-cat-card",
             "box": {
               "x": 12,
-              "y": 895,
+              "y": 901,
               "w": 198,
               "h": 106
             }
@@ -1946,9 +1954,9 @@
             "sel": ".product-card-premium",
             "box": {
               "x": 12,
-              "y": 1183,
+              "y": 1189,
               "w": 197,
-              "h": 228
+              "h": 242
             }
           },
           {
@@ -1956,7 +1964,7 @@
             "sel": ".nk-promo",
             "box": {
               "x": 8,
-              "y": 2645,
+              "y": 2739,
               "w": 414,
               "h": 350
             }
@@ -1966,9 +1974,9 @@
             "sel": ".nk-farewell",
             "box": {
               "x": 0,
-              "y": 3007,
+              "y": 3101,
               "w": 430,
-              "h": 486
+              "h": 495
             }
           },
           {
@@ -1976,7 +1984,7 @@
             "sel": "footer",
             "box": {
               "x": 0,
-              "y": 3732,
+              "y": 3835,
               "w": 430,
               "h": 675
             }
@@ -1986,7 +1994,7 @@
             "sel": "nav[aria-label=\"เมนูหลัก\"]",
             "box": {
               "x": 0,
-              "y": 3475,
+              "y": 3578,
               "w": 0,
               "h": 0
             }
@@ -1998,7 +2006,7 @@
               "x": 0,
               "y": 0,
               "w": 430,
-              "h": 4407
+              "h": 4510
             }
           }
         ],
@@ -2020,58 +2028,58 @@
         "productCards": [
           {
             "w": 197,
-            "h": 228
+            "h": 242
           },
           {
             "w": 197,
-            "h": 228
+            "h": 242
           },
           {
             "w": 197,
-            "h": 228
+            "h": 242
           },
           {
             "w": 197,
-            "h": 228
+            "h": 242
           },
           {
             "w": 197,
-            "h": 228
+            "h": 242
           },
           {
             "w": 197,
-            "h": 228
+            "h": 242
           },
           {
             "w": 197,
-            "h": 228
+            "h": 242
           },
           {
             "w": 197,
-            "h": 228
+            "h": 242
           },
           {
             "w": 197,
-            "h": 228
+            "h": 242
           },
           {
             "w": 197,
-            "h": 228
+            "h": 242
           },
           {
             "w": 197,
-            "h": 228
+            "h": 242
           },
           {
             "w": 197,
-            "h": 228
+            "h": 242
           }
         ],
         "clipped": [
           {
             "text": "น้องกะทิ แอพพรีเมียม",
             "clientWidth": 1,
-            "scrollWidth": 146
+            "scrollWidth": 141
           },
           {
             "text": "วิธีการสั่งซื้อ ง่ายๆ ใน 3 ขั้นตอน",
@@ -2081,22 +2089,22 @@
           {
             "text": "ขั้นตอนที่ 1",
             "clientWidth": 1,
-            "scrollWidth": 73
+            "scrollWidth": 72
           },
           {
             "text": "ขั้นตอนที่ 2",
             "clientWidth": 1,
-            "scrollWidth": 73
+            "scrollWidth": 72
           },
           {
             "text": "ขั้นตอนที่ 3",
             "clientWidth": 1,
-            "scrollWidth": 73
+            "scrollWidth": 72
           },
           {
             "text": "หมวดหมู่สินค้า",
             "clientWidth": 1,
-            "scrollWidth": 97
+            "scrollWidth": 94
           },
           {
             "text": "หนังและซีรีส์มากกว่า 6 รายการ",
@@ -2111,82 +2119,82 @@
           {
             "text": "สินค้าขายดีแนะนำ",
             "clientWidth": 1,
-            "scrollWidth": 116
+            "scrollWidth": 115
           },
           {
             "text": "แอปจีนยอดนิยม",
             "clientWidth": 1,
-            "scrollWidth": 109
+            "scrollWidth": 105
           },
           {
             "text": "แอปจีนยอดนิยม",
             "clientWidth": 1,
-            "scrollWidth": 109
+            "scrollWidth": 105
           },
           {
             "text": "แอปจีนยอดนิยม",
             "clientWidth": 1,
-            "scrollWidth": 109
+            "scrollWidth": 105
           },
           {
             "text": "เพลงและมิวสิก",
             "clientWidth": 1,
-            "scrollWidth": 98
+            "scrollWidth": 97
           },
           {
             "text": "เพลงและมิวสิก",
             "clientWidth": 1,
-            "scrollWidth": 98
+            "scrollWidth": 97
           },
           {
             "text": "เพลงและมิวสิก",
             "clientWidth": 1,
-            "scrollWidth": 98
+            "scrollWidth": 97
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
           },
           {
             "text": "หนังและซีรีส์",
             "clientWidth": 1,
-            "scrollWidth": 82
+            "scrollWidth": 80
           },
           {
             "text": "ดูหนัง ดูซีรีส์ ได้แบบจุใจ",
             "clientWidth": 1,
-            "scrollWidth": 156
+            "scrollWidth": 149
           },
           {
             "text": "คำถามที่พบบ่อย",
             "clientWidth": 1,
-            "scrollWidth": 106
+            "scrollWidth": 105
           },
           {
             "text": "ขอบคุณที่สนับสนุนครับ จาก น้องกะทิ",
             "clientWidth": 1,
-            "scrollWidth": 242
+            "scrollWidth": 238
           }
         ],
         "brokenImages": [],
@@ -2215,27 +2223,22 @@
         "GET http://127.0.0.1:3101/category/movie-series?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/category/music?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/category/chinese-apps?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/recommended?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-12-youku-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-11-iqiyi-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/checkout?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/login?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-10-bilibili-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-8-youtube-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/product/nk2-demo-7-spotify-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-6-wetv-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/product/nk2-demo-5-viu-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-4-prime-video-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/product/nk2-demo-3-hbo-go-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/product/nk2-demo-2-disney-hotstar-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-1-netflix-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/account/wishlist?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/product/nk2-demo-2-disney-hotstar-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/category/spotify?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/register?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/orders?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/orders/lookup?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/account/support?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/legal/privacy-policy?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/legal/terms-of-service?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/legal/cookie-policy?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
+        "GET http://127.0.0.1:3101/account/support?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
       ]
     }
   ]

@@ -140,11 +140,11 @@ export function ProductCard({
           </div>
 
           <div className="flex flex-col items-center gap-0.5 px-2 pt-2 text-center">
-            <h3 className="line-clamp-2 text-[12px] font-bold leading-tight text-[#4c2b1c] transition-colors group-hover:text-[#b32a4f] md:text-[13px]">
+            <h3 className="nk-t-product line-clamp-2 text-[12px] font-bold leading-tight text-[#4c2b1c] transition-colors group-hover:text-[#b32a4f] md:text-[13px]">
               {name}
             </h3>
             {shortDescription && (
-              <p className="line-clamp-1 text-[10px] leading-tight text-[#9a7a62]">
+              <p className="nk-t-meta line-clamp-1 text-[10px] leading-tight text-[#9a7a62]">
                 {shortDescription}
               </p>
             )}
@@ -184,7 +184,7 @@ export function ProductCard({
                   'clay-btn transition-smart inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full text-[12px] font-bold duration-interactive ease-ease-out md:text-[13px]',
                   buyState === 'added'
                     ? 'bg-jade-500 text-white shadow-clay-sm'
-                    : 'product-buy shadow-[0_4px_10px_-6px_rgb(204_58_94_/_0.7)] hover:scale-[1.02] active:scale-[0.96]',
+                    : 'product-buy nk-t-cta nk-cta-pink shadow-[0_4px_10px_-6px_rgb(204_58_94_/_0.7)] hover:scale-[1.02] active:scale-[0.96]',
                   buyState === 'pending' && 'cursor-wait opacity-90',
                 )}
               >
@@ -207,14 +207,14 @@ export function ProductCard({
                 type="button"
                 onClick={() => setQuickViewOpen(true)}
                 aria-haspopup="dialog"
-                className="clay-btn transition-smart inline-flex h-10 w-full items-center justify-center rounded-full bg-[#f2557d] text-[12px] font-bold text-white duration-interactive ease-ease-out hover:scale-[1.02] active:scale-[0.96] md:text-[13px]"
+                className="clay-btn nk-t-cta nk-cta-pink transition-smart inline-flex h-10 w-full items-center justify-center rounded-full bg-[#f2557d] text-[12px] font-bold text-white duration-interactive ease-ease-out hover:scale-[1.02] active:scale-[0.96] md:text-[13px]"
               >
                 เลือกราคา
               </button>
             ) : (
               <Link
                 href={`/product/${slug}`}
-                className="clay-btn transition-smart inline-flex h-10 w-full items-center justify-center rounded-full bg-[#f2557d] text-[12px] font-bold text-white duration-interactive ease-ease-out hover:scale-[1.02] active:scale-[0.96] md:text-[13px]"
+                className="clay-btn nk-t-cta nk-cta-pink transition-smart inline-flex h-10 w-full items-center justify-center rounded-full bg-[#f2557d] text-[12px] font-bold text-white duration-interactive ease-ease-out hover:scale-[1.02] active:scale-[0.96] md:text-[13px]"
               >
                 เลือกราคา
               </Link>
@@ -222,7 +222,7 @@ export function ProductCard({
           ) : (
             <Link
               href={`/product/${slug}`}
-              className="clay-btn inline-flex h-10 w-full items-center justify-center rounded-full bg-[#f2e4d4] text-[12px] font-bold text-[#6b4632] md:text-[13px]"
+              className="clay-btn nk-t-cta inline-flex h-10 w-full items-center justify-center rounded-full bg-[#f2e4d4] text-[12px] font-bold text-[#6b4632] md:text-[13px]"
             >
               ดูสินค้า
             </Link>

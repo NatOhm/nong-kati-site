@@ -90,7 +90,7 @@ export function HeroStage({
 
       {/* ── Live copy over the protected left column ──────────────────────── */}
       <div className="nk-hero-inner relative z-10 mx-auto flex max-w-[1240px] flex-col">
-        <div className="nk-hero-copy relative">
+        <div className="nk-hero-copy nk-t-hero-copy relative">
           <h1 className="sr-only">น้องกะทิ แอพพรีเมียม</h1>
           {/* GT-01 desktop / mobile lettering: the approved graphic headline.
               The words above stay in the DOM, so nothing depends on the image. */}
@@ -105,19 +105,23 @@ export function HeroStage({
             priority
           />
 
-          <p className="nk-hero-lead">
-            จ่ายง่าย ได้โค้ด ดูหนัง ฟังเพลง
-            <br />
+          {/* Approved copy, kept as short Thai phrases: the clauses may wrap
+              but never split mid-word. The desktop pause is the only break;
+              on a phone the text wraps naturally at the clause boundaries. */}
+          <p className="nk-hero-lead nk-t-hero-lead">
+            จ่ายง่าย ได้โค้ด <span className="nk-t-keep">ดูหนัง</span>{' '}
+            <span className="nk-t-keep">ฟังเพลง</span>{' '}
+            <br className="nk-t-hero-break" />
             และอีกมากมายในที่เดียว!
           </p>
 
           {hasPrice && (
-            <p className="nk-hero-price">
+            <p className="nk-hero-price nk-t-meta">
               เริ่ม ฿{price.toLocaleString('th-TH')} · ส่งโค้ดถึงอีเมลในไม่กี่นาที
             </p>
           )}
 
-          <Link href="/search" className="nk-hero-cta transition-smart">
+          <Link href="/search" className="nk-hero-cta nk-t-cta nk-cta-orange transition-smart">
             <ShoppingCart size={18} aria-hidden="true" />
             ช้อปเลย
             <ArrowRight size={18} aria-hidden="true" />
@@ -146,8 +150,8 @@ export function HeroStage({
                   <Icon size={15} strokeWidth={2.2} />
                 </span>
                 <span className="min-w-0">
-                  <span className="nk-hero-trust-title">{badge.title}</span>
-                  {badge.desc && <span className="nk-hero-trust-desc">{badge.desc}</span>}
+                  <span className="nk-hero-trust-title nk-t-trust">{badge.title}</span>
+                  {badge.desc && <span className="nk-hero-trust-desc nk-t-meta">{badge.desc}</span>}
                 </span>
               </li>
             );

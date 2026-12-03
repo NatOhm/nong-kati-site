@@ -213,9 +213,9 @@ export function CategoryShowcase({
                         <CategoryIcon name={item.icon} size={20} className="text-[#a9521a]" />
                       )}
                     </span>
-                    <span className="nk-cat-name min-w-0 break-words">{item.name}</span>
+                    <span className="nk-cat-name nk-t-category min-w-0 break-words">{item.name}</span>
                   </span>
-                  <span className="nk-cat-count block">มากกว่า {item.productCount ?? 0} รายการ</span>
+                  <span className="nk-cat-count nk-t-meta block">มากกว่า {item.productCount ?? 0} รายการ</span>
                 </div>
               </Link>
             );

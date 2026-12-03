@@ -1,0 +1,288 @@
+/**
+ * Nong Kati 2.0 — approved storefront typography (2026-12-03).
+ *
+ * Playpen Sans Thai 600–700 (expressive copy) + Anuphan 400–700 (functional
+ * UI). Both are self-hosted variable WOFF2 files copied byte-identically from
+ * Codex's `typography/production-v1` package into `public/brand/fonts/nk2/v1/`
+ * together with their SIL OFL 1.1 notices (see the README there). No file is
+ * fetched from a font CDN and no second copy of either family is loaded.
+ *
+ * Scope: `.nk-type` is applied to the customer-facing shell only (the storefront
+ * `<main>`, its navbar, drawer and announcement strip). The management UI keeps
+ * Mitr + Noto Sans Thai Looped, exactly as before.
+ *
+ * Baht: Playpen Sans Thai has no U+0E3F, so the display stack falls through to
+ * Anuphan (which does carry ฿). Prices are set directly in Anuphan anyway.
+ *
+ * Sizes follow Codex's role table (TYPOGRAPHY.md) in rem so the user can
+ * enlarge text; nothing here is shrunk to fit a container.
+ */
+
+@font-face {
+  font-family: 'NK Playpen Thai';
+  src: url('/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2') format('woff2');
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'NK Anuphan';
+  src: url('/brand/fonts/nk2/v1/anuphan-400-700.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+.nk-type {
+  /* Decorative art (the polka disc, the GT ribbon and the category character)
+   * bleeds past its clip at large text sizes; clipping the inline axis keeps
+   * 200% text reflow-proof without creating a scroll container. */
+  overflow-x: clip;
+
+  --nk-font-ui: 'NK Anuphan', Tahoma, sans-serif;
+  --nk-font-display: 'NK Playpen Thai', 'NK Anuphan', Tahoma, sans-serif;
+
+  --nk-text-primary: #421f17;
+  --nk-text-secondary: #5d382f;
+  --nk-text-price: #9c2448;
+  --nk-text-promo: #421f17;
+  --nk-text-footer: #fff3e7;
+
+  --nk-hero-size: 1rem;
+  --nk-promo-size: 1rem;
+  --nk-cta-size: 0.9375rem;
+  --nk-step-size: 0.875rem;
+  --nk-category-size: 1rem;
+  --nk-product-size: 0.9375rem;
+  --nk-price-size: 1.1875rem;
+  --nk-trust-size: 0.875rem;
+  --nk-body-size: 0.9375rem;
+  --nk-meta-size: 0.8125rem;
+
+  /* Owner-selected CTA colours with the verified contrast ratios. */
+  --nk-cta-orange-ink: #421f17;
+  --nk-cta-orange-fill: linear-gradient(180deg, #ffb648, #f79a2b, #ef8a18);
+  --nk-cta-orange-hover: linear-gradient(180deg, #ffc45a, #faaa38, #f39722);
+  --nk-cta-pink-ink: #381b14;
+  --nk-cta-pink-fill: #f2557d;
+  --nk-cta-pink-hover: #fb6d91;
+
+  font-family: var(--nk-font-ui);
+  font-synthesis: none;
+}
+
+/* Any legacy Tailwind family utility inside the storefront resolves to the
+ * approved stacks; the admin shell never carries `.nk-type`. */
+.nk-type .font-display {
+  font-family: var(--nk-font-display);
+}
+
+.nk-type .font-ui,
+.nk-type .font-sans {
+  font-family: var(--nk-font-ui);
+}
+
+@media (min-width: 768px) {
+  .nk-type {
+    --nk-hero-size: 1.5rem;
+    --nk-promo-size: 1.125rem;
+    --nk-cta-size: 1.0625rem;
+    --nk-step-size: 1.125rem;
+    --nk-category-size: 1.1875rem;
+    --nk-product-size: 1rem;
+    --nk-price-size: 1.375rem;
+    --nk-trust-size: 0.9375rem;
+    --nk-body-size: 1rem;
+    --nk-meta-size: 0.875rem;
+  }
+}
+
+/* ── Expressive roles ────────────────────────────────────────────────────── */
+
+.nk-type .nk-t-hero-copy {
+  container: nk-hero-copy / inline-size;
+}
+
+.nk-type .nk-t-hero-lead {
+  font-family: var(--nk-font-display);
+  font-size: var(--nk-hero-size);
+  font-weight: 700;
+  line-height: 1.55;
+  text-wrap: balance;
+}
+
+/* Reserve the measured line counts so the swap from the fallback face cannot
+ * push the CTA and the trust strip down (the package's min-block-size grid:
+ * 4.65em at 360–430, 6.2em under 356 px, 3.1em on desktop). */
+@media (max-width: 767px) {
+  .nk-type .nk-t-hero-lead {
+    min-block-size: 4.65em;
+  }
+}
+
+@media (max-width: 355px) {
+  .nk-type .nk-t-hero-lead {
+    min-block-size: 6.2em;
+  }
+}
+
+@media (min-width: 768px) {
+  .nk-type .nk-t-hero-lead {
+    max-inline-size: 24ch;
+    min-block-size: 3.1em;
+  }
+}
+
+.nk-type .nk-t-keep {
+  white-space: nowrap;
+}
+
+/* Desktop keeps the approved pause; on a phone the clauses wrap naturally. */
+.nk-type .nk-t-hero-break {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .nk-type .nk-t-hero-break {
+    display: initial;
+  }
+}
+
+.nk-type .nk-t-promo,
+.nk-type .nk-promo-body {
+  font-family: var(--nk-font-display);
+  font-size: var(--nk-promo-size);
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--nk-text-promo);
+}
+
+.nk-type .nk-t-step {
+  font-family: var(--nk-font-display);
+  font-size: var(--nk-step-size);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.nk-type .nk-t-category {
+  font-family: var(--nk-font-display);
+  font-size: var(--nk-category-size);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* ── Functional roles ────────────────────────────────────────────────────── */
+
+.nk-type .nk-t-product {
+  font-family: var(--nk-font-ui);
+  font-size: var(--nk-product-size);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.nk-type .nk-t-price,
+.nk-type .product-price {
+  font-family: var(--nk-font-ui);
+  font-size: var(--nk-price-size);
+  font-weight: 700;
+  line-height: 1.35;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--nk-text-price);
+}
+
+.nk-type .nk-t-body {
+  font-family: var(--nk-font-ui);
+  font-size: var(--nk-body-size);
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--nk-text-secondary);
+}
+
+.nk-type .nk-t-trust {
+  font-family: var(--nk-font-ui);
+  font-size: var(--nk-trust-size);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* Phone trust strip: three columns inside ~360 px. The package allows the
+ * compact hero token here; titles stay above the old 10 px, details above 9 px,
+ * and every string keeps its own line box instead of clipping. */
+@media (max-width: 767px) {
+  .nk-type .nk-hero-trust-title {
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+
+  .nk-type .nk-hero-trust-desc {
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+}
+
+.nk-type .nk-t-meta {
+  font-family: var(--nk-font-ui);
+  font-size: var(--nk-meta-size);
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--nk-text-secondary);
+}
+
+.nk-type .nk-t-nav,
+.nk-type .nk-t-faq {
+  font-family: var(--nk-font-ui);
+  font-size: var(--nk-body-size);
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.nk-type .nk-t-footer {
+  font-family: var(--nk-font-ui);
+  font-size: var(--nk-meta-size);
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--nk-text-footer);
+}
+
+/* ── CTA ─────────────────────────────────────────────────────────────────── */
+
+.nk-type .nk-t-cta {
+  font-family: var(--nk-font-display);
+  font-size: var(--nk-cta-size);
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+  text-shadow: none;
+}
+
+/* Golden-orange shopping / promo. 5.78:1 minimum against #421f17. */
+.nk-type .nk-cta-orange {
+  color: var(--nk-cta-orange-ink);
+  background: var(--nk-cta-orange-fill);
+  text-shadow: none;
+}
+
+.nk-type .nk-cta-orange:hover {
+  background: var(--nk-cta-orange-hover);
+}
+
+/* Strawberry-pink purchase. 4.77:1 minimum against #381b14. */
+.nk-type .nk-cta-pink,
+.nk-type .nk-cta-strawberry {
+  color: var(--nk-cta-pink-ink);
+  background: var(--nk-cta-pink-fill);
+  text-shadow: none;
+}
+
+.nk-type .nk-cta-pink:hover,
+.nk-type .nk-cta-strawberry:hover {
+  color: var(--nk-cta-pink-ink);
+  background: var(--nk-cta-pink-hover);
+}
+
+.nk-type .nk-cta-pink > svg,
+.nk-type .nk-cta-strawberry > svg,
+.nk-type .nk-cta-orange > svg {
+  color: currentColor;
+}

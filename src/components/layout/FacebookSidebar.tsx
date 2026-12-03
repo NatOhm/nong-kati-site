@@ -473,7 +473,7 @@ export function FacebookSidebar({
             onKeyDown={handleTab}
             onAnimationEnd={handleAnimationEnd}
             className={cn(
-              'drawer-scroll fixed left-0 top-0 z-[70] h-full w-[300px] overflow-y-auto rounded-r-[28px] bg-surface-base shadow-[6px_0_24px_rgba(78,56,32,0.35)]',
+              'nk-type drawer-scroll fixed left-0 top-0 z-[70] h-full w-[300px] overflow-y-auto rounded-r-[28px] bg-surface-base shadow-[6px_0_24px_rgba(78,56,32,0.35)]',
               closing ? 'drawer-panel-out' : 'drawer-panel',
             )}
           >

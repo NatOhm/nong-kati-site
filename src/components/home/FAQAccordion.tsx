@@ -77,7 +77,7 @@ function FAQItem({ q, a, id }: { q: string; a: string; id: string }) {
         aria-controls={`${id}-answer`}
         className="flex min-h-[44px] w-full items-center justify-between px-4 py-3 text-left transition-colors hover:bg-surface"
       >
-        <span className="pr-4 text-sm font-medium text-fg-secondary">{q}</span>
+        <span className="nk-t-faq pr-4 text-sm font-medium text-fg-secondary">{q}</span>
         {isOpen ? (
           <ChevronUp size={18} className="shrink-0 text-fg-brand" />
         ) : (
@@ -94,7 +94,7 @@ function FAQItem({ q, a, id }: { q: string; a: string; id: string }) {
         )}
       >
         <div
-          className="prose prose-sm max-w-none px-4 pb-4 leading-relaxed text-fg-muted"
+          className="nk-t-body prose prose-sm max-w-none px-4 pb-4 leading-relaxed text-fg-muted"
           dangerouslySetInnerHTML={{ __html: sanitizeFaqHtml(a) }}
         />
       </div>

@@ -126,7 +126,7 @@ export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: Facebo
           0 in a normal browser, so nothing moves on desktop or Android. */}
       <nav
         data-nav-surface={surface}
-        className="sticky top-0 z-50 border-b border-line bg-surface-nav shadow-clay-sm backdrop-blur-md"
+        className="nk-type sticky top-0 z-50 border-b border-line bg-surface-nav shadow-clay-sm backdrop-blur-md"
         style={{ top: 'var(--nk-safe-top)' }}
       >
         {/* overflow-hidden is the reflow safety net (WCAG 1.4.10 audit): the
@@ -286,7 +286,7 @@ export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: Facebo
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    'transition-smart relative shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold duration-interactive ease-ease-out',
+                    'nk-t-nav transition-smart relative shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold duration-interactive ease-ease-out',
                     isActive
                       ? // Same active treatment as the sidebar: the fixed peach-100
                         // needs dark overrides — text-fg-brand-strong flips light in

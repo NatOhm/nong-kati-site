@@ -70,7 +70,7 @@ export async function Footer(): Promise<React.JSX.Element> {
         <HomeArt asset="footer-cocoa-transition" className="h-full w-full object-cover" />
       </div>
 
-      <footer className="relative z-50 bg-footer">
+      <footer className="nk-t-footer relative z-50 bg-footer">
         <div className="mx-auto max-w-content px-4 pb-8 pt-2 md:px-8 md:pb-10">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:gap-12">
             {/* Signature — the approved GT-02 mark on a cream plate so the

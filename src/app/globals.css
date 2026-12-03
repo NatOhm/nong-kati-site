@@ -2321,7 +2321,10 @@ unchanged.
 
 .nk-promo-ribbon {
   left: 34%;
-  top: 42%;
+  /* Clears the campaign body copy, which is now 16 px/1.55 (approved
+     typography) instead of 10 px: the tag stays a tag, the copy keeps its
+     line boxes. */
+  top: 40%;
   width: 62%;
   z-index: 4;
 }
@@ -2334,7 +2337,9 @@ unchanged.
   left: -4%;
   bottom: -8%;
   width: 78%;
-  z-index: 5;
+  /* Behind the sleeping mascot: the clouds are scenery, her face and body are
+     the subject (the desktop rule already stacks it below her). */
+  z-index: 2;
   opacity: 0.95;
 }
 
@@ -2412,7 +2417,9 @@ unchanged.
     display: none;
   }
   .nk-promo-ribbon {
-    left: 31%;
+    /* Beside the copy column, not inside it: the approved 18 px body sits
+       under the lettering on the left, so the ribbon moves right of it. */
+    left: 56%;
     top: 44%;
     width: 17%;
     z-index: 5;

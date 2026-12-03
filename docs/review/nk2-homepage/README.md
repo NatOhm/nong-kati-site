@@ -438,6 +438,89 @@ Known preview-data limits, reported rather than worked around:
 
 ## Re-running the captures
 
+## Correction 05 — approved typography integration (2026-12-03)
+
+Playpen Sans Thai (600–700) + Anuphan (400–700) replace the earlier Kodchasan +
+Anuphan assignment. Both faces are self-hosted copies of Codex's
+`typography/production-v1` package (`public/brand/fonts/nk2/v1/`, digests pinned
+in `tests/typography-integration.test.ts`), served once each; the SIL OFL
+notices travel with them. The catalogue work from correction 04 (ten products
+with reviewed artwork, HBO GO + Apple Music on the approved fallback) is part of
+this build.
+
+### What was integrated
+
+- **One scope class, storefront only.** `.nk-type` sits on the storefront shell
+  (`main`, navbar, mobile drawer, announcement strip). `<body>` and
+  `/management` are untouched, so the admin UI keeps Mitr + Noto Sans Thai
+  Looped — no admin restyle, no second font loader.
+- **Role tokens from `TYPOGRAPHY.md`**, in rem: hero lead 16/24 px, steps 14/18,
+  categories 16/19, promo 16/18, CTA 15/17, product names 15/16, prices 19/22,
+  body 15/16, trust 14/15, meta 13/14, nav/FAQ 15/16, footer 13/14. Nothing was
+  shrunk to fit an existing container; the two places that grew into a
+  collision were resolved by moving the decoration, not the type (below).
+- **฿ stays on Anuphan.** Playpen Sans Thai has no U+0E3F, so the display stack
+  falls through to Anuphan; prices and delivery lines are set directly in
+  Anuphan with tabular lining numerals.
+- **CTA tokens exactly as verified:** golden-orange
+  `#ffb648 → #f79a2b → #ef8a18` with `#421f17` labels (hover
+  `#ffc45a → #faaa38 → #f39722`) for the hero and promo buttons;
+  strawberry-pink `#f2557d` with `#381b14` labels (hover `#fb6d91`) for every
+  purchase button. Measured in the browser: hero ink `rgb(66,31,23)`, buy ink
+  `rgb(56,27,20)` on `rgb(242,85,125)`.
+- **Approved hero copy preserved** with clause-level wrapping: `ดูหนัง` and
+  `ฟังเพลง` are unbreakable, the desktop pause is a class-toggled `<br>`, and
+  literal spaces keep `ฟังเพลง และอีก` from running together when the break is
+  hidden. Measured: 4 lines at 320 px, 3 at 360/390/430, 2 from 768 px up.
+- **Two clearance fixes the larger type forced:** the promo band's tag moved
+  beside the copy column on desktop (56%) and 2% higher on phones so it never
+  sits on the campaign body; and the phone promo cloud now stacks *behind* the
+  sleeping mascot (z 2), so her face and body stay unobscured. GT-01…GT-10
+  artwork, the hero layout and the mascot are otherwise untouched.
+- **200% text reflow.** Decorative art that bleeds past its clip (polka disc,
+  GT ribbon, category character) now clips on the inline axis at the storefront
+  scope, so no width produces horizontal scrolling at 200% root text.
+
+### Typography + font-loading verification
+
+`docs/review/nk2-homepage/typography-verification.json` (11 runs: 320/360/390/
+430 at 100% and 200%, plus 1280/1440/1920).
+
+| Check | Result |
+| --- | --- |
+| Faces declared | 2 × `@font-face`, `font-display: swap`, one file per family |
+| Requests per page load | 1 × Playpen (224,012 B), 1 × Anuphan (64,788 B), both 200 |
+| Families resolved | hero/steps/category/CTA = "NK Playpen Thai"; product/price/body/nav/footer = "NK Anuphan" |
+| Hero lead lines | 4 @320, 3 @360/390/430, 2 @1280/1440/1920 — matches the package's specimen |
+| `ฟังเพลง` isolation | never — the clause keeps `และอีก` on its line |
+| Horizontal overflow | none at any of the seven widths, 100% or 200% text |
+| Layout shift (cold load) | 0.001 desktop; 0.14–0.21 on phones, of which the web fonts account for ≈0.015 (the same load with the woff2 files blocked measures 0.138 — the rest is the client-side announcement strip pushing the page) |
+| Thai tone marks | render inside the line box at every width; no clipped ascenders in the captures |
+| Admin UI | unchanged: Mitr + Noto stack, no `.nk-type` in the management tree |
+
+### Checks for this round
+
+- `npx tsc --noEmit` 0, `npm run lint` 0, `npm run build` 0.
+- `npm test` 171 files / 1745 tests passed (4 files / 16 skipped), including the
+  new `tests/typography-integration.test.ts` (12 tests: faces, digests,
+  licences, scope, roles, CTA tokens).
+- Homepage at 1280/1440/1920/360/390/430: no overflow, no broken images, zero
+  console or page errors.
+- Preview smoke suite 12/12 (grid, cart add/qty/remove, checkout entry,
+  wishlist, promo CTA, category nav, search, mascot).
+- Fresh evidence: `client/desktop-1440x900{,-full,-products,-categories}.png`,
+  `client/mobile-390x844{,-full,-products,-categories}.png`,
+  `compare-v4-{desktop,mobile}.png`, `typography-verification.json`.
+
+### Outstanding
+
+- Fonts are self-hosted but not preloaded: `app/layout.tsx` still preloads the
+  four Mitr/Noto faces because the admin UI needs them, and adding 289 KB of
+  storefront fonts to every admin load was not worth it. Cold load measured at
+  ~1.2 s to network idle with `swap`.
+- Rights clearance for the ten catalogue marks remains the owner's call.
+- Visual acceptance of this round remains with ChatGPT and the project owner.
+
 ## Correction 04 — supplemental catalogue artwork (2026-12-03)
 
 Round 03 integrated five square marks and left seven cards on the category

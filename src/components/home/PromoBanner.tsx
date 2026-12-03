@@ -30,7 +30,7 @@ export function PromoBanner({ settings }: { settings: PromoBannerSettings }): Re
   const isExternal = showCta && !settings.ctaHref.startsWith('/');
   const usesApprovedArtwork = settings.headline.trim() === APPROVED_HEADLINE;
   const ctaClass =
-    'nk-promo-cta-btn transition-smart inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full px-5 text-sm font-extrabold text-white active:scale-95 md:min-h-[46px] md:px-6';
+    'nk-promo-cta-btn nk-t-cta nk-cta-orange transition-smart inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full px-5 text-sm font-extrabold text-white active:scale-95 md:min-h-[46px] md:px-6';
 
   return (
     <section className="nk-promo-section px-2 py-3 md:px-6 md:py-6">
