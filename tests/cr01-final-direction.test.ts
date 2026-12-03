@@ -222,10 +222,13 @@ describe('CR-01E — protected category text region', () => {
   it('keeps the whole live region in its own protected column', () => {
     // Correction 01 replaced the corner-badge reservation with one protected
     // copy column that owns the icon, the name and the count together.
+    // Correction 03 widened the phone column from 68% to 74% (and raised it
+    // above the decoration) so the Thai names and counts clear the mascot on
+    // the 390 px tile; the desktop column stays at 58%.
     expect(CATEGORY).toContain('nk-cat-copy');
     expect(CATEGORY).toContain('nk-cat-name');
     expect(CATEGORY).toContain('nk-cat-count');
-    expect(GLOBALS).toMatch(/\.nk-cat-copy \{[^}]*width: 68%/);
+    expect(GLOBALS).toMatch(/\.nk-cat-copy \{[^}]*width: 74%/);
     expect(GLOBALS).toMatch(/@media \(min-width: 768px\)[\s\S]*?\.nk-cat-copy \{[^}]*width: 58%/);
   });
 

@@ -2,14 +2,16 @@
  * Catalogue artwork integration (2026-12-03).
  *
  * Codex's `Nong-Kati-Catalogue-Artwork` package delivered five verified service
- * marks (Netflix, Disney+ Hotstar, Spotify, YouTube, iQIYI), four seasonal-only
- * cards and three gaps (HBO GO, VIU, Apple Music). This suite pins the parts
- * that a later edit can silently undo:
+ * marks (Netflix, Disney+ Hotstar, Spotify, YouTube, iQIYI); the 2026-12-03
+ * supplement added five publisher-issued 16:9 cards (Prime Video, WeTV,
+ * Bilibili, YOUKU, Viu). HBO GO and Apple Music keep the approved fallback.
+ * This suite pins the parts that a later edit can silently undo:
  *
- *   A — the registry lists exactly the verified marks and every file exists;
- *       nothing from the unverified list leaks into it.
- *   B — a mark is presented `object-contain` (it is a square tile with its own
- *       padding), while photography and administrator uploads keep `cover`.
+ *   A — the registry lists exactly the verified marks and cards, every file
+ *       exists, and nothing from the unverified list leaks into either.
+ *   B — a square mark is presented `object-contain` (it is a tile with its own
+ *       padding) while a 16:9 card, photography and administrator uploads keep
+ *       `cover` — the cards must not inherit the square-mark treatment.
  *   C — the fallback chain still ends at the approved category illustration,
  *       and ProductFrame still wraps a real `imageUrl`.
  *   D — a category inherits its first product's image for the drawer, and that
@@ -25,6 +27,8 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import {
+  CATALOGUE_CARD_MARKS,
+  CATALOGUE_CARD_URLS,
   CATALOGUE_MARKS,
   CATALOGUE_MARK_URLS,
   CATALOGUE_MARK_DIR,
@@ -64,10 +68,10 @@ describe('A · the reviewed mark registry', () => {
   it('keeps the documented gaps out of the registry', () => {
     for (const key of UNVERIFIED_SERVICE_MARKS) {
       expect(Object.keys(CATALOGUE_MARKS)).not.toContain(key);
+      expect(Object.keys(CATALOGUE_CARD_MARKS)).not.toContain(key);
     }
-    expect([...UNVERIFIED_SERVICE_MARKS]).toEqual(
-      expect.arrayContaining(['hbo-go', 'viu', 'apple-music']),
-    );
+    // Only these two keep the approved category illustration.
+    expect([...UNVERIFIED_SERVICE_MARKS].sort()).toEqual(['apple-music', 'hbo-go']);
   });
 
   it('matches only exact reviewed paths', () => {
@@ -79,6 +83,36 @@ describe('A · the reviewed mark registry', () => {
     expect(isCatalogueMark('/products/netflix-90.webp')).toBe(false);
     expect(isCatalogueMark(null)).toBe(false);
     expect(isCatalogueMark('')).toBe(false);
+  });
+});
+
+describe('A2 · the supplemental publisher cards', () => {
+  it('lists exactly the five reviewed services', () => {
+    expect(Object.keys(CATALOGUE_CARD_MARKS).sort()).toEqual([
+      'bilibili',
+      'prime-video',
+      'viu',
+      'wetv',
+      'youku',
+    ]);
+  });
+
+  it('serves every card from the public catalogue folder, non-empty', () => {
+    for (const file of Object.values(CATALOGUE_CARD_MARKS)) {
+      const abs = path.join(ROOT, 'public', CATALOGUE_MARK_DIR.replace(/^\//, ''), file);
+      expect(existsSync(abs), `${file} exists`).toBe(true);
+      expect(statSync(abs).size, `${file} is not empty`).toBeGreaterThan(5000);
+      // The reviewed export is the 512 × 288 upright card, not a square mark.
+      expect(file).toMatch(/-card-512\.webp$/);
+    }
+    expect(new Set(CATALOGUE_CARD_URLS).size).toBe(CATALOGUE_CARD_URLS.length);
+  });
+
+  it('keeps cards on the cover treatment instead of the square-mark one', () => {
+    for (const url of CATALOGUE_CARD_URLS) {
+      expect(isCatalogueMark(url), `${url} must not be contained`).toBe(false);
+    }
+    expect(CATALOGUE_MARK_URLS.filter((url) => CATALOGUE_CARD_URLS.includes(url))).toEqual([]);
   });
 });
 

@@ -438,6 +438,63 @@ Known preview-data limits, reported rather than worked around:
 
 ## Re-running the captures
 
+## Correction 04 — supplemental catalogue artwork (2026-12-03)
+
+Round 03 integrated five square marks and left seven cards on the category
+illustration. Codex's `Nong-Kati-Catalogue-Artwork-Supplement` delivered five
+publisher-issued **upright cards**; this round binds them and nothing else.
+
+### What was integrated
+
+- **Five publisher cards** — Prime Video, WeTV, Bilibili, YOUKU, Viu — copied
+  byte-identically from the package's `web/` folder into
+  `public/brand/catalogue/` (512 × 288, transparent outer gutter, square app
+  icon centred on the canvas). SHA-256 of every file matches the package's
+  `asset-manifest.csv`.
+- **A second registry, not a widened first one.** `CATALOGUE_CARD_MARKS` in
+  `src/lib/catalogueArtwork.ts` lists the cards; `isCatalogueMark()` still
+  answers only for the square tiles. A card therefore keeps the normal
+  `object-cover` treatment (the package specifies the cover crop for the
+  230 × 122 desktop and 177 × 104 phone wells), while the square marks keep
+  `object-contain`. No component or `ProductFrame` change was needed.
+- **HBO GO and Apple Music keep the approved fallback.** The handoff is
+  explicit: Thai HBO GO moved to Max in November 2024 and no clean authorised
+  standalone source exists, and Apple's guidelines do not cover reseller card
+  artwork. Nothing was generated to fill those two.
+- **No logo was extracted from the seasonal product photos** in
+  `public/products/`; those stay seasonal artwork, as the handoff requires.
+
+The preview catalogue is now 10 cards with reviewed artwork and 2 with the
+category illustration. The seed (`tmp/nk2-demo-db.mjs`, local-only because
+`tmp/` is gitignored) and the preview database were both updated; no production
+data was touched.
+
+### Checks for this round
+
+- `npx tsc --noEmit` exit 0, `npm run lint` exit 0, `npm run build` exit 0.
+- `npm test` 170 files / 1733 tests passed (4 files / 16 skipped) — includes the
+  widened `tests/catalogue-artwork-integration.test.ts` (16 tests: registry,
+  card files, cover-vs-contain, fallback chain, category mapping).
+- One stale gate in `tests/cr01-final-direction.test.ts` was corrected: it still
+  pinned the phone category copy column at 68%, which correction 03 had already
+  widened to 74% to clear the mascot. The assertion now pins the shipped value.
+- Preview `next start` on 127.0.0.1:3101 answers 200 for `/api/v1/health`
+  (`database: ok`) and serves all five cards as `image/webp`.
+- Homepage at 1280, 1440, 1920, 360, 390 and 430 px: no horizontal overflow, no
+  broken images, no console or page errors; 5-column desktop and 2-column phone
+  grids unchanged.
+- Fresh captures: `client/desktop-1440x900{,-full,-products,-categories}.png`,
+  `client/mobile-390x844{,-full,-products,-categories}.png`.
+
+### Outstanding
+
+- Rights (not identity) for all ten marks are the owner's clearance call;
+  Amazon's trademark rules in particular scope its permission to authorised
+  uses.
+- HBO GO and Apple Music remain on the approved fallback.
+- Typography integration is on hold until the final font choice is approved.
+- Visual acceptance of this round remains with ChatGPT and the project owner.
+
 ```bash
 E2E_BASE_URL=http://127.0.0.1:3101 node docs/review/nk2-homepage/capture.mjs
 ```

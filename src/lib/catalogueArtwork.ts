@@ -25,11 +25,19 @@
  * module only answers "is this URL one of the reviewed mark files?" so the
  * card can present it correctly. No substring/keyword matching, no guessing.
  *
- * Gaps are deliberate and documented in `UNVERIFIED_SERVICE_MARKS`: HBO GO,
- * VIU and Apple Music have no verified mark, and Prime Video, WeTV, Bilibili
- * and Youku only exist as seasonal promotional cards. Those products keep the
- * approved category illustration — the shop's existing fallback — rather than
- * a redrawn or fabricated logo.
+ * The 2026-12-03 supplement added five publisher-issued **upright cards**
+ * (Prime Video, WeTV, Bilibili, YOUKU, Viu). They are 16:9 with a transparent
+ * outer gutter and the square app icon centred on the canvas, so they fill the
+ * card's wide media slot with the normal `object-cover` treatment instead of the
+ * `object-contain` used for the square marks. `isCatalogueMark()` therefore
+ * answers only for the square files; the cards are listed in
+ * `CATALOGUE_CARD_MARKS` so the binding stays explicit.
+ *
+ * Gaps are deliberate and documented in `UNVERIFIED_SERVICE_MARKS`: HBO GO
+ * (Thai HBO GO migrated to Max in 2024 and no clean standalone mark is
+ * authorised) and Apple Music (Apple's guidelines do not cover reseller card
+ * artwork). Those two products keep the approved category illustration — the
+ * shop's existing fallback — rather than a redrawn or fabricated logo.
  */
 
 /** Public path every verified mark is served from. */
@@ -50,6 +58,25 @@ export const CATALOGUE_MARKS = {
 
 export type CatalogueMarkKey = keyof typeof CATALOGUE_MARKS;
 
+/**
+ * Supplemental 16:9 publisher cards (2026-12-03 supplement). Same folder, same
+ * explicit service keys; the card slot fills them with `object-cover`.
+ */
+export const CATALOGUE_CARD_MARKS = {
+  'prime-video': 'prime-video-card-512.webp',
+  wetv: 'wetv-card-512.webp',
+  bilibili: 'bilibili-card-512.webp',
+  youku: 'youku-card-512.webp',
+  viu: 'viu-card-512.webp',
+} as const;
+
+export type CatalogueCardKey = keyof typeof CATALOGUE_CARD_MARKS;
+
+/** Every 16:9 card URL the registry can produce. */
+export const CATALOGUE_CARD_URLS: readonly string[] = Object.values(CATALOGUE_CARD_MARKS).map(
+  (file) => `${CATALOGUE_MARK_DIR}${file}`,
+);
+
 /** Every mark URL the registry can produce. */
 export const CATALOGUE_MARK_URLS: readonly string[] = Object.values(CATALOGUE_MARKS).map(
   (file) => `${CATALOGUE_MARK_DIR}${file}`,
@@ -61,12 +88,7 @@ export const CATALOGUE_MARK_URLS: readonly string[] = Object.values(CATALOGUE_MA
  */
 export const UNVERIFIED_SERVICE_MARKS = [
   'hbo-go',
-  'viu',
   'apple-music',
-  'prime-video', // seasonal card exists, neutral mark does not
-  'wetv',
-  'bilibili',
-  'youku',
 ] as const;
 
 /**
