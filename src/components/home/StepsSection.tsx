@@ -1,14 +1,16 @@
+import { ArrowRight } from 'lucide-react';
+
 import { HomeArt } from '@/components/brand/HomeArt';
 
 /**
  * วิธีการสั่งซื้อ — the reference's three-step band (GT-05 heading, GT-06
  * markers, Shopping V2 / Payment V7 / Celebrate V5 art).
  *
- * The approved composition is a heading capsule with its own paw, then three
- * cards whose text sits to the LEFT and whose character art sits on the RIGHT,
- * joined by directional arrows. On a phone the same three steps become three
- * compact columns with the copy above a large character, which is what the
- * mobile reference draws — no vertical stack, no empty band.
+ * Correction 01: the band sits closer to the hero, the cards lose most of their
+ * padding and shadow, the character art grows, the ground ellipses shrink to a
+ * low hill, and the directional arrows are drawn again — between the cards on
+ * desktop and above the gaps on a phone. The three-up composition is kept on
+ * mobile (the reference draws three compact columns, not a vertical stack).
  *
  * All live text: step numbers, labels and descriptions are real DOM (the GT-06
  * discs are decorative markers beside them), and the order matches the real
@@ -40,42 +42,34 @@ const STEPS = [
 
 export function StepsSection(): React.JSX.Element {
   return (
-    <section className="nk-steps relative px-3 py-6 md:px-8 md:py-10">
+    <section className="nk-steps relative px-3 pb-4 pt-3 md:px-8 md:pb-7 md:pt-4">
       <div className="mx-auto max-w-[1200px]">
         <div className="flex justify-center">
           <div className="relative inline-flex items-center">
-            <HomeArt asset="steps-paw" className="mr-1 h-5 w-5 shrink-0 md:h-7 md:w-7" />
-            <HomeArt
-              asset="gt-05-steps-heading"
-              className="h-9 w-auto md:h-14"
-            />
+            <HomeArt asset="steps-paw" className="mr-1 h-4 w-4 shrink-0 md:h-6 md:w-6" />
+            <HomeArt asset="gt-05-steps-heading" className="h-8 w-auto md:h-12" />
             <h2 className="sr-only">วิธีการสั่งซื้อ ง่ายๆ ใน 3 ขั้นตอน</h2>
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-3 items-stretch gap-2 md:mt-7 md:gap-6">
+        <div className="mt-3 grid grid-cols-3 items-stretch gap-2 md:mt-5 md:gap-5">
           {STEPS.map((item, i) => (
             <div
               key={item.step}
-              className="nk-step-card group relative flex flex-col items-center rounded-2xl border border-line-subtle bg-surface px-2 pb-0 pt-3 text-center shadow-clay md:flex-row md:items-center md:gap-3 md:px-5 md:pb-4 md:pt-4 md:text-left"
+              className="nk-step-card group relative flex flex-col items-center rounded-xl border border-[#f4dfcd] bg-[#fffcf5] px-2 pb-0 pt-2.5 text-center shadow-[0_3px_10px_-6px_rgb(124_45_18_/_0.35)] md:flex-row md:items-center md:gap-2 md:rounded-2xl md:px-4 md:pb-2 md:pt-3 md:text-left"
             >
               {/* Phone: the disc, then the copy beneath it at full card width.
-                  Desktop: the same disc above the copy in the left column. The
-                  number is never repeated as live text beside the disc, which
-                  on a 3-up phone card used to squeeze the Thai copy into a
-                  narrow column and break it mid-word. */}
-              <div className="flex flex-col items-center gap-1 md:w-[58%] md:shrink-0 md:items-start md:gap-2">
+                  Desktop: the same disc above the copy in the left column. */}
+              <div className="flex flex-col items-center gap-0.5 md:w-[56%] md:shrink-0 md:items-start md:gap-1.5">
                 <span className="flex items-center gap-1">
                   <HomeArt asset={item.marker} className="h-5 w-5 md:h-6 md:w-6" />
                   <span className="sr-only">ขั้นตอนที่ {item.step}</span>
                 </span>
                 <div className="min-w-0">
-                  <h3 className="text-[11px] font-bold leading-tight text-fg md:text-lg">
+                  <h3 className="text-[12px] font-extrabold leading-tight text-[#5b3726] md:text-lg">
                     {item.title}
                   </h3>
-                  {/* The mobile reference keeps a readable one-line promise
-                      under each step name, not an empty card. */}
-                  <p className="mt-0.5 text-[10px] leading-tight text-fg-muted md:mt-1 md:text-[13px] md:leading-snug">
+                  <p className="mt-0.5 text-[10px] leading-tight text-[#8a6248] md:mt-1 md:text-[13px] md:leading-snug">
                     {item.desc}
                   </p>
                 </div>
@@ -85,16 +79,13 @@ export function StepsSection(): React.JSX.Element {
                 <span aria-hidden="true" className="step-hill" />
                 <HomeArt
                   asset={item.art}
-                  className="relative z-10 h-[84px] w-auto translate-y-[6px] drop-shadow-[0_6px_8px_rgba(147,107,73,0.18)] transition-transform duration-moderate ease-out-quart group-hover:-translate-y-0.5 md:h-[150px] md:translate-y-0"
+                  className="relative z-10 h-[112px] w-auto translate-y-[5px] drop-shadow-[0_6px_8px_rgba(147,107,73,0.18)] transition-transform duration-moderate ease-out-quart group-hover:-translate-y-0.5 md:h-[188px] md:translate-y-0"
                 />
               </span>
 
               {i < STEPS.length - 1 && (
-                <span
-                  aria-hidden="true"
-                  className="absolute -right-[11px] top-1/2 hidden -translate-y-1/2 text-lg font-black text-peach-400 md:block"
-                >
-                  →
+                <span aria-hidden="true" className="nk-step-arrow">
+                  <ArrowRight size={16} strokeWidth={3} />
                 </span>
               )}
             </div>

@@ -26,9 +26,9 @@ First presentable preview of the reference reproduction. Screenshots are in
 | File | What |
 | --- | --- |
 | `client/desktop-1440x900.png` | Desktop viewport, 1440 × 900 |
-| `client/desktop-1440x900-full.png` | Desktop full page (1440 × 3907) |
+| `client/desktop-1440x900-full.png` | Desktop full page (1440 × 3336) |
 | `client/mobile-390x844.png` | Mobile viewport, 390 × 844 |
-| `client/mobile-390x844-full.png` | Mobile full page (390 × 5220) |
+| `client/mobile-390x844-full.png` | Mobile full page (390 × 4271) |
 | `client/capture-client.mjs` | Regenerates the four files above |
 
 Done in this milestone: header, illustrated hero (lettering, full mascot scene,
@@ -41,6 +41,78 @@ sections up for review. Still outstanding: the asset-by-asset comparison round,
 the spacing differences listed under “Remaining differences” below, and the
 final accessibility sign-off on the new sections. Product photography in these
 captures is demo seed data, not the shop's real catalogue imagery.
+
+## Correction 01 — reference fidelity (2026-12-03)
+
+The engineering milestone above was accepted; final visual acceptance was
+withheld because the page still read as a conventional shop decorated with
+hamster art. This round re-cuts the homepage against the original reference
+(`b0907e23-…png`, 1024 × 1536) rather than the placement proofs.
+
+### P0 — hero
+
+- The rounded, shadowed hero panel is gone. The peach/strawberry environment is
+  now the section itself: full bleed, no radius, no outer shadow, no inset
+  hairline, and it hands straight over to the cream page.
+- The layered scene was rebuilt: CSS environment gradient, polka disc, small
+  television, gold ribbon/star sparkle, Hero Mascot V2 (unchanged) inside the
+  disc, four clearly visible app tiles on the outer arc, Cloud Bank V3 and the
+  cream foreground as a low band at the foot.
+- The redundant plush seat and popcorn props were removed from the scene (the
+  approved mascot artwork's own cushion and snack stay part of the character).
+- The CTA is the reference's bright golden-orange (`#ffb648 → #ef8a18`), not a
+  muted brand fill.
+- The three admin-managed trust badges now have their own readable region and
+  a recognisable icon each (bolt, shield, headset).
+- Phone art direction is independent: the mascot sits inside the circular
+  backdrop (not below it), the copy keeps a protected left column, the four app
+  tiles become one aligned row inside that column, the television is hidden and
+  the scene is shorter.
+
+### P0 — product cards
+
+Short branding stage instead of a tall square, centred name and duration,
+strawberry-pink price, bright pink `#f2557d` purchase button, quieter shadow and
+secondary text, a heart that no longer sits on a matte plate. Five columns from
+`xl`, two on phones. Prices, stock, durations, quick-view, direct add-to-cart,
+wishlist, Seasonal ProductFrame and admin artwork overrides are unchanged.
+
+### P1 — other bands
+
+- Steps: tighter band, lighter cards, larger character art, smaller ground
+  ellipse and directional arrows between the cards at both breakpoints.
+- Categories: the audit found all three real catalogue groups matched the same
+  streaming rule, so every tile received the identical pink CAT-01 art. The
+  band now deals out the three approved environments when matches collide, adds
+  each group's own motif and a recognisable app mark for the live entry
+  (Netflix / Spotify / Disney+ / YouTube), and shows a larger peeking mascot.
+  Names and counts remain the real catalogue values.
+- Promotion: no rectangular backing or radius — the organic artwork is the
+  silhouette; sleeping mascot, headline, ribbon, body and golden CTA re-laid so
+  nothing overlaps at 390px.
+- Farewell: larger Celebrate V5 mascot in one composition with the GT-10
+  lettering, flourish and heart.
+- Footer: the cocoa wave now spans the full width (`cover`, anchored top) and
+  the footer keeps its compact signature + live navigation + legal row.
+- Header: warm cream homepage bar, orange underline on the active destination,
+  cream search well; every existing control and destination untouched.
+
+### Verification for this round
+
+- Viewports 1920×1080, 1440×900, 1280×900, 430×932, 390×844, 360×800:
+  no horizontal overflow (`scrollWidth == clientWidth`), zero broken images,
+  one console 404 for `/favicon.ico` (the project ships no favicon —
+  pre-existing).
+- New captures: `client/desktop-1440x900*.png`, `client/mobile-390x844*.png`,
+  and `v2-<viewport>.png` / `v2-<viewport>-full.png` for the other widths.
+- Section-by-section comparison against the original reference:
+  `compare-reference-v2-desktop.png` (five paired bands) and
+  `compare-reference-v2-mobile.png` (phone implementation, no mobile reference
+  was supplied).
+- `npm run build` exit 0, `npx tsc --noEmit` exit 0, `npm run lint` exit 0,
+  `npm test` 168 files / 1710 tests passed (4 files / 16 skipped). The two
+  measurement pins that changed with this round (mascot 44%/30%, phone
+  lettering 176px) and the category protected-column assertions were updated.
 
 ## What was built
 
@@ -129,9 +201,10 @@ catalogue content), like `docs/review-2026-11-25/*.png`.
 - Category titles are the live Thai catalogue names and counts (the reference
   artwork shows Latin placeholders such as “Streaming / Live category copy”).
 - The campaign band carries live body copy that the reference band does not
-  have; it sits under the ribbon, so the band is ~10 px taller.
-- The phone hero is ~100 px taller than the reference crop because it keeps the
-  lead paragraph, starting price and trust chips as live content.
+  have; it sits under the ribbon.
+- The phone hero keeps the lead paragraph, starting price and the trust band as
+  live content; no mobile reference was supplied, so its composition is the
+  independent art direction the brief asks for.
 - Not deployed, not pushed.
 
 ## Re-running the captures

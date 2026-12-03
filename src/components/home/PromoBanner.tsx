@@ -30,11 +30,11 @@ export function PromoBanner({ settings }: { settings: PromoBannerSettings }): Re
   const isExternal = showCta && !settings.ctaHref.startsWith('/');
   const usesApprovedArtwork = settings.headline.trim() === APPROVED_HEADLINE;
   const ctaClass =
-    'transition-smart inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-peach-500 px-6 text-sm font-bold text-white shadow-clay-brand hover:bg-peach-400 active:scale-95 active:shadow-clay-press';
+    'nk-promo-cta-btn transition-smart inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full px-5 text-sm font-extrabold text-white active:scale-95 md:min-h-[46px] md:px-6';
 
   return (
-    <section className="px-3 py-4 md:px-8 md:py-8">
-      <div className="nk-promo relative mx-auto max-w-[1200px] overflow-hidden rounded-[26px] md:rounded-[32px]">
+    <section className="nk-promo-section px-2 py-3 md:px-6 md:py-6">
+      <div className="nk-promo relative mx-auto max-w-[1240px]">
         <div aria-hidden="true" className="absolute inset-0">
           <HomeArt
             asset="promo-pink-base-mobile"
@@ -92,12 +92,12 @@ export function PromoBanner({ settings }: { settings: PromoBannerSettings }): Re
             {settings.headline}
           </h2>
           {settings.body && (
-            <p className="mt-1 max-w-[30ch] self-end text-right text-[10px] leading-snug text-[#7a3a45] md:mt-0 md:max-w-[24ch] md:self-auto md:text-left md:text-[11px] md:leading-snug">
+            <p className="nk-promo-body">
               {settings.body}
             </p>
           )}
           {showCta && (
-            <div className="mt-2 md:mt-0 md:shrink-0">
+            <div className="nk-promo-cta">
               {isExternal ? (
                 <a
                   href={settings.ctaHref}

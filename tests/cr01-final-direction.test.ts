@@ -60,14 +60,14 @@ describe('CR-01A — hero art 140 / 175 / 189', () => {
     // NK 2.0 (2026-12-02): the reference composition replaces the two-column
     // art track with one layered scene. The 8px phone gutter and the protected
     // copy column survive; the mascot's size is owned by `.nk-hero-mascot`
-    // (66% of the panel on a phone, 38% from md up), so the art, the disc and
-    // the copy cannot drift apart. `stage-*` CSS remains for the surfaces that
+    // (44% of the phone scene, 30% from md up), so the art, the disc and the
+    // copy cannot drift apart. `stage-*` CSS remains for the surfaces that
     // still use it, and the tokens keep their night twins.
-    expect(STAGE).toContain('px-2 pt-2 md:px-6');
+    expect(STAGE).toContain('nk-hero relative isolate overflow-hidden');
     expect(STAGE).toContain('nk-hero-copy');
-    expect(GLOBALS).toMatch(/\.nk-hero-mascot \{[^}]*width: 66%/);
-    expect(GLOBALS).toMatch(/@media \(min-width: 768px\)[\s\S]*?\.nk-hero-mascot \{[^}]*width: 38%/);
-    expect(GLOBALS).toMatch(/\.nk-hero-copy \{[^}]*max-width: 70%/);
+    expect(GLOBALS).toMatch(/\.nk-hero-mascot \{[^}]*width: 44%/);
+    expect(GLOBALS).toMatch(/@media \(min-width: 768px\)[\s\S]*?\.nk-hero-mascot \{[^}]*width: 30%/);
+    expect(GLOBALS).toMatch(/\.nk-hero-copy \{[^}]*max-width: 52%/);
     // The art no longer carries a fixed utility chain.
     expect(stripComments(POKE)).not.toMatch(/!h-\[140px\]/);
     expect(stripComments(POKE)).toContain('mascot-hero-v2');
@@ -140,11 +140,10 @@ describe('CR-01C — hero lettering', () => {
   });
 
   it('scales the lettering with the panel instead of a text utility chain', () => {
-    // 472px desktop (the brief's +15-25% over the placement proof, applied) and a
-    // 202px phone lockup, both from the scene CSS so the artwork and the copy
-    // column stay in one coordinate system.
+    // 472px desktop and a 176px phone lockup (narrowed in correction 01 so the
+    // lettering clears the phone's protected column), both from the scene CSS.
     expect(GLOBALS).toMatch(/\.nk-hero-copy \.nk-hero-headline--desktop \{[^}]*width: 472px/);
-    expect(GLOBALS).toMatch(/\.nk-hero-copy \.nk-hero-headline--mobile \{[^}]*width: 202px/);
+    expect(GLOBALS).toMatch(/\.nk-hero-copy \.nk-hero-headline--mobile \{[^}]*width: 176px/);
     expect(GLOBALS).toContain('.nk-hero-copy .nk-hero-headline--desktop {\n  display: none;');
   });
 
@@ -220,14 +219,14 @@ describe('CR-01E — protected category text region', () => {
     expect(PAGE).not.toContain('h-24 w-24');
   });
 
-  it('reserves width on the count only, never on the name', () => {
-    expect(CATEGORY).toContain('className="category-count');
-    expect(GLOBALS).toMatch(/\.category-tile \.category-count\s*\{\s*padding-right: 48px/);
-    expect(GLOBALS).not.toMatch(/\.category-tile \.category-copy\s*\{\s*padding-right/);
-    expect(GLOBALS).not.toMatch(/header\.style|category-copy > span\s*\{[^}]*padding-right/);
-    // The live region is a fixed-width column, so the composition's mascot can
-    // never reach the name or the count.
-    expect(CATEGORY).toContain('w-[62%]');
+  it('keeps the whole live region in its own protected column', () => {
+    // Correction 01 replaced the corner-badge reservation with one protected
+    // copy column that owns the icon, the name and the count together.
+    expect(CATEGORY).toContain('nk-cat-copy');
+    expect(CATEGORY).toContain('nk-cat-name');
+    expect(CATEGORY).toContain('nk-cat-count');
+    expect(GLOBALS).toMatch(/\.nk-cat-copy \{[^}]*width: 68%/);
+    expect(GLOBALS).toMatch(/@media \(min-width: 768px\)[\s\S]*?\.nk-cat-copy \{[^}]*width: 58%/);
   });
 
   it('hides both badges until the approved width', () => {

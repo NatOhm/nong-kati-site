@@ -16,19 +16,19 @@ import { MascotArt } from '@/components/brand/MascotArt';
  */
 export function FarewellSection({ children }: { children: React.ReactNode }): React.JSX.Element {
   return (
-    <section className="nk-farewell relative px-3 pb-4 pt-2 md:px-8 md:pb-10">
+    <section className="nk-farewell relative px-3 pb-3 pt-1 md:px-8 md:pb-8">
       <div className="mx-auto grid max-w-[1200px] items-start gap-6 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:gap-10">
         <div className="min-w-0">{children}</div>
 
-        <div className="relative flex flex-col items-center justify-center gap-2 md:pt-10">
+        <div className="relative flex flex-col items-center justify-center gap-1 md:pt-8">
           <HomeArt asset="gt-10-farewell-flourish" className="nk-farewell-flourish absolute" />
-          <HomeArt asset="gt-10-thank-you" className="relative h-auto w-[210px] md:w-[300px]" />
+          <HomeArt asset="gt-10-thank-you" className="relative h-auto w-[230px] md:w-[320px]" />
           <h2 className="sr-only">ขอบคุณที่สนับสนุนครับ จาก น้องกะทิ</h2>
           <MascotArt
             asset="celebrate"
-            fallbackSize={96}
-            sizes="(min-width: 768px) 150px, 112px"
-            className="mascot-celebrate h-24 w-24 md:h-[150px] md:w-[150px]"
+            fallbackSize={128}
+            sizes="(min-width: 768px) 190px, 132px"
+            className="mascot-celebrate h-32 w-32 md:h-[184px] md:w-[184px]"
           />
           <HomeArt asset="he-04-pink-heart" className="nk-farewell-heart absolute" />
         </div>

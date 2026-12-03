@@ -34,11 +34,19 @@ export interface ProductCardProps {
 }
 
 /**
- * 05-components.md §3.1 — Product Grid Card (clay tile) with buy-from-card.
- * Image + title link to /product/[slug]; the buy button is a sibling (never
- * nested inside the link). Single-variant products add to cart directly with
- * a pending squish state; multi-variant products route to the detail page to
- * pick a denomination. Stock urgency line shows when stock runs low.
+ * 05-components.md §3.1 — Product Grid Card, NK 2.0 correction 01.
+ *
+ * The reference's digital-subscription card is compact: a short branding area
+ * with the app mark centred, then the product name, its duration, the live
+ * price in strawberry pink and a bright pink purchase button — all centred.
+ * The tall square image slot, the left-aligned category line and the doubled
+ * stock line are gone; shadow weight and secondary text are reduced.
+ *
+ * Everything functional is unchanged: the image/title link to the detail page,
+ * the buy button is a sibling of the link, single-variant products add to the
+ * cart directly, multi-variant products open the quick-view modal, the stock
+ * badge, the wishlist heart, the seasonal ProductFrame and admin artwork
+ * overrides all still apply.
  */
 export function ProductCard({
   id,
@@ -73,7 +81,6 @@ export function ProductCard({
   const framePresetId = useProductFramePreset(id);
 
   const canQuickView = variantCount > 1 && stock > 0;
-  const buyLabel = buyState === 'added' ? 'เพิ่มแล้ว' : canDirectAdd ? 'ซื้อสินค้า' : 'เลือกราคา';
 
   return (
     <>
@@ -90,7 +97,9 @@ export function ProductCard({
           aria-label={`${name} — ${formatThb(price)}`}
           className="block"
         >
-          <div className="relative aspect-square overflow-hidden bg-surface">
+          {/* Compact branding area: the reference keeps a short, wide stage so
+              five cards fit a row without a tall empty square. */}
+          <div className="relative flex h-[104px] items-center justify-center overflow-hidden bg-[#fdf4ea] md:h-[122px]">
             {imageUrl ? (
               <ProductFrame
                 presetId={framePresetId}
@@ -100,78 +109,63 @@ export function ProductCard({
                 imageClassName="group-hover:scale-105"
               />
             ) : (
-              <ProductArt categorySlug={categorySlug} name={name} className="h-1/2 w-1/2" sizes="(min-width: 1024px) 190px, (min-width: 640px) 30vw, 45vw" />
+              <ProductArt
+                categorySlug={categorySlug}
+                name={name}
+                className="h-[78%] w-[62%]"
+                sizes="(min-width: 1024px) 190px, (min-width: 640px) 30vw, 45vw"
+              />
             )}
-            {/* Stock badge overlay — z-10 keeps functional controls above
-                the decorative frame layer; the hairline edge keeps the solid
-                badge crisp where upper-right decoration runs beneath it. */}
-            <div className="absolute right-2 top-2 z-10">
+            {/* Stock badge overlay — z-10 keeps functional controls above the
+                decorative frame layer. */}
+            <div className="absolute right-1.5 top-1.5 z-10 origin-top-right scale-[0.82]">
               <StockBadge
                 stock={stock}
                 className="shadow-clay-xs ring-1 ring-clay-900/10 dark:ring-clay-100/15"
               />
             </div>
-            {/* Wishlist heart (รายการโปรด) — outside the link so taps
-                never navigate */}
-            <div className="absolute left-2 top-2 z-10">
-              <WishlistButton productId={id} />
+            {/* Wishlist heart — present, but quiet: no matte plate by default,
+                still a 44px hit area. */}
+            <div className="absolute left-1 top-1 z-10">
+              <WishlistButton
+                productId={id}
+                className="bg-transparent text-[#a5785a] shadow-none ring-0 hover:text-[#d1476b]"
+              />
             </div>
           </div>
 
-          <div className="flex flex-col gap-1.5 p-3 pb-0">
-            {/* fg-brand (peach-300 dark) lands at 4.47 on the card fill —
-                brand-strong clears it in both themes. */}
-            <span className="text-xs font-medium text-fg-brand-strong">{categoryName}</span>
-            <h3 className="line-clamp-2 text-sm font-semibold text-fg transition-colors group-hover:text-fg-brand-strong">
+          <div className="flex flex-col items-center gap-0.5 px-2 pt-2 text-center">
+            <h3 className="line-clamp-2 text-[12px] font-bold leading-tight text-[#4c2b1c] transition-colors group-hover:text-[#b32a4f] md:text-[13px]">
               {name}
             </h3>
             {shortDescription && (
-              <p className="line-clamp-2 text-xs text-fg-muted">{shortDescription}</p>
+              <p className="line-clamp-1 text-[10px] leading-tight text-[#9a7a62]">
+                {shortDescription}
+              </p>
             )}
+            <span className="sr-only">{categoryName}</span>
           </div>
         </Link>
 
-        {/* Price pill + stock urgency + buy button — outside the link */}
-        <div className="flex flex-1 flex-col gap-2 p-3">
-          <div className="mt-auto flex items-center justify-between gap-2">
-            {promotion ? (
-              <div className="min-w-0">
-                <span className="mb-1 inline-flex rounded-full bg-peach-100 px-2 py-0.5 text-[10px] font-bold text-fg-brand-strong">
-                  โปรโมชั่น: {promotion.name}
-                </span>
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                  <del className="text-xs text-fg-muted">{formatThb(promotion.originalPriceThb)}</del>
-                  <span className="product-price text-base font-extrabold leading-none tabular-nums md:text-lg">
-                    {formatThb(promotion.discountedPriceThb)}
-                  </span>
-                </div>
-                {promotion.expiresAt && (
-                  <p className="text-[10px] text-fg-muted">ถึง {new Date(promotion.expiresAt).toLocaleDateString('th-TH', { timeZone: 'Asia/Bangkok' })}</p>
-                )}
-              </div>
-            ) : (
-              /* PA-06: the live price is the card's focal point — it was a
-                 small sunken pill under the name, now it leads the card at
-                 display weight with tabular figures so a ฿1,290 and a ฿99
-                 still line up across a row. */
-              <span className="product-price text-lg font-extrabold leading-none tabular-nums md:text-xl">
-                {formatThb(price)}
+        {/* Price + purchase — centred, outside the link */}
+        <div className="mt-auto flex flex-col items-center gap-1.5 px-2 pb-2 pt-1.5">
+          {promotion ? (
+            <div className="flex min-w-0 flex-col items-center gap-0.5">
+              <span className="inline-flex rounded-full bg-[#ffe1e7] px-1.5 py-0.5 text-[9px] font-bold text-[#b32a4f]">
+                {promotion.name}
               </span>
-            )}
-            {/* Stock urgency line */}
-            <span
-              className={cn(
-                'text-[11px] font-medium',
-                stock === 0
-                  ? 'text-fg-muted'
-                  : stock <= 5
-                    ? 'text-fg-error dark:text-coral-200'
-                    : 'text-fg-muted',
-              )}
-            >
-              {stock === 0 ? 'สินค้าหมด' : stock <= 5 ? `เหลือ ${stock} ใบ` : 'พร้อมส่ง'}
+              <div className="flex items-center gap-1.5">
+                <del className="text-[10px] text-[#b09480]">{formatThb(promotion.originalPriceThb)}</del>
+                <span className="product-price text-[17px] font-extrabold leading-none tabular-nums">
+                  {formatThb(promotion.discountedPriceThb)}
+                </span>
+              </div>
+            </div>
+          ) : (
+            <span className="product-price text-[17px] font-extrabold leading-none tabular-nums md:text-[19px]">
+              {formatThb(price)}
             </span>
-          </div>
+          )}
 
           {/* Buy button */}
           {stock > 0 ? (
@@ -182,10 +176,10 @@ export function ProductCard({
                 disabled={buyState !== 'idle'}
                 aria-live="polite"
                 className={cn(
-                  'clay-btn transition-smart inline-flex h-11 min-h-[44px] w-full items-center justify-center gap-2 rounded-full text-sm font-semibold duration-interactive ease-ease-out',
+                  'clay-btn transition-smart inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full text-[12px] font-bold duration-interactive ease-ease-out md:text-[13px]',
                   buyState === 'added'
                     ? 'bg-jade-500 text-white shadow-clay-sm'
-                    : 'product-buy bg-surface-brand text-fg-inverse shadow-clay-brand hover:scale-[1.03] hover:shadow-clay-lg active:scale-[0.96] active:shadow-clay-press',
+                    : 'product-buy shadow-[0_4px_10px_-6px_rgb(204_58_94_/_0.7)] hover:scale-[1.02] active:scale-[0.96]',
                   buyState === 'pending' && 'cursor-wait opacity-90',
                 )}
               >
@@ -196,14 +190,11 @@ export function ProductCard({
                   </>
                 ) : buyState === 'added' ? (
                   <>
-                    <Check size={16} strokeWidth={2.5} />
+                    <Check size={15} strokeWidth={2.5} />
                     เพิ่มแล้ว
                   </>
                 ) : (
-                  <>
-                    <span className="bg-surface/80 h-1.5 w-1.5 rounded-full" />
-                    ซื้อสินค้า →
-                  </>
+                  <>ซื้อเลย</>
                 )}
               </button>
             ) : canQuickView ? (
@@ -211,24 +202,22 @@ export function ProductCard({
                 type="button"
                 onClick={() => setQuickViewOpen(true)}
                 aria-haspopup="dialog"
-                className="clay-btn transition-smart inline-flex h-11 min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-surface-brand text-sm font-semibold text-fg-inverse shadow-clay-brand duration-interactive ease-ease-out hover:scale-[1.03] hover:shadow-clay-lg active:scale-[0.96] active:shadow-clay-press"
+                className="clay-btn transition-smart inline-flex h-10 w-full items-center justify-center rounded-full bg-[#f2557d] text-[12px] font-bold text-white duration-interactive ease-ease-out hover:scale-[1.02] active:scale-[0.96] md:text-[13px]"
               >
-                เลือกราคา →
+                เลือกราคา
               </button>
             ) : (
               <Link
                 href={`/product/${slug}`}
-                className="clay-btn transition-smart inline-flex h-11 min-h-[44px] w-full items-center justify-center rounded-full bg-surface-brand text-sm font-semibold text-fg-inverse shadow-clay-brand duration-interactive ease-ease-out hover:scale-[1.03] hover:shadow-clay-lg active:scale-[0.96] active:shadow-clay-press"
+                className="clay-btn transition-smart inline-flex h-10 w-full items-center justify-center rounded-full bg-[#f2557d] text-[12px] font-bold text-white duration-interactive ease-ease-out hover:scale-[1.02] active:scale-[0.96] md:text-[13px]"
               >
-                เลือกราคา →
+                เลือกราคา
               </Link>
             )
           ) : (
             <Link
               href={`/product/${slug}`}
-              // fg-muted (clay-700) is only 4.29:1 on --bg-sunken (#FEF3C7);
-              // clay-800 is 6.78:1 and clay-200 keeps the same job in dark.
-              className="clay-btn inline-flex h-11 min-h-[44px] w-full items-center justify-center rounded-full bg-surface-sunken text-sm font-semibold text-clay-800 shadow-none dark:text-clay-200"
+              className="clay-btn inline-flex h-10 w-full items-center justify-center rounded-full bg-[#f2e4d4] text-[12px] font-bold text-[#6b4632] md:text-[13px]"
             >
               ดูสินค้า
             </Link>

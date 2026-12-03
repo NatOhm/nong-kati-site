@@ -17,46 +17,57 @@ export interface CategoryShowcaseItem {
   imageUrl?: string | null | undefined;
 }
 
-/** Per-group composition: art-only layer + the tile's own base tint fallback. */
+/**
+ * Per-group environment: the group's own paint, then its transparent art-only
+ * character and its motif. Before correction 01 every tile shared one pink
+ * composition, which is why the band read as three copies of the same card —
+ * the reference gives Streaming strawberry pink, Productivity golden peach and
+ * Chinese Series a deeper rose.
+ */
 const GROUP_ART: Record<
   CategoryArtGroup,
-  { desktop: HomepageArtId; mobile: HomepageArtId; motif: HomepageArtId; tint: string }
+  { art: HomepageArtId; motif: HomepageArtId; tint: string }
 > = {
   streaming: {
-    desktop: 'cat-01-streaming-desktop',
-    mobile: 'cat-01-streaming-mobile',
+    art: 'cat-01-streaming-desktop-art-only',
     motif: 'cat-01-streaming-motif',
-    tint: 'bg-[#f8d3d8]',
+    tint: 'linear-gradient(120deg, #ffd9e2 0%, #ffc0d0 55%, #ffb0c6 100%)',
   },
   productivity: {
-    desktop: 'cat-02-productivity-desktop',
-    mobile: 'cat-02-productivity-mobile',
+    art: 'cat-02-productivity-desktop-art-only',
     motif: 'cat-02-productivity-motif',
-    tint: 'bg-[#fbe3c0]',
+    tint: 'linear-gradient(120deg, #ffe9c4 0%, #ffd79a 55%, #ffc886 100%)',
   },
   chinese: {
-    desktop: 'cat-03-chinese-series-desktop',
-    mobile: 'cat-03-chinese-series-mobile',
+    art: 'cat-03-chinese-series-desktop-art-only',
     motif: 'cat-03-chinese-series-motif',
-    tint: 'bg-[#f6cdd6]',
+    tint: 'linear-gradient(120deg, #fbd3db 0%, #f7b6c6 55%, #f19fb4 100%)',
   },
 };
 
 const FALLBACK_TINTS = ['tile-streaming', 'tile-tools', 'tile-music', 'tile-editing'];
+
+/** A recognisable app mark for the card's own catalogue entry, independent of
+ *  the decorative environment the group was dealt. */
+function appTileFor(slug: string, name: string): HomepageArtId {
+  const key = `${slug} ${name}`.toLowerCase();
+  if (/music|spotify|เพลง/.test(key)) return 'he-05-spotify-tile';
+  if (/disney/.test(key)) return 'he-05-disney-plus-tile';
+  if (/series|movie|หนัง|netflix|video/.test(key)) return 'he-05-netflix-tile';
+  return 'he-05-youtube-tile';
+}
 
 /**
  * หมวดหมู่สินค้า — the reference's three-card category band (GT-03 heading,
  * CAT-01…CAT-03 compositions).
  *
  * Desktop is three horizontal cards; a phone shows two smaller cards and then
- * one full-width card (the Chinese Series card, per the mobile reference),
- * which is decided from the real catalogue rather than from a hardcoded list:
- * the third tile spans both columns only when there really is a third group.
- *
- * The artwork supplies background, motif and the peeking mascot. The card's
- * live region (icon chip, name, count) keeps the left column and never sits
- * under decoration — the compositions were authored with that space free, and
- * an administrator image still renders as the protected corner badge.
+ * one full-width card, which is decided from the real catalogue rather than
+ * from a hardcoded list. Each card is a tinted environment with its own motif
+ * and a large art-only character on the right, so the three never read as one
+ * treatment. The live region (icon chip, name, count) keeps the left column and
+ * is never under decoration; an administrator image still renders as the
+ * protected corner badge.
  */
 export function CategoryShowcase({
   items,
@@ -67,10 +78,30 @@ export function CategoryShowcase({
 }): React.JSX.Element | null {
   if (items.length === 0) return null;
 
+  /* Audit (correction 01): the catalogue's three real groups all matched the
+     generic streaming rule (movie-series, music, and an unclassified apps
+     category), so every tile was handed the same pink CAT-01 composition.
+     The plan below keeps a confident match when it is unique and otherwise
+     deals out the remaining approved environments in order, so the band is
+     always three distinct treatments without inventing categories. */
+  const ORDER: CategoryArtGroup[] = ['streaming', 'productivity', 'chinese'];
+  const used = new Set<CategoryArtGroup>();
+  const plan = items.map((item, i) => {
+    if (item.imageUrl) return null;
+    const detected = categoryArtGroup(item.slug);
+    if (detected && !used.has(detected)) {
+      used.add(detected);
+      return detected;
+    }
+    const fallback = ORDER.find((g) => !used.has(g)) ?? ORDER[i % ORDER.length] ?? 'streaming';
+    used.add(fallback);
+    return fallback;
+  });
+
   return (
-    <section className="relative px-3 py-5 md:px-8 md:py-8">
+    <section className="relative px-3 py-3 md:px-8 md:py-6">
       <div className="mx-auto max-w-[1200px]">
-        <div className="mb-2 flex items-center justify-between gap-3 md:mb-4">
+        <div className="mb-2 flex items-center justify-between gap-3 md:mb-3">
           <div className="flex min-w-0 items-center gap-1.5">
             <HomeArt asset="section-gold-crown" className="h-5 w-5 shrink-0 md:h-7 md:w-7" />
             <HomeArt asset="gt-03-categories" className="h-6 w-auto md:h-8" />
@@ -78,7 +109,7 @@ export function CategoryShowcase({
           </div>
           <Link
             href="/search"
-            className="-my-3 inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-fg-brand-strong shadow-clay-xs transition-colors hover:border-peach-300 hover:shadow-clay-sm"
+            className="-my-3 inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border border-[#f0dcc6] bg-[#fffaf1] px-3 py-1.5 text-xs font-semibold text-[#b32a4f] transition-colors hover:border-[#f2b9c4]"
           >
             {hrefLabel}
             <ArrowRight size={14} aria-hidden="true" />
@@ -92,7 +123,7 @@ export function CategoryShowcase({
           )}
         >
           {items.map((item, i) => {
-            const group = item.imageUrl ? null : categoryArtGroup(item.slug);
+            const group = plan[i] ?? null;
             const art = group ? GROUP_ART[group] : null;
             // Mobile reference: the last tile of a three-card band runs full
             // width, everything else is a two-up card.
@@ -103,24 +134,19 @@ export function CategoryShowcase({
                 key={item.id}
                 href={`/category/${item.slug}`}
                 className={cn(
-                  'category-tile nk-cat-card group relative block overflow-hidden rounded-2xl border border-line-subtle shadow-clay transition-transform duration-fast ease-out-quart hover:-translate-y-0.5 hover:shadow-clay-lg active:scale-[0.99] md:rounded-3xl',
+                  'category-tile nk-cat-card group relative block overflow-hidden rounded-2xl transition-transform duration-fast ease-out-quart hover:-translate-y-0.5 active:scale-[0.99] md:rounded-3xl',
                   wideOnPhone && 'nk-cat-card--wide col-span-2 md:col-span-1',
                   !art && !item.imageUrl && FALLBACK_TINTS[i % FALLBACK_TINTS.length],
-                  art?.tint,
+                  art && 'shadow-[0_8px_18px_-14px_rgb(124_45_18_/_0.55),inset_0_0_0_1px_rgb(255_255_255_/_0.45)]',
                 )}
+                style={art ? { backgroundImage: art.tint } : undefined}
               >
-                {art ? (
+                {art && (
                   <>
-                    <HomeArt
-                      asset={art.mobile}
-                      className="absolute inset-0 h-full w-full object-cover md:hidden"
-                    />
-                    <HomeArt
-                      asset={art.desktop}
-                      className="absolute inset-0 hidden h-full w-full object-cover md:block"
-                    />
+                    <HomeArt asset={art.motif} className="nk-cat-motif absolute" />
+                    <HomeArt asset={art.art} className="nk-cat-art absolute" />
                   </>
-                ) : null}
+                )}
 
                 {item.imageUrl && (
                   // CR-01E is authoritative for administrator uploads: the
@@ -137,24 +163,19 @@ export function CategoryShowcase({
                   />
                 )}
 
-                {/* Live region — the protected left column the compositions
-                    leave free. Fixed min-height keeps a two-up phone card and a
-                    wide desktop card reading as the same object. */}
-                <div className="relative z-10 flex min-h-[96px] w-[78%] flex-col justify-center gap-1 p-3 md:min-h-[126px] md:w-[62%] md:gap-1.5 md:p-4">
+                {/* Live region — the protected left column. */}
+                <div className="nk-cat-copy relative flex h-full flex-col justify-center gap-1">
                   <span className="flex items-center gap-1.5 md:gap-2">
-                    {/* The phone compositions already carry the app motif, so
-                        the chip only appears beside the wide desktop name —
-                        this keeps the Thai name on one line on a 178px card. */}
-                    <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface/90 shadow-clay-xs md:flex">
-                      <CategoryIcon name={item.icon} size={24} className="text-fg-brand-strong" />
+                    <span className="nk-cat-icon flex shrink-0 items-center justify-center rounded-xl bg-[#fffaf1]/90 shadow-[inset_0_0_0_1px_rgb(255_255_255_/_0.6)]">
+                      {art ? (
+                        <HomeArt asset={appTileFor(item.slug, item.name)} className="h-full w-full" />
+                      ) : (
+                        <CategoryIcon name={item.icon} size={20} className="text-[#a9521a]" />
+                      )}
                     </span>
-                    <span className="min-w-0 break-words text-[13px] font-extrabold leading-tight text-clay-900 md:text-xl md:leading-snug">
-                      {item.name}
-                    </span>
+                    <span className="nk-cat-name min-w-0 break-words">{item.name}</span>
                   </span>
-                  <span className="category-count block text-[11px] font-medium leading-tight text-clay-800 md:text-xs">
-                    มากกว่า {item.productCount ?? 0} รายการ
-                  </span>
+                  <span className="nk-cat-count block">มากกว่า {item.productCount ?? 0} รายการ</span>
                 </div>
               </Link>
             );
