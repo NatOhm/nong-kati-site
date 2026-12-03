@@ -55,13 +55,24 @@ export function HeroStage({
 
   return (
     <section className="nk-hero relative isolate overflow-hidden">
-      {/* ── Scene (paint only, back to front) ─────────────────────────────── */}
+      {/* ── Scene (paint only, back to front) ────────────────────
+          Correction 06: the reference paints organic peach and strawberry
+          shapes first, then the disc, then the character ON her cushion so
+          the cushion overhangs the disc's lower edge. The props (popcorn,
+          star, ribbon) are what makes the scene read as one illustration
+          instead of a character floating inside a circle. */}
       <div aria-hidden="true" className="nk-hero-scene absolute inset-0 overflow-hidden">
         <HomeArt asset="he-01-pink-polka-disc" className="nk-hero-disc absolute" />
         <HomeArt asset="he-03-television" className="nk-hero-tv absolute" priority />
         <HomeArt asset="he-04-gold-ribbon" className="nk-hero-ribbon absolute" />
         <HomeArt asset="he-04-golden-star" className="nk-hero-star absolute" />
         <HomeArt asset="he-04-sparkle" className="nk-hero-sparkle absolute" />
+        <HomeArt asset="he-04-accent-marks" className="nk-hero-marks absolute" />
+        {/* Props sit in the same layer as the disc so they can overlap it, and
+            below the mascot so she reads as sitting among them. */}
+        <HomeArt asset="he-03-popcorn-bucket" className="nk-hero-popcorn-left absolute" />
+        <HomeArt asset="he-03-popcorn-bucket" className="nk-hero-popcorn-right absolute" />
+        <HomeArt asset="he-03-popcorn-loose" className="nk-hero-popcorn-loose absolute" />
         <HomeArt asset="he-06-cloud-bank-v3" className="nk-hero-cloudbank absolute" />
         <HomeArt asset="he-06-cream-foreground" className="nk-hero-cream absolute" />
       </div>

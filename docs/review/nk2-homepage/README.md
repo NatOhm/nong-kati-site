@@ -675,3 +675,41 @@ a handful of glyph edges). The one intended visual difference is the consent
 banner: it is painted in the first frame instead of after hydration, and on the
 widest phones it now starts at two lines of copy (the reservation above) rather
 than growing into them.
+
+## Correction 07 — hero composition (seated mascot, prop density, trust strip)
+
+Scope: the two composition gaps the final acceptance review names first, on the
+build-688 baseline (nothing else in the scene was restyled).
+
+- **Seated, not floating.** The mascot's approved square export already carries
+  her cushion, so the fix is placement and scale: `.nk-hero-mascot` is 42% of
+  the phone scene at 47%/17% (was 40% at 55%/15%) and 34% of the desktop scene
+  at 50%/11% (was 30% at 54%/8%). Her cushion now crosses the polka disc's lower
+  edge instead of sitting entirely inside it, and the two overlap on purpose.
+- **Backdrop proportion.** The disc grew to 54% of the phone scene (was 52%,
+  now starting at 46%) and 38% on desktop (was 34%), so the character reads as
+  part of the environment rather than as a portrait in a bubble.
+- **Illustration density restored.** The hero scene paints the reference's
+  props again — two popcorn buckets (one on the cushion, one at the right foot
+  on desktop), loose popcorn, the gold star, the gold ribbon and the accent
+  marks — all below the mascot and above the disc, so the layers interlock.
+- **Smaller foreground clouds.** Cloud Bank V3 is 100 px on phones (was 118) and
+  124 px on desktop (was 136), and the cream foreground clips at 82% instead of
+  70%, so the closing wave frames the scene instead of swallowing the cushion.
+  The protected copy column (`.nk-hero-copy`, 52% phone / 46% desktop) is
+  unchanged, so no decoration enters the text region.
+- **Compact trust strip.** The card was three stacked paragraphs; at 8.5/9.5 px
+  with 18 px icons and two clamped detail lines it is now one compact row (the
+  full text stays in the DOM — only the box is clamped — and md+ still shows all
+  of it). Business facts, natural Thai wrapping (`overflow-wrap: anywhere`) and
+  the `<ul>` semantics are untouched; no guarantee was added.
+
+Verification: `npx tsc --noEmit` 0, `npm run lint` 0, `npm run build` 0,
+`npm test` 172 files / 1751 passed / 16 skipped, smoke 12/12 against build 692.
+The composition gates that pin the mascot scale (`tests/cr01-final-direction`,
+`tests/storefront-stage`) were updated to the new 42% / 34% values — they still
+fail if the scale is changed without the matching scene.
+
+Still open from the acceptance brief (not part of this correction): category
+decorations (P3), product-card corners / media separation / button iconography
+(P4), the promo-FAQ-farewell recomposition (P5) and the compact footer (P6).

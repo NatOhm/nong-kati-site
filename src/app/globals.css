@@ -1819,15 +1819,17 @@ unchanged.
 /* Trust — its own readable strip, three recognisable icons, three admin-edited
    promises. On a phone it is a full-width cream band at the foot of the scene;
    from md up it sits under the CTA inside the copy column. */
+/* Correction 06 (mobile): the reference navy strip is three COMPACT chips, not
+   a card of stacked paragraphs. One line of title, two of detail, 16px icons. */
 .nk-hero-trust {
   position: relative;
   z-index: 20;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  margin: 0 14px 12px;
-  padding: 8px 10px;
-  border-radius: 14px;
+  gap: 8px;
+  margin: 0 12px 10px;
+  padding: 7px 9px;
+  border-radius: 12px;
   background: rgb(255 251 242 / 0.9);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6);
   backdrop-filter: blur(2px);
@@ -1836,14 +1838,14 @@ unchanged.
 .nk-hero-trust li {
   display: flex;
   min-width: 0;
-  align-items: flex-start;
+  align-items: center;
   gap: 4px;
 }
 
 .nk-hero-trust-icon {
   display: flex;
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   flex: none;
   align-items: center;
   justify-content: center;
@@ -1854,19 +1856,25 @@ unchanged.
 
 .nk-hero-trust-title {
   display: block;
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.15;
   color: #6a3c22;
   overflow-wrap: anywhere; /* Thai has no spaces: never clip at 320px */
 }
 
+/* Two lines of detail is the reference's density; the third line was what made
+   this strip taller than the scene it sits under. The text stays in the DOM in
+   full — only the box is clamped — and md+ shows all of it. */
 .nk-hero-trust-desc {
-  display: block;
+  display: -webkit-box;
   margin-top: 1px;
-  font-size: 9px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 8.5px;
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 1.15;
   color: #8a6248;
   overflow-wrap: anywhere;
 }
@@ -1884,10 +1892,34 @@ unchanged.
 }
 
 .nk-hero-disc {
-  left: 52%;
-  top: 2%;
-  width: 52%;
+  left: 46%;
+  top: -1%;
+  width: 54%;
   z-index: 1;
+}
+
+/* Props — the popcorn the reference scatters around the cushion. Below the
+   mascot, above the disc, so she reads as sitting among them. */
+.nk-hero-popcorn-left {
+  left: 44%;
+  top: 49%;
+  width: 10%;
+  z-index: 2;
+}
+
+.nk-hero-popcorn-right {
+  display: none;
+}
+
+.nk-hero-popcorn-loose {
+  left: 65%;
+  top: 61%;
+  width: 7%;
+  z-index: 2;
+}
+
+.nk-hero-marks {
+  display: none;
 }
 
 .nk-hero-tv {
@@ -1943,10 +1975,12 @@ unchanged.
   top: 42%;
 }
 
+/* Seated, not floating: the art already carries her cushion, so she is placed
+   low enough that the cushion crosses the disc's lower edge. */
 .nk-hero-mascot {
-  left: 55%;
-  top: 15%;
-  width: 40%;
+  left: 47%;
+  top: 17%;
+  width: 42%;
   z-index: 3;
 }
 
@@ -1958,18 +1992,20 @@ unchanged.
   bottom: 0;
   width: 100%;
   height: auto;
-  clip-path: inset(70% 0 0 0);
+  clip-path: inset(82% 0 0 0);
   z-index: 8;
 }
 
+/* Correction 06: the foreground clouds were taller than the reference's and
+   swallowed the cushion. They now close the scene without covering her. */
 .nk-hero-cloudbank {
   left: -5%;
   bottom: 0;
   width: 110%;
-  height: 180px;
+  height: 100px;
   object-fit: fill;
   z-index: 6;
-  opacity: 0.92;
+  opacity: 0.9;
 }
 
 /* Desktop scene — the reference's wide composition (GT-01 472px, character
@@ -2029,13 +2065,44 @@ unchanged.
   }
 
   .nk-hero-trust-desc {
+    display: block;
+    -webkit-line-clamp: unset;
     font-size: 9px;
   }
 
+  .nk-hero-trust-icon {
+    width: 22px;
+    height: 22px;
+  }
+
   .nk-hero-disc {
-    left: 53%;
-    top: 2%;
-    width: 34%;
+    left: 51%;
+    top: 1%;
+    width: 38%;
+  }
+  .nk-hero-marks {
+    display: block;
+    left: 47%;
+    top: 6%;
+    width: 4%;
+    z-index: 5;
+  }
+  .nk-hero-popcorn-left {
+    left: 50.5%;
+    top: 45%;
+    width: 5.2%;
+  }
+  .nk-hero-popcorn-right {
+    display: block;
+    right: 15%;
+    bottom: 9%;
+    width: 7.5%;
+    z-index: 7;
+  }
+  .nk-hero-popcorn-loose {
+    left: 47%;
+    bottom: 6%;
+    width: 4.5%;
   }
   .nk-hero-tv {
     display: block;
@@ -2063,9 +2130,9 @@ unchanged.
     z-index: 4;
   }
   .nk-hero-mascot {
-    left: 54%;
-    top: 8%;
-    width: 30%;
+    left: 52%;
+    top: 11%;
+    width: 34%;
   }
   .nk-hero-tile {
     display: block;
@@ -2094,7 +2161,7 @@ unchanged.
     left: 0;
     bottom: 0;
     width: 100%;
-    height: 190px;
+    height: 124px;
     opacity: 1;
   }
 }
