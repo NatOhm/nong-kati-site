@@ -35,6 +35,7 @@ const PROFILE = path.join(process.cwd(), 'src/components/layout/ProfileMenu.tsx'
 const NOTIFICATIONS = path.join(process.cwd(), 'src/components/layout/NotificationsDropdown.tsx');
 const POPOVER = path.join(process.cwd(), 'src/components/ui/AnchoredPopover.tsx');
 const CATALOG_SEARCH = path.join(process.cwd(), 'src/components/search/CatalogSearchBox.tsx');
+const SIDEBAR = path.join(process.cwd(), 'src/components/layout/FacebookSidebar.tsx');
 
 let source = '';
 
@@ -247,14 +248,24 @@ describe('navbar layout gates', () => {
    * below `md` re-breaks exactly the discovery the customer reported, so it is
    * a gate, not a style choice.
    */
-  it('G7 — the notifications/coupon bell is not hidden on phones', () => {
+  it('G7 — phones always have a route to the coupon codes', () => {
     const src = stripComments(source);
     expect(src, 'the navbar no longer renders NotificationsDropdown').toContain(
       '<NotificationsDropdown',
     );
-    expect(
+    // 2026-12-03 (client reference): the phone header is wordmark · search ·
+    // cart · menu, so the bell now starts at md. The invariant is unchanged —
+    // a phone must still reach the live coupons — and it is now carried by the
+    // drawer's โค้ดส่วนลดและการแจ้งเตือน row. Either arrangement passes; a
+    // phone-hidden bell with no drawer route fails.
+    const bellHiddenOnPhones = /<div[^>]*className="[^"]*\bhidden\b[^"]*"[^>]*>\s*<NotificationsDropdown/.test(
       src,
-      'NotificationsDropdown is wrapped in a display-hidden, breakpoint-gated div again → phones lose the only path to the coupon codes',
-    ).not.toMatch(/<div[^>]*className="[^"]*\bhidden\b[^"]*"[^>]*>\s*<NotificationsDropdown/);
+    );
+    if (bellHiddenOnPhones) {
+      expect(
+        stripComments(readFileSync(SIDEBAR, 'utf-8')),
+        'the bell is phone-hidden AND the drawer has no coupon route → a phone has no path to a promo code',
+      ).toMatch(/href: '\/account\/coupons'/);
+    }
   });
 });

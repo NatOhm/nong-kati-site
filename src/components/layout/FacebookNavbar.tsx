@@ -126,7 +126,13 @@ export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: Facebo
           0 in a normal browser, so nothing moves on desktop or Android. */}
       <nav
         data-nav-surface={surface}
-        className="nk-type sticky top-0 z-50 border-b border-line bg-surface-nav shadow-clay-sm backdrop-blur-md"
+        className={cn(
+          'nk-type sticky top-0 z-50 border-b border-line bg-surface-nav shadow-clay-sm backdrop-blur-md',
+          // The reference header is part of the hero scene: on the homepage the
+          // phone bar takes the hero's own cream top (no border, no shadow), so
+          // the two read as one surface. Desktop keeps its anchored bar.
+          pathname === '/' && 'nk-nav-hero',
+        )}
         style={{ top: 'var(--nk-safe-top)' }}
       >
         {/* overflow-hidden is the reflow safety net (WCAG 1.4.10 audit): the
@@ -137,9 +143,12 @@ export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: Facebo
           <div className="flex min-w-0 items-center gap-3">
             {/* Mobile menu button - opens sidebar drawer.
                 Audit #8: ≥44×44 hit area (icon stays 22px). */}
+            {/* Menu on the left for tablet/small laptop only. On a phone the
+                client's reference puts it at the far right (see the action
+                cluster), so this one stops at md. */}
             <button
               onClick={onMenuToggle}
-              className="clay-btn nav-matte transition-smart flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-fg-muted duration-interactive ease-ease-out hover:-translate-y-0.5 hover:text-fg-brand active:translate-y-0 active:scale-95 active:shadow-clay-press xl:hidden"
+              className="clay-btn nav-matte transition-smart hidden h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-fg-muted duration-interactive ease-ease-out hover:-translate-y-0.5 hover:text-fg-brand active:translate-y-0 active:scale-95 active:shadow-clay-press md:flex xl:hidden"
               aria-label="เปิดเมนู"
             >
               <Menu size={22} />
@@ -307,7 +316,18 @@ export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: Facebo
               so the bar doesn't crowd. From md up everything fits. shrink-0 so
               the action cluster never gives up width to the nav (see above). */}
           <div data-nav-actions className="flex shrink-0 items-center gap-1">
-            {/* Cart — opens cart drawer */}
+            {/* Phone search — the reference's compact magnifier. It opens the
+                /search page (the same destination the desktop field submits
+                to); the drawer and the page keep their own search entry. */}
+            <Link
+              href="/search"
+              aria-label="ค้นหาสินค้า"
+              className="transition-smart flex h-11 w-11 items-center justify-center rounded-lg text-fg-muted duration-interactive ease-ease-out active:scale-95 md:hidden"
+            >
+              <Search size={21} strokeWidth={1.8} />
+            </Link>
+
+            {/* Cart — opens cart drawer, badge = live quantity */}
             <CartIcon count={itemCount} onClick={() => setCartOpen(true)} />
 
             {/* Notifications — the ONLY home of the active coupon codes
@@ -318,7 +338,12 @@ export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: Facebo
                 panel is portaled and clamps itself to the viewport (see
                 AnchoredPopover), so a 320px bar is safe: menu + logo + cart +
                 bell measure ~310px. */}
-            <NotificationsDropdown />
+            {/* Notifications moved into the phone's menu: the client's header
+                keeps only wordmark · search · cart · menu. md+ keeps the bell.
+                The drawer carries the coupon codes entry for phones. */}
+            <div className="hidden md:block">
+              <NotificationsDropdown />
+            </div>
 
             {/* Messenger — support contact (md+). The support desk lives inside
                 the logged-in area; guests are sent to login first and land back
@@ -337,6 +362,16 @@ export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: Facebo
             {/* Profile popover — identity, credit, top-up, settings, history,
                 logout (client ask). Phones use the taskbar บัญชี button. */}
             <ProfileMenu />
+
+            {/* Menu — far right on phones, exactly as the reference draws it.
+                Same drawer, same 44px target as the tablet button above. */}
+            <button
+              onClick={onMenuToggle}
+              aria-label="เปิดเมนู"
+              className="transition-smart flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-fg-muted duration-interactive ease-ease-out active:scale-95 md:hidden"
+            >
+              <Menu size={22} />
+            </button>
 
             {/* Light/dark (lg+) — phone/tablet users switch via device/system
                 theme. lg, not md: with the md navbar just opened (768–1023px)

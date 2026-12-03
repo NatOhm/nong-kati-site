@@ -1240,6 +1240,16 @@ html[data-consent-open='1'] nav[data-mobile-taskbar] {
   box-shadow: none;
 }
 
+/* Phones (client reference, 2026-12-03): search · cart · menu are bare marks
+   with no circular container — the outlined plate was desktop stage chrome.
+   The 44×44 hit area stays; only the paint goes. */
+@media (max-width: 767px) {
+  [data-nav-surface='stage'] [data-nav-actions] :is(button, a) {
+    border: 0;
+    background-color: transparent;
+  }
+}
+
 /* The menu target is the one control the concept draws explicitly: matte,
    outlined, still 44×44. */
 [data-nav-surface='stage'] .nav-matte {
@@ -1821,6 +1831,25 @@ unchanged.
   }
 }
 
+/* Phone header on the homepage (client reference, 2026-12-03): the bar is the
+   first band of the hero scene rather than a separate strip — it takes the
+   hero's own cream top plus the pink glow that starts behind it, and drops the
+   border and shadow. Desktop keeps the anchored bar. */
+@media (max-width: 767px) {
+  .nk-nav-hero {
+    background:
+      radial-gradient(90% 220% at 84% -60%, #ffd7e4 0%, rgb(255 215 228 / 0) 62%),
+      #fdf1e4;
+    border-bottom-color: transparent;
+    box-shadow: none;
+  }
+
+  [data-theme='dark'] .nk-nav-hero {
+    background: var(--bg-nav);
+    border-bottom-color: var(--border-subtle);
+  }
+}
+
 /* ── Hero ─────────────────────────────────────────────────────────────────
    Correction 01 (2026-12-03): the hero is NO LONGER a floating rounded panel.
    The peach/strawberry environment runs full bleed, the page cream closes it
@@ -2074,6 +2103,37 @@ unchanged.
   width: 42%;
   z-index: 3;
 }
+
+/* 320 px (2026-12-03 QA): the protected copy column is 52% wide, so a tile at
+   48% sat on the third Thai line. The two left marks move to the disc edge and
+   the mascot shrinks a notch, keeping the overlap on the illustration side. */
+@media (max-width: 359px) {
+  .nk-hero-tile-netflix {
+    left: 54%;
+    top: 15%;
+  }
+
+  .nk-hero-tile-spotify {
+    left: 51%;
+    top: 46%;
+  }
+
+  .nk-hero-tile-disney {
+    left: 85%;
+    top: 7%;
+  }
+
+  .nk-hero-tile-youtube {
+    left: 85%;
+    top: 41%;
+  }
+
+  .nk-hero-mascot {
+    left: 49%;
+    width: 44%;
+  }
+}
+
 
 .nk-hero-cream {
   /* Render the supplied 1140×490 wave at its own ratio across the full width,

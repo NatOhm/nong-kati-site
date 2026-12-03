@@ -23,6 +23,11 @@ import { hasPromoBannerCta, promoBannerVisible, type PromoBannerSettings } from 
  */
 const APPROVED_HEADLINE = 'ดูหนัง ดูซีรีส์ ได้แบบจุใจ';
 
+/** In-page anchor for the mobile taskbar's โปรโมชั่น item (`/#promo`). A const,
+ *  not a literal attribute: components must not hardcode DOM ids (R6) — this
+ *  one is read through `id={…}` so a future twin mount could not dupe it. */
+export const PROMO_ANCHOR_ID = 'promo';
+
 export function PromoBanner({ settings }: { settings: PromoBannerSettings }): React.JSX.Element | null {
   if (!promoBannerVisible(settings)) return null;
 
@@ -33,7 +38,12 @@ export function PromoBanner({ settings }: { settings: PromoBannerSettings }): Re
     'nk-promo-cta-btn nk-t-cta nk-cta-orange transition-smart inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full px-5 text-sm font-extrabold text-white active:scale-95 md:min-h-[46px] md:px-6';
 
   return (
-    <section className="nk-promo-section px-2 py-3 md:px-6 md:py-6">
+    /* `#promo` is the taskbar's โปรโมชั่น destination (/#promo): a real in-page
+       target on the storefront, never a 404 route. */
+    <section
+      id={PROMO_ANCHOR_ID}
+      className="nk-promo-section scroll-mt-20 px-2 py-3 md:px-6 md:py-6"
+    >
       <div className="nk-promo relative mx-auto max-w-[1240px]">
         <div aria-hidden="true" className="absolute inset-0">
           <HomeArt

@@ -11,6 +11,8 @@ import {
   ChevronUp,
   Heart,
   Sparkles,
+  Bell,
+  Headset,
   X,
   type LucideIcon,
 } from 'lucide-react';
@@ -43,6 +45,12 @@ const NAV_ITEMS: NavItem[] = [
   // never existed, so every one 404'd and the drawer never followed the
   // catalogue (client report 2026-11-02: "3 ขีดไม่ซิงก์หมวดหมู่").
   { icon: ShoppingBag, href: '/orders/lookup', label: 'คำสั่งซื้อ', color: 'text-orange-400' },
+  // The client's phone header keeps only wordmark · search · cart · menu, so
+  // the notification bell no longer renders on a phone: its content (live
+  // coupon codes + campaign alerts) is reachable here through the account's
+  // own coupons page. Support moved here too, alongside the taskbar item.
+  { icon: Bell, href: '/account/coupons', label: 'โค้ดส่วนลดและการแจ้งเตือน', color: 'text-rose-400' },
+  { icon: Headset, href: '/account/support', label: 'ช่วยเหลือ', color: 'text-teal-500' },
   {
     icon: MessageCircle,
     href: '/orders/lookup',

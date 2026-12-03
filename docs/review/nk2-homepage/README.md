@@ -870,3 +870,79 @@ files / 1751 passed / 16 skipped · smoke 12/12. Captures regenerated:
 `{desktop-1440x900,mobile-390x844}-{hero,steps,categories,products,promo,
 farewell,footer}.png`, `client/`, and `mobile-320x800-promo.png` for the
 narrow campaign evidence. No push, no deploy.
+
+## Correction 11 — client mobile navigation (header + taskbar)
+
+The client's highlighted reference made the phone header and taskbar a P0. The
+reference image itself was not attached to this assignment; the structure was
+taken from the request text plus the mobile comparison sheet in the independent
+review package (`mobile-comparison.jpg`), and the original mobile design remains
+the visual target.
+
+### Header (Task A)
+
+Phone order, verified at 320/360/390/430 by measuring the live bar:
+
+| width | wordmark | search | cart | menu |
+| --- | --- | --- | --- | --- |
+| 320 | x=16 w=89 | x=164 | x=212 | x=260 |
+| 360 | x=16 w=89 | x=204 | x=252 | x=300 |
+| 390 | x=16 w=99 | x=234 | x=282 | x=330 |
+| 430 | x=16 w=99 | x=274 | x=322 | x=370 |
+
+- The menu moved from the left to the far right; the tablet/small-laptop button
+  stays on the left (it stops at `md`), so nothing changes above 768 px.
+- The circular icon plates are gone on phones: `[data-nav-surface='stage']
+  [data-nav-actions] :is(button, a)` keeps its outline only from md up, so the
+  three marks are bare 44×44 targets. Cart keeps its live quantity badge.
+- Background: on `/` the phone bar takes `.nk-nav-hero` — the hero's own cream
+  top (#FDF1E4 plus the pink glow that starts behind it), no bottom border, no
+  shadow — so the header reads as the first band of the scene. Other routes and
+  desktop keep the existing bar.
+- Notifications (the coupon bell) now renders from md up, and phones reach the
+  same content through the drawer's new "โค้ดส่วนลดและการแจ้งเตือน" row
+  (`/account/coupons`). Support also has a drawer row. No route was removed.
+
+### Taskbar (Tasks B/C)
+
+Five equal-width items — หน้าหลัก (Home) · สินค้า (Grid) · โปรโมชั่น (Tag) ·
+ช่วยเหลือ (Headset) · บัญชี (User). The acorn and paw marks are no longer
+navigation icons.
+
+Measured: item widths 64/64/64/64/64 at 320, 72 at 360, 78 at 390, 86 at 430;
+labels single-line; bar background `rgb(255,250,241)`; active
+`rgb(234,88,12)`, inactive `rgb(140,109,70)`; labels compute to
+`"NK Anuphan", "NK Anuphan Fallback", Tahoma, sans-serif`; bar height 53 px plus
+`var(--nk-safe-bottom)` and the left/right insets; `overflowX = 0` at every
+width.
+
+Destinations, clicked for real:
+
+| item | href | result |
+| --- | --- | --- |
+| หน้าหลัก | `/` | `/` |
+| สินค้า | `/search` | `/search` |
+| โปรโมชั่น | `/#promo` | `/#promo` (in-page campaign band, never a 404) |
+| ช่วยเหลือ | `/account/login?next=%2Faccount%2Fsupport` (guests) · `/account/support` (signed in) | `/account/login?next=%2Faccount%2Fsupport` |
+| บัญชี | `/account/login` or `/account/dashboard`; admin session → dashboard/profile chooser | `/account/login` |
+
+Active state is path-aware and hash-aware, so `/#promo` is active only on that
+target. `id` comes from `PROMO_ANCHOR_ID`, not a literal attribute (design-token
+gate R6).
+
+### Other
+
+- 320 px hero: the two left app tiles moved to the disc edge (base 48% → 54%/51%)
+  because at 320 they crossed the 52% protected copy column.
+- Gate `G7` was rewritten to the new invariant: if the bell is phone-hidden, the
+  drawer must carry a coupon route (it does).
+- CLS after the change (announcement off): 320 = 0.0146 / 0.0270 / 0.0000,
+  390 = 0.0192 / 0.0132 / 0.0000, 430 = 0.0186 / 0.0153 / 0.0000 (first visit /
+  returning / fonts blocked). No regression, all ≤ 0.10.
+
+Evidence: `docs/review/nk2-homepage/mobile-nav/` (header and taskbar strips plus
+full viewports at 320/390/430, the first-visit consent state and the desktop
+1440 control). `npx tsc --noEmit` 0, `npm run lint` 0, `npm run build` 0,
+`npm test` 171/172 files and 1750/1751 tests — the one failure was
+`tests/order-status-labels.test.ts` hitting its 15 s timeout under load and
+passing 5/5 when run alone. Smoke 12/12.
