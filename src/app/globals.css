@@ -2398,23 +2398,50 @@ unchanged.
 }
 
 /* No fixed minimum here: at 320px a 280px floor fought the aspect ratio and
-   pushed the band 19px past the viewport (horizontal scroll on the page). */
+   pushed the band 19px past the viewport (horizontal scroll on the page).
+
+   Correction 10: on a phone the band is a STACK of protected rows — the
+   graphic headline, the graphic ribbon, the live paragraph and the CTA — so
+   its height comes from the content, with a floor that keeps the illustration
+   room. The old fixed 390/330 ratio plus an absolutely placed ribbon is what
+   let the ribbon cross two lines of Thai copy at 320px. */
 .nk-promo {
-  aspect-ratio: 390 / 330;
-  min-height: 0;
+  aspect-ratio: auto;
+  min-height: min(330px, 84vw);
+  overflow: hidden;
   background: transparent;
 }
 
 .nk-promo-copy {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  z-index: 10;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  justify-content: flex-end;
-  gap: 5px;
-  padding: 0 12px 14px;
+  gap: 6px;
+  padding: 10px 12px 14px;
   text-align: right;
+}
+
+/* The phone lockup owns the two graphic rows. Both children are in flow and
+   keep their own intrinsic size, so the paragraph starts after the ribbon's
+   ACTUAL height at any width, any text scale. */
+.nk-promo-lockup {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.nk-promo-headline-mobile {
+  width: 74%;
+  height: auto;
+}
+
+.nk-promo-ribbon-flow {
+  width: 84%;
+  height: auto;
 }
 
 .nk-promo-body {
@@ -2441,10 +2468,12 @@ unchanged.
   background: linear-gradient(180deg, #ffc264 0%, #fba438 55%, #f5951f 100%);
 }
 
+/* Lifted and slightly smaller: at -10% her pillow crossed the band's edge and
+   sat on the FAQ heading below it. */
 .nk-promo-sleep {
-  left: -4%;
-  bottom: -10%;
-  width: 52%;
+  left: -3%;
+  bottom: -3%;
+  width: 48%;
   z-index: 3;
 }
 
@@ -2485,21 +2514,10 @@ unchanged.
   display: none;
 }
 
-.nk-promo-headline-mobile {
-  left: 30%;
-  top: 5%;
-  width: 64%;
-  z-index: 4;
-}
-
-.nk-promo-ribbon {
-  left: 34%;
-  /* Clears the campaign body copy, which is now 16 px/1.55 (approved
-     typography) instead of 10 px: the tag stays a tag, the copy keeps its
-     line boxes. */
-  top: 40%;
-  width: 62%;
-  z-index: 4;
+/* Phone: the ribbon is an in-flow row inside the copy column, so the
+   positioned copy must not paint a second one over it. */
+.nk-promo-ribbon-abs {
+  display: none;
 }
 
 .nk-promo-badge {
@@ -2526,12 +2544,20 @@ unchanged.
      above the button. It used to be absolutely placed and its last line
      covered the CTA, so the button could not be clicked at all. */
   .nk-promo-copy {
+    position: absolute;
+    inset: 0;
     flex-direction: column;
     align-items: flex-start;
     justify-content: flex-end;
     gap: 8px;
     padding: 0 40% 18px 30%;
     text-align: left;
+  }
+
+  /* Desktop lettering and ribbon are positioned paint in the scene layer; the
+     phone-only in-flow lockup is not rendered at all. */
+  .nk-promo-lockup {
+    display: none;
   }
 
   .nk-promo-body {
@@ -2547,7 +2573,7 @@ unchanged.
 
   .nk-promo-sleep {
     left: 1%;
-    bottom: -14%;
+    bottom: -6%;
     width: 27%;
   }
   .nk-promo-flourish {
@@ -2586,12 +2612,10 @@ unchanged.
     width: 42%;
     z-index: 6;
   }
-  .nk-promo-headline-mobile {
-    display: none;
-  }
-  .nk-promo-ribbon {
+  .nk-promo-ribbon-abs {
     /* Beside the copy column, not inside it: the approved 18 px body sits
        under the lettering on the left, so the ribbon moves right of it. */
+    display: block;
     left: 56%;
     top: 44%;
     width: 17%;
@@ -2614,7 +2638,22 @@ unchanged.
 
 /* ── Farewell ─────────────────────────────────────────────────────────────
    The gold flourish and the pink heart sit clear of the thank-you lettering
-   and the mascot, so the composition reads on both breakpoints. */
+   and the mascot, so the composition reads on both breakpoints. Correction 10
+   pulls the four parts into one block: the audit read the mascot as detached
+   on desktop and as a separate band on a phone. */
+.nk-farewell-compose {
+  isolation: isolate;
+}
+
+.nk-farewell-compose > img:not(.nk-farewell-heart) {
+  display: block;
+}
+
+@media (min-width: 768px) {
+  .nk-farewell-compose {
+    padding-top: 2px;
+  }
+}
 .nk-farewell-flourish {
   left: 6%;
   top: 6%;

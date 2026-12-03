@@ -75,13 +75,20 @@ const GROUP_ART: Record<CategoryArtGroup, GroupArt> = {
 const FALLBACK_TINTS = ['tile-streaming', 'tile-tools', 'tile-music', 'tile-editing'];
 
 /** A recognisable app mark for the card's own catalogue entry, independent of
- *  the decorative environment the group was dealt. */
-function appTileFor(slug: string, name: string): HomepageArtId {
+ *  the decorative environment the group was dealt.
+ *
+ *  Correction 10: the old fallback was YouTube for anything unmatched, which
+ *  put a YouTube badge on "แอปจีนยอดนิยม" — a mark that means nothing for that
+ *  catalogue. A group with no semantically correct approved app mark returns
+ *  null and the tile shows its OWN approved motif in the chip instead (the
+ *  Chinese lantern), so no fabricated branding appears. */
+function appTileFor(slug: string, name: string, group: CategoryArtGroup): HomepageArtId | null {
   const key = `${slug} ${name}`.toLowerCase();
+  if (group === 'chinese') return null;
   if (/music|spotify|เพลง/.test(key)) return 'he-05-spotify-tile';
   if (/disney/.test(key)) return 'he-05-disney-plus-tile';
   if (/series|movie|หนัง|netflix|video/.test(key)) return 'he-05-netflix-tile';
-  return 'he-05-youtube-tile';
+  return group === 'streaming' ? 'he-05-netflix-tile' : null;
 }
 
 /**
@@ -151,6 +158,9 @@ export function CategoryShowcase({
           {items.map((item, i) => {
             const group = plan[i] ?? null;
             const art = group ? GROUP_ART[group] : null;
+            /* The chip mark: an approved app mark when one is semantically
+               right, otherwise the group's own approved motif. */
+            const chipArt = art && group ? (appTileFor(item.slug, item.name, group) ?? art.motif ?? null) : null;
             // Mobile reference: the last tile of a three-card band runs full
             // width, everything else is a two-up card.
             const wideOnPhone = items.length === 3 && i === items.length - 1;
@@ -169,7 +179,9 @@ export function CategoryShowcase({
               >
                 {art && (
                   <>
-                    {art.motif && <HomeArt asset={art.motif} className="nk-cat-motif absolute" />}
+                    {art.motif && chipArt !== art.motif && (
+                      <HomeArt asset={art.motif} className="nk-cat-motif absolute" />
+                    )}
                     {art.art && <HomeArt asset={art.art} className="nk-cat-art absolute" />}
                     {art.brandMotif && (
                       <BrandImage
@@ -207,8 +219,8 @@ export function CategoryShowcase({
                 <div className="nk-cat-copy relative flex h-full flex-col justify-center gap-1">
                   <span className="flex items-center gap-1.5 md:gap-2">
                     <span className="nk-cat-icon flex shrink-0 items-center justify-center rounded-xl bg-[#fffaf1]/90 shadow-[inset_0_0_0_1px_rgb(255_255_255_/_0.6)]">
-                      {art ? (
-                        <HomeArt asset={appTileFor(item.slug, item.name)} className="h-full w-full" />
+                      {chipArt ? (
+                        <HomeArt asset={chipArt} className="h-full w-full" />
                       ) : (
                         <CategoryIcon name={item.icon} size={20} className="text-[#a9521a]" />
                       )}

@@ -56,7 +56,7 @@ export function StepsSection(): React.JSX.Element {
           {STEPS.map((item, i) => (
             <div
               key={item.step}
-              className="nk-step-card group relative flex flex-col items-center rounded-xl border border-[#f4dfcd] bg-[#fffcf5] px-2 pb-0 pt-2.5 text-center shadow-[0_3px_10px_-6px_rgb(124_45_18_/_0.35)] md:flex-row md:items-center md:gap-2 md:rounded-2xl md:px-4 md:pb-2 md:pt-3 md:text-left"
+              className="nk-step-card group relative flex flex-col items-center rounded-xl border border-[#f4dfcd] bg-[#fffcf5] px-2 pb-0 pt-2 text-center shadow-[0_3px_10px_-6px_rgb(124_45_18_/_0.35)] md:flex-row md:items-center md:gap-2 md:rounded-2xl md:px-4 md:pb-1.5 md:pt-2 md:text-left"
             >
               {/* Phone: the disc, then the copy beneath it at full card width.
                   Desktop: the same disc above the copy in the left column. */}
@@ -75,11 +75,15 @@ export function StepsSection(): React.JSX.Element {
                 </div>
               </div>
 
-              <span className="relative mt-auto flex w-full flex-1 justify-center md:mt-0 md:w-auto">
+                              <span className="relative mt-auto flex w-full flex-1 justify-center md:mt-0 md:w-auto">
                 <span aria-hidden="true" className="step-hill" />
+                {/* Correction 10: the approved characters carry more of each
+                    card (the audit read them as smaller than the reference)
+                    and the text block above sheds the padding that made room
+                    for nothing. */}
                 <HomeArt
                   asset={item.art}
-                  className="relative z-10 h-[112px] w-auto translate-y-[5px] drop-shadow-[0_6px_8px_rgba(147,107,73,0.18)] transition-transform duration-moderate ease-out-quart group-hover:-translate-y-0.5 md:h-[188px] md:translate-y-0"
+                  className="relative z-10 h-[128px] w-auto translate-y-[4px] drop-shadow-[0_6px_8px_rgba(147,107,73,0.18)] transition-transform duration-moderate ease-out-quart group-hover:-translate-y-0.5 md:h-[204px] md:translate-y-0"
                 />
               </span>
 

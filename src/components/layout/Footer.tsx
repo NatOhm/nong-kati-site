@@ -70,9 +70,12 @@ export async function Footer(): Promise<React.JSX.Element> {
         <HomeArt asset="footer-cocoa-transition" className="h-full w-full object-cover" />
       </div>
 
-      <footer className="nk-t-footer relative z-50 bg-footer">
-        <div className="mx-auto max-w-content px-4 pb-8 pt-2 md:px-8 md:pb-10">
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:gap-12">
+      {/* `nk-type` belongs here too: the footer is outside the storefront
+          shell, so without it the live footer text fell back to the legacy
+          Mitr/Noto stack the independent audit measured. */}
+      <footer className="nk-type nk-t-footer relative z-50 bg-footer">
+        <div className="mx-auto max-w-content px-4 pb-6 pt-1 md:px-8 md:pb-8">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:gap-10">
             {/* Signature — the approved GT-02 mark straight on the cocoa band.
                 Correction 07 drops the cream plate: the mark's own light
                 lettering already carries the contrast, and the plate made the

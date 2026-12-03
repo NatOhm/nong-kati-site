@@ -62,22 +62,24 @@ export function PromoBanner({ settings }: { settings: PromoBannerSettings }): Re
           <HomeArt asset="environment-cream-cloud" className="nk-promo-cloud absolute" />
 
           {usesApprovedArtwork && (
-            <>
-              <HomeArt
-                asset="gt-07-promo-headline-desktop"
-                className="nk-promo-headline-desktop absolute"
-              />
-              <HomeArt
-                asset="gt-07-promo-headline-mobile"
-                className="nk-promo-headline-mobile absolute"
-              />
-            </>
+            <HomeArt asset="gt-07-promo-headline-desktop" className="nk-promo-headline-desktop absolute" />
           )}
-          <HomeArt asset="gt-07-promo-ribbon" className="nk-promo-ribbon absolute" />
+          {/* Desktop keeps the lettering and ribbon as positioned paint beside
+              the copy column. On a phone they are IN FLOW rows inside the
+              copy column instead (see `.nk-promo-lockup`), so the paragraph
+              can only ever start below the ribbon's real rendered height —
+              the 320px overlap the independent review measured. */}
+          <HomeArt asset="gt-07-promo-ribbon" className="nk-promo-ribbon-abs absolute" />
           <HomeArt asset="gt-08-promo-badge" className="nk-promo-badge absolute" />
         </div>
 
         <div className="nk-promo-copy relative z-10">
+          <div aria-hidden="true" className="nk-promo-lockup">
+            {usesApprovedArtwork && (
+              <HomeArt asset="gt-07-promo-headline-mobile" className="nk-promo-headline-mobile" />
+            )}
+            <HomeArt asset="gt-07-promo-ribbon" className="nk-promo-ribbon-flow" />
+          </div>
           {/* When the owner's headline IS the approved line, GT-07 supplies the
               lettering and the h2 stays as the accessible name. Any other
               headline is rendered as real text, so edited campaign copy is

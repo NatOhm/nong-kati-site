@@ -785,3 +785,88 @@ overflow: `scrollWidth − clientWidth = 0`), thumb `rgb(242, 85, 125)` /
 `999px`. `docs/review/nk2-homepage/scrollbar-{light,dark}.png` are the captured
 edges. Firefox's own rendering was not exercised (no Gecko in this workspace);
 its block is the standard, feature-gated pair.
+
+## Correction 10 — independent QA closure (build 688 review)
+
+The independent review ran against **build 688**; several of its findings were
+already closed by corrections 06–09 (server-rendered announcement, compact trust
+strip, seated hero mascot, footer wordmark plate, branded scrollbar). What
+remained is closed here.
+
+### P0-1 — 320px promo overlap
+
+`PromoBanner` no longer positions the ribbon over the copy. On a phone the band
+is a stack of protected rows — graphic headline, graphic ribbon, live paragraph,
+CTA — and the band's height is driven by that content (`min-height: min(330px,
+84vw)` in place of the fixed 390/330 ratio). The positioned ribbon is phone-
+hidden (`.nk-promo-ribbon-abs`) so only one ribbon can ever paint; desktop keeps
+its original absolute composition. No font size was reduced, no live copy hidden
+and no artwork disabled.
+
+Geometry (real Chromium, rebuilt preview, default copy — overlap in px):
+
+| width | ribbon/body | headline/ribbon | body/CTA | band height | CTA click | page overflowX |
+| --- | --- | --- | --- | --- | --- | --- |
+| 320 | 0 | 0 | 0 | 307 | `/search` | 0 |
+| 360 | 0 | 0 | 0 | 304 | `/search` | 0 |
+| 390 | 0 | 0 | 0 | 320 | `/search` | 0 |
+| 430 | 0 | 0 | 0 | 341 | `/search` | 0 |
+
+Same probe with a 143-character administrator body and a 21-character CTA label:
+0 overlap at all four widths, CTA inside the band, every click lands on
+`/search`. With the copy scaled to 200% text (`.nk-promo-body` and the CTA at
+`200%`): still 0 overlap, CTA still inside the band and still clickable, no
+horizontal overflow — the band grows (1135–1472 px tall) instead of colliding.
+
+### P0-2 — announcement hydration shift
+
+Already fixed in correction 06 (the strip is server-rendered from the setting and
+the consent banner is cookie-decided before paint); this run measures the current
+build rather than the 688 build the review captured. Announcement **enabled**
+(3 reps, median; `mainTop` stable within a load):
+
+| width | first visit | returning | first visit, fonts blocked |
+| --- | --- | --- | --- |
+| 320 | 0.0003 | 0.0193 | 0.0000 |
+| 390 | 0.0003 | 0.0134 | 0.0046 |
+| 430 | 0.0187 | 0.0149 | 0.0000 |
+
+Announcement **disabled** (the preview default): 0.0146 / 0.0036 / 0.0000 at
+320, 0.0136 / 0.0132 / 0.0046 at 390, 0.0165 / 0.0153 / 0.0000 at 430. No state
+exceeds 0.02, so the review's 0.1379 (main content moving y=53 → y=177.19) does
+not reproduce on this build, and a disabled strip reserves no empty space (its
+element is absent from the DOM, not hidden with a height).
+
+### Remaining visual corrections
+
+- **Shopping steps** — the approved characters grew (112 → 128 px phone, 188 →
+  204 px desktop) and the card padding shrank, so the art fills each card.
+- **Chinese category** — `appTileFor` used to fall back to the YouTube mark for
+  any unmatched catalogue, which is why "แอปจีนยอดนิยม" carried a YouTube badge.
+  A group with no semantically correct approved app mark now returns `null` and
+  the chip shows that group's own approved motif (the Chinese lantern); the
+  corner motif is skipped in that case so the lantern is not painted twice.
+- **Promo mascot** — lifted (`bottom: -10% → -3%`, 48 % wide) and the band clips
+  its paint, so her pillow no longer sits on the FAQ heading.
+- **Farewell** — flourish, lettering, mascot and heart are one zero-gap block.
+- **Footer** — `nk-type` is now on the `<footer>` itself, which is what the audit
+  measured: description, links and legal row all compute to
+  `"NK Anuphan", "NK Anuphan Fallback", Tahoma, sans-serif` (was Noto Sans Thai
+  Looped), and the band's padding/gap were reduced.
+
+### PIX-I05
+
+Effective state on this workspace is **OFF**: `isDeliveryTemplatesEnabled()`
+evaluated through the app's own module in the same shell environment returns
+`false` (`NK_DELIVERY_TEMPLATES` is unset, so `readBooleanFlag` defaults to off),
+and the unauthenticated admin route answers `401 {"error":"UNAUTHENTICATED"}`
+before any flag branch — exactly what the guest probe saw, which is why a guest
+request cannot establish the flag.
+
+### Verification
+
+`npx tsc --noEmit` 0 · `npm run lint` 0 · `npm run build` 0 · `npm test` 172
+files / 1751 passed / 16 skipped · smoke 12/12. Captures regenerated:
+`{desktop-1440x900,mobile-390x844}-{hero,steps,categories,products,promo,
+farewell,footer}.png`, `client/`, and `mobile-320x800-promo.png` for the
+narrow campaign evidence. No push, no deploy.

@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:3101",
-  "capturedAt": "2026-12-03T13:12:45.441Z",
+  "capturedAt": "2026-12-03T17:00:44.932Z",
   "runs": [
     {
       "viewport": {
@@ -22,7 +22,7 @@
           },
           "letteringMobile": {
             "x": 0,
-            "y": 2523,
+            "y": 2487,
             "w": 0,
             "h": 0
           },
@@ -62,7 +62,7 @@
               "x": 0,
               "y": 625,
               "w": 1280,
-              "h": 322
+              "h": 332
             }
           },
           {
@@ -70,7 +70,7 @@
             "sel": ".nk-cat-card",
             "box": {
               "x": 40,
-              "y": 1015,
+              "y": 1025,
               "w": 389,
               "h": 132
             }
@@ -80,7 +80,7 @@
             "sel": ".product-card-premium",
             "box": {
               "x": 40,
-              "y": 1235,
+              "y": 1245,
               "w": 230,
               "h": 267
             }
@@ -90,7 +90,7 @@
             "sel": ".nk-promo",
             "box": {
               "x": 24,
-              "y": 2117,
+              "y": 2127,
               "w": 1232,
               "h": 266
             }
@@ -100,9 +100,9 @@
             "sel": ".nk-farewell",
             "box": {
               "x": 0,
-              "y": 2407,
+              "y": 2417,
               "w": 1280,
-              "h": 408
+              "h": 374
             }
           },
           {
@@ -110,9 +110,9 @@
             "sel": "footer",
             "box": {
               "x": 0,
-              "y": 3033,
+              "y": 3009,
               "w": 1280,
-              "h": 390
+              "h": 378
             }
           },
           {
@@ -120,7 +120,7 @@
             "sel": "nav[aria-label=\"เมนูหลัก\"]",
             "box": {
               "x": 474,
-              "y": 2533,
+              "y": 2497,
               "w": 456,
               "h": 45
             }
@@ -132,7 +132,7 @@
               "x": 0,
               "y": 0,
               "w": 1280,
-              "h": 3423
+              "h": 3387
             }
           }
         ],
@@ -335,8 +335,8 @@
       "consoleErrors": [],
       "pageErrors": [],
       "failedRequests": [
-        "GET http://127.0.0.1:3101/recommended?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/search?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/recommended?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/wishlist?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/orders?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/login?next=%2Faccount%2Fsupport&_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
@@ -344,18 +344,17 @@
         "GET http://127.0.0.1:3101/category/music?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/category/chinese-apps?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-12-youku-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/product/nk2-demo-11-iqiyi-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-10-bilibili-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/product/nk2-demo-9-apple-music-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/product/nk2-demo-8-youtube-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-7-spotify-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/product/nk2-demo-6-wetv-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/account/support?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/orders/lookup?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/account/register?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/product/nk2-demo-5-viu-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/product/nk2-demo-4-prime-video-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/product/nk2-demo-3-hbo-go-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/product/nk2-demo-2-disney-hotstar-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/product/nk2-demo-1-netflix-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/category/spotify?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/legal/privacy-policy?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/legal/terms-of-service?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
+        "GET http://127.0.0.1:3101/account/support?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/legal/terms-of-service?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/legal/cookie-policy?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
       ]
     },
     {
@@ -378,7 +377,7 @@
           },
           "letteringMobile": {
             "x": 0,
-            "y": 2524,
+            "y": 2488,
             "w": 0,
             "h": 0
           },
@@ -418,7 +417,7 @@
               "x": 0,
               "y": 625,
               "w": 1440,
-              "h": 322
+              "h": 332
             }
           },
           {
@@ -426,7 +425,7 @@
             "sel": ".nk-cat-card",
             "box": {
               "x": 120,
-              "y": 1015,
+              "y": 1025,
               "w": 389,
               "h": 132
             }
@@ -436,7 +435,7 @@
             "sel": ".product-card-premium",
             "box": {
               "x": 120,
-              "y": 1235,
+              "y": 1245,
               "w": 230,
               "h": 267
             }
@@ -446,7 +445,7 @@
             "sel": ".nk-promo",
             "box": {
               "x": 100,
-              "y": 2117,
+              "y": 2127,
               "w": 1240,
               "h": 268
             }
@@ -456,9 +455,9 @@
             "sel": ".nk-farewell",
             "box": {
               "x": 0,
-              "y": 2409,
+              "y": 2419,
               "w": 1440,
-              "h": 408
+              "h": 374
             }
           },
           {
@@ -466,9 +465,9 @@
             "sel": "footer",
             "box": {
               "x": 0,
-              "y": 3034,
+              "y": 3010,
               "w": 1440,
-              "h": 390
+              "h": 378
             }
           },
           {
@@ -476,7 +475,7 @@
             "sel": "nav[aria-label=\"เมนูหลัก\"]",
             "box": {
               "x": 554,
-              "y": 2534,
+              "y": 2498,
               "w": 456,
               "h": 45
             }
@@ -488,7 +487,7 @@
               "x": 0,
               "y": 0,
               "w": 1440,
-              "h": 3424
+              "h": 3388
             }
           }
         ],
@@ -702,20 +701,20 @@
         "GET http://127.0.0.1:3101/product/nk2-demo-12-youku-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-11-iqiyi-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-10-bilibili-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/product/nk2-demo-8-youtube-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-9-apple-music-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/product/nk2-demo-8-youtube-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/product/nk2-demo-7-spotify-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-6-wetv-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-5-viu-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/product/nk2-demo-7-spotify-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-4-prime-video-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-3-hbo-go-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-2-disney-hotstar-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/product/nk2-demo-1-netflix-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/category/spotify?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/register?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/orders/lookup?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/support?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/legal/privacy-policy?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
+        "GET http://127.0.0.1:3101/legal/privacy-policy?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/legal/terms-of-service?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
       ]
     },
     {
@@ -738,7 +737,7 @@
           },
           "letteringMobile": {
             "x": 0,
-            "y": 2344,
+            "y": 2308,
             "w": 0,
             "h": 0
           },
@@ -778,7 +777,7 @@
               "x": 240,
               "y": 625,
               "w": 1440,
-              "h": 322
+              "h": 332
             }
           },
           {
@@ -786,7 +785,7 @@
             "sel": ".nk-cat-card",
             "box": {
               "x": 360,
-              "y": 1015,
+              "y": 1025,
               "w": 389,
               "h": 132
             }
@@ -796,7 +795,7 @@
             "sel": ".product-card-premium",
             "box": {
               "x": 360,
-              "y": 1235,
+              "y": 1245,
               "w": 230,
               "h": 267
             }
@@ -806,7 +805,7 @@
             "sel": ".nk-promo",
             "box": {
               "x": 340,
-              "y": 2117,
+              "y": 2127,
               "w": 1240,
               "h": 268
             }
@@ -816,9 +815,9 @@
             "sel": ".nk-farewell",
             "box": {
               "x": 240,
-              "y": 2409,
+              "y": 2419,
               "w": 1440,
-              "h": 408
+              "h": 374
             }
           },
           {
@@ -826,9 +825,9 @@
             "sel": "footer",
             "box": {
               "x": 0,
-              "y": 3034,
+              "y": 3010,
               "w": 1920,
-              "h": 390
+              "h": 378
             }
           },
           {
@@ -836,7 +835,7 @@
             "sel": "nav[aria-label=\"เมนูหลัก\"]",
             "box": {
               "x": 794,
-              "y": 2354,
+              "y": 2318,
               "w": 456,
               "h": 45
             }
@@ -848,7 +847,7 @@
               "x": 0,
               "y": 0,
               "w": 1920,
-              "h": 3424
+              "h": 3388
             }
           }
         ],
@@ -1051,10 +1050,8 @@
       "consoleErrors": [],
       "pageErrors": [],
       "failedRequests": [
-        "GET http://127.0.0.1:3101/recommended?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/search?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/wishlist?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/account/login?next=%2Faccount%2Fsupport&_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/search?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/orders?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/category/movie-series?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/category/music?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
@@ -1067,14 +1064,13 @@
         "GET http://127.0.0.1:3101/product/nk2-demo-7-spotify-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-6-wetv-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-5-viu-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/product/nk2-demo-3-hbo-go-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-4-prime-video-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/product/nk2-demo-2-disney-hotstar-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/legal/privacy-policy?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/product/nk2-demo-3-hbo-go-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/category/spotify?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/register?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/orders/lookup?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/support?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/legal/privacy-policy?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/legal/terms-of-service?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
       ]
     },
@@ -1092,7 +1088,7 @@
           "panel": null,
           "letteringDesktop": {
             "x": 0,
-            "y": 3785,
+            "y": 3813,
             "w": 0,
             "h": 0
           },
@@ -1138,7 +1134,7 @@
               "x": 0,
               "y": 594,
               "w": 360,
-              "h": 327
+              "h": 341
             }
           },
           {
@@ -1146,7 +1142,7 @@
             "sel": ".nk-cat-card",
             "box": {
               "x": 12,
-              "y": 965,
+              "y": 979,
               "w": 163,
               "h": 106
             }
@@ -1156,7 +1152,7 @@
             "sel": ".product-card-premium",
             "box": {
               "x": 12,
-              "y": 1253,
+              "y": 1267,
               "w": 162,
               "h": 242
             }
@@ -1166,9 +1162,9 @@
             "sel": ".nk-promo",
             "box": {
               "x": 8,
-              "y": 2870,
+              "y": 2884,
               "w": 344,
-              "h": 291
+              "h": 328
             }
           },
           {
@@ -1176,9 +1172,9 @@
             "sel": ".nk-farewell",
             "box": {
               "x": 0,
-              "y": 3173,
+              "y": 3224,
               "w": 360,
-              "h": 503
+              "h": 499
             }
           },
           {
@@ -1186,9 +1182,9 @@
             "sel": "footer",
             "box": {
               "x": 0,
-              "y": 3915,
+              "y": 3962,
               "w": 360,
-              "h": 670
+              "h": 651
             }
           },
           {
@@ -1196,7 +1192,7 @@
             "sel": "nav[aria-label=\"เมนูหลัก\"]",
             "box": {
               "x": 0,
-              "y": 3785,
+              "y": 3813,
               "w": 0,
               "h": 0
             }
@@ -1208,7 +1204,7 @@
               "x": 0,
               "y": 0,
               "w": 360,
-              "h": 4585
+              "h": 4613
             }
           }
         ],
@@ -1484,6 +1480,7 @@
         "GET http://127.0.0.1:3101/search?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/category/movie-series?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/category/music?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/recommended?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-12-youku-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-11-iqiyi-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-10-bilibili-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
@@ -1491,15 +1488,20 @@
         "GET http://127.0.0.1:3101/product/nk2-demo-8-youtube-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-7-spotify-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-6-wetv-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/product/nk2-demo-5-viu-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/product/nk2-demo-4-prime-video-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/product/nk2-demo-3-hbo-go-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-2-disney-hotstar-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/category/spotify?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/product/nk2-demo-1-netflix-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/wishlist?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/category/spotify?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/login?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/register?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/orders?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/orders/lookup?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/support?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/legal/privacy-policy?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/legal/terms-of-service?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/legal/cookie-policy?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/checkout?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
       ]
     },
@@ -1517,7 +1519,7 @@
           "panel": null,
           "letteringDesktop": {
             "x": 0,
-            "y": 3748,
+            "y": 3767,
             "w": 0,
             "h": 0
           },
@@ -1563,7 +1565,7 @@
               "x": 0,
               "y": 596,
               "w": 390,
-              "h": 306
+              "h": 320
             }
           },
           {
@@ -1571,7 +1573,7 @@
             "sel": ".nk-cat-card",
             "box": {
               "x": 12,
-              "y": 946,
+              "y": 960,
               "w": 178,
               "h": 106
             }
@@ -1581,7 +1583,7 @@
             "sel": ".product-card-premium",
             "box": {
               "x": 12,
-              "y": 1234,
+              "y": 1248,
               "w": 177,
               "h": 242
             }
@@ -1591,9 +1593,9 @@
             "sel": ".nk-promo",
             "box": {
               "x": 8,
-              "y": 2851,
+              "y": 2865,
               "w": 374,
-              "h": 316
+              "h": 344
             }
           },
           {
@@ -1601,9 +1603,9 @@
             "sel": ".nk-farewell",
             "box": {
               "x": 0,
-              "y": 3179,
+              "y": 3221,
               "w": 390,
-              "h": 503
+              "h": 499
             }
           },
           {
@@ -1611,9 +1613,9 @@
             "sel": "footer",
             "box": {
               "x": 0,
-              "y": 3921,
+              "y": 3959,
               "w": 390,
-              "h": 671
+              "h": 652
             }
           },
           {
@@ -1621,7 +1623,7 @@
             "sel": "nav[aria-label=\"เมนูหลัก\"]",
             "box": {
               "x": 0,
-              "y": 3748,
+              "y": 3767,
               "w": 0,
               "h": 0
             }
@@ -1633,7 +1635,7 @@
               "x": 0,
               "y": 0,
               "w": 390,
-              "h": 4592
+              "h": 4611
             }
           }
         ],
@@ -1846,9 +1848,9 @@
       "consoleErrors": [],
       "pageErrors": [],
       "failedRequests": [
+        "GET http://127.0.0.1:3101/category/music?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/search?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/category/movie-series?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/category/music?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/category/chinese-apps?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/recommended?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-12-youku-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
@@ -1856,10 +1858,12 @@
         "GET http://127.0.0.1:3101/product/nk2-demo-10-bilibili-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-9-apple-music-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-8-youtube-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/product/nk2-demo-7-spotify-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-4-prime-video-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-3-hbo-go-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-2-disney-hotstar-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-1-netflix-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/account/wishlist?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/category/spotify?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/login?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/register?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
@@ -1867,6 +1871,7 @@
         "GET http://127.0.0.1:3101/account/support?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/legal/privacy-policy?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/legal/terms-of-service?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/legal/cookie-policy?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/checkout?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
       ]
     },
@@ -1884,7 +1889,7 @@
           "panel": null,
           "letteringDesktop": {
             "x": 0,
-            "y": 3604,
+            "y": 3610,
             "w": 0,
             "h": 0
           },
@@ -1930,7 +1935,7 @@
               "x": 0,
               "y": 573,
               "w": 430,
-              "h": 306
+              "h": 320
             }
           },
           {
@@ -1938,7 +1943,7 @@
             "sel": ".nk-cat-card",
             "box": {
               "x": 12,
-              "y": 923,
+              "y": 937,
               "w": 198,
               "h": 106
             }
@@ -1948,7 +1953,7 @@
             "sel": ".product-card-premium",
             "box": {
               "x": 12,
-              "y": 1211,
+              "y": 1225,
               "w": 197,
               "h": 242
             }
@@ -1958,9 +1963,9 @@
             "sel": ".nk-promo",
             "box": {
               "x": 8,
-              "y": 2761,
+              "y": 2775,
               "w": 414,
-              "h": 350
+              "h": 365
             }
           },
           {
@@ -1968,9 +1973,9 @@
             "sel": ".nk-farewell",
             "box": {
               "x": 0,
-              "y": 3123,
+              "y": 3152,
               "w": 430,
-              "h": 503
+              "h": 499
             }
           },
           {
@@ -1978,9 +1983,9 @@
             "sel": "footer",
             "box": {
               "x": 0,
-              "y": 3865,
+              "y": 3890,
               "w": 430,
-              "h": 671
+              "h": 652
             }
           },
           {
@@ -1988,7 +1993,7 @@
             "sel": "nav[aria-label=\"เมนูหลัก\"]",
             "box": {
               "x": 0,
-              "y": 3604,
+              "y": 3610,
               "w": 0,
               "h": 0
             }
@@ -2000,7 +2005,7 @@
               "x": 0,
               "y": 0,
               "w": 430,
-              "h": 4536
+              "h": 4542
             }
           }
         ],
@@ -2213,25 +2218,24 @@
       "consoleErrors": [],
       "pageErrors": [],
       "failedRequests": [
-        "GET http://127.0.0.1:3101/category/music?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/search?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/category/movie-series?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/category/music?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/category/chinese-apps?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/recommended?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-12-youku-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-11-iqiyi-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-10-bilibili-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/product/nk2-demo-9-apple-music-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-8-youtube-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/product/nk2-demo-7-spotify-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-6-wetv-vip-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/product/nk2-demo-5-viu-premium-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-4-prime-video-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/product/nk2-demo-3-hbo-go-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/product/nk2-demo-2-disney-hotstar-1-?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
+        "GET http://127.0.0.1:3101/account/login?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/account/register?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/account/wishlist?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/category/spotify?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/legal/privacy-policy?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/legal/terms-of-service?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/legal/cookie-policy?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/orders/lookup?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
-        "GET http://127.0.0.1:3101/account/support?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED",
         "GET http://127.0.0.1:3101/checkout?_rsc=1p-R_iEY6bj0jY31 — net::ERR_ABORTED"
       ]
     }

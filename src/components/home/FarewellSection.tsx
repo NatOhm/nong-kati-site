@@ -20,7 +20,10 @@ export function FarewellSection({ children }: { children: React.ReactNode }): Re
       <div className="mx-auto grid max-w-[1200px] items-start gap-4 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:gap-10">
         <div className="min-w-0">{children}</div>
 
-        <div className="relative flex flex-col items-center justify-center gap-1 md:pt-8">
+        {/* One composition, not three loose objects: flourish, lettering,
+            mascot and heart share a tight column that the phone centres and
+            the desktop seats beside the FAQ. */}
+        <div className="nk-farewell-compose relative flex flex-col items-center justify-center gap-0">
           <HomeArt asset="gt-10-farewell-flourish" className="nk-farewell-flourish absolute" />
           <HomeArt asset="gt-10-thank-you" className="relative h-auto w-[230px] md:w-[320px]" />
           <h2 className="sr-only">ขอบคุณที่สนับสนุนครับ จาก น้องกะทิ</h2>
