@@ -42,22 +42,43 @@ interface GroupArt {
   /** Second-registry artwork, for a group whose motif predates the package. */
   brandArt?: BrandIllustrationId;
   brandMotif?: BrandIllustrationId;
+  /**
+   * Precomposed category scene (targeted-v1, 2026-12-03): a full-bleed
+   * environment whose left 60–61 % is authored clear, plus a transparent
+   * corner cut of the same scene for cards whose aspect ratio is far from the
+   * export's. `object-fit: cover` on the full, `contain` bottom-right on the
+   * corner — the rule the package's own 320/768 proofs use.
+   */
+  scene?: {
+    desktop: HomepageArtId;
+    desktopCorner: HomepageArtId;
+    mobile: HomepageArtId;
+    mobileCorner: HomepageArtId;
+  };
+  /** Representative app mark shown in its own slot beside (or above) the name. */
+  badge?: HomepageArtId;
 }
 
 const GROUP_ART: Record<CategoryArtGroup, GroupArt> = {
+  /* Streaming keeps the shipped CAT-01 treatment (strawberry-pink ground, the
+     art-only character bleeding off the lower right and the playback motif). */
   streaming: {
     art: 'cat-01-streaming-desktop-art-only',
     motif: 'cat-01-streaming-motif',
+    badge: 'he-05-netflix-tile',
     tint: 'linear-gradient(120deg, #ffd9e2 0%, #ffc0d0 55%, #ffb0c6 100%)',
   },
-  /* 2026-12-03 catalogue integration: music is its own environment instead of
-     the third duplicate of Streaming. Golden-peach ground with the approved
-     category-music headphones-and-note artwork as the tile's right-hand art —
-     no calendar and no second playback badge. The artwork is a complete
-     illustration rather than a cut-out character, so it is placed at its own
-     scale (`.nk-cat-brandmotif`) instead of the 182% character bleed. */
+  /* targeted-v1 (2026-12-03): golden-peach scene with the approved headphones
+     and cream clouds, the mascot's face lifted into view, and Spotify as the
+     representative mark. */
   music: {
-    brandMotif: 'category-music',
+    scene: {
+      desktop: 'cat-04-music-desktop',
+      desktopCorner: 'cat-04-music-desktop-corner',
+      mobile: 'cat-04-music-mobile',
+      mobileCorner: 'cat-04-music-mobile-corner',
+    },
+    badge: 'he-05-spotify-badge',
     tint: 'linear-gradient(120deg, #ffeacb 0%, #ffd9a6 55%, #ffc98c 100%)',
   },
   productivity: {
@@ -65,9 +86,18 @@ const GROUP_ART: Record<CategoryArtGroup, GroupArt> = {
     motif: 'cat-02-productivity-motif',
     tint: 'linear-gradient(120deg, #ffe9c4 0%, #ffd79a 55%, #ffc886 100%)',
   },
+  /* targeted-v1: the same rose-pink CAT-03 ground, now as a precomposed scene
+     with the lantern and blossom motif, and Bilibili — a real product in this
+     category — as the representative mark instead of the old YouTube
+     fallback. */
   chinese: {
-    art: 'cat-03-chinese-series-desktop-art-only',
-    motif: 'cat-03-chinese-series-motif',
+    scene: {
+      desktop: 'cat-05-chinese-apps-desktop',
+      desktopCorner: 'cat-05-chinese-apps-desktop-corner',
+      mobile: 'cat-05-chinese-apps-mobile',
+      mobileCorner: 'cat-05-chinese-apps-mobile-corner',
+    },
+    badge: 'he-05-bilibili-badge',
     tint: 'linear-gradient(120deg, #fbd3db 0%, #f7b6c6 55%, #f19fb4 100%)',
   },
 };
@@ -79,13 +109,14 @@ const FALLBACK_TINTS = ['tile-streaming', 'tile-tools', 'tile-music', 'tile-edit
  *
  *  Correction 10: the old fallback was YouTube for anything unmatched, which
  *  put a YouTube badge on "แอปจีนยอดนิยม" — a mark that means nothing for that
- *  catalogue. A group with no semantically correct approved app mark returns
- *  null and the tile shows its OWN approved motif in the chip instead (the
- *  Chinese lantern), so no fabricated branding appears. */
+ *  catalogue. targeted-v1 gives that group its real representative (Bilibili,
+ *  which this shop actually sells) and its own square plate, so the badge slot
+ *  now answers with an approved mark for all three live groups; an unmatched
+ *  group still returns null and shows no invented branding. */
 function appTileFor(slug: string, name: string, group: CategoryArtGroup): HomepageArtId | null {
   const key = `${slug} ${name}`.toLowerCase();
-  if (group === 'chinese') return null;
-  if (/music|spotify|เพลง/.test(key)) return 'he-05-spotify-tile';
+  if (group === 'chinese') return 'he-05-bilibili-badge';
+  if (/music|spotify|เพลง/.test(key)) return 'he-05-spotify-badge';
   if (/disney/.test(key)) return 'he-05-disney-plus-tile';
   if (/series|movie|หนัง|netflix|video/.test(key)) return 'he-05-netflix-tile';
   return group === 'streaming' ? 'he-05-netflix-tile' : null;
@@ -160,7 +191,8 @@ export function CategoryShowcase({
             const art = group ? GROUP_ART[group] : null;
             /* The chip mark: an approved app mark when one is semantically
                right, otherwise the group's own approved motif. */
-            const chipArt = art && group ? (appTileFor(item.slug, item.name, group) ?? art.motif ?? null) : null;
+            const chipArt =
+              art && group ? (appTileFor(item.slug, item.name, group) ?? art.badge ?? art.motif ?? null) : null;
             // Mobile reference: the last tile of a three-card band runs full
             // width, everything else is a two-up card.
             const wideOnPhone = items.length === 3 && i === items.length - 1;
@@ -197,6 +229,24 @@ export function CategoryShowcase({
                         sizes="(min-width: 768px) 120px, 90px"
                       />
                     )}
+                    {art.scene && (
+                      <>
+                        {/* Full precomposed scene: cover, anchored right so a
+                            taller card crops the CLEAR ground never the
+                            mascot; the corner cut replaces it where the card's
+                            aspect is far from the export's. */}
+                        <HomeArt asset={art.scene.desktop} className="nk-cat-env nk-cat-env--d absolute" />
+                        <HomeArt
+                          asset={art.scene.desktopCorner}
+                          className="nk-cat-env-corner nk-cat-env-corner--d absolute"
+                        />
+                        <HomeArt asset={art.scene.mobile} className="nk-cat-env nk-cat-env--m absolute" />
+                        <HomeArt
+                          asset={art.scene.mobileCorner}
+                          className="nk-cat-env-corner nk-cat-env-corner--m absolute"
+                        />
+                      </>
+                    )}
                   </>
                 )}
 
@@ -215,17 +265,19 @@ export function CategoryShowcase({
                   />
                 )}
 
-                {/* Live region — the protected left column. */}
+                {/* Live region — the protected left column. Badge, name and
+                    count are one ordered stack: on a narrow card the mark sits
+                    above the name, on a wide one beside it. */}
                 <div className="nk-cat-copy relative flex h-full flex-col justify-center gap-1">
-                  <span className="flex items-center gap-1.5 md:gap-2">
-                    <span className="nk-cat-icon flex shrink-0 items-center justify-center rounded-xl bg-[#fffaf1]/90 shadow-[inset_0_0_0_1px_rgb(255_255_255_/_0.6)]">
+                  <span className="nk-cat-head">
+                    <span className="nk-cat-badge shrink-0">
                       {chipArt ? (
                         <HomeArt asset={chipArt} className="h-full w-full" />
                       ) : (
-                        <CategoryIcon name={item.icon} size={20} className="text-[#a9521a]" />
+                        <CategoryIcon name={item.icon} size={18} className="text-[#a9521a]" />
                       )}
                     </span>
-                    <span className="nk-cat-name nk-t-category min-w-0 break-words">{item.name}</span>
+                    <span className="nk-cat-name nk-t-category min-w-0">{item.name}</span>
                   </span>
                   <span className="nk-cat-count nk-t-meta block">มากกว่า {item.productCount ?? 0} รายการ</span>
                 </div>

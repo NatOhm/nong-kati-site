@@ -31,6 +31,14 @@ export type HomepageArtId =
   | 'cat-03-chinese-series-mobile'
   | 'cat-03-chinese-series-mobile-art-only'
   | 'cat-03-chinese-series-motif'
+  | 'cat-04-music-desktop'
+  | 'cat-04-music-desktop-corner'
+  | 'cat-04-music-mobile'
+  | 'cat-04-music-mobile-corner'
+  | 'cat-05-chinese-apps-desktop'
+  | 'cat-05-chinese-apps-desktop-corner'
+  | 'cat-05-chinese-apps-mobile'
+  | 'cat-05-chinese-apps-mobile-corner'
   | 'environment-cream-cloud'
   | 'footer-cocoa-transition'
   | 'gt-01-hero-headline-desktop-r2'
@@ -65,6 +73,8 @@ export type HomepageArtId =
   | 'he-04-sparkle'
   | 'he-05-disney-plus-tile'
   | 'he-05-netflix-tile'
+  | 'he-05-bilibili-badge'
+  | 'he-05-spotify-badge'
   | 'he-05-spotify-tile'
   | 'he-05-youtube-tile'
   | 'he-06-cloud-bank-v3'
@@ -872,6 +882,116 @@ export const HOMEPAGE_ART: Record<HomepageArtId, HomepageArt> = {
     bytes: 1994,
     master: 'source/steps-paw.png',
     masterSha256: '29c85c1bbc5441360788fb96dabe8c44f72cbde3e37dde5690803c5f3bccacab',
+    label: "",
+  },
+  'cat-04-music-desktop': {
+    id: 'cat-04-music-desktop',
+    src: '/brand/homepage/cat-04-music-desktop-780.b8d23995868b.webp',
+    width: 780,
+    height: 264,
+    format: 'webp',
+    bytes: 11302,
+    master: 'category-artwork-targeted-v1/web/category-music-desktop.webp',
+    masterSha256: 'b8d23995868bb2cfad22fa95413df9dbcab61be02071af93081ad88ffe3becbb',
+    label: "",
+  },
+  'cat-04-music-desktop-corner': {
+    id: 'cat-04-music-desktop-corner',
+    src: '/brand/homepage/cat-04-music-desktop-corner-304.ef91e0e99550.webp',
+    width: 304,
+    height: 264,
+    format: 'webp',
+    bytes: 18540,
+    master: 'category-artwork-targeted-v1/web/category-music-desktop-corner.webp',
+    masterSha256: 'ef91e0e99550a665d5b1b9a918db3515fe523e9456cfe820ec1b4593aaa48cee',
+    label: "",
+  },
+  'cat-04-music-mobile': {
+    id: 'cat-04-music-mobile',
+    src: '/brand/homepage/cat-04-music-mobile-356.aa04ac412978.webp',
+    width: 356,
+    height: 212,
+    format: 'webp',
+    bytes: 6352,
+    master: 'category-artwork-targeted-v1/web/category-music-mobile.webp',
+    masterSha256: 'aa04ac412978ee04ddf059227b30fa0209d70a7a373d2646049be3fbaba26e1e',
+    label: "",
+  },
+  'cat-04-music-mobile-corner': {
+    id: 'cat-04-music-mobile-corner',
+    src: '/brand/homepage/cat-04-music-mobile-corner-138.ae38e45f04fe.webp',
+    width: 138,
+    height: 212,
+    format: 'webp',
+    bytes: 10314,
+    master: 'category-artwork-targeted-v1/web/category-music-mobile-corner.webp',
+    masterSha256: 'ae38e45f04fe1dd1b489fe2ced6a969c22cda6cf0b8cf07bfa8ff5608e08dbeb',
+    label: "",
+  },
+  'cat-05-chinese-apps-desktop': {
+    id: 'cat-05-chinese-apps-desktop',
+    src: '/brand/homepage/cat-05-chinese-apps-desktop-780.b3ad08052d5d.webp',
+    width: 780,
+    height: 264,
+    format: 'webp',
+    bytes: 10960,
+    master: 'category-artwork-targeted-v1/web/category-chinese-desktop.webp',
+    masterSha256: 'b3ad08052d5df1c9fa44ed49b7a0e31bcbc2abe7ff17aba3c90765753e5064b8',
+    label: "",
+  },
+  'cat-05-chinese-apps-desktop-corner': {
+    id: 'cat-05-chinese-apps-desktop-corner',
+    src: '/brand/homepage/cat-05-chinese-apps-desktop-corner-312.05d921048c8c.webp',
+    width: 312,
+    height: 264,
+    format: 'webp',
+    bytes: 16038,
+    master: 'category-artwork-targeted-v1/web/category-chinese-desktop-corner.webp',
+    masterSha256: '05d921048c8c288c9693abc07c5fd0a46a53d84756e0dd399ef3342a0ab76765',
+    label: "",
+  },
+  'cat-05-chinese-apps-mobile': {
+    id: 'cat-05-chinese-apps-mobile',
+    src: '/brand/homepage/cat-05-chinese-apps-mobile-732.2b2747439c91.webp',
+    width: 732,
+    height: 240,
+    format: 'webp',
+    bytes: 9732,
+    master: 'category-artwork-targeted-v1/web/category-chinese-mobile.webp',
+    masterSha256: '2b2747439c91f320872c5fc2b38fed661fe84a2cbb26893c547403af0768d6f6',
+    label: "",
+  },
+  'cat-05-chinese-apps-mobile-corner': {
+    id: 'cat-05-chinese-apps-mobile-corner',
+    src: '/brand/homepage/cat-05-chinese-apps-mobile-corner-292.97925334e8cf.webp',
+    width: 292,
+    height: 240,
+    format: 'webp',
+    bytes: 14238,
+    master: 'category-artwork-targeted-v1/web/category-chinese-mobile-corner.webp',
+    masterSha256: '97925334e8cfaf1ffecf365cc1737d9a845cf0b2dae5d2dfee17e83ad2490a25',
+    label: "",
+  },
+  'he-05-spotify-badge': {
+    id: 'he-05-spotify-badge',
+    src: '/brand/homepage/he-05-spotify-badge-90.3f81c128b70b.webp',
+    width: 90,
+    height: 90,
+    format: 'webp',
+    bytes: 5764,
+    master: 'category-artwork-targeted-v1/web/badge-spotify.webp',
+    masterSha256: '3f81c128b70b9ce8cc5e4d37d73be4714d330c7a6be96e9ebba30075f460e8f0',
+    label: "",
+  },
+  'he-05-bilibili-badge': {
+    id: 'he-05-bilibili-badge',
+    src: '/brand/homepage/he-05-bilibili-badge-218.e397bcc0598d.webp',
+    width: 218,
+    height: 218,
+    format: 'webp',
+    bytes: 22354,
+    master: 'category-artwork-targeted-v1/web/badge-bilibili.webp',
+    masterSha256: 'e397bcc0598de943de133975fc6351b5802722602c6b221cf49854a96947cf2b',
     label: "",
   },
 };

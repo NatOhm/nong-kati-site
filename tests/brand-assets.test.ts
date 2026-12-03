@@ -107,7 +107,7 @@ describe('NK 2.0 homepage artwork namespace', () => {
   const HOMEPAGE_BRAND = path.join(PUBLIC_BRAND, 'homepage');
 
   it('registers the accepted production set in an isolated namespace', () => {
-    expect(IDS.length).toBe(70);
+    expect(IDS.length).toBe(80);
     for (const id of IDS) {
       const art = HOMEPAGE_ART[id];
       expect(art.src.startsWith('/brand/homepage/')).toBe(true);

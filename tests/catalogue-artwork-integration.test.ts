@@ -167,22 +167,27 @@ describe('D · semantic category mapping', () => {
     expect(categoryArtGroup('unclassified')).toBeNull();
   });
 
-  it('gives music the golden-peach ground and the approved headphones motif', () => {
+  it('gives music the gold-peach precomposed scene and Spotify as its mark', () => {
     const musicBlock = SHOWCASE.slice(
       SHOWCASE.indexOf('music: {'),
       SHOWCASE.indexOf('productivity: {'),
     );
-    expect(musicBlock).toContain("brandMotif: 'category-music'");
+    // targeted-v1 (2026-12-03): the headphones, mascot and cream clouds now
+    // ship as one scene export rather than a cut-out motif on a gradient.
+    expect(musicBlock).toMatch(/desktop: 'cat-04-music-desktop'/);
+    expect(musicBlock).toMatch(/mobile: 'cat-04-music-mobile'/);
     expect(musicBlock).toContain('#ffeacb 0%, #ffd9a6 55%, #ffc98c 100%');
-    // A whole illustration gets its own scale, not the 182% character bleed.
-    expect(SHOWCASE).toContain('nk-cat-brandart');
-    expect(GLOBALS).toMatch(/\.nk-cat-brandart \{[^}]*height: 74%/);
+    expect(musicBlock).toContain("badge: 'he-05-spotify-badge'");
     // The Productivity calendar must not be reused for music any more.
     expect(musicBlock).not.toContain('cat-02');
   });
 
-  it('keeps CAT-01 for movie-series and CAT-03 for chinese-apps', () => {
+  it('keeps CAT-01 for movie-series and gives chinese-apps its own scene + Bilibili', () => {
     expect(SHOWCASE).toMatch(/streaming: \{[\s\S]*?cat-01-streaming-desktop-art-only[\s\S]*?cat-01-streaming-motif/);
-    expect(SHOWCASE).toMatch(/chinese: \{[\s\S]*?cat-03-chinese-series-desktop-art-only[\s\S]*?cat-03-chinese-series-motif/);
+    expect(SHOWCASE).toMatch(/chinese: \{[\s\S]*?desktop: 'cat-05-chinese-apps-desktop'[\s\S]*?badge: 'he-05-bilibili-badge'/);
+    // The Bilibili plate replaced the old YouTube fallback, and the lantern is
+    // decoration inside the scene instead of the chip mark.
+    expect(SHOWCASE).not.toMatch(/group === 'chinese'\) return null/);
+    expect(SHOWCASE).toMatch(/group === 'chinese'\) return 'he-05-bilibili-badge'/);
   });
 });

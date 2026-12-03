@@ -998,3 +998,51 @@ line) and the PIX-I05 switch. No artwork was generated.
 
 Evidence: `docs/review/nk2-homepage/promo/` (`promo-{320,360,390,430,768,1024,1440}.png`
 and `probe.json`). `npx tsc --noEmit` 0, `npm run lint` 0.
+
+## Correction 13 — targeted category artwork integration (targeted-v1)
+
+Codex's targeted package (`assets-source/brand/category-artwork/targeted-v1`)
+ships two precomposed scenes and two catalogue badges. They are integrated by
+semantic group, not by slug string, so a renamed or child category keeps the
+right card.
+
+| group | environment | representative mark |
+| --- | --- | --- |
+| streaming (`movie-series`) | unchanged CAT-01 strawberry pink, art-only character + playback motif | Netflix |
+| music (`music`) | `cat-04-music-*` — golden peach, headphones, mascot, cream clouds | Spotify (`badge-spotify.webp`) |
+| chinese (`chinese-apps`) | `cat-05-chinese-apps-*` — rose pink, lantern + blossom motif, mascot | Bilibili (`badge-bilibili.webp`) |
+
+- Ten new files, content-hashed into `public/brand/homepage/` and registered in
+  `src/lib/homepageArt.ts` (70 → 80 ids; `tests/brand-assets.test.ts` pins the
+  count, byte sizes, dimensions, alpha and hash).
+- Layout order is still pink → peach → pink, guaranteed by `GROUP_ART` plus the
+  slug planner (`categoryArtGroup`), and every card keeps its live route, name
+  and count — no catalogue data was touched.
+- Streaming keeps its CAT-01 treatment; the Chinese chip is now Bilibili and the
+  lantern lives inside the scene as decoration, so nothing fabricated appears.
+
+### Placement
+
+- Phone: two small cards then the full-width third card (unchanged grid), the
+  full mobile scene `cover`-fitted and anchored right; below 170 px of card
+  width (the 320 px two-up case) the transparent `*-corner` takes over with
+  `object-fit: contain` at the bottom right — the package's own 320 proof rule.
+- Tablet (768–1023): the three cards are taller than the export is wide, so the
+  desktop corner cut is used, bounded to the right 40 % of the card.
+- Desktop (≥1024): the full desktop scene, `cover`, right-anchored. A cover crop
+  only ever removes the clear left 60 %.
+- Badge/title/count is one ordered stack: 26 px mark above the name on the
+  narrowest cards, 32 px beside it once the card passes 280 px, 38 px beside it
+  from 768 px up. `text-wrap: pretty` plus the measured font sizes keep each
+  live title on one line at every width (12/13/14.5/19 px), which removed the
+  mid-word Thai breaks ("เพลงและมิ|วสิก").
+- The administrator `artworkUrl` slot is unchanged in priority and now sits at
+  `z-index: 3` so an uploaded image is never hidden by a scene.
+
+Measured at 320/360/390/430/768/1440: `overflowX = 0` everywhere, one-line
+titles, single-line counts, card heights 112/132, badge 26/32/38 px. CLS with
+the announcement off is unchanged from Correction 11 (320 0.0193/0.0270, 390
+0.0192/0.0132, 430 0.0186/0.0149; fonts blocked 0). `npx tsc --noEmit` 0,
+`npm run lint` 0, smoke 12/12.
+
+Evidence: `docs/review/nk2-homepage/categories/categories-{320,360,390,430,768,1440}.png`.

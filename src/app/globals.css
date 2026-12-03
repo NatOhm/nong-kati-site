@@ -1019,6 +1019,9 @@ html[data-consent-open='1'] nav[data-mobile-taskbar] {
     width: 40px;
     height: 40px;
     transform: none;
+    /* Above the category scene (z 1) and the copy (z 2): an administrator's
+       uploaded artwork must stay visible over the artwork environment. */
+    z-index: 3;
   }
   .category-tile .category-count {
     padding-right: 48px;
@@ -2318,55 +2321,99 @@ unchanged.
 }
 
 /* ── Category cards ───────────────────────────────────────────────────────
-   The card art is the precomposed CAT-0x export (background + motif + the
-   peeking mascot), authored with the left column free, so the live name and
-   count never sit under decoration. A phone shows a two-up card; the third
-   card runs full width as the reference draws it. */
+   targeted-v1 (2026-12-03): Music and Chinese-apps ship as precomposed scenes
+   whose LEFT 60–61 % is authored clear, so the live name, count and
+   representative badge sit on flat ground and the mascot, headphones, lantern
+   and clouds stay on the right. Streaming keeps its CAT-01 character + motif.
+
+   One element per variant, selected by the card itself:
+     phone  · full mobile scene (cover, right-anchored) — or its corner cut when
+              the card is narrower than 170 px (the 320 px two-up case);
+     tablet · the transparent desktop corner (contain, bottom-right);
+     desktop· the full desktop scene (cover, right-anchored).
+   A cover crop only ever removes the clear ground on the left. */
 .nk-cat-card {
-  min-height: 106px;
+  min-height: 112px;
 }
 
 .nk-cat-card--wide {
   min-height: 120px;
 }
 
-/* Phone: the copy sits above the decoration so a Thai name never runs under
-   the mascot, and the 32px brand chip is dropped — on a two-up card it pushed
-   "หนังและซีรีส์" onto a second line that collided with the art. */
 .nk-cat-copy {
   position: relative;
   z-index: 2;
+  /* 70 % = the scene's own 60–61 % clear area plus the card inset, so the live
+     rows end where the artwork begins. */
   width: 74%;
-  padding: 10px 8px;
+  padding: 9px 8px;
 }
 
-.nk-cat-icon {
-  display: none;
+/* Badge, name, count — one ordered stack. Narrow card: mark above the name (the
+   26 px placement in the package's 320/390 proofs). Wide card: beside it. */
+.nk-cat-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
 }
 
-.nk-cat-name {
-  font-size: 12.5px;
+.nk-cat-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+}
+
+.nk-type .nk-cat-card .nk-cat-name {
+  font-size: 13px;
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.25;
   color: #5b3726;
+  /* Thai breaks land on word boundaries; `pretty` keeps a short last line from
+     orphaning a lone word. */
+  text-wrap: pretty;
 }
 
-.nk-cat-count {
+.nk-type .nk-cat-card .nk-cat-count {
   padding-left: 1px;
   font-size: 10px;
   font-weight: 600;
   line-height: 1.2;
   color: #7a5138;
+  /* "มากกว่า 6 รายการ" is one unit; a two-line count reads as a layout error. */
+  white-space: nowrap;
 }
 
-/* The art-only character is large and bleeds off the lower right corner, the
-   way the reference lets the mascot break its tile; the motif floats on the
-   opposite corner. Both stay out of the protected copy column. */
+/* 320 two-up (143 px): 26 px mark. 360–768 cards and the full-width phone card:
+   32 px. The mark only moves BESIDE the name once the card is wide enough to
+   leave the title a readable column (the 366 px Chinese card, and desktop). */
+@container (min-width: 170px) {
+  .nk-cat-badge {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+@container (min-width: 280px) {
+  .nk-cat-head {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+/* The art-only character (streaming) still bleeds off the lower right, the way
+   the reference lets the mascot break its tile; both it and the motif stay out
+   of the protected copy column. */
+/* Kept clear of the live rows: the character breaks the lower-right corner but
+   its head stays out of the name/count column at every phone width. */
 .nk-cat-art {
-  right: -12%;
-  bottom: -16%;
-  width: auto;
-  height: 128%;
+  right: -2%;
+  bottom: -3%;
+  height: auto;
+  width: 42%;
   filter: drop-shadow(0 4px 6px rgb(124 45 18 / 0.16));
   transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -2383,9 +2430,6 @@ unchanged.
   opacity: 0.95;
 }
 
-/* A whole illustration (the approved music headphones + note) rather than a
-   cut-out character: it sits inside the tile on the right, clear of the copy
-   column, instead of bleeding 182% like the CAT-0x art. */
 .nk-cat-brandart {
   right: 2%;
   bottom: 4%;
@@ -2399,6 +2443,63 @@ unchanged.
   transform: translateY(-2px) scale(1.03);
 }
 
+.nk-cat-env,
+.nk-cat-env-corner {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nk-cat-env {
+  object-fit: cover;
+  object-position: right bottom;
+}
+
+/* Corner cut: bound to the right column (the remaining 39–40 % the package
+   protects), so it can never grow over the live rows however tall the card is. */
+.nk-cat-env-corner {
+  /* `inset: 0` also sets `left`; without resetting it the width is ignored and
+     the cut spans the whole card. */
+  left: auto;
+  right: 0;
+  bottom: 0;
+  width: 40%;
+  height: 100%;
+  object-fit: contain;
+  object-position: right bottom;
+}
+
+.nk-cat-card:hover .nk-cat-env,
+.nk-cat-card:hover .nk-cat-env-corner {
+  transform: scale(1.02);
+}
+
+.nk-cat-env--d,
+.nk-cat-env-corner--d,
+.nk-cat-env-corner--m {
+  display: none;
+}
+
+/* A two-up card at 320 px is ~143 px: too narrow for the full mobile scene, so
+   the transparent corner cut takes over (package proof 320). */
+@container (max-width: 169px) {
+  .nk-cat-env--m {
+    display: none;
+  }
+
+  .nk-cat-env-corner--m {
+    display: block;
+  }
+
+  /* A 143 px card has no room for a second line of Thai inside the copy column:
+     11.5 px keeps both live titles whole. */
+  .nk-type .nk-cat-card .nk-cat-name {
+    font-size: 12px;
+  }
+}
+
 @media (min-width: 768px) {
   .nk-cat-card,
   .nk-cat-card--wide {
@@ -2406,31 +2507,31 @@ unchanged.
   }
 
   .nk-cat-copy {
-    width: 58%;
+    width: 60%;
     padding: 14px 12px;
   }
 
-  .nk-cat-icon {
-    display: inline-flex;
-    width: 46px;
-    height: 46px;
-    padding: 2px;
+  .nk-cat-badge {
+    width: 38px;
+    height: 38px;
   }
 
-  .nk-cat-name {
-    font-size: 19px;
-    line-height: 1.2;
+  /* Three 224 px cards: 15 px keeps "เพลงและมิวสิก" on ONE line inside the
+     protected column instead of splitting the word after "มิ". */
+  .nk-type .nk-cat-card .nk-cat-name {
+    font-size: 14.5px;
+    line-height: 1.25;
   }
 
-  .nk-cat-count {
-    font-size: 12px;
+  .nk-type .nk-cat-card .nk-cat-count {
+    font-size: 11.5px;
   }
 
   .nk-cat-art {
-    right: 5%;
-    bottom: -3%;
-    width: auto;
-    height: 178%;
+    right: -2%;
+    bottom: -4%;
+    height: auto;
+    width: 36%;
   }
 
   .nk-cat-motif {
@@ -2443,6 +2544,36 @@ unchanged.
     right: 5%;
     bottom: 6%;
     height: 78%;
+  }
+
+  /* Three 224 px cards are taller than the 780×264 export is wide: the corner
+     cut, contained bottom-right, is the package's documented answer. */
+  .nk-cat-env--m,
+  .nk-cat-env-corner--m,
+  .nk-cat-env--d {
+    display: none;
+  }
+
+  .nk-cat-env-corner--d {
+    display: block;
+  }
+}
+
+@media (min-width: 1024px) {
+  .nk-cat-env-corner--d {
+    display: none;
+  }
+
+  .nk-cat-env--d {
+    display: block;
+  }
+
+  .nk-type .nk-cat-card .nk-cat-name {
+    font-size: 19px;
+  }
+
+  .nk-type .nk-cat-card .nk-cat-count {
+    font-size: 12px;
   }
 }
 

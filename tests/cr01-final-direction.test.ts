@@ -225,12 +225,14 @@ describe('CR-01E — protected category text region', () => {
     // copy column that owns the icon, the name and the count together.
     // Correction 03 widened the phone column from 68% to 74% (and raised it
     // above the decoration) so the Thai names and counts clear the mascot on
-    // the 390 px tile; the desktop column stays at 58%.
+    // the 390 px tile. Correction 13 kept 74% on the phone and narrowed the
+    // desktop column to 60% so the targeted-v1 scenes' clear left 60 % holds
+    // the badge, title and count together.
     expect(CATEGORY).toContain('nk-cat-copy');
     expect(CATEGORY).toContain('nk-cat-name');
     expect(CATEGORY).toContain('nk-cat-count');
     expect(GLOBALS).toMatch(/\.nk-cat-copy \{[^}]*width: 74%/);
-    expect(GLOBALS).toMatch(/@media \(min-width: 768px\)[\s\S]*?\.nk-cat-copy \{[^}]*width: 58%/);
+    expect(GLOBALS).toMatch(/@media \(min-width: 768px\)[\s\S]*?\.nk-cat-copy \{[^}]*width: 60%/);
   });
 
   it('hides both badges until the approved width', () => {
