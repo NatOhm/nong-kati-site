@@ -494,7 +494,7 @@ this build.
 | Hero lead lines | 4 @320, 3 @360/390/430, 2 @1280/1440/1920 — matches the package's specimen |
 | `ฟังเพลง` isolation | never — the clause keeps `และอีก` on its line |
 | Horizontal overflow | none at any of the seven widths, 100% or 200% text |
-| Layout shift (cold load) | 0.001 desktop; 0.14–0.21 on phones, of which the web fonts account for ≈0.015 (the same load with the woff2 files blocked measures 0.138 — the rest is the client-side announcement strip pushing the page) |
+| Layout shift (cold load) | 0.001 desktop; 0.15–0.23 on phones across runs, of which the web fonts account for ≈0.015 (the same load with the woff2 files blocked measures 0.138 — the rest is the client-side announcement strip pushing the page down once it hydrates) |
 | Thai tone marks | render inside the line box at every width; no clipped ascenders in the captures |
 | Admin UI | unchanged: Mitr + Noto stack, no `.nk-type` in the management tree |
 

@@ -4,7 +4,7 @@
     {
       "width": 320,
       "scale": 1,
-      "networkIdleMs": 1241,
+      "networkIdleMs": 1779,
       "fontRequests": [
         [
           "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2",
@@ -23,18 +23,6 @@
           1
         ],
         [
-          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2 status",
-          200
-        ],
-        [
-          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2 status",
-          200
-        ],
-        [
-          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2 status",
-          200
-        ],
-        [
           "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2",
           1
         ],
@@ -49,6 +37,18 @@
         [
           "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-500.woff2",
           1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2 status",
+          200
         ],
         [
           "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2 status",
@@ -327,7 +327,7 @@
       "overflow": false,
       "scrollWidth": 320,
       "clientWidth": 320,
-      "cls": 0.15463429113804353,
+      "cls": 0.22966686168322867,
       "toneMarks": {
         "lineHeight": "24.8px",
         "size": "16px"
@@ -338,7 +338,7 @@
     {
       "width": 320,
       "scale": 2,
-      "networkIdleMs": 1074,
+      "networkIdleMs": 1445,
       "fontRequests": [
         [
           "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2",
@@ -354,22 +354,6 @@
         ],
         [
           "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2",
-          1
-        ],
-        [
-          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2",
-          1
-        ],
-        [
-          "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2",
-          1
-        ],
-        [
-          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2",
-          1
-        ],
-        [
-          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-500.woff2",
           1
         ],
         [
@@ -389,6 +373,26 @@
           200
         ],
         [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-500.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2 status",
+          200
+        ],
+        [
           "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2 status",
           200
         ],
@@ -398,10 +402,6 @@
         ],
         [
           "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-500.woff2 status",
-          200
-        ],
-        [
-          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2 status",
           200
         ],
         [
@@ -672,7 +672,7 @@
     {
       "width": 360,
       "scale": 1,
-      "networkIdleMs": 1195,
+      "networkIdleMs": 1225,
       "fontRequests": [
         [
           "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2",
@@ -1006,7 +1006,7 @@
     {
       "width": 360,
       "scale": 2,
-      "networkIdleMs": 1150,
+      "networkIdleMs": 1533,
       "fontRequests": [
         [
           "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2",
@@ -1329,7 +1329,7 @@
       "overflow": false,
       "scrollWidth": 360,
       "clientWidth": 360,
-      "cls": 0.9078970696607905,
+      "cls": 0.9037323470941421,
       "toneMarks": {
         "lineHeight": "49.6px",
         "size": "32px"
@@ -1340,7 +1340,7 @@
     {
       "width": 390,
       "scale": 1,
-      "networkIdleMs": 993,
+      "networkIdleMs": 2316,
       "fontRequests": [
         [
           "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2",
@@ -1359,6 +1359,18 @@
           1
         ],
         [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2 status",
+          200
+        ],
+        [
           "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2",
           1
         ],
@@ -1375,19 +1387,15 @@
           1
         ],
         [
-          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2 status",
-          200
-        ],
-        [
-          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2 status",
-          200
-        ],
-        [
-          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2 status",
-          200
-        ],
-        [
           "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2",
+          1
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2 status",
           200
         ],
         [
@@ -1395,20 +1403,12 @@
           200
         ],
         [
-          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2 status",
-          200
-        ],
-        [
-          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2 status",
-          200
-        ],
-        [
           "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-500.woff2 status",
           200
         ],
         [
-          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2",
-          1
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2 status",
+          200
         ],
         [
           "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2 status",
@@ -1663,7 +1663,7 @@
       "overflow": false,
       "scrollWidth": 390,
       "clientWidth": 390,
-      "cls": 0.15438741782678975,
+      "cls": 0.14950269648661188,
       "toneMarks": {
         "lineHeight": "24.8px",
         "size": "16px"
@@ -1674,7 +1674,7 @@
     {
       "width": 390,
       "scale": 2,
-      "networkIdleMs": 1059,
+      "networkIdleMs": 1897,
       "fontRequests": [
         [
           "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2",
@@ -1693,6 +1693,14 @@
           1
         ],
         [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2 status",
+          200
+        ],
+        [
           "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2",
           1
         ],
@@ -1709,7 +1717,7 @@
           1
         ],
         [
-          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2 status",
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2 status",
           200
         ],
         [
@@ -1717,15 +1725,7 @@
           200
         ],
         [
-          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2 status",
-          200
-        ],
-        [
-          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2 status",
-          200
-        ],
-        [
-          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2 status",
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2 status",
           200
         ],
         [
@@ -1733,7 +1733,7 @@
           200
         ],
         [
-          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2 status",
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2 status",
           200
         ],
         [
@@ -1997,7 +1997,7 @@
       "overflow": false,
       "scrollWidth": 390,
       "clientWidth": 390,
-      "cls": 0.8672531700301579,
+      "cls": 0.8624230395280548,
       "toneMarks": {
         "lineHeight": "49.6px",
         "size": "32px"
@@ -2008,7 +2008,7 @@
     {
       "width": 430,
       "scale": 1,
-      "networkIdleMs": 1031,
+      "networkIdleMs": 2857,
       "fontRequests": [
         [
           "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2",
@@ -2027,6 +2027,10 @@
           1
         ],
         [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2 status",
+          200
+        ],
+        [
           "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2",
           1
         ],
@@ -2043,10 +2047,6 @@
           1
         ],
         [
-          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2 status",
-          200
-        ],
-        [
           "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2 status",
           200
         ],
@@ -2059,15 +2059,15 @@
           200
         ],
         [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2 status",
+          200
+        ],
+        [
           "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2 status",
           200
         ],
         [
           "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2 status",
-          200
-        ],
-        [
-          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2 status",
           200
         ],
         [
@@ -2331,7 +2331,7 @@
       "overflow": false,
       "scrollWidth": 430,
       "clientWidth": 430,
-      "cls": 0.214806802950205,
+      "cls": 0.22127580740901995,
       "toneMarks": {
         "lineHeight": "24.8px",
         "size": "16px"
@@ -2342,7 +2342,7 @@
     {
       "width": 430,
       "scale": 2,
-      "networkIdleMs": 1307,
+      "networkIdleMs": 2972,
       "fontRequests": [
         [
           "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2",
@@ -2361,6 +2361,14 @@
           1
         ],
         [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2 status",
+          200
+        ],
+        [
           "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2",
           1
         ],
@@ -2377,14 +2385,6 @@
           1
         ],
         [
-          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2 status",
-          200
-        ],
-        [
-          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2 status",
-          200
-        ],
-        [
           "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2 status",
           200
         ],
@@ -2393,24 +2393,24 @@
           200
         ],
         [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2 status",
+          200
+        ],
+        [
           "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2 status",
           200
         ],
         [
-          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2 status",
-          200
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2",
+          1
         ],
         [
           "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-500.woff2 status",
           200
         ],
         [
-          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2 status",
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2 status",
           200
-        ],
-        [
-          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2",
-          1
         ],
         [
           "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-600.woff2 status",
@@ -2665,7 +2665,7 @@
       "overflow": false,
       "scrollWidth": 430,
       "clientWidth": 430,
-      "cls": 0.7973814120042417,
+      "cls": 0.7200721458187618,
       "toneMarks": {
         "lineHeight": "49.6px",
         "size": "32px"
@@ -2676,7 +2676,7 @@
     {
       "width": 1280,
       "scale": 1,
-      "networkIdleMs": 1157,
+      "networkIdleMs": 3724,
       "fontRequests": [
         [
           "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2",
@@ -2711,11 +2711,11 @@
           200
         ],
         [
-          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2 status",
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2 status",
           200
         ],
         [
-          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2 status",
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2 status",
           200
         ],
         [
@@ -2727,11 +2727,11 @@
           200
         ],
         [
-          "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2 status",
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2 status",
           200
         ],
         [
-          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2 status",
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2 status",
           200
         ],
         [
@@ -2991,7 +2991,7 @@
       "overflow": false,
       "scrollWidth": 1280,
       "clientWidth": 1280,
-      "cls": 0.0012492821587456598,
+      "cls": 0.0006937974717881945,
       "toneMarks": {
         "lineHeight": "37.2px",
         "size": "24px"
@@ -3002,7 +3002,7 @@
     {
       "width": 1440,
       "scale": 1,
-      "networkIdleMs": 1153,
+      "networkIdleMs": 4229,
       "fontRequests": [
         [
           "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2",
@@ -3053,11 +3053,11 @@
           200
         ],
         [
-          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2 status",
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2 status",
           200
         ],
         [
-          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-600.woff2 status",
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2 status",
           200
         ],
         [
@@ -3317,7 +3317,7 @@
       "overflow": false,
       "scrollWidth": 1440,
       "clientWidth": 1440,
-      "cls": 0.0009870871377743486,
+      "cls": 0.023992459612978502,
       "toneMarks": {
         "lineHeight": "37.2px",
         "size": "24px"
@@ -3328,7 +3328,7 @@
     {
       "width": 1920,
       "scale": 1,
-      "networkIdleMs": 1227,
+      "networkIdleMs": 1792,
       "fontRequests": [
         [
           "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2",
@@ -3347,6 +3347,22 @@
           1
         ],
         [
+          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2 status",
+          200
+        ],
+        [
+          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2 status",
+          200
+        ],
+        [
           "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2",
           1
         ],
@@ -3359,27 +3375,11 @@
           1
         ],
         [
-          "http://127.0.0.1:3101/fonts/mitr-thai-400.woff2 status",
-          200
-        ],
-        [
-          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-thai-400.woff2 status",
-          200
-        ],
-        [
-          "http://127.0.0.1:3101/fonts/mitr-latin-400.woff2 status",
-          200
-        ],
-        [
-          "http://127.0.0.1:3101/fonts/noto-sans-thai-looped-latin-400.woff2 status",
+          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2 status",
           200
         ],
         [
           "http://127.0.0.1:3101/brand/fonts/nk2/v1/anuphan-400-700.woff2 status",
-          200
-        ],
-        [
-          "http://127.0.0.1:3101/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2 status",
           200
         ],
         [
