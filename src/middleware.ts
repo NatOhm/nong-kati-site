@@ -98,11 +98,16 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
 
   // Request headers carrying the nonce: Next.js reads the CSP from here and
   // applies the nonce to its own inline bootstrap scripts automatically.
+  // `x-nk-path` lets the root layout scope storefront-only hints (the new
+  // typography faces are preloaded on the shop, not on the staff back office).
   let requestHeaders = request.headers;
-  if (nonce) {
+  if (nonce || pathname) {
     requestHeaders = new Headers(request.headers);
-    requestHeaders.set('x-nonce', nonce);
-    requestHeaders.set('Content-Security-Policy', cspValue);
+    requestHeaders.set('x-nk-path', pathname);
+    if (nonce) {
+      requestHeaders.set('x-nonce', nonce);
+      requestHeaders.set('Content-Security-Policy', cspValue);
+    }
   }
 
   // ─── Rate limiting (API routes) ───────────────────
@@ -123,7 +128,7 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
 
   const response =
     limited ??
-    (nonce ? NextResponse.next({ request: { headers: requestHeaders } }) : NextResponse.next());
+    NextResponse.next({ request: { headers: requestHeaders } });
 
   // ─── Core Security Headers (all routes) ───────────
   response.headers.set(cspHeader, cspValue);

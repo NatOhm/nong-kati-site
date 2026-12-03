@@ -14,6 +14,7 @@
       document.documentElement.setAttribute('data-motion', m);
     }
   } catch (e) {}
+
   /* interactive-widget is a Chromium-only viewport key. Declaring it in the
      static metadata made Safari log "not recognized and ignored" and look as
      if the keyboard problem was handled there. Only Chrome for Android gets

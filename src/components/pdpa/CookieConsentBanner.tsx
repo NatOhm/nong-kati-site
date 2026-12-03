@@ -11,6 +11,7 @@ import { usePathname } from 'next/navigation';
 import { Settings, ShieldCheck } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { safeSetItem } from '@/lib/storage';
+import { writeConsentCookie } from '@/lib/consent-cookie';
 
 const CONSENT_KEY = 'nk_cookie_consent';
 const CONSENT_VERSION = '1.0';
@@ -47,8 +48,17 @@ export function storeConsent(consent: CookieConsent): void {
 
 // ─── Component ───────────────────────────────────────────
 
-export function CookieConsentBanner(): React.JSX.Element | null {
-  const [visible, setVisible] = useState(false);
+export function CookieConsentBanner({
+  initialConsent = false,
+}: {
+  /** The server saw the consent cookie — the banner must not exist at all. */
+  initialConsent?: boolean;
+} = {}): React.JSX.Element | null {
+  // Decided by the server (cookie), so the first paint already matches the
+  // answer: on phones this banner sits IN FLOW at the top of the document, and
+  // mounting it after hydration pushed the whole page down by 124px (CLS 0.15
+  // on a cold first visit).
+  const [visible, setVisible] = useState(!initialConsent);
   const [showDetails, setShowDetails] = useState(false);
   const [analytics, setAnalytics] = useState(false);
   const [marketing, setMarketing] = useState(false);
@@ -59,11 +69,14 @@ export function CookieConsentBanner(): React.JSX.Element | null {
   const pathname = usePathname();
   const onManagement = pathname?.startsWith('/management') ?? false;
 
+  // Migration path: visitors who answered before the answer was mirrored into
+  // a cookie keep their choice and get the server-side path on the next load.
   useEffect(() => {
     if (onManagement) return;
     const existing = getStoredConsent();
-    if (!existing) {
-      setVisible(true);
+    if (existing) {
+      writeConsentCookie();
+      setVisible(false);
     }
   }, [onManagement]);
 
@@ -91,6 +104,7 @@ export function CookieConsentBanner(): React.JSX.Element | null {
       timestamp: new Date().toISOString(),
     };
     storeConsent(consent);
+    writeConsentCookie();
     setVisible(false);
     // Fire analytics initialization
     if (typeof window !== 'undefined') {
@@ -107,6 +121,7 @@ export function CookieConsentBanner(): React.JSX.Element | null {
       timestamp: new Date().toISOString(),
     };
     storeConsent(consent);
+    writeConsentCookie();
     setVisible(false);
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('nk:consent', { detail: consent }));
@@ -122,6 +137,7 @@ export function CookieConsentBanner(): React.JSX.Element | null {
       timestamp: new Date().toISOString(),
     };
     storeConsent(consent);
+    writeConsentCookie();
     setVisible(false);
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('nk:consent', { detail: consent }));
@@ -136,7 +152,7 @@ export function CookieConsentBanner(): React.JSX.Element | null {
     // fixed bar sat on top of the product's package chips on a 390px screen.
     // Desktop keeps the docked bottom bar, where nothing interactive sits under
     // it.
-    <div className="relative z-50 w-full border-b border-line-subtle bg-surface-base px-3 py-3 shadow-clay-sm md:fixed md:inset-x-0 md:bottom-0 md:border-x-0 md:border-b-0 md:border-t md:px-6 md:py-4">
+    <div className="nk-consent relative z-50 w-full border-b border-line-subtle bg-surface-base px-3 py-3 shadow-clay-sm md:fixed md:inset-x-0 md:bottom-0 md:border-x-0 md:border-b-0 md:border-t md:px-6 md:py-4">
       <div className="mx-auto max-w-4xl">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           {/* Icon + Text */}

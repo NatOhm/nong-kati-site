@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
+import { cookies, headers } from 'next/headers';
 import Script from 'next/script';
 
+import { AnnouncementProvider } from '@/providers/AnnouncementProvider';
 import { MascotProvider } from '@/providers/MascotProvider';
 import { ProductFrameProvider } from '@/providers/ProductFrameProvider';
 import { ThemeProvider } from '@/providers/ThemeProvider';
@@ -11,8 +13,9 @@ import { MobileBottomNav } from '@/components/home/MobileBottomNav';
 import { RouteProgress } from '@/components/layout/RouteProgress';
 import { ThemeVars } from '@/components/layout/ThemeVars';
 import { ClayIconDefs } from '@/components/ui/ClayIconDefs';
-import { getAppearance, getPublicProductFrameConfig } from '@/lib/data';
+import { getAnnouncement, getAppearance, getPublicProductFrameConfig } from '@/lib/data';
 import { publicOrigin } from '@/lib/siteConfig';
+import { isConsentValue } from '@/lib/consent-cookie';
 import { ToastMount } from './ToastMount';
 
 import './fonts.css';
@@ -94,18 +97,32 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }): Promise<React.JSX.Element> {
-  // One read per request: the appearance accent and the product-frame campaign
-  // both come from SiteSetting, and neither may block the other's paint.
-  const [appearance, productFrameConfig] = await Promise.all([
+  // One read per request: the appearance accent, the product-frame campaign and
+  // the announcement strip all come from SiteSetting, and none may block the
+  // other's paint. The announcement is read here so the strip is in the server
+  // HTML — a client fetch used to insert it after hydration and shift the page.
+  const [appearance, productFrameConfig, announcement] = await Promise.all([
     getAppearance(),
     getPublicProductFrameConfig(),
+    getAnnouncement(),
   ]);
   // Server request time, handed to the provider so the first client frame is
   // identical to the server HTML (a campaign boundary cannot cause a mismatch).
   const productFrameNow = Date.now();
+  // Consent is a cookie so the answer is known before the HTML is built: the
+  // banner must not appear (or vanish) after hydration — it is in flow at the
+  // top of a phone page, and that transition was the page's largest CLS source.
+  const consentAnswered = isConsentValue((await cookies()).get('nk_cookie_consent')?.value);
+  // Storefront only: the staff back office never uses the NK2 faces, and an
+  // unused 289 KB preload would make every admin cold load pay for them.
+  const storefront = !((await headers()).get('x-nk-path') ?? '').startsWith('/management');
 
   return (
-    <html lang="th" suppressHydrationWarning>
+    <html
+      lang="th"
+      suppressHydrationWarning
+      data-consent-open={consentAnswered ? undefined : '1'}
+    >
       <head>
         {/* beforeInteractive = injected into <head> and executed before React
             hydrates — keeps the no-FOUC guarantee without an inline script
@@ -142,6 +159,29 @@ export default async function RootLayout({
           href="/fonts/noto-sans-thai-looped-latin-400.woff2"
           crossOrigin="anonymous"
         />
+        {/* Storefront faces. The announcement strip, hero lead and every
+            product row above the fold are set in them; without the hint they
+            are discovered only after the CSS applies, so the swap landed
+            after first paint and re-wrapped the trust strip (CLS 0.11 at
+            430px with the faces arriving late — 0.000 with them blocked). */}
+        {storefront && (
+          <>
+            <link
+              rel="preload"
+              as="font"
+              type="font/woff2"
+              href="/brand/fonts/nk2/v1/playpen-sans-thai-600-700.woff2"
+              crossOrigin="anonymous"
+            />
+            <link
+              rel="preload"
+              as="font"
+              type="font/woff2"
+              href="/brand/fonts/nk2/v1/anuphan-400-700.woff2"
+              crossOrigin="anonymous"
+            />
+          </>
+        )}
       </head>
       <body className="text-thai font-ui">
         {/* ONE skip link for the whole product, rendered before every piece of
@@ -164,21 +204,25 @@ export default async function RootLayout({
         <ThemeVars />
         {/* Above the providers so the phone layout can render it in flow at the
             top of the document (it must not float over the product buy box). */}
-        <CookieConsentBanner />
-        <MascotProvider mascotUrl={appearance.mascotUrl}>
-          <ThemeProvider defaultTheme="light">
-            <CustomerProfileProvider>
-              <CartProvider>
-                <ProductFrameProvider config={productFrameConfig} initialNow={productFrameNow}>
-                  {children}
-                </ProductFrameProvider>
-                {/* Sitewide mobile taskbar (hidden on /management by the component itself) */}
-                <MobileBottomNav />
-              </CartProvider>
-            </CustomerProfileProvider>
-            <ToastMount />
-          </ThemeProvider>
-        </MascotProvider>
+        <CookieConsentBanner initialConsent={consentAnswered} />
+        {/* Server-read announcement → the strip is in the first paint, so an
+            enabled announcement never inserts itself after hydration. */}
+        <AnnouncementProvider initial={announcement}>
+          <MascotProvider mascotUrl={appearance.mascotUrl}>
+            <ThemeProvider defaultTheme="light">
+              <CustomerProfileProvider>
+                <CartProvider>
+                  <ProductFrameProvider config={productFrameConfig} initialNow={productFrameNow}>
+                    {children}
+                  </ProductFrameProvider>
+                  {/* Sitewide mobile taskbar (hidden on /management by the component itself) */}
+                  <MobileBottomNav />
+                </CartProvider>
+              </CustomerProfileProvider>
+              <ToastMount />
+            </ThemeProvider>
+          </MascotProvider>
+        </AnnouncementProvider>
       </body>
     </html>
   );

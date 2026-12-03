@@ -3,11 +3,8 @@
 import { useEffect, useState } from 'react';
 import { X, Sparkles } from 'lucide-react';
 
-interface AnnouncementContent {
-  message: string;
-  href: string | null;
-  enabled: boolean;
-}
+import type { AnnouncementContent } from '@/lib/data';
+import { useAnnouncementInitial } from '@/providers/AnnouncementProvider';
 
 // Audit 2026-09-28: the old fallback advertised a sitewide sale that does not
 // exist — a fabricated promotion shown on every page until the admin sets a
@@ -21,27 +18,34 @@ const FALLBACK: AnnouncementContent = {
 /**
  * The announcement strip above the page — content is admin-editable via
  * /management/settings (stored in the SiteSetting table, key 'announcement').
- * Renders the default immediately (no layout shift) and swaps in the live
- * value from the API on mount; hides itself when disabled.
+ *
+ * The value comes from the server (AnnouncementProvider, read in the root
+ * layout), so an enabled strip is part of the first paint. Fetching it here
+ * used to insert a ~56px block after hydration and shift the whole page; the
+ * API call below is only the fallback for a bare render with no provider.
  */
 export function AnnouncementBar(): React.JSX.Element | null {
-  const [content, setContent] = useState<AnnouncementContent>(FALLBACK);
+  const provided = useAnnouncementInitial();
+  const [fetched, setFetched] = useState<AnnouncementContent | null>(null);
   // Only an explicit close hides the bar. It used to be "visible" state:
   // a mount effect set it to false because the first render still holds the
   // disabled FALLBACK (the admin value arrives a tick later), and nothing
   // ever set it back — so an enabled announcement stayed invisible forever.
   const [dismissed, setDismissed] = useState(false);
 
-  // Pick up admin edits without a full page reload.
+  // Fallback only: with a provider the server value is authoritative and the
+  // live refresh happens there — one request per page load, not two.
   useEffect(() => {
+    if (provided) return;
     fetch('/api/v1/announcement')
       .then((r) => (r.ok ? (r.json() as Promise<AnnouncementContent>) : null))
       .then((data) => {
-        if (data) setContent(data);
+        if (data) setFetched(data);
       })
       .catch(() => {});
-  }, []);
+  }, [provided]);
 
+  const content = provided ?? fetched ?? FALLBACK;
   if (!content.enabled || dismissed) return null;
 
   return (

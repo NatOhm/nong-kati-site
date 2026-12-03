@@ -848,6 +848,7 @@ html[data-consent-open='1'] nav[data-mobile-taskbar] {
   display: none;
 }
 
+
 /* ── Phase A · hero oval (D11) ────────────────────────────────────────────
    The approved Hero A composition puts the mascot on ONE soft oval instead of
    the dotted circular halo. Colours live here (not in a `bg-*` utility) so the

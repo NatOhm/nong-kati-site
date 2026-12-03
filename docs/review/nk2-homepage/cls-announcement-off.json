@@ -1,0 +1,210 @@
+{
+ "announcement": "announcement-off",
+ "results": [
+  {
+   "label": "announcement-off",
+   "width": 320,
+   "tier": "first-visit",
+   "cls": 0.0003,
+   "shifts": [
+    0.0003
+   ],
+   "bannerVisible": true,
+   "bannerHeight": 124,
+   "announcementHeight": 0,
+   "navTop": 124,
+   "taskbarHidden": true,
+   "cookie": false,
+   "consentOpenAttr": "1"
+  },
+  {
+   "label": "announcement-off",
+   "width": 320,
+   "tier": "returning",
+   "cls": 0.022,
+   "shifts": [
+    0.022
+   ],
+   "bannerVisible": false,
+   "bannerHeight": 0,
+   "announcementHeight": 0,
+   "navTop": 0,
+   "taskbarHidden": false,
+   "cookie": true,
+   "consentOpenAttr": null
+  },
+  {
+   "label": "announcement-off",
+   "width": 320,
+   "tier": "legacy",
+   "cls": 0.1558,
+   "shifts": [
+    0.0178,
+    0.1379
+   ],
+   "bannerVisible": false,
+   "bannerHeight": 0,
+   "announcementHeight": 0,
+   "navTop": 0,
+   "taskbarHidden": false,
+   "cookie": true,
+   "consentOpenAttr": null
+  },
+  {
+   "label": "announcement-off",
+   "width": 390,
+   "tier": "first-visit",
+   "cls": 0.0003,
+   "shifts": [
+    0.0003
+   ],
+   "bannerVisible": true,
+   "bannerHeight": 124,
+   "announcementHeight": 0,
+   "navTop": 124,
+   "taskbarHidden": true,
+   "cookie": false,
+   "consentOpenAttr": "1"
+  },
+  {
+   "label": "announcement-off",
+   "width": 390,
+   "tier": "returning",
+   "cls": 0,
+   "shifts": [],
+   "bannerVisible": false,
+   "bannerHeight": 0,
+   "announcementHeight": 0,
+   "navTop": 0,
+   "taskbarHidden": false,
+   "cookie": true,
+   "consentOpenAttr": null
+  },
+  {
+   "label": "announcement-off",
+   "width": 390,
+   "tier": "legacy",
+   "cls": 0.1382,
+   "shifts": [
+    0.0003,
+    0.1379
+   ],
+   "bannerVisible": false,
+   "bannerHeight": 0,
+   "announcementHeight": 0,
+   "navTop": 0,
+   "taskbarHidden": false,
+   "cookie": true,
+   "consentOpenAttr": null
+  },
+  {
+   "label": "announcement-off",
+   "width": 430,
+   "tier": "first-visit",
+   "cls": 0.0001,
+   "shifts": [
+    0.0001
+   ],
+   "bannerVisible": true,
+   "bannerHeight": 103,
+   "announcementHeight": 0,
+   "navTop": 103,
+   "taskbarHidden": true,
+   "cookie": false,
+   "consentOpenAttr": "1"
+  },
+  {
+   "label": "announcement-off",
+   "width": 430,
+   "tier": "returning",
+   "cls": 0.0168,
+   "shifts": [
+    0.0168
+   ],
+   "bannerVisible": false,
+   "bannerHeight": 0,
+   "announcementHeight": 0,
+   "navTop": 0,
+   "taskbarHidden": false,
+   "cookie": true,
+   "consentOpenAttr": null
+  },
+  {
+   "label": "announcement-off",
+   "width": 430,
+   "tier": "legacy",
+   "cls": 0.1141,
+   "shifts": [
+    0.0001,
+    0.1139
+   ],
+   "bannerVisible": false,
+   "bannerHeight": 0,
+   "announcementHeight": 0,
+   "navTop": 0,
+   "taskbarHidden": false,
+   "cookie": true,
+   "consentOpenAttr": null
+  },
+  {
+   "label": "announcement-off",
+   "width": 1440,
+   "tier": "first-visit",
+   "cls": 0,
+   "shifts": [
+    0
+   ],
+   "bannerVisible": true,
+   "bannerHeight": 77,
+   "announcementHeight": 0,
+   "navTop": 0,
+   "taskbarHidden": true,
+   "cookie": false,
+   "consentOpenAttr": "1"
+  },
+  {
+   "label": "announcement-off",
+   "width": 1440,
+   "tier": "returning",
+   "cls": 0.0013,
+   "shifts": [
+    0.0013
+   ],
+   "bannerVisible": false,
+   "bannerHeight": 0,
+   "announcementHeight": 0,
+   "navTop": 0,
+   "taskbarHidden": true,
+   "cookie": true,
+   "consentOpenAttr": null
+  },
+  {
+   "label": "announcement-off",
+   "width": 1440,
+   "tier": "legacy",
+   "cls": 0.0014,
+   "shifts": [
+    0.0014
+   ],
+   "bannerVisible": false,
+   "bannerHeight": 0,
+   "announcementHeight": 0,
+   "navTop": 0,
+   "taskbarHidden": true,
+   "cookie": true,
+   "consentOpenAttr": null
+  },
+  {
+   "label": "announcement-off",
+   "width": 390,
+   "tier": "accept-flow",
+   "cookie": true,
+   "stored": true,
+   "bannerInDom": false,
+   "consentOpenAttr": null,
+   "taskbarHidden": false,
+   "bannerVisible": false,
+   "status": 200
+  }
+ ]
+}

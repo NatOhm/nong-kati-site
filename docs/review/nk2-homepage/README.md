@@ -581,3 +581,89 @@ data was touched.
 ```bash
 E2E_BASE_URL=http://127.0.0.1:3101 node docs/review/nk2-homepage/capture.mjs
 ```
+
+---
+
+## Correction 06 — mobile CLS at first paint (2026-12-03, after build 688)
+
+### What was actually moving
+
+The 0.15–0.23 phone CLS was attributed to the announcement strip. It was not:
+the preview database has no `announcement` SiteSetting at all, so that strip
+renders nothing. The movement was the **cookie-consent banner**. On phones it is
+in flow at the top of the document and was mounted only after hydration, so the
+first paint was 124 px shorter than the final one and everything below it moved
+down: `main` 53 → 177 px, measured with a 50 ms sampler.
+
+An enabled announcement added a second, smaller insertion of the same kind:
+with a test announcement in the DB the same load measured 0.212.
+
+### What changed
+
+1. **The announcement is read on the server.** `getAnnouncement()` now runs in
+   the root layout's `Promise.all` and reaches the bar through
+   `AnnouncementProvider`; the bar keeps one API refresh (equal payloads are
+   ignored) and still falls back to its own fetch when rendered without the
+   provider, so `tests/announcement-bar.test.tsx` is unchanged. An enabled strip
+   is now part of the first paint.
+2. **The consent answer is a cookie.** `nk_cookie_consent=1` is written next to
+   the existing localStorage record, and the layout decides from it whether the
+   banner exists at all — no banner in the HTML for a visitor who has answered,
+   banner in the HTML for one who has not, so neither case changes the page
+   height after hydration. `data-consent-open` is likewise rendered on `<html>`
+   by the server, so the phone taskbar yields from the first frame. Visitors who
+   answered before this change are migrated on their next visit (one load shows
+   the banner for a moment, then it is hidden and the cookie set).
+3. **The webfont swap no longer re-wraps the chrome.** The two approved faces
+   are preloaded on storefront routes only (`x-nk-path` from the middleware keeps
+   them off `/management`), and `nk-typography.css` now declares
+   `NK Playpen Fallback` / `NK Anuphan Fallback` — Tahoma at `size-adjust`
+   98 % / 97 %, the ratio measured between the fallback's Thai advances and the
+   approved faces. Before this, a badge or the announcement copy re-wrapped when
+   the font landed and moved 400–800 px of page by one line (0.08–0.15 CLS in the
+   401–474 px band). Nothing about the rendered type changes: the fallbacks are
+   only in play while the woff2 files are still arriving.
+
+### Measured (cold load, Chromium, `docs/review/nk2-homepage/cls-announcement-*.json`)
+
+Announcement disabled — the shipping configuration:
+
+| Width | before (build 688) | after, first visit | after, returning |
+| --- | --- | --- | --- |
+| 320 | 0.155 | **0.0003** | 0.022 |
+| 390 | 0.149 | **0.0003** | 0.000 |
+| 430 | 0.11–0.29 (noisy) | **0.0001** | 0.017 |
+| 1440 | 0.001 | 0.000 | 0.001 |
+
+Announcement enabled with a deliberately long test message:
+
+| Width | before (build 688) | after, first visit | after, returning |
+| --- | --- | --- | --- |
+| 320 | not measured before | 0.017 | 0.015 |
+| 390 | 0.212 / 0.217 (two runs) | 0.000 | 0.000 |
+| 430 | not measured before | 0.165 | 0.015 |
+| 1440 | not measured before | 0.001 | 0.000 |
+
+- **Legacy visitor** (localStorage consent, no cookie — the one-time migration
+  load): 0.11–0.16, then the cookie is set and the next load is in the returning
+  column. Nothing is lost: the answer itself is unchanged.
+- **Enabled announcement at 430 px** is the one cell above budget. The test
+  message is two lines in the fallback and one line in Playpen, so the band is
+  still 25 px shorter after the font lands. The strip is disabled in production;
+  at 320/390 the same long message stays one band and measures 0.000–0.017.
+  Making that band
+  wrap-proof means reserving a two-line height on phones, which changes the
+  strip's height for one-line messages — an owner decision, not a bug fix.
+- Behaviour checks: accept flow stores both records, removes the banner, restores
+  the taskbar, and the next load has no banner in the HTML (`accept-flow` rows in
+  the JSON, `bannerVisibleAfterReload: false`). Returning visitors never see the
+  banner in the DOM. `/management` gets neither the banner nor the font preloads.
+
+### Baseline
+
+Build 688's captures are preserved untouched in
+`docs/review/nk2-homepage/baseline-build688/` (with `BUILD.txt`), and are the
+independent visual QA baseline for this change. The post-fix captures in
+`client/` were regenerated from the same preview; the typography, artwork and
+composition are identical — the only visible difference is *when* the consent
+banner appears (first frame instead of after hydration).

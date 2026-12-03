@@ -34,14 +34,45 @@
   font-display: swap;
 }
 
+/*
+ * Loading-time stand-ins for the two faces above.
+ *
+ * With `swap` the first paint uses the system fallback, and Tahoma's Thai
+ * advances are ~2–4 % wider than the approved faces — enough to wrap a trust
+ * badge or the announcement strip onto an extra line and shove ~400–800 px of
+ * page up when the webfont lands (0.08–0.15 CLS at 401–474 px, 0.000 with the
+ * faces blocked). These two faces scale Tahoma to the approved metrics so the
+ * fallback and the real font break lines the same way. Widths measured in the
+ * browser: Playpen/Tahoma 0.96–1.01 (mean 0.98), Anuphan/Tahoma 0.93–1.01
+ * (mean 0.97). Nothing is drawn by them once the real file is available — the
+ * stack puts the webfonts first — so the rendered typography is unchanged.
+ */
+@font-face {
+  font-family: 'NK Playpen Fallback';
+  src: local('Tahoma');
+  size-adjust: 98%;
+  font-weight: 600 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'NK Anuphan Fallback';
+  src: local('Tahoma');
+  size-adjust: 97%;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
 .nk-type {
   /* Decorative art (the polka disc, the GT ribbon and the category character)
    * bleeds past its clip at large text sizes; clipping the inline axis keeps
    * 200% text reflow-proof without creating a scroll container. */
   overflow-x: clip;
 
-  --nk-font-ui: 'NK Anuphan', Tahoma, sans-serif;
-  --nk-font-display: 'NK Playpen Thai', 'NK Anuphan', Tahoma, sans-serif;
+  --nk-font-ui: 'NK Anuphan', 'NK Anuphan Fallback', Tahoma, sans-serif;
+  --nk-font-display:
+    'NK Playpen Thai', 'NK Anuphan', 'NK Playpen Fallback', 'NK Anuphan Fallback', Tahoma,
+    sans-serif;
 
   --nk-text-primary: #421f17;
   --nk-text-secondary: #5d382f;

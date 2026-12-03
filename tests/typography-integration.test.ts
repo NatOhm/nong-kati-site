@@ -45,16 +45,24 @@ const PACKAGE_DIGESTS: Record<string, string> = {
 };
 
 describe('A · the two self-hosted faces', () => {
-  it('declares exactly one face per family, with the shipped axes', () => {
+  it('declares exactly one webfont face per family, with the shipped axes', () => {
     const faces = CSS.match(/@font-face \{[\s\S]*?\n\}/g) ?? [];
-    expect(faces).toHaveLength(2);
-    expect(faces.join('\n')).toContain('font-family: \'NK Playpen Thai\'');
-    expect(faces.join('\n')).toContain('font-weight: 600 700');
-    expect(faces.join('\n')).toContain('font-family: \'NK Anuphan\'');
-    expect(faces.join('\n')).toContain('font-weight: 400 700');
+    // 2026-12-03 (CLS): loading-time stand-ins were added for the same two
+    // families. They are local-only and carry no url, so they cost no request;
+    // the count below pins the DOWNLOADED faces at one per family.
+    const downloaded = faces.filter((face) => /src: url\(/.test(face));
+    expect(downloaded).toHaveLength(2);
+    expect(downloaded.join('\n')).toContain("font-family: 'NK Playpen Thai'");
+    expect(downloaded.join('\n')).toContain('font-weight: 600 700');
+    expect(downloaded.join('\n')).toContain("font-family: 'NK Anuphan'");
+    expect(downloaded.join('\n')).toContain('font-weight: 400 700');
+    const standIns = faces.filter((face) => /src: local\(/.test(face));
+    for (const face of standIns) {
+      expect(face).not.toMatch(/url\(/);
+      expect(face).toMatch(/size-adjust: \d+(\.\d+)?%/);
+    }
     // A second copy of either family would be a duplicate download.
-    expect(CSS.match(/@font-face/g)).toHaveLength(2);
-    expect(CSS.match(/font-display: swap/g)).toHaveLength(2);
+    expect(CSS.match(/font-display: swap/g)).toHaveLength(4);
     expect(CSS).not.toMatch(/fonts\.googleapis|fonts\.gstatic/);
   });
 
@@ -115,9 +123,12 @@ describe('D · the role split', () => {
     expect(CSS).toMatch(/\.nk-t-step \{[\s\S]*?font-family: var\(--nk-font-display\)/);
     expect(CSS).toMatch(/\.nk-t-category \{[\s\S]*?font-family: var\(--nk-font-display\)/);
     expect(CSS).toMatch(/\.nk-t-cta \{[\s\S]*?font-family: var\(--nk-font-display\)/);
-    // The display stack falls through to Anuphan for ฿ (Playpen lacks U+0E3F).
-    expect(CSS).toContain("--nk-font-display: 'NK Playpen Thai', 'NK Anuphan', Tahoma, sans-serif;");
-    expect(CSS).toContain("--nk-font-ui: 'NK Anuphan', Tahoma, sans-serif;");
+    // The display stack falls through to Anuphan for ฿ (Playpen lacks U+0E3F),
+    // then to the metric stand-ins while the woff2 files are still arriving.
+    expect(CSS).toMatch(
+      /--nk-font-display:\s*'NK Playpen Thai', 'NK Anuphan', 'NK Playpen Fallback',\s*'NK Anuphan Fallback', Tahoma,\s*sans-serif;/,
+    );
+    expect(CSS).toMatch(/--nk-font-ui:\s*'NK Anuphan', 'NK Anuphan Fallback', Tahoma, sans-serif;/);
   });
 
   it('keeps product names, prices and body copy in Anuphan', () => {
