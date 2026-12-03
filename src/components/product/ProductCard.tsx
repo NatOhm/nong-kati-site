@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Check } from 'lucide-react';
+import { Check, ShoppingBag } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { formatThb } from '@/utils/format';
 import { useCardBuy } from '@/hooks/useCardBuy';
@@ -91,7 +91,7 @@ export function ProductCard({
     <>
       <div
         className={cn(
-          'clay-card product-card-premium product-card-cream group flex flex-col overflow-hidden rounded-2xl transition-transform duration-fast ease-out-quart',
+          'clay-card product-card-premium product-card-cream group flex flex-col overflow-hidden rounded-xl transition-transform duration-fast ease-out-quart',
           'hover:-translate-y-0.5',
           className,
         )}
@@ -104,14 +104,21 @@ export function ProductCard({
         >
           {/* Compact branding area: the reference keeps a short, wide stage so
               five cards fit a row without a tall empty square. */}
-          <div className="relative flex h-[104px] items-center justify-center overflow-hidden bg-[#fdf4ea] md:h-[122px]">
+          {/* Correction 07: the stage is a shade brighter than the cream body
+              and closes with a hairline, so art and copy read as two surfaces
+              instead of one undifferentiated panel. */}
+          <div className="relative flex h-[104px] items-center justify-center overflow-hidden border-b border-[#f1e0cb] bg-[#fffdf8] md:h-[122px]">
             {imageUrl ? (
               <ProductFrame
                 presetId={framePresetId}
                 imageUrl={imageUrl}
                 alt={name}
                 sizes="(min-width: 1024px) 190px, (min-width: 640px) 30vw, 45vw"
-                imageClassName={markArt ? 'object-contain p-2 group-hover:scale-105' : 'group-hover:scale-105'}
+                imageClassName={
+                  markArt
+                    ? 'max-h-[64px] object-contain p-2 group-hover:scale-105'
+                    : 'group-hover:scale-105'
+                }
               />
             ) : (
               <ProductArt
@@ -199,7 +206,10 @@ export function ProductCard({
                     เพิ่มแล้ว
                   </>
                 ) : (
-                  <>ซื้อเลย</>
+                  <>
+                    <ShoppingBag size={14} strokeWidth={2.5} aria-hidden="true" />
+                    ซื้อเลย
+                  </>
                 )}
               </button>
             ) : canQuickView ? (
@@ -207,15 +217,17 @@ export function ProductCard({
                 type="button"
                 onClick={() => setQuickViewOpen(true)}
                 aria-haspopup="dialog"
-                className="clay-btn nk-t-cta nk-cta-pink transition-smart inline-flex h-10 w-full items-center justify-center rounded-full bg-[#f2557d] text-[12px] font-bold text-white duration-interactive ease-ease-out hover:scale-[1.02] active:scale-[0.96] md:text-[13px]"
+                className="clay-btn nk-t-cta nk-cta-pink transition-smart inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-[#f2557d] text-[12px] font-bold text-white duration-interactive ease-ease-out hover:scale-[1.02] active:scale-[0.96] md:text-[13px]"
               >
+                <ShoppingBag size={14} strokeWidth={2.5} aria-hidden="true" />
                 เลือกราคา
               </button>
             ) : (
               <Link
                 href={`/product/${slug}`}
-                className="clay-btn nk-t-cta nk-cta-pink transition-smart inline-flex h-10 w-full items-center justify-center rounded-full bg-[#f2557d] text-[12px] font-bold text-white duration-interactive ease-ease-out hover:scale-[1.02] active:scale-[0.96] md:text-[13px]"
+                className="clay-btn nk-t-cta nk-cta-pink transition-smart inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-[#f2557d] text-[12px] font-bold text-white duration-interactive ease-ease-out hover:scale-[1.02] active:scale-[0.96] md:text-[13px]"
               >
+                <ShoppingBag size={14} strokeWidth={2.5} aria-hidden="true" />
                 เลือกราคา
               </Link>
             )

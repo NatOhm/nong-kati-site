@@ -713,3 +713,36 @@ fail if the scale is changed without the matching scene.
 Still open from the acceptance brief (not part of this correction): category
 decorations (P3), product-card corners / media separation / button iconography
 (P4), the promo-FAQ-farewell recomposition (P5) and the compact footer (P6).
+
+## Correction 08 — cards, farewell and footer
+
+The rest of the acceptance brief's composition items that did not need new
+artwork:
+
+- **Product card (P4).** Corner radius drops from `rounded-2xl` to `rounded-xl`
+  (the reference's squarer tile), the artwork stage is now `#fffdf8` with a
+  `#f1e0cb` hairline so media and copy read as two surfaces, catalogue marks are
+  clamped to a 64px box (`max-h-[64px]`) so a tall logo no longer looks larger
+  than a wide one, and the buy / choose-price CTAs finally carry the shopping-bag
+  icon they were missing. `ProductFrame` itself is untouched, and no purchasing
+  logic changed.
+- **Farewell (P5).** The celebrate mascot grows from 128 to 152 px on phones and
+  184 to 210 px on desktop, the band's top padding and column gap tighten
+  (`pt-0`, `gap-4`) so the FAQ, farewell and footer stop spacing apart, and the
+  pink heart moves in beside her instead of floating in the corner.
+- **Footer (P6).** The cream wordmark plate is gone: the approved GT-02 mark now
+  sits directly on the cocoa band, so the footer opens with the brand block the
+  reference draws rather than with a card. Every link, target size and legal row
+  is unchanged.
+
+Not done in this pass: **P3** (category compositions). A peeking-hamster
+composition for Music and semantically-correct app branding per category cannot
+be produced from the approved art set without either new artwork or reusing the
+Streaming hamster, which is the duplication the brief asks to remove — that one
+needs an art decision, not a CSS change. The promo band (P5's first bullet) is
+also unchanged: its lettering, ribbon and CTA already sit in one composition and
+the recomposition the brief describes is a design change, not a spacing fix.
+
+Verification: `npx tsc --noEmit` 0, `npm run lint` 0, `npm run build` 0,
+`npm test` 172 files / 1751 passed / 16 skipped, smoke 12/12, captures
+regenerated (`docs/review/nk2-homepage/*-{hero,products,farewell,footer}.png`).

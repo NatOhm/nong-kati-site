@@ -73,17 +73,18 @@ export async function Footer(): Promise<React.JSX.Element> {
       <footer className="nk-t-footer relative z-50 bg-footer">
         <div className="mx-auto max-w-content px-4 pb-8 pt-2 md:px-8 md:pb-10">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:gap-12">
-            {/* Signature — the approved GT-02 mark on a cream plate so the
-                cocoa lettering keeps its contrast on the cocoa band. */}
+            {/* Signature — the approved GT-02 mark straight on the cocoa band.
+                Correction 07 drops the cream plate: the mark's own light
+                lettering already carries the contrast, and the plate made the
+                footer read as a card instead of the reference's compact
+                brand block. */}
             <div>
               <Link
                 href="/"
                 aria-label="Nong-Kati หน้าหลัก"
-                className="group inline-flex min-h-[44px] items-center"
+                className="group inline-flex min-h-[44px] items-center transition-transform duration-interactive ease-spring hover:scale-[1.02]"
               >
-                <span className="inline-flex items-center rounded-2xl bg-[#fff6ea]/95 px-3 py-1.5 shadow-clay-sm transition-transform duration-interactive ease-spring group-hover:scale-[1.02]">
-                  <BrandLockup variant="footer" wordmarkClassName="text-footer-brand" />
-                </span>
+                <BrandLockup variant="footer" wordmarkClassName="text-footer-brand" />
               </Link>
               <p className="mt-3 max-w-sm text-sm leading-relaxed text-footer-muted">
                 {store.description ?? 'ซื้อง่าย จ่ายเร็ว โค้ดถึงมือหลังทีมงานยืนยันการชำระเงิน'}
