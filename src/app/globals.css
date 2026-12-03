@@ -2297,20 +2297,20 @@ unchanged.
     min-height: 0;
   }
 
+  /* Body and CTA share one column: the live campaign sentence sits directly
+     above the button. It used to be absolutely placed and its last line
+     covered the CTA, so the button could not be clicked at all. */
   .nk-promo-copy {
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: flex-start;
-    gap: 14px;
-    padding: 0 34% 16px 30%;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 0 40% 18px 30%;
     text-align: left;
   }
 
   .nk-promo-body {
-    position: absolute;
-    left: 31%;
-    top: 63%;
-    max-width: 20ch;
+    max-width: 24ch;
     font-size: 12px;
     line-height: 1.35;
   }
