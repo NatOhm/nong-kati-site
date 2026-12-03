@@ -62,12 +62,30 @@ export function HeroStage({
         <HomeArt asset="he-04-gold-ribbon" className="nk-hero-ribbon absolute" />
         <HomeArt asset="he-04-golden-star" className="nk-hero-star absolute" />
         <HomeArt asset="he-04-sparkle" className="nk-hero-sparkle absolute" />
-        <HomeArt asset="he-05-netflix-tile" className="nk-hero-tile nk-hero-tile-netflix absolute" />
-        <HomeArt asset="he-05-spotify-tile" className="nk-hero-tile nk-hero-tile-spotify absolute" />
-        <HomeArt asset="he-05-disney-plus-tile" className="nk-hero-tile nk-hero-tile-disney absolute" />
-        <HomeArt asset="he-05-youtube-tile" className="nk-hero-tile nk-hero-tile-youtube absolute" />
         <HomeArt asset="he-06-cloud-bank-v3" className="nk-hero-cloudbank absolute" />
         <HomeArt asset="he-06-cream-foreground" className="nk-hero-cream absolute" />
+      </div>
+
+      {/* The four approved app tiles float ABOVE the scene (and above the
+          mascot's container) so no part of a tile is ever hidden behind her.
+          Paint only: `pointer-events: none`, outside the accessibility tree. */}
+      <div aria-hidden="true" className="nk-hero-tiles absolute inset-0">
+        <HomeArt
+          asset="he-05-netflix-tile"
+          className="nk-hero-tile nk-hero-tile-netflix absolute"
+        />
+        <HomeArt
+          asset="he-05-spotify-tile"
+          className="nk-hero-tile nk-hero-tile-spotify absolute"
+        />
+        <HomeArt
+          asset="he-05-disney-plus-tile"
+          className="nk-hero-tile nk-hero-tile-disney absolute"
+        />
+        <HomeArt
+          asset="he-05-youtube-tile"
+          className="nk-hero-tile nk-hero-tile-youtube absolute"
+        />
       </div>
 
       {/* ── Live copy over the protected left column ──────────────────────── */}

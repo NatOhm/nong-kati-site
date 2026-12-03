@@ -23,13 +23,13 @@ and `tmp/nk2-demo-settings.mjs`.
 First presentable preview of the reference reproduction. Screenshots are in
 `client/` (light colour scheme, consent dismissed, all lazy images loaded):
 
-| File | What |
-| --- | --- |
-| `client/desktop-1440x900.png` | Desktop viewport, 1440 × 900 |
-| `client/desktop-1440x900-full.png` | Desktop full page (1440 × 3336) |
-| `client/mobile-390x844.png` | Mobile viewport, 390 × 844 |
-| `client/mobile-390x844-full.png` | Mobile full page (390 × 4271) |
-| `client/capture-client.mjs` | Regenerates the four files above |
+| File                               | What                             |
+| ---------------------------------- | -------------------------------- |
+| `client/desktop-1440x900.png`      | Desktop viewport, 1440 × 900     |
+| `client/desktop-1440x900-full.png` | Desktop full page (1440 × 3336)  |
+| `client/mobile-390x844.png`        | Mobile viewport, 390 × 844       |
+| `client/mobile-390x844-full.png`   | Mobile full page (390 × 4271)    |
+| `client/capture-client.mjs`        | Regenerates the four files above |
 
 Done in this milestone: header, illustrated hero (lettering, full mascot scene,
 CTA, trust chips), how-to-order steps, category band (3-up desktop, 2+1
@@ -107,8 +107,9 @@ wishlist, Seasonal ProductFrame and admin artwork overrides are unchanged.
   and `v2-<viewport>.png` / `v2-<viewport>-full.png` for the other widths.
 - Section-by-section comparison against the original reference:
   `compare-reference-v2-desktop.png` (five paired bands) and
-  `compare-reference-v2-mobile.png` (phone implementation, no mobile reference
-  was supplied).
+  `compare-reference-v2-mobile.png` (phone implementation against the supplied
+  mobile reference crops). Correction 02 replaces both with the paired
+  `compare-v3-*.png` sheets — see below.
 - `npm run build` exit 0, `npx tsc --noEmit` exit 0, `npm run lint` exit 0,
   `npm test` 168 files / 1710 tests passed (4 files / 16 skipped). The two
   measurement pins that changed with this round (mascot 44%/30%, phone
@@ -138,15 +139,15 @@ interaction, consent banner, footer links.
 
 ## Assets used
 
-| Slot | Artwork |
-| --- | --- |
-| Hero | HE-01…HE-06 environment layers, Hero Mascot V2, GT-01 headline (desktop + mobile) |
-| How to order | GT-05 heading, GT-06 step discs, Shopping V2 / Payment V7 / Celebrate V5 |
-| Categories | GT-03 heading, CAT-01, CAT-02, CAT-03 (desktop + mobile compositions) |
-| Recommended products | GT-04 heading over the live grid (5 columns at `xl`) |
-| Promotion band | pink base + dots, Sleeping V2, sleep flourish, hearts, popcorn, clapperboard, cream cloud, GT-07 headline/ribbon, GT-08 badge |
-| Farewell | GT-10 lettering, farewell flourish, heart, mascot |
-| Footer | cocoa palette tokens, brand lockup, wave divider |
+| Slot                 | Artwork                                                                                                                       |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Hero                 | HE-01…HE-06 environment layers, Hero Mascot V2, GT-01 headline (desktop + mobile)                                             |
+| How to order         | GT-05 heading, GT-06 step discs, Shopping V2 / Payment V7 / Celebrate V5                                                      |
+| Categories           | GT-03 heading, CAT-01, CAT-02, CAT-03 (desktop + mobile compositions)                                                         |
+| Recommended products | GT-04 heading over the live grid (5 columns at `xl`)                                                                          |
+| Promotion band       | pink base + dots, Sleeping V2, sleep flourish, hearts, popcorn, clapperboard, cream cloud, GT-07 headline/ribbon, GT-08 badge |
+| Farewell             | GT-10 lettering, farewell flourish, heart, mascot                                                                             |
+| Footer               | cocoa palette tokens, brand lockup, wave divider                                                                              |
 
 The band only renders while `promoBanner` is enabled, and GT-07 lettering is
 used only when the owner's headline is still the approved line — edited
@@ -203,9 +204,135 @@ catalogue content), like `docs/review-2026-11-25/*.png`.
 - The campaign band carries live body copy that the reference band does not
   have; it sits under the ribbon.
 - The phone hero keeps the lead paragraph, starting price and the trust band as
-  live content; no mobile reference was supplied, so its composition is the
-  independent art direction the brief asks for.
+  live content the mobile reference has no equivalent for (it is a shop, so the
+  price and the CTA stay); the illustration composition itself now follows the
+  supplied mobile reference.
 - Not deployed, not pushed.
+
+## Verification 02 — reference clarification (2026-12-03)
+
+Both reference images (desktop `b0907e23-…png`, 1024 × 1536, and the 390-wide
+phone composition) are the visual specification. Correction 02 does not restart
+the art direction; it verifies the corrected candidate and fixes what the
+verification found.
+
+### A — which build the preview serves
+
+`.next/GIT_SHA` is stamped by `npm run build` from a clean working tree, so the
+preview cannot be an older bundle than the commit under review. The captured
+run:
+
+- `client/desktop-1440x900.png`, `client/desktop-1440x900-full.png`
+  (1440 × 3336)
+- `client/mobile-390x844.png`, `client/mobile-390x844-full.png`
+  (390 × 4271)
+- `compare-v3-desktop.png` — five paired bands, reference and candidate both
+  rendered at 700 px
+- `compare-v3-mobile.png` — five paired bands, reference crop and candidate
+  both at 390 px (1:1, no rescaling between columns)
+
+Bands in the mobile sheet: hero, shopping steps, categories, promotion,
+farewell + footer. The reference crops are the same 390-wide slices used in
+Correction 01 (`ref-hero-mobile.png`, `ref-shopping-steps-mobile.png`,
+`ref-categories-mobile.png`, `ref-promotion-mobile.png`,
+`ref-farewell-footer-mobile.png`).
+
+### B — the promotional CTA (reproduced, then repaired)
+
+Reproduced on the previous build: the button sat at `/promotions` and that path
+only exists as the admin route `/management/promotions` — the storefront
+answered **404**. Two separate defects were involved:
+
+1. **Destination.** The preview's `promoBanner.ctaHref` was `/promotions`.
+   Repaired to `/search` (the catalogue where campaign prices are applied);
+   `tmp/nk2-demo-settings.mjs` seeds the same value now.
+2. **The button could not be clicked at all.** `.nk-promo-body` was absolutely
+   positioned at `left: 31%; top: 63%` and its last line covered the CTA;
+   Playwright's actionability check reported “`<p class="nk-promo-body">…</p>`
+   intercepts pointer events”. The desktop copy column is now a single flow
+   column (body above the button), so nothing overlaps it.
+
+Verified by a real browser click at 1440 × 900 and 390 × 844: the hit test at
+the button's centre resolves to `a.nk-promo-cta-btn`, navigation lands on
+`/search`, the H1 is “สินค้าทั้งหมด” and 26 product links render (screenshots
+`tmp/shots/c3/promo-cta-landing-{desktop,mobile}.png`).
+
+### C — responsive hero, 320 / 360 / 390 / 430
+
+| Check                                          | 320             | 360             | 390             | 430             |
+| ---------------------------------------------- | --------------- | --------------- | --------------- | --------------- |
+| Horizontal page overflow                       | 0               | 0               | 0               | 0               |
+| Mascot inside the illustrated scene            | yes             | yes             | yes             | yes             |
+| Mascot centre inside the polka disc            | yes             | yes             | yes             | yes             |
+| All four app tiles rendered (naturalWidth > 0) | 4/4             | 4/4             | 4/4             | 4/4             |
+| Every tile inside the hero band                | yes             | yes             | yes             | yes             |
+| CTA hit test                                   | `a.nk-hero-cta` | `a.nk-hero-cta` | `a.nk-hero-cta` | `a.nk-hero-cta` |
+| Trust band clipped                             | no              | no              | no              | no              |
+
+Raw boxes: `tmp/shots/c3/measure.json`; band captures
+`tmp/shots/c3/hero-band-{320,360,390,430}.png`.
+
+Fixed in this pass:
+
+- **Floating app tiles restored.** Correction 01 had aligned them in one row
+  inside the copy column, which the mobile reference does not do. They float
+  around the disc again (two on its left edge, two on its right).
+- **Tiles were half-hidden behind the mascot.** They lived in the scene layer
+  (`z-index: 0`) while the mascot's column is `z-index: 10`, so Disney+ and
+  YouTube were clipped by her cheek and cushion on both breakpoints. The four
+  tiles now sit in their own layer above the mascot (below the live copy), so
+  no icon is ever occluded.
+- **Phone mascot 44% → 40%** so the disc's rim stays clear for the right-hand
+  tiles at 320–430 px (the reference's hamster is also ~38% of the viewport
+  width). Desktop stays 30%.
+- **320 px horizontal scroll removed**: the promo band's `min-height: 280px`
+  fought its `390/330` aspect ratio and forced the band 19 px wider than the
+  viewport.
+- **Trust copy could clip at 320 px**: Thai has no spaces, so the longest badge
+  overflowed its column; `overflow-wrap: anywhere` is now applied to the badge
+  title and description.
+
+### D — catalogue artwork: why the fallback appears
+
+`ProductFrame` and the admin artwork override are untouched and working. The
+generic art is not a frame bug and not generated artwork:
+
+- All **12** products in the preview catalogue have `imageUrl = null`
+  (`movie-series` 6, `music` 3, `chinese-apps` 3).
+- `ProductCard` therefore renders `ProductArt`, which resolves
+  `categoryIllustration(categorySlug)` — the approved category illustration
+  (`mascot-base` for an unmatched slug). Every Netflix, Disney+, HBO, Prime,
+  WeTV and VIU card shows the same `movie-series` TV/popcorn art because they
+  share one category; the three music cards share the headphones art.
+- `productFrames` SiteSetting is absent, which is the documented “feature off”
+  default; framed rendering starts as soon as a product has an `imageUrl`.
+
+So the fix is catalogue data (real product artwork per product, attached by the
+admin), not a code change. Nothing was generated here, and no fictional
+catalogue content was added. Once Codex's branding audit lands, the integration
+is: upload/publish the artwork to each product, optionally enable a frame
+preset in `/management/product-frames`, and the same cards pick it up with no
+component change.
+
+### Checks for this round
+
+- `npm run build` exit 0 (`.next/GIT_SHA` = the correction commit).
+- `npx tsc --noEmit` exit 0, `npm run lint` exit 0.
+- `npm test` 168 files / 1710 tests passed (4 files / 16 skipped), after the
+  three `.nk-hero-mascot` pins moved from 44% to 40%.
+- No broken images and no console errors on the homepage at 1440 × 900 and
+  390 × 844.
+
+### Still different from the reference (not changed in this pass)
+
+- The campaign band's CTA label is the owner's (“ดูโปรโมชั่น”) and now points at
+  the catalogue; the reference band shows a generic button.
+- Steps keep their explanatory line under each title (the reference cards carry
+  a title only); the live copy is admin content.
+- Category tiles carry real Thai category names and counts, not the reference's
+  Latin placeholders.
+- Product cards show the category fallback art until the catalogue has real
+  product images (§D).
 
 ## Re-running the captures
 

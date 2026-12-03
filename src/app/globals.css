@@ -1007,8 +1007,7 @@ html[data-consent-open='1'] nav[data-mobile-taskbar] {
 .footer-stars {
   width: 36px;
   height: 22px;
-  background-image:
-    radial-gradient(circle at 22% 62%, #e9cf9e 0 1.4px, transparent 1.9px),
+  background-image: radial-gradient(circle at 22% 62%, #e9cf9e 0 1.4px, transparent 1.9px),
     radial-gradient(circle at 68% 22%, #e9cf9e 0 1px, transparent 1.5px);
 }
 
@@ -1249,8 +1248,7 @@ html[data-consent-open='1'] nav[data-mobile-taskbar] {
   background-position: 4px 5px;
   opacity: var(--stage-texture-opacity);
   pointer-events: none;
-  mask-image:
-    linear-gradient(to right, rgb(0 0 0 / 0.42) 0%, rgb(0 0 0 / 0.62) 53%, #000 100%),
+  mask-image: linear-gradient(to right, rgb(0 0 0 / 0.42) 0%, rgb(0 0 0 / 0.62) 53%, #000 100%),
     linear-gradient(to bottom, transparent 0%, #000 17%, #000 76%, transparent 100%);
   mask-composite: intersect;
 }
@@ -1266,8 +1264,14 @@ html[data-consent-open='1'] nav[data-mobile-taskbar] {
   .stage-texture {
     background-size: 22px 22px;
     background-position: 5px 6px;
-    mask-image:
-      linear-gradient(to right, rgb(0 0 0 / 0.24) 0%, rgb(0 0 0 / 0.29) 30%, rgb(0 0 0 / 0.36) 51%, rgb(0 0 0 / 0.82) 73%, #000 100%),
+    mask-image: linear-gradient(
+        to right,
+        rgb(0 0 0 / 0.24) 0%,
+        rgb(0 0 0 / 0.29) 30%,
+        rgb(0 0 0 / 0.36) 51%,
+        rgb(0 0 0 / 0.82) 73%,
+        #000 100%
+      ),
       linear-gradient(to bottom, transparent 0%, #000 11%, #000 72%, transparent 100%);
   }
 }
@@ -1666,7 +1670,6 @@ unchanged.
   top: -0.5px;
 }
 
-
 /* ═══════════════════════════════════════════════════════════════════════════
    NK 2.0 · REFERENCE HOMEPAGE (2026-12-02)
    The supplied flat desktop/mobile references are the visual specification,
@@ -1721,8 +1724,12 @@ unchanged.
    protected copy column. The redundant plush seat and popcorn props are gone:
    the mascot already carries her cushion. */
 .nk-hero {
-  background:
-    radial-gradient(78% 68% at 84% 14%, #ffd7e4 0%, rgb(255 215 228 / 0.35) 46%, transparent 72%),
+  background: radial-gradient(
+      78% 68% at 84% 14%,
+      #ffd7e4 0%,
+      rgb(255 215 228 / 0.35) 46%,
+      transparent 72%
+    ),
     radial-gradient(74% 72% at 8% 26%, #ffe8d2 0%, rgb(255 232 210 / 0.4) 52%, transparent 78%),
     linear-gradient(180deg, #fdf1e4 0%, #fdf6ea 58%, #fdf8f0 100%);
   min-height: 392px;
@@ -1733,6 +1740,8 @@ unchanged.
 }
 
 .nk-hero-copy {
+  position: relative;
+  z-index: 13; /* above the floating tiles — live copy always wins */
   max-width: 52%;
   padding: 0 0 14px;
 }
@@ -1834,6 +1843,7 @@ unchanged.
   font-weight: 800;
   line-height: 1.2;
   color: #6a3c22;
+  overflow-wrap: anywhere; /* Thai has no spaces: never clip at 320px */
 }
 
 .nk-hero-trust-desc {
@@ -1843,11 +1853,19 @@ unchanged.
   font-weight: 500;
   line-height: 1.2;
   color: #8a6248;
+  overflow-wrap: anywhere;
 }
 
 /* Phone scene — the character is INSIDE the circular backdrop. */
 .nk-hero-scene {
   z-index: 0;
+}
+
+/* App-tile layer: above the scene and above the mascot's container, below the
+   live copy, so a tile is never half-hidden behind the character. */
+.nk-hero-tiles {
+  z-index: 12;
+  pointer-events: none;
 }
 
 .nk-hero-disc {
@@ -1891,29 +1909,29 @@ unchanged.
 }
 
 .nk-hero-tile-netflix {
-  left: 49%;
-  top: 18%;
+  left: 48%;
+  top: 16%;
 }
 
 .nk-hero-tile-spotify {
-  left: 50%;
-  top: 43%;
+  left: 48.5%;
+  top: 45%;
 }
 
 .nk-hero-tile-disney {
-  left: 85%;
-  top: 18%;
+  left: 88%;
+  top: 8%;
 }
 
 .nk-hero-tile-youtube {
-  left: 86%;
-  top: 41%;
+  left: 88%;
+  top: 42%;
 }
 
 .nk-hero-mascot {
   left: 55%;
   top: 15%;
-  width: 44%;
+  width: 40%;
   z-index: 3;
 }
 
@@ -2037,9 +2055,10 @@ unchanged.
   .nk-hero-tile {
     display: block;
     width: 5.8%;
-    z-index: 7;
     filter: drop-shadow(0 5px 8px rgb(124 45 18 / 0.22));
   }
+  /* Right-hand tiles sit clear of the character's painted edge (her art's
+     silhouette ends at ~79.4% of the hero), inside the polka disc. */
   .nk-hero-tile-netflix {
     left: 45%;
     top: 16%;
@@ -2049,11 +2068,11 @@ unchanged.
     top: 35%;
   }
   .nk-hero-tile-disney {
-    left: 77%;
-    top: 33%;
+    left: 81%;
+    top: 30%;
   }
   .nk-hero-tile-youtube {
-    left: 82%;
+    left: 85%;
     top: 52%;
   }
   .nk-hero-cloudbank {
@@ -2179,9 +2198,11 @@ unchanged.
   background: transparent;
 }
 
+/* No fixed minimum here: at 320px a 280px floor fought the aspect ratio and
+   pushed the band 19px past the viewport (horizontal scroll on the page). */
 .nk-promo {
   aspect-ratio: 390 / 330;
-  min-height: 280px;
+  min-height: 0;
   background: transparent;
 }
 

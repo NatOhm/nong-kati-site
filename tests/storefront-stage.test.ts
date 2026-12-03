@@ -137,9 +137,9 @@ describe('hero stage composition', () => {
     // composition places the full square export (seating included).
     expect(POKE).toContain('asset="mascot-hero-v2"');
     expect(POKE).toContain('priority');
-    // Size is owned by the scene's CSS (`.nk-hero-mascot` 44% phone / 30%
+    // Size is owned by the scene's CSS (`.nk-hero-mascot` 40% phone / 30%
     // desktop), so the art cannot drift from the layout.
-    expect(GLOBALS).toMatch(/\.nk-hero-mascot\s*\{[^}]*width: 44%/);
+    expect(GLOBALS).toMatch(/\.nk-hero-mascot\s*\{[^}]*width: 40%/);
     expect(GLOBALS).toMatch(/@media \(min-width: 768px\)[\s\S]*?\.nk-hero-mascot \{[^}]*width: 30%/);
   });
 
@@ -318,6 +318,6 @@ describe('Poke Kati easter eggs (IS-06 / D4)', () => {
     // The art box is the whole mascot column, which is ≥140px at every
     // approved width, so the tap target is always larger than 44px.
     expect(POKE).toContain('block w-full cursor-pointer');
-    expect(GLOBALS).toMatch(/\.nk-hero-mascot \{[^}]*width: 44%/);
+    expect(GLOBALS).toMatch(/\.nk-hero-mascot \{[^}]*width: 40%/);
   });
 });

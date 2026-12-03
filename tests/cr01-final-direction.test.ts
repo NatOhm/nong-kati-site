@@ -60,12 +60,12 @@ describe('CR-01A — hero art 140 / 175 / 189', () => {
     // NK 2.0 (2026-12-02): the reference composition replaces the two-column
     // art track with one layered scene. The 8px phone gutter and the protected
     // copy column survive; the mascot's size is owned by `.nk-hero-mascot`
-    // (44% of the phone scene, 30% from md up), so the art, the disc and the
+    // (40% of the phone scene, 30% from md up), so the art, the disc and the
     // copy cannot drift apart. `stage-*` CSS remains for the surfaces that
     // still use it, and the tokens keep their night twins.
     expect(STAGE).toContain('nk-hero relative isolate overflow-hidden');
     expect(STAGE).toContain('nk-hero-copy');
-    expect(GLOBALS).toMatch(/\.nk-hero-mascot \{[^}]*width: 44%/);
+    expect(GLOBALS).toMatch(/\.nk-hero-mascot \{[^}]*width: 40%/);
     expect(GLOBALS).toMatch(/@media \(min-width: 768px\)[\s\S]*?\.nk-hero-mascot \{[^}]*width: 30%/);
     expect(GLOBALS).toMatch(/\.nk-hero-copy \{[^}]*max-width: 52%/);
     // The art no longer carries a fixed utility chain.
