@@ -946,3 +946,55 @@ full viewports at 320/390/430, the first-visit consent state and the desktop
 `npm test` 171/172 files and 1750/1751 tests — the one failure was
 `tests/order-status-labels.test.ts` hitting its 15 s timeout under load and
 passing 5/5 when run alone. Smoke 12/12.
+
+## Correction 12 — promotional band recomposed to the approved reference
+
+The approved reference drawing — not the shipped arrangement — is the target for
+this band, so the composition was rebuilt around it at both breakpoints. Same
+assets, same type, same CTA colours, same administrator-configured content; only
+the placement changed.
+
+### Desktop / tablet (≥768)
+
+- She sleeps on her pillow at the far left, on the cream cloud shelf, with the
+  sleep marks above her head instead of floating over the lettering.
+- GT-07 desktop lettering sits centred over the band (`left 27% / width 46%`),
+  the graphic ribbon hangs directly beneath it, and the live campaign sentence
+  then the CTA stack under the ribbon on the same axis — the reading order the
+  reference draws.
+- GT-08 badge top-right, clapperboard bottom-right with the popcorn pile beside
+  it, hearts near the lettering, all under the copy layer.
+- The ribbon is a FLOW row above the sentence, not a positioned overlay. The
+  copy column is bottom-anchored, so it grows upward; a two-line sentence at
+  768–1100 px rose into a positioned ribbon (measured: ribbon 266–403 px wide at
+  y 100–131, sentence starting at y 124). In flow the gap is real at every
+  width: 768 → ribbon ends 116, sentence starts 124; 1440 → ribbon ends 162,
+  sentence starts 170.
+- `aspect-ratio: 1240/268` plus a `min-height` also forced a min-WIDTH
+  (250 × 1240/268 = 1157 px) and overflowed every tablet; the band height is now
+  `clamp(250px, 21vw, 268px)`. Band width at 768 = 720 px, at 1024 = 976 px,
+  `overflowX = 0`.
+
+### Phone (320–430)
+
+- Left: the sleeping mascot on her pillow and cloud, roughly half the band.
+  Right: GT-07 two-line lettering, the ribbon tucked under its right end, then
+  the live sentence and the CTA — four protected rows in flow, so the ribbon and
+  the owner's copy cannot cross at any width or text scale.
+- The lettering starts below the blob's wavy top edge (`padding-top: 18px`) so
+  no stroke rides the cream, and is right-aligned inside a 76 % column.
+
+Measured at 320/360/390/430: ribbon↔sentence overlap 0 px, sentence↔CTA overlap
+0 px, `overflowX = 0`, CTA still resolves to `/search`; band height 296–353 px
+(295–352 px with a 143-character campaign sentence). With the sentence and CTA
+at 200 % text the rows grow to 526–610 px with the same 0 px overlaps.
+
+### Unchanged
+
+Playpen Sans Thai and Anuphan, the GT-01…GT-10 set, the mascot and catalogue
+artwork, the orange gradient CTA, `hasPromoBannerCta` / destination safety, the
+admin's headline fallback (real text whenever the headline is not the approved
+line) and the PIX-I05 switch. No artwork was generated.
+
+Evidence: `docs/review/nk2-homepage/promo/` (`promo-{320,360,390,430,768,1024,1440}.png`
+and `probe.json`). `npx tsc --noEmit` 0, `npm run lint` 0.

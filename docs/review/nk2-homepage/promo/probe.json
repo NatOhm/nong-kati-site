@@ -1,0 +1,174 @@
+[
+ {
+  "width": 320,
+  "headline": {
+   "top": 320.5,
+   "bottom": 422,
+   "left": 87.2,
+   "right": 300,
+   "h": 101.5,
+   "w": 212.8
+  },
+  "ribbon": {
+   "top": 422,
+   "bottom": 459.6,
+   "left": 118,
+   "right": 286,
+   "h": 37.6,
+   "w": 168
+  },
+  "body": {
+   "top": 464.6,
+   "bottom": 539,
+   "left": 160,
+   "right": 300,
+   "h": 74.4,
+   "w": 140
+  },
+  "cta": {
+   "top": 544,
+   "bottom": 586,
+   "left": 135.4,
+   "right": 300,
+   "h": 42,
+   "w": 164.6
+  },
+  "ribbonOverBody": 0,
+  "bodyOverCta": 0,
+  "headlineOverRibbon": 0,
+  "overflowX": 0,
+  "bodyLines": 3,
+  "ctaText": "ดูโปรโมชั่น",
+  "headingFont": "\"NK Playpen Thai\", \"NK Anuphan\", \"NK Playpen Fallback\", \"NK Anuphan Fallback\", Tahoma, sans-serif",
+  "clickedTo": "/search"
+ },
+ {
+  "width": 360,
+  "headline": {
+   "top": 302.2,
+   "bottom": 418.2,
+   "left": 96.8,
+   "right": 340,
+   "h": 116,
+   "w": 243.2
+  },
+  "ribbon": {
+   "top": 418.2,
+   "bottom": 461.2,
+   "left": 132,
+   "right": 324,
+   "h": 43,
+   "w": 192
+  },
+  "body": {
+   "top": 466.2,
+   "bottom": 540.6,
+   "left": 180,
+   "right": 340,
+   "h": 74.4,
+   "w": 160
+  },
+  "cta": {
+   "top": 545.6,
+   "bottom": 587.6,
+   "left": 175.4,
+   "right": 340,
+   "h": 42,
+   "w": 164.6
+  },
+  "ribbonOverBody": 0,
+  "bodyOverCta": 0,
+  "headlineOverRibbon": 0,
+  "overflowX": 0,
+  "bodyLines": 3,
+  "ctaText": "ดูโปรโมชั่น",
+  "headingFont": "\"NK Playpen Thai\", \"NK Anuphan\", \"NK Playpen Fallback\", \"NK Anuphan Fallback\", Tahoma, sans-serif",
+  "clickedTo": "/search"
+ },
+ {
+  "width": 390,
+  "headline": {
+   "top": 291.6,
+   "bottom": 418.5,
+   "left": 104,
+   "right": 370,
+   "h": 126.9,
+   "w": 266
+  },
+  "ribbon": {
+   "top": 418.5,
+   "bottom": 465.5,
+   "left": 142.5,
+   "right": 352.5,
+   "h": 47.1,
+   "w": 210
+  },
+  "body": {
+   "top": 470.5,
+   "bottom": 544.9,
+   "left": 195,
+   "right": 370,
+   "h": 74.4,
+   "w": 175
+  },
+  "cta": {
+   "top": 549.9,
+   "bottom": 591.9,
+   "left": 205.4,
+   "right": 370,
+   "h": 42,
+   "w": 164.6
+  },
+  "ribbonOverBody": 0,
+  "bodyOverCta": 0,
+  "headlineOverRibbon": 0,
+  "overflowX": 0,
+  "bodyLines": 3,
+  "ctaText": "ดูโปรโมชั่น",
+  "headingFont": "\"NK Playpen Thai\", \"NK Anuphan\", \"NK Playpen Fallback\", \"NK Anuphan Fallback\", Tahoma, sans-serif",
+  "clickedTo": "/search"
+ },
+ {
+  "width": 430,
+  "headline": {
+   "top": 292.5,
+   "bottom": 433.8,
+   "left": 113.6,
+   "right": 410,
+   "h": 141.3,
+   "w": 296.4
+  },
+  "ribbon": {
+   "top": 433.8,
+   "bottom": 486.3,
+   "left": 156.5,
+   "right": 390.5,
+   "h": 52.4,
+   "w": 234
+  },
+  "body": {
+   "top": 491.3,
+   "bottom": 565.6,
+   "left": 215,
+   "right": 410,
+   "h": 74.4,
+   "w": 195
+  },
+  "cta": {
+   "top": 570.6,
+   "bottom": 612.6,
+   "left": 245.4,
+   "right": 410,
+   "h": 42,
+   "w": 164.6
+  },
+  "ribbonOverBody": 0,
+  "bodyOverCta": 0,
+  "headlineOverRibbon": 0,
+  "overflowX": 0,
+  "bodyLines": 3,
+  "ctaText": "ดูโปรโมชั่น",
+  "headingFont": "\"NK Playpen Thai\", \"NK Anuphan\", \"NK Playpen Fallback\", \"NK Anuphan Fallback\", Tahoma, sans-serif",
+  "clickedTo": "/search"
+ }
+]
