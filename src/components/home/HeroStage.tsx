@@ -21,8 +21,9 @@ const TRUST_ICONS = [Zap, ShieldCheck, Headset] as const;
  *   · Desktop — one wide scene. Copy on the left, the character in the disc on
  *     the right, four app tiles on the outer arc, Cloud Bank V3 along the foot.
  *   · Phone — the character sits INSIDE her circular backdrop (not below it),
- *     copy keeps a protected column on the left, the app tiles become one tidy
- *     row inside that column, and the scene is shorter than before.
+ *     copy keeps a protected column on the left, and the four app tiles float
+ *     around the disc exactly as the mobile reference draws them: two on its
+ *     left edge, two on its right. The scene is shorter than the desktop's.
  *
  * One absolutely-positioned scene in the reference's back-to-front order. It is
  * paint only: no transform lands on an ancestor of the sticky chrome, and the
@@ -97,15 +98,6 @@ export function HeroStage({
               เริ่ม ฿{price.toLocaleString('th-TH')} · ส่งโค้ดถึงอีเมลในไม่กี่นาที
             </p>
           )}
-
-          {/* Phone only: the four app tiles in one readable row inside the
-              protected column. Desktop floats the same four around the disc. */}
-          <div aria-hidden="true" className="nk-hero-tile-row">
-            <HomeArt asset="he-05-netflix-tile" />
-            <HomeArt asset="he-05-spotify-tile" />
-            <HomeArt asset="he-05-disney-plus-tile" />
-            <HomeArt asset="he-05-youtube-tile" />
-          </div>
 
           <Link href="/search" className="nk-hero-cta transition-smart">
             <ShoppingCart size={18} aria-hidden="true" />

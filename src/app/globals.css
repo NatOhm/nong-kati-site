@@ -1764,22 +1764,6 @@ unchanged.
   color: #96203c;
 }
 
-/* The phone art direction keeps the four app tiles in ONE row inside the
-   protected copy column — visible, aligned, and never over text or artwork. */
-.nk-hero-tile-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 9px;
-}
-
-.nk-hero-tile-row img {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  filter: drop-shadow(0 3px 4px rgb(124 45 18 / 0.16));
-}
-
 /* Golden-orange reference CTA, not a muted brand fill. */
 .nk-hero-cta {
   display: inline-flex;
@@ -1891,9 +1875,39 @@ unchanged.
   z-index: 4;
 }
 
-.nk-hero-sparkle,
-.nk-hero-tile {
+/* Phone: the four approved app tiles keep the reference's FLOATING
+   arrangement — two hugging the disc's left edge, two on its right — instead
+   of an aligned row under the copy. They stay clear of the lettering, the
+   promise lines and the CTA, which own the protected left column. */
+.nk-hero-sparkle {
   display: none;
+}
+
+.nk-hero-tile {
+  width: 12%;
+  border-radius: 4px;
+  z-index: 7;
+  filter: drop-shadow(0 4px 6px rgb(124 45 18 / 0.2));
+}
+
+.nk-hero-tile-netflix {
+  left: 49%;
+  top: 18%;
+}
+
+.nk-hero-tile-spotify {
+  left: 50%;
+  top: 43%;
+}
+
+.nk-hero-tile-disney {
+  left: 85%;
+  top: 18%;
+}
+
+.nk-hero-tile-youtube {
+  left: 86%;
+  top: 41%;
 }
 
 .nk-hero-mascot {
@@ -1959,10 +1973,6 @@ unchanged.
   .nk-hero-price {
     margin-top: 6px;
     font-size: 13px;
-  }
-
-  .nk-hero-tile-row {
-    display: none;
   }
 
   .nk-hero-cta {
