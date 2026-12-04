@@ -1434,3 +1434,177 @@ its 44×44 menu target; focus rings (the actions lose paint, not their
   a measurement.
 - Opening the phone drawer still prefetches `/account/coupons`, which 404s.
   Pre-existing and unrelated to this change (no header markup or paint involved).
+
+## Correction 18 — shopping-step artwork, five-destination bar, optical product cards (Build 715)
+
+The brief asked for the approved alpha artwork, the draft's five-item desktop
+navigation, consistent product cards and a polish pass, delivered as a
+candidate for independent visual acceptance. Nothing was pushed or deployed.
+
+### Artwork — the six alpha cutouts (`v2-shopping-steps-alpha-r1`)
+
+- All six transparent WebPs from `assets-source/brand/v2-shopping-steps-alpha-r1`
+  were copied into `public/brand/homepage-v2/` and checked against
+  `replacement-manifest.json` (sha256 per file); the six files they supersede
+  were deleted, so no build serves the old painted plates. `src/lib/homepageV2Art.json`
+  carries the three new intrinsic sizes (500×420, 500×479, 500×437).
+- The mascot is anchored to the card's lower edge — `background-position: center
+  bottom` with no bottom padding — so the character stands on the card. There is
+  no plate, ground ellipse or frame: the alpha is the only ground.
+- Phone: the art is `flex: 1 1 auto` with `min-height: 62px`, so it grows into
+  the gap the tallest sibling's copy leaves instead of stranding empty card
+  below it. Measured at 390: cards 117×182, art 111×62 / 111×84 / 111×84.
+- Desktop: art `flex: none`, 48% of the card, `clamp(96px, 11.4vw, 152px)`; the
+  copy column is 52%. Measured at 1440: three cards 387×164, art 169×152.
+- Copy stays live text at 10 px (phone) / 13 px (desktop), titles 12 / 18 px.
+
+### Desktop bar — the draft's five destinations
+
+`NAV_ITEMS` is now `หน้าหลัก · สินค้าทั้งหมด · วิธีการสั่งซื้อ · คำถามที่พบบ่อย ·
+ติดต่อเรา`, with `jump` flags for the two in-page destinations (`/#steps`,
+`/#faq`; the ids live on wrappers in `src/app/page.tsx` because gate R6 forbids
+literal ids in `src/components/**`).
+
+- Active state: a hash jump is never "active"; on `/` `หน้าหลัก` renders
+  `#c05a24` with a 2.5 px `#f2913a` underline (measured at 1440: labels at
+  x = 430, 525, 651, 771, 917 / 90–115 px wide, no collisions; at 1280 labels
+  run 286→865; the bar is hidden at 768, as before).
+- The destinations the draft drops (`สินค้าแนะนำ`, `รายการโปรด`, `คำสั่งซื้อ`,
+  `โค้ดส่วนลด`, `ช่วยเหลือ`) stay reachable: an `xl`-only `เมนูเพิ่มเติม` control
+  opens the existing drawer, which lists all ten entries (measured: one button,
+  drawer opens with 10 labels). Account, wishlist, notifications, theme
+  switching, search, support and cart are untouched.
+
+### Product cards — one optical height
+
+- `isCatalogueCard()` (`src/lib/catalogueArtwork.ts`) splits the two artwork
+  kinds. Square marks are full-bleed at 100%; the 16:9 publisher cards are
+  drawn at 214/512 width and 74.3% height, so both land on a 76 px optical
+  icon (62 px on phones) without stretching. Measured at 1440: 207×104 card
+  boxes, 198×76 marks, 84×76 fallbacks — one height across the row.
+- Movie Night's media plate was a near-white `#f8eddd` square that read as a
+  bright patch in the night theme. It is now warm parchment `#e4cbaa` with a
+  radial gradient, and fallbacks no longer paint their own backdrop
+  (`ProductArt surface="stage"`), so the card surface supplies the ground.
+- Official artwork, fallbacks, admin overrides, prices and stock semantics are
+  unchanged.
+
+### Polish
+
+Trust-strip density (`gap: 4px`, padding `7px 10px`, `margin-bottom: 8px`), step
+card proportions (above), section rhythm around the steps band, footer density,
+category text clearance and promo copy clearance. Playpen Sans Thai + Anuphan,
+the approved CTA colours and the branded scrollbars are as approved.
+
+### Verification (build 715, `f942f50`)
+
+Compiled identity: `.next/GIT_SHA` = `git rev-parse HEAD` =
+`f942f509c7be1b69accb155517da58b52b6fd792`, `BUILD_NUMBER` 715 =
+`git rev-list --count HEAD`, `/api/v1/version` reports the same sha and build
+number, `/api/v1/health` is `healthy` with `database: ok`, and the tree was
+clean when the stamp was written (`EXIT=0`).
+
+This log entry and the `candidate-v3/` images sit in the commit that
+follows the build; they change no source file, so the bundle on the preview is
+still that `f942f50` build.
+
+Sixteen captures — eight widths × both themes, one fresh context each:
+
+| width | light CLS | dark CLS | overflow | broken images | 4xx/5xx |
+| ----- | --------- | -------- | -------- | ------------- | ------- |
+| 320 | 0.0099 | 0.0079 | 0 px | 0 | 0 |
+| 360 | 0.0024 | 0.0088 | 0 px | 0 | 0 |
+| 390 | 0.0124 | 0.0124 | 0 px | 0 | 0 |
+| 430 | 0.0065 | 0.0111 | 0 px | 0 | 0 |
+| 768 | 0.0001 | 0.0011 | 0 px | 0 | 0 |
+| 1280 | **0.1344** | **0.1365** | 0 px | 0 | 0 |
+| 1440 | 0.0211 | 0.0213 | 0 px | 0 | 0 |
+| 1920 | 0.0218 | 0.0118 | 0 px | 0 | 0 |
+
+The only "clipped" nodes the audit reports are `sr-only` labels (1 px, clipped
+by design) — no visible text is cut at any width.
+
+Behaviour smoke on the same build: the bar renders five destinations in order
+with `aria-current="page"` on `หน้าหลัก` and the orange active colour; the
+`เมนูเพิ่มเติม` control (1 button) opens the drawer with all ten entries; the
+cart opens its drawer; the FAQ exposes four questions and toggles
+`aria-expanded` false→true; the hero and section CTAs point at `/search` (4)
+and two product routes; `/#steps` lands with the band's top at 96 px, i.e.
+clear of the 56–57 px sticky bar; no console errors in that run.
+
+Code checks re-run on the delivered tree: `npx vitest run
+tests/catalogue-artwork-integration.test.ts` 15/15 passed (the optical-size
+contract rewritten for the 76/104 px boxes), `npx tsc --noEmit` 0, `npm run
+lint` 0. The R6 (no literal ids in components) and catalogue gates stay green.
+
+### Skipped tests — why 25 in 708 and 16 in 712
+
+`git diff --stat f5d556e..HEAD -- tests` is empty, so no test file changed
+between the two builds. The 16 current skips are the intentional ones
+(admin-concurrency 4, coupon-cap concurrency 1, giftcode 5, retire-detached 2,
+admin-training 4). The extra 9 are environmental: `deploy-artifact-selftest`
+(8) and `release-identity` (1) guard themselves with
+`describe.skipIf(!HAS_BASH)` / the same probe, where `HAS_BASH` is
+`spawnSync('bash', ['-c', 'exit 0'])`. The 708 run was launched from a shell
+without Git Bash on `PATH`; the 712 run had it. Nothing regressed — the 708
+number is a skip that happens when the bash-dependent tests cannot run.
+
+### Differences from the approved r1 proof
+
+The proof renders in `assets-source/brand/v2-shopping-steps-alpha-r1/proofs/`
+show the composition the artwork was approved on. Rendering them above the
+delivered band (`reference-steps-*.png`) shows three things that differ on
+purpose or by inheritance:
+
+- **Mascots sit flush on the card's bottom edge.** The proof leaves roughly a
+  6 px gap under each character; the brief asked for the mascot anchored to the
+  lower edge with no plate, so the delivered card closes on the artwork. The
+  proof's gap is the only place the two diverge in placement.
+- **The gutter arrows are orange, not brown.** `.nk-step-arrow` is `#f2913a`
+  (`#ffb066` at night) with a 16 px stroke-3 glyph — the PA-05 rules that
+  predate this correction. The proof draws thinner dark-brown arrows at the
+  card's mid-height. This was not changed here: it is an existing token, and
+  moving it is a colour decision for the reviewer, not a placement fix.
+- **Card height follows the tallest sibling.** The proof sizes each card to its
+  own copy; the delivered grid stretches all three to one height (117×182 at
+  390, 387×164 at 1440), which is what keeps the band's baseline straight and
+  lets the phone art absorb the spare space.
+
+### Known, and left as decisions
+
+- **1280 CLS 0.134** (both themes). The hero's copy line reflows 426→389 px at
+  t ≈ 902 ms when the web font swaps in; it is desktop-only, present before
+  this correction, and the phone widths the brief budgets for are ≤ 0.021.
+- **320 step copy**. At 320 the three card columns give the copy 77 px at 10 px
+  type, and the longest run in card 1 (`หน้าร้านของเรา`, ~100 px) cannot fit, so
+  it breaks inside the word. There is no overflow or clipping, and at 390 the
+  same copy wraps at word boundaries. Fixing it means either type below legible
+  size or a one-per-row phone composition — both are layout decisions, not
+  polish.
+- **Desktop step cards** keep the tallest sibling's height, so cards 2 and 3
+  carry empty space under one-line copy; the mascot fills the space at the
+  bottom of the card. Shortening them would misalign the printed band.
+- **One intermittent console error**: a single `Minified React error #418`
+  appeared in one of the sixteen audit runs (1280 light) and did not reproduce
+  in six focused reloads of the same width and theme. Recorded rather than
+  explained; it is not attributable to a component in this change.
+- Opening the phone drawer still prefetches `/account/coupons`, which 404s —
+  pre-existing and unrelated to the header markup.
+- **Nothing was pushed or deployed**, and PIX-I05 stays off: the flag reads
+  `NK_DELIVERY_TEMPLATES`, defaults to `false`, and no config or workflow in the
+  worktree sets it.
+
+### Evidence — `docs/review/nk2-homepage/candidate-v3/`
+
+- `compare-nav-1440.png` — the 4-destination build-714 bar above the delivered
+  5-destination bar (orange active item visible).
+- `compare-steps-390.png` — old plate steps above the alpha cutouts at 390.
+- `compare-steps-1440.png` — the same band at 1440, before / after.
+- `compare-plate-light.png`, `compare-plate-dark.png` — the product media
+  plate before / after in both themes (night plate no longer near-white).
+- `evidence-cards-1440.png` — the product grid at 1440 in both themes.
+- `evidence-nav-1440-1280.png`, `evidence-320-both-themes.jpg`,
+  `evidence-390-both-themes.jpg` — width evidence in both themes.
+- `reference-steps-390-light.png`, `reference-steps-390-dark.png`,
+  `reference-steps-1440-light.png`, `reference-steps-1440-dark.png` — the
+  approved r1 proof above the delivered band at each width and theme.
