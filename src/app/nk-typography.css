@@ -103,6 +103,25 @@
   font-synthesis: none;
 }
 
+/* ── Movie Night ink (2026-12-04) ──────────────────────────────────────────
+ * Every storefront role above paints from these five names, and they were
+ * declared once with the Cozy Day values — so the typography layer kept cocoa
+ * ink on the cocoa dark surfaces (a 1.05:1 FAQ answer, a 1.08:1 product
+ * title). The night block re-declares the three inks that sit on THEMED
+ * surfaces (body copy, meta, price) plus the footer ink. `--nk-text-promo`
+ * is deliberately NOT re-declared: the promo sentence sits on the approved
+ * pink campaign artwork in both themes, so it keeps its cocoa ink.
+ *
+ * Measured on the dark surfaces in use (page #38291f, card #473123, elevated
+ * #55402b): primary 13.2:1 / 10.9:1 / 9.1:1, secondary 9.8:1 / 8.1:1 / 6.8:1,
+ * price #ffa8bb 7.9:1 on the card. */
+[data-theme='dark'] .nk-type {
+  --nk-text-primary: #fdf8ee; /* clay-100 */
+  --nk-text-secondary: #eadcc3; /* clay-300 */
+  --nk-text-price: #ffa8bb;
+  --nk-text-footer: #fff3e7;
+}
+
 /* Any legacy Tailwind family utility inside the storefront resolves to the
  * approved stacks; the admin shell never carries `.nk-type`. */
 .nk-type .font-display {

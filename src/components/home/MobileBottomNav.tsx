@@ -82,13 +82,20 @@ export function MobileBottomNav(): React.JSX.Element | null {
     return pathname === href || (pathname?.startsWith(`${href}/`) ?? false);
   };
 
+  // Client polish (2026-12-04): the inactive row is DARK CHOCOLATE, not the
+  // mid-tone clay it had (clay-700 measured 3.4:1 on the cream bar for a 10 px
+  // label). Active keeps one hue for icon and label: a golden-orange FILLED
+  // icon (the reference's solid home) over a chocolate-orange label that stays
+  // readable — #a8431a is 5.9:1 on the bar, where peach-600 was 3.3:1.
   const itemClass = (active: boolean): string =>
     cn(
       'flex min-h-[52px] flex-1 basis-0 flex-col items-center justify-center gap-0.5 px-1 py-1.5 transition-colors',
       active
-        ? 'text-peach-600 dark:text-peach-300'
-        : 'text-clay-700 hover:text-clay-900 dark:text-clay-200 dark:hover:text-clay-50',
+        ? 'text-[#a8431a] dark:text-peach-200'
+        : 'text-[#5b3726] hover:text-[#3f2418] dark:text-clay-200 dark:hover:text-clay-50',
     );
+  const iconClass = (active: boolean): string =>
+    active ? 'text-[#f7941d] dark:text-[#ffb648]' : '';
 
   return (
     <nav
@@ -112,7 +119,13 @@ export function MobileBottomNav(): React.JSX.Element | null {
               className={itemClass(active)}
               aria-current={active ? 'page' : undefined}
             >
-              <Icon size={23} strokeWidth={active ? 2.4 : 1.7} aria-hidden="true" />
+              <Icon
+                size={23}
+                strokeWidth={active ? 2.2 : 1.7}
+                fill={active ? 'currentColor' : 'none'}
+                className={iconClass(active)}
+                aria-hidden="true"
+              />
               <span className={cn('text-[10px] leading-tight', active ? 'font-bold' : 'font-medium')}>
                 {item.label}
               </span>

@@ -107,7 +107,7 @@ export function ProductCard({
           {/* Correction 07: the stage is a shade brighter than the cream body
               and closes with a hairline, so art and copy read as two surfaces
               instead of one undifferentiated panel. */}
-          <div className="relative flex h-[104px] items-center justify-center overflow-hidden border-b border-[#f1e0cb] bg-[#fffdf8] md:h-[122px]">
+          <div className="product-stage relative flex h-[104px] items-center justify-center overflow-hidden border-b border-[#f1e0cb] bg-[#fffdf8] md:h-[122px]">
             {imageUrl ? (
               <ProductFrame
                 presetId={framePresetId}
@@ -116,7 +116,7 @@ export function ProductCard({
                 sizes="(min-width: 1024px) 190px, (min-width: 640px) 30vw, 45vw"
                 imageClassName={
                   markArt
-                    ? 'max-h-[64px] object-contain p-2 group-hover:scale-105'
+                    ? 'product-logo max-h-[58px] max-w-[86%] object-contain group-hover:scale-105'
                     : 'group-hover:scale-105'
                 }
               />
@@ -141,17 +141,17 @@ export function ProductCard({
             <div className="absolute left-1 top-1 z-10">
               <WishlistButton
                 productId={id}
-                className="bg-transparent text-[#a5785a] shadow-none ring-0 hover:text-[#d1476b]"
+                className="product-wish bg-transparent text-[#a5785a] shadow-none ring-0 hover:text-[#d1476b]"
               />
             </div>
           </div>
 
           <div className="flex flex-col items-center gap-0.5 px-2 pt-2 text-center">
-            <h3 className="nk-t-product line-clamp-2 text-[12px] font-bold leading-tight text-[#4c2b1c] transition-colors group-hover:text-[#b32a4f] md:text-[13px]">
+            <h3 className="product-title nk-t-product line-clamp-2 text-[12px] font-bold leading-tight text-[#4c2b1c] transition-colors group-hover:text-[#b32a4f] md:text-[13px]">
               {name}
             </h3>
             {shortDescription && (
-              <p className="nk-t-meta line-clamp-1 text-[10px] leading-tight text-[#9a7a62]">
+              <p className="product-sub nk-t-meta line-clamp-1 text-[10px] leading-tight text-[#9a7a62]">
                 {shortDescription}
               </p>
             )}
@@ -163,11 +163,13 @@ export function ProductCard({
         <div className="mt-auto flex flex-col items-center gap-1.5 px-2 pb-2 pt-1.5">
           {promotion ? (
             <div className="flex min-w-0 flex-col items-center gap-0.5">
-              <span className="inline-flex rounded-full bg-[#ffe1e7] px-1.5 py-0.5 text-[9px] font-bold text-[#b32a4f]">
+              <span className="product-save inline-flex rounded-full bg-[#ffe1e7] px-1.5 py-0.5 text-[9px] font-bold text-[#b32a4f]">
                 {promotion.name}
               </span>
               <div className="flex items-center gap-1.5">
-                <del className="text-[10px] text-[#b09480]">{formatThb(promotion.originalPriceThb)}</del>
+                <del className="product-was text-[10px] text-[#b09480]">
+                  {formatThb(promotion.originalPriceThb)}
+                </del>
                 <span className="product-price text-[17px] font-extrabold leading-none tabular-nums">
                   {formatThb(promotion.discountedPriceThb)}
                 </span>
@@ -234,7 +236,7 @@ export function ProductCard({
           ) : (
             <Link
               href={`/product/${slug}`}
-              className="clay-btn nk-t-cta inline-flex h-10 w-full items-center justify-center rounded-full bg-[#f2e4d4] text-[12px] font-bold text-[#6b4632] md:text-[13px]"
+              className="clay-btn product-view-only nk-t-cta inline-flex h-10 w-full items-center justify-center rounded-full bg-[#f2e4d4] text-[12px] font-bold text-[#6b4632] md:text-[13px]"
             >
               ดูสินค้า
             </Link>

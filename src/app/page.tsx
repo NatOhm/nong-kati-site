@@ -50,10 +50,10 @@ function FeaturedHeading(): React.JSX.Element {
     <div className="mb-2 flex items-center justify-between gap-3 md:mb-4">
       <div className="flex min-w-0 items-center gap-1.5">
         <HomeArt asset="section-gold-crown" className="h-5 w-5 shrink-0 md:h-7 md:w-7" />
-        <HomeArt asset="gt-04-featured" className="h-6 w-auto md:hidden" />
+        <HomeArt asset="gt-04-featured" className="nk-heading-art h-6 w-auto md:hidden" />
         <HomeArt
           asset="gt-04-featured-bestsellers"
-          className="hidden h-8 w-auto md:block"
+          className="nk-heading-art hidden h-8 w-auto md:block"
         />
         <h2 className="sr-only">สินค้าขายดีแนะนำ</h2>
       </div>

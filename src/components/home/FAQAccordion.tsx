@@ -25,7 +25,7 @@ function FaqHeading(): React.JSX.Element {
   return (
     <div className="mb-3 flex items-center gap-1.5 md:mb-4">
       <HomeArt asset="section-gold-crown" className="h-5 w-5 shrink-0 md:h-7 md:w-7" />
-      <HomeArt asset="gt-09-faq" className="h-6 w-auto md:h-8" />
+      <HomeArt asset="gt-09-faq" className="nk-heading-art h-6 w-auto md:h-8" />
       <h2 className="sr-only">คำถามที่พบบ่อย</h2>
     </div>
   );
@@ -52,7 +52,7 @@ export function FAQAccordion({ items }: { items: FaqItem[] }): React.JSX.Element
   return (
     <div>
       <FaqHeading />
-      <div className="clay-card overflow-hidden rounded-2xl border border-line-subtle bg-surface">
+      <div className="nk-faq-card clay-card overflow-hidden rounded-2xl border border-line-subtle bg-surface">
         {items.map((item, i) => (
           <FAQItem
             key={`${item.question}-${i}`}

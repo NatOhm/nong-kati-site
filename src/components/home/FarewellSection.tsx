@@ -25,7 +25,10 @@ export function FarewellSection({ children }: { children: React.ReactNode }): Re
             the desktop seats beside the FAQ. */}
         <div className="nk-farewell-compose relative flex flex-col items-center justify-center gap-0">
           <HomeArt asset="gt-10-farewell-flourish" className="nk-farewell-flourish absolute" />
-          <HomeArt asset="gt-10-thank-you" className="relative h-auto w-[230px] md:w-[320px]" />
+          <HomeArt
+            asset="gt-10-thank-you"
+            className="nk-heading-art relative h-auto w-[230px] md:w-[320px]"
+          />
           <h2 className="sr-only">ขอบคุณที่สนับสนุนครับ จาก น้องกะทิ</h2>
           <MascotArt
             asset="celebrate"

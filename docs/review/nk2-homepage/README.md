@@ -1046,3 +1046,103 @@ the announcement off is unchanged from Correction 11 (320 0.0193/0.0270, 390
 `npm run lint` 0, smoke 12/12.
 
 Evidence: `docs/review/nk2-homepage/categories/categories-{320,360,390,430,768,1440}.png`.
+
+## Correction 14 — Movie Night parity, taskbar polish, readability (2026-12-04)
+
+Build 699 was approved for a light-mode demonstration. The dark capture showed
+the composition was authored in Cozy Day only: literal cream surfaces stayed
+cream while the storefront ink tokens flipped to their night values, so several
+panels had light text on light ground or cocoa text on cocoa ground. This
+correction is the night half of the same composition — no geometry, no type
+family, no approved image and no destination was changed.
+
+### Task A — Movie Night surfaces
+
+Every literal that carried live text was paired with a night twin. Values come
+from the existing forest of tokens (`--bg-nav`, `--bg-surface`, `--fg-*`,
+`--clay-*`) wherever a token already existed.
+
+| Surface | Before (dark) | After (dark) |
+| --- | --- | --- |
+| Header bar | literal `#fff7ec` + light inset line | `var(--bg-nav)` `#33251d` + `--stage-nav-line` |
+| Header nav label | `clay-300` on `#fff7ec` — **1.27:1** | `clay-300` on `#33251d` — **10.91:1** |
+| Section lettering (GT-03/04/09/10) | cocoa `#36170e` art on `#38291f` — **~1.1:1** | re-inked champagne (`.nk-heading-art` filter) |
+| Step card | `#fffcf5` white slab | `#4a3426` raised cocoa + `#5f4633` hairline |
+| Step platform (`.step-hill`) | `#4a3728` — same value as the new card (a hole) | `#7a5334` caramel shelf + 1 px highlight |
+| Step title / body | cocoa on cream | `10.96:1` / `6.70:1` |
+| Product stage | `#fffdf8` white plate | `#f8eddd` warm parchment + `#e3d1b9` divider |
+| Product title | `#4c2b1c` on `#4a3426` — **1.08:1** | `#fdf0e2` — **10.35:1** |
+| Product meta / was / wishlist / “ดูสินค้า” | cocoa-family literals | `#e0c7ad` / `#c0a08a` / `#c3a084` / `#5a4433`+`#f7e6d1` |
+| FAQ card | `clay-800` `#6b4f2e` (a step lighter than every other card) | `#4a3426` + `clay-100` question ink |
+| FAQ answer | `--nk-text-secondary` cocoa on cocoa | `#eadcc3` via the night ink block |
+| Footer | already token-driven | unchanged; re-measured 9.37:1 body / 15:1 links |
+| Phone taskbar | `bg-surface-base` + `clay-200` labels | already correct; now captured in both themes |
+| Drawer | `bg-surface-base` + `fg` roles | already correct; now captured in both themes |
+
+The missing pieces were two, and both are one-line-shaped:
+
+1. **The header's cream was a literal**, declared in `globals.css` for
+   `[data-nav-surface='stage']` with no dark twin — `tokens.css` already
+   published the night stage surface, nothing read it.
+2. **The typography roles declared their ink once** (`--nk-text-primary`,
+   `--nk-text-secondary`, `--nk-text-price`) on `.nk-type`. A night block now
+   re-declares those three. `--nk-text-promo` is deliberately excluded: the
+   promo sentence sits on the approved pink band in both themes.
+
+The hero is deliberately still the approved light scene: its lettering, disc,
+app tiles and mascot are fixed artwork, and re-keying the scene would be a
+redesign of an approved composition. The header above it is now cocoa, so the
+bar reads as chrome and the hero as a lit scene.
+
+Gate: `tests/theme-parity-movie-night.test.ts` (M1–M7) pins each pair at the
+source level; the rendered counterpart is the six-theme capture below.
+
+### Task B — client mobile navigation polish
+
+The highlighted reference was not attached to this assignment either; the list
+in the brief was implemented literally and no destination was touched.
+
+| Refinement | Before | After |
+| --- | --- | --- |
+| Inactive icon + label | `clay-700` `#8c6d46` — **3.4:1** at 10 px | `#5b3726` chocolate — **7.6:1** |
+| Active icon | peach outline | filled golden-orange `#f7941d` (`fill="currentColor"`) |
+| Active label | `peach-600` — **3.3:1** | `#a8431a` — **5.9:1** |
+| Phone header | cream `#fdf1e4` + corner pink glow | pink band `#ffe7f0` → `#fdf1e4`, plus the `#ffc9dd` corner |
+| Cart badge | 20 px circle, label always carried a count | hidden when empty (label drops the parenthetical), 18 px min pill with a 99+ cap and a ring matched to the bar |
+
+Promotion stays the reference tag mark (lucide `Tag`); the change it needed was
+the ink contrast above, not a different glyph. Destinations and active-state
+logic are unchanged (`/#promo` still comes from `PROMO_ANCHOR_ID`).
+
+### Task C — readability
+
+- **Trust strip.** Three ~90 px columns at 320 px were the reason for the 8.5 px
+  type and the two-line `-webkit-line-clamp`, and the clamp cut real copy (the
+  7-day replacement window, the 24-hour delivery term) mid-sentence. On phones
+  the strip is now a list — icon, title, complete description, one badge per
+  row, unclamped — at 13/12 px. From 768 px it returns to the reference's three
+  columns at 12/10.5 px, also unclamped. Verified by `scrollHeight` scan: no
+  trust title or description is clipped at 320/360/390/430/768/1440.
+- **Product marks.** Every catalogue mark now sits in one optical box —
+  `max-h-[58px] max-w-[86%]`, `object-contain`, no padding — so a wide wordmark
+  can no longer outscale an icon mark on the same row. Proportions and the
+  approved artwork are untouched; the gate in
+  `tests/catalogue-artwork-integration.test.ts` was updated to the new box.
+
+### Verification
+
+- `npx tsc --noEmit` 0 · `npm run lint` 0 · `npm run build` 0.
+- Full suite green (see the run log beside this file); the new parity gate is 8
+  tests, and the catalogue gate still asserts the mark contract.
+- Two-theme sweep at 320/360/390/430/768/1440: `scrollWidth === clientWidth`
+  everywhere (no horizontal overflow), no console errors, no clipped trust copy.
+- Dark contrast spot-checks after the fix: nav 10.91, product title 10.35, step
+  title 10.96, step body 6.70, FAQ question ~11.4, footer 9.37/15.
+- Not measured this round: CLS. The trust strip is taller on phones, but it is
+  server-rendered in its final height, so it cannot shift after paint; the 699
+  matrix was not re-run.
+
+Evidence: `docs/review/nk2-homepage/final/` —
+`desktop-1440-{light,dark}.png`, `mobile-390-{light,dark}.png`,
+`mobile-320-{light,dark}.png`, `taskbar-{light,dark}-390.png`,
+`drawer-{light,dark}-390.png`.

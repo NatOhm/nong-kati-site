@@ -168,7 +168,7 @@ export function CategoryShowcase({
         <div className="mb-2 flex items-center justify-between gap-3 md:mb-3">
           <div className="flex min-w-0 items-center gap-1.5">
             <HomeArt asset="section-gold-crown" className="h-5 w-5 shrink-0 md:h-7 md:w-7" />
-            <HomeArt asset="gt-03-categories" className="h-6 w-auto md:h-8" />
+            <HomeArt asset="gt-03-categories" className="nk-heading-art h-6 w-auto md:h-8" />
             <h2 className="sr-only">หมวดหมู่สินค้า</h2>
           </div>
           <Link
