@@ -1368,7 +1368,7 @@ magnifier, a hairline and a cart with a badge — no containers.
 | page inset | `clamp(28px, 4vw, 70px)` | **`clamp(16px, 2.4vw, 36px)`** |
 | destination box | 45 px tall, `px-4 py-2.5` | **41 px, `px-4 py-2`** |
 | label to label | 44 px | **37–38 px** |
-| header actions | 8 of 8 with a 1 px outline + fill | **0 of 8 — bare marks** |
+| header actions (1440) | 8 of 8 with a 1 px outline + fill | **0 of 8 — bare marks** |
 | between magnifier and cart | — | **1×22 px hairline** |
 | active destination | pink pill / inset bar + short `::after` | **orange label, 2.5 px rule on the label width** |
 | hover on a destination | sunken pill + 2 px lift | **colour only** |
@@ -1396,10 +1396,14 @@ its 44×44 menu target; focus rings (the actions lose paint, not their
 ### Verification
 
 - `npx tsc --noEmit` 0 · `npm run lint` 0 · `npx vitest run` 173 files /
-  1758 passed / 16 skipped (unchanged), on `4f5da25`.
-- Build 710, `git rev-parse HEAD` `4f5da25`, `.next/GIT_SHA` and
-  `/api/v1/version.gitSha` agree; `buildNumber` 710 = `git rev-list --count
-  HEAD`; `/api/v1/health` healthy, database ok.
+  1758 passed / 16 skipped (unchanged), run on `4f5da25` (the last code
+  commit before this log entry).
+- Build **712**, whose stamp is `59c6b83` with `buildNumber` 712 = `git
+  rev-list --count HEAD`; `.next/GIT_SHA`, `git rev-parse HEAD` and
+  `/api/v1/version.gitSha` all agree and the tree was clean when the stamp was
+  written. `59c6b83` differs from the checked code commit only by this log
+  entry, so the bundle it stamps is the bundle those checks cover.
+  `/api/v1/health` healthy, database ok.
 - Captured at 1440 · 768 · 390 · 320 in both themes: bar 59/59/57/57 px, no
   console errors, no 4xx/5xx on the homepage, `/api/v1/products` and
   `/api/v1/categories` 200.
@@ -1423,5 +1427,10 @@ its 44×44 menu target; focus rings (the actions lose paint, not their
   stage bar stays the flat cream `#fff7ec` it already had, which is within 1–2
   levels of the hero's `#fdf1e4` top. Tinting it belongs with the artwork pass
   Codex is still delivering.
+- At 768–1279 the menu affordance keeps the concept's matte plate
+  (`[data-nav-surface='stage'] .nav-matte`), so the tablet bar shows one
+  outlined control where the phone and desktop show none. That plate was drawn
+  deliberately and the draft has no tablet view; removing it is a decision, not
+  a measurement.
 - Opening the phone drawer still prefetches `/account/coupons`, which 404s.
   Pre-existing and unrelated to this change (no header markup or paint involved).
