@@ -2631,10 +2631,10 @@ html .product-buy:hover {
    background selected by the root theme and the current breakpoint. */
 .nk-v2-paint {
   --art-selected: var(--art-light);
-  background-image: var(--art-selected);
   background-repeat: no-repeat;
   pointer-events: none;
 }
+[data-theme] .nk-v2-paint { background-image: var(--art-selected); }
 [data-theme='dark'] .nk-v2-paint { --art-selected: var(--art-dark); }
 @media (max-width: 767px) {
   .nk-v2-paint { --art-selected: var(--art-mobile-light); }
@@ -2661,7 +2661,7 @@ html .product-buy:hover {
   background-size: 100% auto;
 }
 [data-theme='dark'] .nk-hero {
-  background: linear-gradient(#422521, #2f1b19 76%, var(--surface-base));
+  background: linear-gradient(#422521, #2f1b19 76%, var(--bg-base));
 }
 [data-theme='dark'] .nk-type .nk-hero-lead,
 [data-theme='dark'] .nk-type .nk-hero-price,
