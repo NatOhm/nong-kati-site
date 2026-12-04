@@ -1230,10 +1230,12 @@ html[data-consent-open='1'] nav[data-mobile-taskbar] {
    sticky behaviour — no DOM move, no new containing block — and simply
    continues the stage's top tone. Scoped by the attribute the layout sets, so
    every other route keeps the existing chrome untouched. */
+/* Navbar fidelity (2026-12-04): the draft's bar is a flat cream band that runs
+   straight into the hero — no seam along its bottom edge. */
 [data-nav-surface='stage'] {
   border-bottom-color: transparent;
   background-color: #fff7ec;
-  box-shadow: inset 0 -1px 0 rgb(240 216 190 / 0.9);
+  box-shadow: none;
   backdrop-filter: none;
 }
 
@@ -1248,20 +1250,27 @@ html[data-consent-open='1'] nav[data-mobile-taskbar] {
   box-shadow: inset 0 -1px 0 var(--stage-nav-line);
 }
 
+/* Navbar fidelity (2026-12-04): the draft draws every header action as a bare
+   line mark — magnifier, hairline, cart + badge — so the stage paints none of
+   the outlined plates the toolbar used to wear. The 44×44 hit areas, focus
+   rings and pressed states are untouched: only paint goes, at every width. */
 [data-nav-surface='stage'] [data-nav-actions] :is(button, a) {
-  border: 1px solid var(--stage-nav-line);
-  background-color: var(--stage-nav-btn);
+  border: 0;
+  background-color: transparent;
   box-shadow: none;
 }
 
-/* Phones (client reference, 2026-12-03): search · cart · menu are bare marks
-   with no circular container — the outlined plate was desktop stage chrome.
-   The 44×44 hit area stays; only the paint goes. */
-@media (max-width: 767px) {
-  [data-nav-surface='stage'] [data-nav-actions] :is(button, a) {
-    border: 0;
-    background-color: transparent;
-  }
+/* The hairline the draft sets between the magnifier and the cart. */
+.nk-nav-divider {
+  width: 1px;
+  height: 22px;
+  flex: none;
+  border-radius: 1px;
+  background-color: rgb(147 107 73 / 0.24);
+}
+
+[data-theme='dark'] .nk-nav-divider {
+  background-color: rgb(255 236 214 / 0.22);
 }
 
 /* The menu target is the one control the concept draws explicitly: matte,
@@ -1279,7 +1288,7 @@ html[data-consent-open='1'] nav[data-mobile-taskbar] {
   border-radius: 8px;
   background: transparent;
   color: #c05a24;
-  box-shadow: inset 0 -2px 0 #f2913a;
+  box-shadow: none;
 }
 
 [data-nav-surface='stage'] form .shadow-inset-sm {
@@ -2859,21 +2868,36 @@ unchanged.
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     max-width: 1440px;
-    padding-inline: clamp(28px, 4vw, 70px);
+    padding-inline: clamp(16px, 2.4vw, 36px);
   }
-  .nk-nav-hero .brand-wordmark-art { height: 46px; }
   .nk-nav-hero [data-nav-actions] { justify-self: end; }
-  .nk-nav-hero .nk-nav-links { gap: clamp(4px, 0.85vw, 18px); }
-  .nk-nav-hero .nk-nav-links [aria-current='page'] {
+  .nk-nav-hero .nk-nav-links { gap: clamp(2px, 0.45vw, 7px); }
+
+  /* Navbar fidelity (2026-12-04): the draft's active destination is the label
+     in warm orange over a thin, label-width rule that sits just under the
+     baseline — not a pill and not a box-shadow along the padded hit area. One
+     rule only: the shared stage rule below no longer paints its own bar. The
+     treatment follows the destination on every route, so the bar reads the
+     same whether or not it sits on the homepage stage. */
+  .nk-nav-links a[aria-current='page'] {
     background: none;
-    color: var(--fg-brand-strong);
+    box-shadow: none;
+    color: #c05a24;
   }
-  .nk-nav-hero .nk-nav-links [aria-current='page']::after {
+  .nk-nav-links a[aria-current='page']::after {
     content: '';
     position: absolute;
-    inset: auto 22% 3px;
-    height: 3px;
-    border-radius: 3px;
-    background: #f79a2b;
+    inset: auto 12px 2px;
+    height: 2.5px;
+    border-radius: 2px;
+    background: #f2913a;
+  }
+
+  /* The draft has no hover chip on the destinations: the bar brightens to the
+     brand tone instead of lifting a sunken pill. */
+  .nk-nav-links a:not([aria-current='page']):hover {
+    background: none;
+    transform: none;
+    color: #c05a24;
   }
 }

@@ -138,7 +138,7 @@ export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: Facebo
         {/* overflow-hidden is the reflow safety net (WCAG 1.4.10 audit): the
             justify-between row must never push the document wider than the
             viewport — the widest cluster still fits from lg up. */}
-        <div className="nk-nav-row mx-auto flex h-14 items-center justify-between overflow-hidden px-4 md:h-16 md:px-6">
+        <div className="nk-nav-row mx-auto flex h-14 items-center justify-between overflow-hidden px-4 md:h-[58px] md:px-6">
           {/* Left: Logo + Search */}
           <div className="flex min-w-0 items-center gap-3">
             {/* Mobile menu button - opens sidebar drawer.
@@ -296,7 +296,7 @@ export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: Facebo
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    'nk-t-nav transition-smart relative shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold duration-interactive ease-ease-out',
+                    'nk-t-nav transition-smart relative shrink-0 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold duration-interactive ease-ease-out',
                     isActive
                       ? // Same active treatment as the sidebar: the fixed peach-100
                         // needs dark overrides — text-fg-brand-strong flips light in
@@ -330,6 +330,14 @@ export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: Facebo
             >
               <Search size={21} strokeWidth={1.8} />
             </Link>
+
+            {/* The draft's hairline between the magnifier and the cart. It only
+                appears where the magnifier does — the homepage at xl, where the
+                desktop search field steps aside. */}
+            <span
+              aria-hidden="true"
+              className={cn('nk-nav-divider mx-1.5 hidden', pathname === '/' && 'xl:block')}
+            />
 
             {/* Cart — opens cart drawer, badge = live quantity */}
             <CartIcon count={itemCount} onClick={() => setCartOpen(true)} />
