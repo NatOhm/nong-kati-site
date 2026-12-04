@@ -158,8 +158,12 @@ export default async function HomePage(): Promise<React.JSX.Element> {
             reference does, instead of as a second strip below it. */}
         <HeroStage price={heroPrice} trust={trustBadges} />
 
-        {/* วิธีการสั่งซื้อ — GT-05 heading, GT-06 markers, three mascots. */}
-        <StepsSection />
+        {/* วิธีการสั่งซื้อ — GT-05 heading, GT-06 markers, three mascots.
+            `#steps` is the desktop navigation's วิธีการสั่งซื้อ destination; the
+            scroll margin clears the sticky bar, not the section. */}
+        <div id="steps" className="scroll-mt-24">
+          <StepsSection />
+        </div>
 
         {/* Data-outage alert (audit round 2 #4): during a DB outage the
             catalogue region must not silently render as an empty shop — an
@@ -255,7 +259,12 @@ export default async function HomePage(): Promise<React.JSX.Element> {
           />
         )}
         <FarewellSection>
-          {faqSettings.enabled && <FAQAccordion items={faqSettings.items} />}
+          {/* `#faq` is the desktop navigation's คำถามที่พบบ่อย destination. */}
+          {faqSettings.enabled && (
+            <div id="faq" className="scroll-mt-24">
+              <FAQAccordion items={faqSettings.items} />
+            </div>
+          )}
         </FarewellSection>
       </FacebookLayout>
 

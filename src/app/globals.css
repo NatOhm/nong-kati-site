@@ -1966,9 +1966,9 @@ unchanged.
   z-index: 20;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 5px;
-  margin: 0 12px 10px;
-  padding: 8px 10px;
+  gap: 4px;
+  margin: 0 12px 8px;
+  padding: 7px 10px;
   border-radius: 12px;
   background: rgb(255 251 242 / 0.94);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6);
@@ -2563,9 +2563,16 @@ unchanged.
    catalogue marks are drawn for it — but it is warm parchment rather than
    the same white as the page's sunken surface, so the split reads as one
    card. */
+/* Movie Night media surface. The plate used to be #f8eddd — a near-white band
+   across every cocoa card, the brightest rectangle on the page and the only one
+   holding no artwork. It is now a warm parchment: still the light surface the
+   approved marks were drawn for, but it no longer reads as a hole cut in the
+   night card. One gradient for all twelve cards, so the media surface stays a
+   single surface within the theme. */
 [data-theme='dark'] .product-stage {
-  background-color: #f8eddd;
-  border-bottom-color: #e3d1b9;
+  background-color: #e4cbaa;
+  background-image: radial-gradient(125% 140% at 50% 32%, #f3e4cd 0%, #e4cbaa 66%, #d8bb96 100%);
+  border-bottom-color: #c8a982;
 }
 
 [data-theme='dark'] .product-card-premium .product-title {
@@ -2681,11 +2688,15 @@ unchanged.
 .nk-hero-tile-disney { right: 2%; top: 15%; }
 .nk-hero-tile-youtube { right: 1%; top: 31%; }
 
+/* The V2 alpha cutouts end at the character's own body, so the art is pinned
+   to the card's lower edge and the card closes on it: no bottom padding, no
+   painted floor, no empty strip under the mascot. */
 .nk-v2-step-art {
   display: block;
   flex: none;
+  align-self: flex-end;
   width: calc(100% + 12px);
-  height: clamp(65px, 22vw, 120px);
+  height: clamp(62px, 21vw, 116px);
   margin-top: auto;
   background-size: contain;
   background-position: center bottom;
@@ -2825,9 +2836,10 @@ unchanged.
   .nk-hero-tile-disney { right: 4%; top: 23%; }
   .nk-hero-tile-youtube { right: 3%; top: 47%; }
   .nk-v2-step-art {
-    width: 44%;
-    height: clamp(104px, 12vw, 158px);
+    width: 48%;
+    height: clamp(96px, 11.4vw, 152px);
     margin-top: 0;
+    align-self: flex-end;
   }
   .nk-v2-cat .nk-cat-head { gap: 3px; }
   .nk-promo { --promo-ratio: 1550 / 294; }

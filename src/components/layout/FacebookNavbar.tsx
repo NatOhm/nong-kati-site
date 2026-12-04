@@ -42,12 +42,18 @@ interface SearchSuggestion {
   categoryName: string;
 }
 
-// Client ask: ข้อความแทนไอคอน — 4 ลิงก์หลัก (หน้าแรกอยู่ที่โลโก้)
+// The desktop draft's five destinations (correction 18). Home is a destination
+// here, not only the logo: the draft marks it with the warm-orange label and
+// its thin rule, and a logo alone can never show an active state. The entries
+// that left the bar — สินค้าแนะนำ, รายการโปรด, คำสั่งซื้อ, โค้ดส่วนลด, ช่วยเหลือ —
+// stay one click away in the drawer (the utility button beside the cart at xl,
+// the hamburger below it), so the shorter row costs no function.
 const NAV_ITEMS = [
-  { href: '/search', label: 'สินค้าทั้งหมด' },
-  { href: '/recommended', label: 'สินค้าแนะนำ' },
-  { href: '/account/wishlist', label: 'รายการโปรด' },
-  { href: '/account/orders', label: 'คำสั่งซื้อ' },
+  { href: '/', label: 'หน้าหลัก', jump: false },
+  { href: '/search', label: 'สินค้าทั้งหมด', jump: false },
+  { href: '/#steps', label: 'วิธีการสั่งซื้อ', jump: true },
+  { href: '/#faq', label: 'คำถามที่พบบ่อย', jump: true },
+  { href: '/account/support', label: 'ติดต่อเรา', jump: false },
 ];
 
 export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: FacebookNavbarProps) {
@@ -286,11 +292,16 @@ export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: Facebo
             aria-label="เมนูหลัก"
           >
             {NAV_ITEMS.map((item) => {
-              const isActive =
-                item.href === '/search'
-                  ? (pathname === '/search' && !searchCategory) ||
-                    pathname?.startsWith('/category/')
-                  : pathname === item.href || pathname?.startsWith(item.href + '/');
+              // A section jump is never the current page: on the homepage the
+              // active destination stays หน้าหลัก, exactly as the draft draws it.
+              const isActive = item.jump
+                ? false
+                : item.href === '/'
+                  ? pathname === '/'
+                  : item.href === '/search'
+                    ? (pathname === '/search' && !searchCategory) ||
+                      pathname?.startsWith('/category/')
+                    : pathname === item.href || pathname?.startsWith(item.href + '/');
               return (
                 <Link
                   key={item.href}
@@ -398,6 +409,20 @@ export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: Facebo
             <div className="hidden lg:block">
               <MotionToggle />
             </div>
+
+            {/* Utility drawer (xl). The draft keeps only the destinations and
+                the search · cart pair on the bar, so everything that is not a
+                destination — สินค้าแนะนำ, รายการโปรด, คำสั่งซื้อ, โค้ดส่วนลด,
+                ช่วยเหลือ, categories — opens here in the drawer that already
+                carries them below xl. Same control, same 44px target. */}
+            <button
+              onClick={onMenuToggle}
+              aria-label="เมนูเพิ่มเติม"
+              title="เมนูเพิ่มเติม"
+              className="transition-smart hidden h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-fg-muted duration-interactive ease-ease-out hover:text-fg-brand active:scale-95 xl:flex"
+            >
+              <Menu size={22} />
+            </button>
           </div>
         </div>
       </nav>

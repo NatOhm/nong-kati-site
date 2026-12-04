@@ -119,14 +119,19 @@ describe('A2 · the supplemental publisher cards', () => {
 describe('B · card presentation', () => {
   it('contains a mark but covers photography and admin uploads', () => {
     expect(CARD).toContain('isCatalogueMark');
+    expect(CARD).toContain('isCatalogueCard');
     // Correction 14 (2026-12-04): the mark keeps `object-contain` (never a
-    // crop), and now sits in one optical box — 58 px tall, 86 % of the stage
-    // wide — so a wide wordmark cannot outscale an icon mark on the same row.
-    // Proportions and the approved artwork are untouched; only the box is
-    // pinned. No padding class: padding was part of the box and made the
-    // rendered size differ per card.
+    // crop) in one optical box, so a wide wordmark cannot outscale an icon mark
+    // on the same row. Correction 18 raised that box to 76 px (62 px on the
+    // short phone stage) and gave the 16:9 publisher cards their own contained
+    // box: their icon fills 74.3 % of a 512x288 canvas, so 104 px renders the
+    // icon at the same 76 px optical height as a mark instead of the 96 px a
+    // `cover` fill produced. Artwork, proportions and fallbacks are untouched.
     expect(CARD).toContain(
-      'product-logo max-h-[58px] max-w-[86%] object-contain group-hover:scale-105',
+      'product-logo max-h-[62px] max-w-[86%] object-contain group-hover:scale-105 md:max-h-[76px]',
+    );
+    expect(CARD).toContain(
+      "'max-h-[84px] max-w-[90%] object-contain group-hover:scale-105 md:max-h-[104px]'",
     );
     expect(CARD).toContain("'group-hover:scale-105'");
   });

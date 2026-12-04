@@ -10,7 +10,7 @@ import { useProductFramePreset } from '@/providers/ProductFrameProvider';
 import { QuickViewModal, type QuickViewVariant } from './QuickViewModal';
 import { StockBadge } from './StockBadge';
 import { WishlistButton } from './WishlistButton';
-import { isCatalogueMark } from '@/lib/catalogueArtwork';
+import { isCatalogueCard, isCatalogueMark } from '@/lib/catalogueArtwork';
 import { ProductArt } from './ProductArt';
 import { ProductFrame } from './ProductFrame';
 
@@ -84,6 +84,12 @@ export function ProductCard({
   // `object-cover` (correct for photography) would crop it, so marks are
   // contained. Admin uploads and photography keep the cover treatment.
   const markArt = isCatalogueMark(imageUrl);
+  // The 16:9 publisher cards are the same artwork in a wider canvas: their icon
+  // sits in a transparent gutter (214 px of a 512 px canvas, 74% tall). They are
+  // contained too, and sized so the ICON lands on the same optical height as a
+  // mark — `cover` filled the plate edge to edge and made five cards shout
+  // while five whispered. Admin uploads and photography keep the cover.
+  const cardArt = isCatalogueCard(imageUrl);
 
   const canQuickView = variantCount > 1 && stock > 0;
 
@@ -116,15 +122,17 @@ export function ProductCard({
                 sizes="(min-width: 1024px) 190px, (min-width: 640px) 30vw, 45vw"
                 imageClassName={
                   markArt
-                    ? 'product-logo max-h-[58px] max-w-[86%] object-contain group-hover:scale-105'
-                    : 'group-hover:scale-105'
+                    ? 'product-logo max-h-[62px] max-w-[86%] object-contain group-hover:scale-105 md:max-h-[76px]'
+                    : cardArt
+                      ? 'max-h-[84px] max-w-[90%] object-contain group-hover:scale-105 md:max-h-[104px]'
+                      : 'group-hover:scale-105'
                 }
               />
             ) : (
               <ProductArt
                 categorySlug={categorySlug}
                 name={name}
-                className="h-[78%] w-[62%]"
+                className="h-[62px] w-auto md:h-[76px]"
                 sizes="(min-width: 1024px) 190px, (min-width: 640px) 30vw, 45vw"
               />
             )}

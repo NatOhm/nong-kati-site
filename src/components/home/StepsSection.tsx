@@ -27,6 +27,20 @@ const STEPS = [
   },
 ] as const;
 
+/**
+ * วิธีการสั่งซื้อ — the V2 three-step band.
+ *
+ * The transparent alpha cutouts (v2-shopping-steps-alpha-r1) carry the painted
+ * mascot without its old floor: each art file ends at the character's own lower
+ * body, so the card pins it to the bottom edge (`background-position: center
+ * bottom`, no bottom padding) and the character stands on the card instead of
+ * on a painted ellipse. The card therefore closes on the artwork, which is what
+ * removed the empty strip the plate used to hold.
+ *
+ * The วิธีการสั่งซื้อ destination in the desktop navigation anchors to the
+ * `#steps` wrapper page.tsx puts around this band (a page file may keep literal
+ * ids; components derive them, per gate R6).
+ */
 export function StepsSection(): React.JSX.Element {
   return (
     <section className="nk-steps relative px-3 pb-4 pt-3 md:px-8 md:pb-7 md:pt-4">
@@ -43,11 +57,11 @@ export function StepsSection(): React.JSX.Element {
           {STEPS.map((item, i) => (
             <div
               key={item.step}
-              className="nk-step-card group relative flex flex-col items-center rounded-xl border border-[#f4dfcd] bg-[#fffcf5] px-2 pb-0 pt-2 text-center shadow-[0_3px_10px_-6px_rgb(124_45_18_/_0.35)] md:flex-row md:items-center md:gap-2 md:rounded-2xl md:px-4 md:pb-1.5 md:pt-2 md:text-left"
+              className="nk-step-card group relative flex flex-col items-center rounded-xl border border-[#f4dfcd] bg-[#fffcf5] px-2 pb-0 pt-2 text-center shadow-[0_3px_10px_-6px_rgb(124_45_18_/_0.35)] md:flex-row md:items-stretch md:gap-0 md:rounded-2xl md:px-4 md:pb-0 md:pt-2.5 md:text-left"
             >
               {/* Phone: the disc, then the copy beneath it at full card width.
                   Desktop: the same disc above the copy in the left column. */}
-              <div className="flex flex-col items-center gap-0.5 md:w-[56%] md:shrink-0 md:items-start md:gap-1.5">
+              <div className="flex flex-col items-center gap-0.5 md:w-[52%] md:shrink-0 md:items-start md:justify-center md:gap-1">
                 <span className="flex items-center gap-1">
                   <HomeArt asset={item.marker} className="h-5 w-5 md:h-6 md:w-6" />
                   <span className="sr-only">ขั้นตอนที่ {item.step}</span>

@@ -105,28 +105,28 @@
       "sha256": "8078f05de19713d0bded16b1cd0f1811e2a0b48d77eb667c7da13bcc29207610"
     },
     "step-celebration": {
-      "src": "/brand/homepage-v2/light-step-celebration.4ee60f2ed674.webp",
+      "src": "/brand/homepage-v2/light-step-celebration.5690d9aae438.webp",
       "size": [
         500,
-        468
+        437
       ],
-      "sha256": "4ee60f2ed67497b66d3ea605a3862bf4aefdd926872ddc8b87692099013a9381"
+      "sha256": "5690d9aae438f603f51b22001f90ad7f499d5c21d7d4174298e31c03308eeb55"
     },
     "step-payment": {
-      "src": "/brand/homepage-v2/light-step-payment.d394f8cc6373.webp",
+      "src": "/brand/homepage-v2/light-step-payment.020cdd11d0cf.webp",
       "size": [
         500,
-        513
+        479
       ],
-      "sha256": "d394f8cc6373c3b0d5576d2fe8a408fdcefb0da7c5573a8a36fae84e9b83166a"
+      "sha256": "020cdd11d0cf1ce7eae34c91d569cfeea1e4ea00636cf134bdf73a0f7cc4e907"
     },
     "step-shopping": {
-      "src": "/brand/homepage-v2/light-step-shopping.9f1120e9808d.webp",
+      "src": "/brand/homepage-v2/light-step-shopping.493c2b6b093c.webp",
       "size": [
         500,
-        464
+        420
       ],
-      "sha256": "9f1120e9808d3ec798937ad2e8a650a0bb9a8743272fd290024b245b175d5784"
+      "sha256": "493c2b6b093cedca37febf19462e31aded055a2facce31b20383172dc7789894"
     }
   },
   "dark": {
@@ -267,28 +267,28 @@
       "sha256": "8ec1cfd91b35ebf4c982d15209d3772bbb6ce509731d2636e88f4c0abd251311"
     },
     "step-celebration": {
-      "src": "/brand/homepage-v2/dark-step-celebration.32a10c71a57c.webp",
+      "src": "/brand/homepage-v2/dark-step-celebration.39f6d3789ff6.webp",
       "size": [
         500,
-        468
+        437
       ],
-      "sha256": "32a10c71a57c478647f343b25d7af3d465cdb9786048c406cff14f4de4f5b09c"
+      "sha256": "39f6d3789ff606e40584e5bc8076a710f915cc386047d7250d722a5f68ec7f1b"
     },
     "step-payment": {
-      "src": "/brand/homepage-v2/dark-step-payment.065005d4e2d3.webp",
+      "src": "/brand/homepage-v2/dark-step-payment.f1c50c0aaca9.webp",
       "size": [
         500,
-        513
+        479
       ],
-      "sha256": "065005d4e2d31d404782c77d0613f59b64c2f4cd9264993a883f5ff4f17ca5be"
+      "sha256": "f1c50c0aaca9151931314bdc9953287582b335093275d953748eb09b5f43ac08"
     },
     "step-shopping": {
-      "src": "/brand/homepage-v2/dark-step-shopping.ce0eb30b4285.webp",
+      "src": "/brand/homepage-v2/dark-step-shopping.7403a858ae8c.webp",
       "size": [
         500,
-        464
+        420
       ],
-      "sha256": "ce0eb30b42857c06727a9cce3f45c5c212473aca13cd4040bb41ba4834a1c05a"
+      "sha256": "7403a858ae8c7a6b91a278c4bcee9b9bb746c7a32b3e127038311c14c505df93"
     }
   }
 }

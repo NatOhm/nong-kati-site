@@ -97,6 +97,26 @@ export const UNVERIFIED_SERVICE_MARKS = [
  * `object-cover` (photography fills its frame). Query strings and absolute
  * origins are tolerated; the pathname decides.
  */
+export function isCatalogueCard(url: string | null | undefined): boolean {
+  if (!url) return false;
+  let path = url;
+  try {
+    path = new URL(url, 'http://local').pathname;
+  } catch {
+    return false;
+  }
+  return path.startsWith(CATALOGUE_MARK_DIR) && CATALOGUE_CARD_URLS.includes(path);
+}
+
+/**
+ * Optical normalisation (2026-12-04), measured from the reviewed files' alpha
+ * bounds: every square mark is a full-bleed tile (100% of its canvas), while each
+ * 16:9 publisher card is an icon inside a transparent gutter — 214 px of a 512 px
+ * canvas, 74.3% of its height. One CSS height for both therefore rendered a card
+ * icon 33% taller than a mark. The card box is sized by that 0.743 factor (76 px
+ * icon → 104 px box), so all twelve service logos share one optical height
+ * without the artwork being resized, distorted or regenerated.
+ */
 export function isCatalogueMark(url: string | null | undefined): boolean {
   if (!url) return false;
   let path = url;
