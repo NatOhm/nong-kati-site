@@ -1,10 +1,9 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
-import { BrandImage } from '@/components/brand/BrandImage';
 import { HomeArt } from '@/components/brand/HomeArt';
+import { HomeScene, HomeThemeLettering } from '@/components/brand/HomeScene';
 import { CategoryIcon } from '@/components/product/CategoryIcon';
-import type { BrandIllustrationId } from '@/lib/brandIllustrations';
 import { categoryArtGroup, type CategoryArtGroup } from '@/lib/categoryArt';
 import type { HomepageArtId } from '@/lib/homepageArt';
 import { cn } from '@/utils/cn';
@@ -27,78 +26,21 @@ export interface CategoryShowcaseItem {
   artworkUrl?: string | null | undefined;
 }
 
-/**
- * Per-group environment: the group's own paint, then its transparent art-only
- * character and its motif. Before correction 01 every tile shared one pink
- * composition, which is why the band read as three copies of the same card —
- * the reference gives Streaming strawberry pink, Productivity golden peach and
- * Chinese Series a deeper rose.
- */
 interface GroupArt {
-  tint: string;
-  /** Production-package CAT-0x character / motif. */
+  tint?: string;
   art?: HomepageArtId;
   motif?: HomepageArtId;
-  /** Second-registry artwork, for a group whose motif predates the package. */
-  brandArt?: BrandIllustrationId;
-  brandMotif?: BrandIllustrationId;
-  /**
-   * Precomposed category scene (targeted-v1, 2026-12-03): a full-bleed
-   * environment whose left 60–61 % is authored clear, plus a transparent
-   * corner cut of the same scene for cards whose aspect ratio is far from the
-   * export's. `object-fit: cover` on the full, `contain` bottom-right on the
-   * corner — the rule the package's own 320/768 proofs use.
-   */
-  scene?: {
-    desktop: HomepageArtId;
-    desktopCorner: HomepageArtId;
-    mobile: HomepageArtId;
-    mobileCorner: HomepageArtId;
-  };
-  /** Representative app mark shown in its own slot beside (or above) the name. */
-  badge?: HomepageArtId;
+  scene?: 'category-streaming' | 'category-music' | 'category-chinese-apps';
 }
 
 const GROUP_ART: Record<CategoryArtGroup, GroupArt> = {
-  /* Streaming keeps the shipped CAT-01 treatment (strawberry-pink ground, the
-     art-only character bleeding off the lower right and the playback motif). */
-  streaming: {
-    art: 'cat-01-streaming-desktop-art-only',
-    motif: 'cat-01-streaming-motif',
-    badge: 'he-05-netflix-tile',
-    tint: 'linear-gradient(120deg, #ffd9e2 0%, #ffc0d0 55%, #ffb0c6 100%)',
-  },
-  /* targeted-v1 (2026-12-03): golden-peach scene with the approved headphones
-     and cream clouds, the mascot's face lifted into view, and Spotify as the
-     representative mark. */
-  music: {
-    scene: {
-      desktop: 'cat-04-music-desktop',
-      desktopCorner: 'cat-04-music-desktop-corner',
-      mobile: 'cat-04-music-mobile',
-      mobileCorner: 'cat-04-music-mobile-corner',
-    },
-    badge: 'he-05-spotify-badge',
-    tint: 'linear-gradient(120deg, #ffeacb 0%, #ffd9a6 55%, #ffc98c 100%)',
-  },
+  streaming: { scene: 'category-streaming' },
+  music: { scene: 'category-music' },
+  chinese: { scene: 'category-chinese-apps' },
   productivity: {
     art: 'cat-02-productivity-desktop-art-only',
     motif: 'cat-02-productivity-motif',
-    tint: 'linear-gradient(120deg, #ffe9c4 0%, #ffd79a 55%, #ffc886 100%)',
-  },
-  /* targeted-v1: the same rose-pink CAT-03 ground, now as a precomposed scene
-     with the lantern and blossom motif, and Bilibili — a real product in this
-     category — as the representative mark instead of the old YouTube
-     fallback. */
-  chinese: {
-    scene: {
-      desktop: 'cat-05-chinese-apps-desktop',
-      desktopCorner: 'cat-05-chinese-apps-desktop-corner',
-      mobile: 'cat-05-chinese-apps-mobile',
-      mobileCorner: 'cat-05-chinese-apps-mobile-corner',
-    },
-    badge: 'he-05-bilibili-badge',
-    tint: 'linear-gradient(120deg, #fbd3db 0%, #f7b6c6 55%, #f19fb4 100%)',
+    tint: 'linear-gradient(120deg, #ffe9c4, #ffd79a 55%, #ffc886)',
   },
 };
 
@@ -168,7 +110,7 @@ export function CategoryShowcase({
         <div className="mb-2 flex items-center justify-between gap-3 md:mb-3">
           <div className="flex min-w-0 items-center gap-1.5">
             <HomeArt asset="section-gold-crown" className="h-5 w-5 shrink-0 md:h-7 md:w-7" />
-            <HomeArt asset="gt-03-categories" className="nk-heading-art h-6 w-auto md:h-8" />
+            <HomeThemeLettering light="gt-03-categories" dark="gt-03-categories-night-cream" className="h-6 md:h-8" />
             <h2 className="sr-only">หมวดหมู่สินค้า</h2>
           </div>
           <Link
@@ -192,7 +134,7 @@ export function CategoryShowcase({
             /* The chip mark: an approved app mark when one is semantically
                right, otherwise the group's own approved motif. */
             const chipArt =
-              art && group ? (appTileFor(item.slug, item.name, group) ?? art.badge ?? art.motif ?? null) : null;
+              art && group ? (appTileFor(item.slug, item.name, group) ?? art.motif ?? null) : null;
             // Mobile reference: the last tile of a three-card band runs full
             // width, everything else is a two-up card.
             const wideOnPhone = items.length === 3 && i === items.length - 1;
@@ -203,11 +145,12 @@ export function CategoryShowcase({
                 href={`/category/${item.slug}`}
                 className={cn(
                   'category-tile nk-cat-card group relative block overflow-hidden rounded-2xl transition-transform duration-fast ease-out-quart hover:-translate-y-0.5 active:scale-[0.99] md:rounded-3xl',
+                  art?.scene && `nk-v2-cat nk-v2-${art.scene}`,
                   wideOnPhone && 'nk-cat-card--wide col-span-2 md:col-span-1',
                   !art && FALLBACK_TINTS[i % FALLBACK_TINTS.length],
                   art && 'shadow-[0_8px_18px_-14px_rgb(124_45_18_/_0.55),inset_0_0_0_1px_rgb(255_255_255_/_0.45)]',
                 )}
-                style={art ? { backgroundImage: art.tint } : undefined}
+                style={art?.tint ? { backgroundImage: art.tint } : undefined}
               >
                 {art && (
                   <>
@@ -215,38 +158,7 @@ export function CategoryShowcase({
                       <HomeArt asset={art.motif} className="nk-cat-motif absolute" />
                     )}
                     {art.art && <HomeArt asset={art.art} className="nk-cat-art absolute" />}
-                    {art.brandMotif && (
-                      <BrandImage
-                        asset={art.brandMotif}
-                        className="nk-cat-brandart absolute"
-                        sizes="(min-width: 768px) 140px, 110px"
-                      />
-                    )}
-                    {art.brandArt && (
-                      <BrandImage
-                        asset={art.brandArt}
-                        className="nk-cat-art absolute"
-                        sizes="(min-width: 768px) 120px, 90px"
-                      />
-                    )}
-                    {art.scene && (
-                      <>
-                        {/* Full precomposed scene: cover, anchored right so a
-                            taller card crops the CLEAR ground never the
-                            mascot; the corner cut replaces it where the card's
-                            aspect is far from the export's. */}
-                        <HomeArt asset={art.scene.desktop} className="nk-cat-env nk-cat-env--d absolute" />
-                        <HomeArt
-                          asset={art.scene.desktopCorner}
-                          className="nk-cat-env-corner nk-cat-env-corner--d absolute"
-                        />
-                        <HomeArt asset={art.scene.mobile} className="nk-cat-env nk-cat-env--m absolute" />
-                        <HomeArt
-                          asset={art.scene.mobileCorner}
-                          className="nk-cat-env-corner nk-cat-env-corner--m absolute"
-                        />
-                      </>
-                    )}
+                    {art.scene && <HomeScene scene={art.scene} className="nk-v2-cat-scene absolute inset-0" />}
                   </>
                 )}
 

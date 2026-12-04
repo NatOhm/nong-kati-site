@@ -2,45 +2,12 @@ import Link from 'next/link';
 import { ArrowRight, Headset, ShieldCheck, ShoppingCart, Zap } from 'lucide-react';
 
 import { HomeArt } from '@/components/brand/HomeArt';
+import { HomeScene } from '@/components/brand/HomeScene';
 import { HeroMascotPoke } from '@/components/home/HeroMascotPoke';
 import type { TrustBadgesSettings } from '@/lib/trustBadges';
 
 const TRUST_ICONS = [Zap, ShieldCheck, Headset] as const;
 
-/**
- * Homepage hero — NK 2.0 reference reproduction, correction 01 (2026-12-03).
- *
- * The reference does not draw a hero "banner": the peach/strawberry environment
- * runs edge to edge, the character sits in the polka disc on the right, the
- * props and app tiles float around her, and the cloud bank closes the scene at
- * the foot of the page. There is no rounded panel, no outer drop shadow and no
- * inset hairline — the environment IS the hero and it hands straight over to
- * the cream page.
- *
- * Two independent art directions, one markup:
- *   · Desktop — one wide scene. Copy on the left, the character in the disc on
- *     the right, four app tiles on the outer arc, Cloud Bank V3 along the foot.
- *   · Phone — the character sits INSIDE her circular backdrop (not below it),
- *     copy keeps a protected column on the left, and the four app tiles float
- *     around the disc exactly as the mobile reference draws them: two on its
- *     left edge, two on its right. The scene is shorter than the desktop's.
- *
- * One absolutely-positioned scene in the reference's back-to-front order. It is
- * paint only: no transform lands on an ancestor of the sticky chrome, and the
- * mascot is a sibling of the copy column, never its wrapper.
- *
- * What stays live and independent of the artwork:
- *   · the `<h1>` (the graphic lettering is decorative; the Thai words remain
- *     real text for search engines and screen readers),
- *   · the supporting copy, the starting price and the CTA target,
- *   · the shop's mascot override (`HeroMascotPoke` still reads the upload),
- *   · the admin-managed trust badges, which now render in their own readable
- *     strip with a recognisable icon per item.
- *
- * The reference's double-cushion look is avoided by not drawing a second seat:
- * Hero Mascot V2 already carries her cushion, and the redundant plush seat and
- * popcorn props are deliberately absent.
- */
 export function HeroStage({
   price,
   trust,
@@ -55,27 +22,7 @@ export function HeroStage({
 
   return (
     <section className="nk-hero relative isolate overflow-hidden">
-      {/* ── Scene (paint only, back to front) ────────────────────
-          Correction 06: the reference paints organic peach and strawberry
-          shapes first, then the disc, then the character ON her cushion so
-          the cushion overhangs the disc's lower edge. The props (popcorn,
-          star, ribbon) are what makes the scene read as one illustration
-          instead of a character floating inside a circle. */}
-      <div aria-hidden="true" className="nk-hero-scene absolute inset-0 overflow-hidden">
-        <HomeArt asset="he-01-pink-polka-disc" className="nk-hero-disc absolute" />
-        <HomeArt asset="he-03-television" className="nk-hero-tv absolute" priority />
-        <HomeArt asset="he-04-gold-ribbon" className="nk-hero-ribbon absolute" />
-        <HomeArt asset="he-04-golden-star" className="nk-hero-star absolute" />
-        <HomeArt asset="he-04-sparkle" className="nk-hero-sparkle absolute" />
-        <HomeArt asset="he-04-accent-marks" className="nk-hero-marks absolute" />
-        {/* Props sit in the same layer as the disc so they can overlap it, and
-            below the mascot so she reads as sitting among them. */}
-        <HomeArt asset="he-03-popcorn-bucket" className="nk-hero-popcorn-left absolute" />
-        <HomeArt asset="he-03-popcorn-bucket" className="nk-hero-popcorn-right absolute" />
-        <HomeArt asset="he-03-popcorn-loose" className="nk-hero-popcorn-loose absolute" />
-        <HomeArt asset="he-06-cloud-bank-v3" className="nk-hero-cloudbank absolute" />
-        <HomeArt asset="he-06-cream-foreground" className="nk-hero-cream absolute" />
-      </div>
+      <HomeScene scene="hero" className="nk-v2-hero-scene absolute inset-0" />
 
       {/* The four approved app tiles float ABOVE the scene (and above the
           mascot's container) so no part of a tile is ever hidden behind her.
@@ -139,12 +86,10 @@ export function HeroStage({
           </Link>
         </div>
 
-        {/* The mascot sits on top of the scene but OUTSIDE its `aria-hidden`
-            wrapper: it is the one interactive region in this stage, so it must
-            stay in the accessibility tree and the tab order. */}
-        <div className="nk-hero-mascot absolute">
-          <HeroMascotPoke />
-        </div>
+      </div>
+
+      <div className="nk-hero-mascot absolute">
+        <HeroMascotPoke />
       </div>
 
       {/* The trust region is its own band: full width under the phone scene,

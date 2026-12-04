@@ -138,7 +138,7 @@ export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: Facebo
         {/* overflow-hidden is the reflow safety net (WCAG 1.4.10 audit): the
             justify-between row must never push the document wider than the
             viewport — the widest cluster still fits from lg up. */}
-        <div className="mx-auto flex h-14 items-center justify-between overflow-hidden px-4 md:h-16 md:px-6">
+        <div className="nk-nav-row mx-auto flex h-14 items-center justify-between overflow-hidden px-4 md:h-16 md:px-6">
           {/* Left: Logo + Search */}
           <div className="flex min-w-0 items-center gap-3">
             {/* Mobile menu button - opens sidebar drawer.
@@ -191,6 +191,7 @@ export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: Facebo
               className={cn(
                 'relative hidden min-w-0 md:block',
                 pathname?.startsWith('/search') && 'md:hidden',
+                pathname === '/' && 'xl:hidden',
               )}
             >
               <div
@@ -281,7 +282,7 @@ export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: Facebo
               and xl the drawer (hamburger above) carries the same links.
               shrink-0 + whitespace-nowrap keep every label on one line. */}
           <nav
-            className="hidden shrink-0 items-center gap-1 xl:flex"
+            className="nk-nav-links hidden shrink-0 items-center gap-1 xl:flex"
             aria-label="เมนูหลัก"
           >
             {NAV_ITEMS.map((item) => {
@@ -322,7 +323,10 @@ export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: Facebo
             <Link
               href="/search"
               aria-label="ค้นหาสินค้า"
-              className="transition-smart flex h-11 w-11 items-center justify-center rounded-lg text-fg-muted duration-interactive ease-ease-out active:scale-95 md:hidden"
+              className={cn(
+                "transition-smart flex h-11 w-11 items-center justify-center rounded-lg text-fg-muted duration-interactive ease-ease-out active:scale-95 md:hidden",
+                pathname === '/' && 'xl:flex',
+              )}
             >
               <Search size={21} strokeWidth={1.8} />
             </Link>

@@ -15,8 +15,8 @@
  *
  *  M1 — the stage navbar's literal cream has a [data-theme='dark'] twin that
  *       reads the published token, not a second hand-picked hex.
- *  M2 — the GT lettering artwork is re-inked for dark (.nk-heading-art).
- *  M3 — the step card and its platform have night twins.
+ *  M2 — dark mode uses the supplied night lettering exports.
+ *  M3 — the step card and its scene have night twins.
  *  M4 — the product stage / title / meta / wishlist have night twins.
  *  M5 — the FAQ card uses the raised cocoa step and light question ink.
  *  M6 — the storefront ink tokens are re-declared for dark, except the promo
@@ -52,13 +52,17 @@ describe('Movie Night surface parity', () => {
     );
   });
 
-  it('M2: GT section lettering is re-inked in dark mode', () => {
-    expect(css).toMatch(/\[data-theme='dark'\] \.nk-heading-art\s*\{[^}]*filter:/);
+  it('M2: GT section lettering uses explicit dark artwork', () => {
+    const art = readFileSync(path.join(process.cwd(), 'src/components/brand/HomeScene.tsx'), 'utf8');
+    expect(art).toContain('artwork.dark[dark].src');
+    expect(css).toMatch(/\[data-theme='dark'\] \.nk-v2-paint \{ --art-selected: var\(--art-dark\)/);
+    expect(css).not.toContain('.nk-heading-art');
   });
 
-  it('M3: step cards and their platform have night twins', () => {
+  it('M3: step cards and their artwork have night twins', () => {
     expect(css).toMatch(/\[data-theme='dark'\] \.nk-step-card\s*\{[^}]*background-color:/);
-    expect(css).toMatch(/\[data-theme='dark'\] \.step-hill\s*\{[^}]*background-color:/);
+    const art = readFileSync(path.join(process.cwd(), 'src/components/brand/HomeScene.tsx'), 'utf8');
+    expect(art).toContain('artwork.dark[step].src');
   });
 
   it('M4: the product card carries one themed surface and readable ink', () => {

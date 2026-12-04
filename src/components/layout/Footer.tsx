@@ -59,21 +59,21 @@ const LEGAL_LINKS = [
  * now, the dark theme keeps its deeper cocoa — so the whole band is a token
  * edit and never a component rewrite. Every link keeps a 44px target.
  */
-export async function Footer(): Promise<React.JSX.Element> {
+export async function Footer({ homeTransition = false }: { homeTransition?: boolean } = {}): Promise<React.JSX.Element> {
   const store = await getStoreInfo();
 
   return (
     <>
       {/* Organic hand-over from the page to the cocoa band. Paint only:
           `aria-hidden` inside HomeArt, no hit area, no layout effect. */}
-      <div aria-hidden="true" className="nk-footer-wave">
+      {!homeTransition && <div aria-hidden="true" className="nk-footer-wave">
         <HomeArt asset="footer-cocoa-transition" className="h-full w-full object-cover" />
-      </div>
+      </div>}
 
       {/* `nk-type` belongs here too: the footer is outside the storefront
           shell, so without it the live footer text fell back to the legacy
           Mitr/Noto stack the independent audit measured. */}
-      <footer className="nk-type nk-t-footer relative z-50 bg-footer">
+      <footer className={`nk-type nk-t-footer relative z-50 bg-footer ${homeTransition ? "nk-v2-footer" : ""}`}>
         <div className="mx-auto max-w-content px-4 pb-6 pt-1 md:px-8 md:pb-8">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:gap-10">
             {/* Signature — the approved GT-02 mark straight on the cocoa band.

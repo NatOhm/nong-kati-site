@@ -130,17 +130,13 @@ describe('hero stage composition', () => {
     );
   });
 
-  it('renders the production Hero Mascot V2 as the hero art (NK 2.0)', () => {
-    // NK 2.0 (2026-12-02): the hero art is the accepted production export,
-    // which already contains the pose's own cushion, not the old cropped
-    // `hero` derivative. Both are the same approved master, but the reference
-    // composition places the full square export (seating included).
-    expect(POKE).toContain('asset="mascot-hero-v2"');
-    expect(POKE).toContain('priority');
-    // Size is owned by the scene's CSS (`.nk-hero-mascot` 42% phone / 34%
-    // desktop since correction 06), so the art cannot drift from the layout.
-    expect(GLOBALS).toMatch(/\.nk-hero-mascot\s*\{[^}]*width: 42%/);
-    expect(GLOBALS).toMatch(/@media \(min-width: 768px\)[\s\S]*?\.nk-hero-mascot \{[^}]*width: 34%/);
+  it('keeps one labeled mascot interaction over the painted scene', () => {
+    expect(HERO_STAGE).toContain('<HomeScene scene="hero"');
+    expect(POKE).toContain('nk-v2-mascot-hit');
+    expect(POKE).not.toContain('<HomeArt');
+    expect(POKE.match(/<button/g)?.length).toBe(1);
+    expect(POKE.match(/role="status"/g)?.length).toBe(1);
+    expect(POKE).not.toMatch(/confetti|sparkle|coin|slot/i);
   });
 
   it('ships the 480/960 widths the larger slot asks for', () => {
@@ -184,20 +180,10 @@ describe('Premium Art Direction 03 · hero, polka layers and brand signature', (
     expect(dark).toContain('--stage-headline-pink: #f78aa8');
   });
 
-  it('paints the approved polka disc behind the mascot (NK 2.0)', () => {
-    // NK 2.0 replaces the two CSS dot fields with the accepted artwork layer:
-    // the pink polka disc is a scene asset, positioned behind the mascot and
-    // under every prop, and it never reads the administrator's accent.
-    expect(HERO_STAGE).toContain('asset="he-01-pink-polka-disc"');
-    // The disc layer is declared before the mascot's slot, so it paints behind
-    // it in the scene's own DOM order.
-    expect(HERO_STAGE.indexOf('he-01-pink-polka-disc')).toBeLessThan(
-      HERO_STAGE.indexOf('nk-hero-mascot'),
-    );
-    expect(GLOBALS).toMatch(/\.nk-hero-disc\s*\{[^}]*z-index: 1;/);
-    // The old CSS dot utilities are gone from the hero markup; the tokens stay
-    // for the FAQ/other stage surfaces that still use them.
-    expect(HERO_STAGE).not.toContain('stage-texture');
+  it('paints the single approved hero scene behind the live controls', () => {
+    expect(HERO_STAGE.indexOf('<HomeScene scene="hero"')).toBeLessThan(HERO_STAGE.indexOf('nk-hero-mascot'));
+    expect(HERO_STAGE).not.toContain('he-01-pink-polka-disc');
+    expect(GLOBALS).toMatch(/\.nk-v2-hero-scene \{[^}]*background-size: 100% auto/);
   });
 
   it('renders the accepted GT-01 lettering with the Thai words still in the DOM', () => {
@@ -212,15 +198,9 @@ describe('Premium Art Direction 03 · hero, polka layers and brand signature', (
     expect(GLOBALS).toMatch(/\.nk-hero-copy \.nk-hero-headline--desktop \{[^}]*width: 472px/);
   });
 
-  it('carries the approved Cloud Bank V3 and the cream foreground in the scene (NK 2.0)', () => {
-    // NK 2.0 uses the package's own 1200px cloud bank and the reference's cream
-    // foreground wave, both absolutely positioned at the foot of the panel, so
-    // a failed decode costs decoration and never moves the hero.
-    expect(HERO_STAGE).toContain('asset="he-06-cloud-bank-v3"');
-    expect(HERO_STAGE).toContain('asset="he-06-cream-foreground"');
-    expect(GLOBALS).toMatch(/\.nk-hero-cloudbank \{[^}]*z-index: 6/);
-    // The older PA-03 bank registry entry is untouched, so the contracts that
-    // pin its approved master still hold.
+  it('uses the painted foreground and preserves the Cloud Bank V3 master', () => {
+    expect(HERO_STAGE).not.toContain('asset="he-06-cloud-bank-v3"');
+    expect(HERO_STAGE).not.toContain('asset="he-06-cream-foreground"');
     const bank = BRAND_ILLUSTRATIONS['cloud-bank-v3'];
     expect(bank.revision).toBe(3);
     expect(bank.master).toBe('pa03-hero-cloudbank-v3.png');
@@ -283,7 +263,8 @@ describe('Premium Art Direction 03 · hero, polka layers and brand signature', (
     // owner's upload still replaces the illustration, untransformed.
     const poke = stripComments(POKE);
     expect(poke).toContain('useMascotUrl()');
-    expect(poke.indexOf('mascotUrl ?')).toBeLessThan(poke.indexOf('mascot-hero-v2'));
+    expect(poke).toContain('nk-v2-admin-mascot');
+    expect(GLOBALS).toMatch(/:has\(\.nk-v2-admin-mascot\) \.nk-v2-hero-scene \{ display: none/);
     expect(poke).toContain('SiteMascot');
     // The other poses keep MascotArt's optional mirror, still opt-in.
     const art = stripComments(MASCOT_ART);

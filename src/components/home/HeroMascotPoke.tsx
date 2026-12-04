@@ -2,36 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { HomeArt } from '@/components/brand/HomeArt';
 import { useMotionReduced } from '@/components/layout/MotionToggle';
 import { SiteMascot } from '@/components/ui/SiteMascot';
 import { PawIcon } from '@/components/ui/ClayIcons';
 import { useMascotUrl } from '@/providers/MascotProvider';
 import { cn } from '@/utils/cn';
-
-/**
- * Poke Kati — the approved ambient interaction, kept through the NK 2.0
- * reference rebuild (IS-06 / D4).
- *
- * Three lightweight easter eggs on ONE deliberate press, all inside the
- * decorative art region:
- *
- *   1. **Poke** — a 220 ms squish-and-recover on the mascot.
- *   2. **Tiny footprints** — up to three approved paw marks that fade out
- *      within ~850 ms. `aria-hidden`, out of the accessibility tree, never
- *      over a control.
- *   3. **Greeting** — one theme-specific line, revealed only after the press
- *      and announced politely. No toast, no time-zone logic, no navigation.
- *
- * The artwork is `mascot-hero-v2` from the production package: the approved
- * Hero Mascot V2 as it was authored for this composition, which already
- * includes its cushion (so the stage adds a chair behind it, never a second
- * cushion under it). The shop owner's upload still wins — an override replaces
- * the illustration in the same box, exactly as `MascotArt` did before.
- *
- * Reduced motion keeps the same affordance and information but drops the
- * animation. The global motion rules clamp every transition here too.
- */
 
 const REACTION_MS = 220;
 const FOOTPRINT_MS = 850;
@@ -67,26 +42,18 @@ export function HeroMascotPoke(): React.JSX.Element {
   }, [clearTimers]);
 
   return (
-    <div className="relative z-10 w-full">
+    <div className={cn("relative z-10 w-full", mascotUrl && "nk-v2-admin-mascot")}>
       <button
         type="button"
         onClick={poke}
         aria-label="ลูบหัวน้องกะทิ"
         title="ลูบหัวน้องกะทิ"
-        className="block w-full cursor-pointer rounded-full border-0 bg-transparent p-0"
-      >
-        {mascotUrl ? (
-          <SiteMascot size={320} className="mascot-wave h-full w-full object-contain" />
-        ) : (
-          <HomeArt
-            asset="mascot-hero-v2"
-            priority
-            className={cn(
-              'mascot-wave h-full w-full translate-y-[2%] drop-shadow-[0_10px_18px_rgba(147,107,73,0.22)]',
-              reacting && !reducedMotion && 'mascot-poke',
-            )}
-          />
+        className={cn(
+          'nk-v2-mascot-hit block w-full cursor-pointer rounded-full border-0 bg-transparent p-0 focus-visible:outline focus-visible:outline-2',
+          reacting && !reducedMotion && 'mascot-poke',
         )}
+      >
+        {mascotUrl && <SiteMascot size={320} className="mascot-wave h-full w-full object-contain" />}
       </button>
 
       {/* Tiny footprints — decorative only. One mark under reduced motion. */}

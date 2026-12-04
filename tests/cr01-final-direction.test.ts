@@ -56,22 +56,13 @@ describe('CR-01A — hero art 140 / 175 / 189', () => {
     );
   });
 
-  it('keeps the 8px phone gutter and sizes the art from the scene', () => {
-    // NK 2.0 (2026-12-02): the reference composition replaces the two-column
-    // art track with one layered scene. The 8px phone gutter and the protected
-    // copy column survive; the mascot's size is owned by `.nk-hero-mascot`
-    // (42% of the phone scene, 34% from md up since correction 06 seated her
-    // on the disc's lower edge), so the art, the disc and the copy cannot
-    // drift apart. `stage-*` CSS remains for the surfaces that still use it,
-    // and the tokens keep their night twins.
+  it('keeps the live copy in its protected column and sizes the mascot target', () => {
     expect(STAGE).toContain('nk-hero relative isolate overflow-hidden');
     expect(STAGE).toContain('nk-hero-copy');
-    expect(GLOBALS).toMatch(/\.nk-hero-mascot \{[^}]*width: 42%/);
-    expect(GLOBALS).toMatch(/@media \(min-width: 768px\)[\s\S]*?\.nk-hero-mascot \{[^}]*width: 34%/);
-    expect(GLOBALS).toMatch(/\.nk-hero-copy \{[^}]*max-width: 52%/);
-    // The art no longer carries a fixed utility chain.
-    expect(stripComments(POKE)).not.toMatch(/!h-\[140px\]/);
-    expect(stripComments(POKE)).toContain('mascot-hero-v2');
+    expect(GLOBALS).toMatch(/\.nk-hero-mascot \{[^}]*width: 27%/);
+    expect(GLOBALS).toMatch(/@media \(min-width: 768px\)[\s\S]*?\.nk-hero-mascot \{[^}]*width: 20%/);
+    expect(GLOBALS).toMatch(/\.nk-hero-copy \{[^}]*max-width: 48%/);
+    expect(stripComments(POKE)).toContain('nk-v2-mascot-hit');
   });
 
   it('reserves the scene layer with its intrinsic size (NK 2.0)', () => {

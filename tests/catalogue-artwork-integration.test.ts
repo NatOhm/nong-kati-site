@@ -175,24 +175,11 @@ describe('D · semantic category mapping', () => {
     expect(categoryArtGroup('unclassified')).toBeNull();
   });
 
-  it('gives music the gold-peach precomposed scene and Spotify as its mark', () => {
-    const musicBlock = SHOWCASE.slice(
-      SHOWCASE.indexOf('music: {'),
-      SHOWCASE.indexOf('productivity: {'),
-    );
-    // targeted-v1 (2026-12-03): the headphones, mascot and cream clouds now
-    // ship as one scene export rather than a cut-out motif on a gradient.
-    expect(musicBlock).toMatch(/desktop: 'cat-04-music-desktop'/);
-    expect(musicBlock).toMatch(/mobile: 'cat-04-music-mobile'/);
-    expect(musicBlock).toContain('#ffeacb 0%, #ffd9a6 55%, #ffc98c 100%');
-    expect(musicBlock).toContain("badge: 'he-05-spotify-badge'");
-    // The Productivity calendar must not be reused for music any more.
-    expect(musicBlock).not.toContain('cat-02');
-  });
-
-  it('keeps CAT-01 for movie-series and gives chinese-apps its own scene + Bilibili', () => {
-    expect(SHOWCASE).toMatch(/streaming: \{[\s\S]*?cat-01-streaming-desktop-art-only[\s\S]*?cat-01-streaming-motif/);
-    expect(SHOWCASE).toMatch(/chinese: \{[\s\S]*?desktop: 'cat-05-chinese-apps-desktop'[\s\S]*?badge: 'he-05-bilibili-badge'/);
+  it('uses a dedicated responsive V2 scene and verified mark for each featured category', () => {
+    expect(SHOWCASE).toContain("streaming: { scene: 'category-streaming' }");
+    expect(SHOWCASE).toContain("music: { scene: 'category-music' }");
+    expect(SHOWCASE).toContain("chinese: { scene: 'category-chinese-apps' }");
+    expect(SHOWCASE).toContain("return 'he-05-spotify-badge'");
     // The Bilibili plate replaced the old YouTube fallback, and the lantern is
     // decoration inside the scene instead of the chip mark.
     expect(SHOWCASE).not.toMatch(/group === 'chinese'\) return null/);

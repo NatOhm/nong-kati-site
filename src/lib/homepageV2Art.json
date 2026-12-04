@@ -1,0 +1,294 @@
+{
+  "light": {
+    "category-chinese-apps-desktop": {
+      "src": "/brand/homepage-v2/light-category-chinese-apps-desktop.d22c91e4b994.webp",
+      "size": [
+        780,
+        264
+      ],
+      "sha256": "d22c91e4b9941ff711f985514eba342703e5fc8ffbefcdf9d3a922b27cb4918e"
+    },
+    "category-chinese-apps-mobile": {
+      "src": "/brand/homepage-v2/light-category-chinese-apps-mobile.d6f3f96f211f.webp",
+      "size": [
+        732,
+        240
+      ],
+      "sha256": "d6f3f96f211f9fb9c000afea8690818164f21e81e83d0e80b546ec8814258147"
+    },
+    "category-music-desktop": {
+      "src": "/brand/homepage-v2/light-category-music-desktop.664fd9540857.webp",
+      "size": [
+        780,
+        264
+      ],
+      "sha256": "664fd954085706102ebead7069c0cca8fe6a61bc37a3111c736bacee01cb4ff0"
+    },
+    "category-music-mobile": {
+      "src": "/brand/homepage-v2/light-category-music-mobile.66566a569373.webp",
+      "size": [
+        356,
+        212
+      ],
+      "sha256": "66566a56937352de84fc51f39eb65bb90f09871049c79e6a9d23c7506a7e57f7"
+    },
+    "category-streaming-desktop": {
+      "src": "/brand/homepage-v2/light-category-streaming-desktop.2d718edfa5c9.webp",
+      "size": [
+        780,
+        264
+      ],
+      "sha256": "2d718edfa5c9a413ca08bed9dac1c22ce83c2865f3451416e2fd3d1f41ef0662"
+    },
+    "category-streaming-mobile": {
+      "src": "/brand/homepage-v2/light-category-streaming-mobile.ec0e3cd6d893.webp",
+      "size": [
+        356,
+        212
+      ],
+      "sha256": "ec0e3cd6d8936c1ee0508c0a46d6a9c4e95f616e26a6bd9c31e4cbc161744ce2"
+    },
+    "farewell-desktop": {
+      "src": "/brand/homepage-v2/light-farewell-desktop.0691b2c7b799.webp",
+      "size": [
+        1440,
+        360
+      ],
+      "sha256": "0691b2c7b79962610a2bf6586d8d0aa38f7073f30b7029692082b90cfc2dcabc"
+    },
+    "farewell-mobile": {
+      "src": "/brand/homepage-v2/light-farewell-mobile.cc7e3fd406f7.webp",
+      "size": [
+        780,
+        405
+      ],
+      "sha256": "cc7e3fd406f749b83c602428ec4f513635111239ad9d62905f82e24620d95040"
+    },
+    "gt-08-promo-badge": {
+      "src": "/brand/homepage-v2/light-gt-08-promo-badge.20b7c13e923f.webp",
+      "size": [
+        238,
+        238
+      ],
+      "sha256": "20b7c13e923f522e74a4159a4699a51b0db6919db00a3d563d0ea12d79dd8071"
+    },
+    "hero-desktop": {
+      "src": "/brand/homepage-v2/light-hero-desktop.84eaa27778ec.webp",
+      "size": [
+        1500,
+        578
+      ],
+      "sha256": "84eaa27778ec939bbc593df3f2a41e355bc81a660a77931db8b60acf910f681e"
+    },
+    "hero-mobile": {
+      "src": "/brand/homepage-v2/light-hero-mobile.3a8c39a896b9.webp",
+      "size": [
+        780,
+        650
+      ],
+      "sha256": "3a8c39a896b93c563621832251cb47b1c8700c167fc7d6e71dadcc3238ae9176"
+    },
+    "promo-desktop": {
+      "src": "/brand/homepage-v2/light-promo-desktop.62a6686b4fc0.webp",
+      "size": [
+        1550,
+        294
+      ],
+      "sha256": "62a6686b4fc0e63ab5e88ec6ff9e63ef29054a7962697907ef04ddde4a09b6c8"
+    },
+    "promo-mobile": {
+      "src": "/brand/homepage-v2/light-promo-mobile.8078f05de197.webp",
+      "size": [
+        1060,
+        673
+      ],
+      "sha256": "8078f05de19713d0bded16b1cd0f1811e2a0b48d77eb667c7da13bcc29207610"
+    },
+    "step-celebration": {
+      "src": "/brand/homepage-v2/light-step-celebration.4ee60f2ed674.webp",
+      "size": [
+        500,
+        468
+      ],
+      "sha256": "4ee60f2ed67497b66d3ea605a3862bf4aefdd926872ddc8b87692099013a9381"
+    },
+    "step-payment": {
+      "src": "/brand/homepage-v2/light-step-payment.d394f8cc6373.webp",
+      "size": [
+        500,
+        513
+      ],
+      "sha256": "d394f8cc6373c3b0d5576d2fe8a408fdcefb0da7c5573a8a36fae84e9b83166a"
+    },
+    "step-shopping": {
+      "src": "/brand/homepage-v2/light-step-shopping.9f1120e9808d.webp",
+      "size": [
+        500,
+        464
+      ],
+      "sha256": "9f1120e9808d3ec798937ad2e8a650a0bb9a8743272fd290024b245b175d5784"
+    }
+  },
+  "dark": {
+    "category-chinese-apps-desktop": {
+      "src": "/brand/homepage-v2/dark-category-chinese-apps-desktop.7f5e7390feb8.webp",
+      "size": [
+        780,
+        264
+      ],
+      "sha256": "7f5e7390feb88798b9f308e6a11678f7caaad3c0daba46cef0b9bb5156201752"
+    },
+    "category-chinese-apps-mobile": {
+      "src": "/brand/homepage-v2/dark-category-chinese-apps-mobile.fc7d53f5fc40.webp",
+      "size": [
+        732,
+        240
+      ],
+      "sha256": "fc7d53f5fc40ced5dbd89cf87ee6208390d9ca2cb73284c095844adb144ed282"
+    },
+    "category-music-desktop": {
+      "src": "/brand/homepage-v2/dark-category-music-desktop.b61c8a5dcde6.webp",
+      "size": [
+        780,
+        264
+      ],
+      "sha256": "b61c8a5dcde6c281ac52c49f7b5ddb6736641f08ffbcda22a9004f8256e85083"
+    },
+    "category-music-mobile": {
+      "src": "/brand/homepage-v2/dark-category-music-mobile.185f468df43c.webp",
+      "size": [
+        356,
+        212
+      ],
+      "sha256": "185f468df43c7058e8bddb4b3040cb9ee21e5749191e9cf34a331647d885bd3b"
+    },
+    "category-streaming-desktop": {
+      "src": "/brand/homepage-v2/dark-category-streaming-desktop.4647ab5a40a4.webp",
+      "size": [
+        780,
+        264
+      ],
+      "sha256": "4647ab5a40a440f496eb59bb5401cb47c37c6c49ae654f78f0b59ec0ed096555"
+    },
+    "category-streaming-mobile": {
+      "src": "/brand/homepage-v2/dark-category-streaming-mobile.a79bc8af6755.webp",
+      "size": [
+        356,
+        212
+      ],
+      "sha256": "a79bc8af6755d2e0d8639a9dc7814ca223af650b6e75d7b6896b9c5a9a26c17c"
+    },
+    "farewell-desktop": {
+      "src": "/brand/homepage-v2/dark-farewell-desktop.ec13143314b4.webp",
+      "size": [
+        1440,
+        365
+      ],
+      "sha256": "ec13143314b424ceac1b5863cdf6bb386b9c6298246cc2346c2ae25551a619b7"
+    },
+    "farewell-mobile": {
+      "src": "/brand/homepage-v2/dark-farewell-mobile.1d00f87063c7.webp",
+      "size": [
+        780,
+        394
+      ],
+      "sha256": "1d00f87063c72a86957f427f5f6c106ec64ae600604a9e62aa4bbb453474fc5c"
+    },
+    "gt-03-categories-night-cream": {
+      "src": "/brand/homepage-v2/dark-gt-03-categories-night-cream.35dc87129ac1.webp",
+      "size": [
+        360,
+        68
+      ],
+      "sha256": "35dc87129ac13a1dc23ffe0517a93abfcde1e106424e9becd46bd298a486ed67"
+    },
+    "gt-04-featured-bestsellers-night-cream": {
+      "src": "/brand/homepage-v2/dark-gt-04-featured-bestsellers-night-cream.1b9b1cd2a41d.webp",
+      "size": [
+        416,
+        68
+      ],
+      "sha256": "1b9b1cd2a41dc6a5068cadd75bbf7551565d2cf797a310b6387ddfc53464de2a"
+    },
+    "gt-04-featured-night-cream": {
+      "src": "/brand/homepage-v2/dark-gt-04-featured-night-cream.3bf3eaf7a0ae.webp",
+      "size": [
+        327,
+        68
+      ],
+      "sha256": "3bf3eaf7a0ae99a51c213bdc081df00737e9fbee14d65676d07003e2bba57380"
+    },
+    "gt-09-faq-night-cream": {
+      "src": "/brand/homepage-v2/dark-gt-09-faq-night-cream.d3ea73ee8df7.webp",
+      "size": [
+        394,
+        68
+      ],
+      "sha256": "d3ea73ee8df70e3e67791af79f02faa40612d6d6158aad20899d774797119887"
+    },
+    "gt-10-thank-you-night-cream": {
+      "src": "/brand/homepage-v2/dark-gt-10-thank-you-night-cream.3b7c93ab6f55.webp",
+      "size": [
+        590,
+        239
+      ],
+      "sha256": "3b7c93ab6f557f893ab8d921fd16ecda7f39a4a6d6329692bac10a12e8bbb11b"
+    },
+    "hero-desktop": {
+      "src": "/brand/homepage-v2/dark-hero-desktop.66fde88eefaa.webp",
+      "size": [
+        1540,
+        610
+      ],
+      "sha256": "66fde88eefaaaf3c89d9449cab63958fbfcc17e3b0c3c020853293b72974c21f"
+    },
+    "hero-mobile": {
+      "src": "/brand/homepage-v2/dark-hero-mobile.b1aa7d70e5f8.webp",
+      "size": [
+        780,
+        750
+      ],
+      "sha256": "b1aa7d70e5f8c398b648e797c69874b9df0d772078afb220b826be1f7613515e"
+    },
+    "promo-desktop": {
+      "src": "/brand/homepage-v2/dark-promo-desktop.26815116c553.webp",
+      "size": [
+        1300,
+        345
+      ],
+      "sha256": "26815116c553298c972a202e480d82998de90fd026834b5940a714d33b39d6c5"
+    },
+    "promo-mobile": {
+      "src": "/brand/homepage-v2/dark-promo-mobile.8ec1cfd91b35.webp",
+      "size": [
+        780,
+        539
+      ],
+      "sha256": "8ec1cfd91b35ebf4c982d15209d3772bbb6ce509731d2636e88f4c0abd251311"
+    },
+    "step-celebration": {
+      "src": "/brand/homepage-v2/dark-step-celebration.32a10c71a57c.webp",
+      "size": [
+        500,
+        468
+      ],
+      "sha256": "32a10c71a57c478647f343b25d7af3d465cdb9786048c406cff14f4de4f5b09c"
+    },
+    "step-payment": {
+      "src": "/brand/homepage-v2/dark-step-payment.065005d4e2d3.webp",
+      "size": [
+        500,
+        513
+      ],
+      "sha256": "065005d4e2d31d404782c77d0613f59b64c2f4cd9264993a883f5ff4f17ca5be"
+    },
+    "step-shopping": {
+      "src": "/brand/homepage-v2/dark-step-shopping.ce0eb30b4285.webp",
+      "size": [
+        500,
+        464
+      ],
+      "sha256": "ce0eb30b42857c06727a9cce3f45c5c212473aca13cd4040bb41ba4834a1c05a"
+    }
+  }
+}

@@ -19,6 +19,7 @@ import { StatsCounter } from '@/components/home/StatsCounter';
 import { LINEChatButton } from '@/components/home/LINEChatButton';
 import { ScrollToTop } from '@/components/home/ScrollToTop';
 import { HomeArt } from '@/components/brand/HomeArt';
+import { HomeThemeLettering } from '@/components/brand/HomeScene';
 
 import {
   getCategoriesWithProductCounts,
@@ -50,11 +51,8 @@ function FeaturedHeading(): React.JSX.Element {
     <div className="mb-2 flex items-center justify-between gap-3 md:mb-4">
       <div className="flex min-w-0 items-center gap-1.5">
         <HomeArt asset="section-gold-crown" className="h-5 w-5 shrink-0 md:h-7 md:w-7" />
-        <HomeArt asset="gt-04-featured" className="nk-heading-art h-6 w-auto md:hidden" />
-        <HomeArt
-          asset="gt-04-featured-bestsellers"
-          className="nk-heading-art hidden h-8 w-auto md:block"
-        />
+        <HomeThemeLettering light="gt-04-featured" dark="gt-04-featured-night-cream" className="h-6 md:hidden" />
+        <HomeThemeLettering light="gt-04-featured-bestsellers" dark="gt-04-featured-bestsellers-night-cream" className="hidden h-8 md:inline-block" />
         <h2 className="sr-only">สินค้าขายดีแนะนำ</h2>
       </div>
       <Link
@@ -245,13 +243,6 @@ export default async function HomePage(): Promise<React.JSX.Element> {
             exists while the shop actually runs a campaign. */}
         <PromoBanner settings={promoBanner} />
 
-        {/* คำถามที่พบบ่อย + the farewell — FAQ left, thank-you composition right. */}
-        {faqSettings.enabled && (
-          <FarewellSection>
-            <FAQAccordion items={faqSettings.items} />
-          </FarewellSection>
-        )}
-
         {/* Stats — real counts, plain numbers, horizontal, at the bottom.
             Hidden entirely during an outage: zero rows read as “no business”
             — they return with the data. */}
@@ -263,9 +254,12 @@ export default async function HomePage(): Promise<React.JSX.Element> {
             ]}
           />
         )}
+        <FarewellSection>
+          {faqSettings.enabled && <FAQAccordion items={faqSettings.items} />}
+        </FarewellSection>
       </FacebookLayout>
 
-      <Footer />
+      <Footer homeTransition />
 
       {/* Client-side overlays */}
       <LINEChatButton />

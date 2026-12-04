@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { HomeArt } from '@/components/brand/HomeArt';
+import { HomeThemeLettering } from '@/components/brand/HomeScene';
 import { BrandImage } from '@/components/brand/BrandImage';
 import { sanitizeFaqHtml } from '@/lib/faqRichText';
 import type { FaqItem } from '@/lib/faqSettings';
@@ -25,7 +26,7 @@ function FaqHeading(): React.JSX.Element {
   return (
     <div className="mb-3 flex items-center gap-1.5 md:mb-4">
       <HomeArt asset="section-gold-crown" className="h-5 w-5 shrink-0 md:h-7 md:w-7" />
-      <HomeArt asset="gt-09-faq" className="nk-heading-art h-6 w-auto md:h-8" />
+      <HomeThemeLettering light="gt-09-faq" dark="gt-09-faq-night-cream" className="h-6 md:h-8" />
       <h2 className="sr-only">คำถามที่พบบ่อย</h2>
     </div>
   );

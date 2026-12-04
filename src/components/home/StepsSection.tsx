@@ -1,40 +1,27 @@
 import { ArrowRight } from 'lucide-react';
 
 import { HomeArt } from '@/components/brand/HomeArt';
+import { HomeStepArt } from '@/components/brand/HomeScene';
 
-/**
- * วิธีการสั่งซื้อ — the reference's three-step band (GT-05 heading, GT-06
- * markers, Shopping V2 / Payment V7 / Celebrate V5 art).
- *
- * Correction 01: the band sits closer to the hero, the cards lose most of their
- * padding and shadow, the character art grows, the ground ellipses shrink to a
- * low hill, and the directional arrows are drawn again — between the cards on
- * desktop and above the gaps on a phone. The three-up composition is kept on
- * mobile (the reference draws three compact columns, not a vertical stack).
- *
- * All live text: step numbers, labels and descriptions are real DOM (the GT-06
- * discs are decorative markers beside them), and the order matches the real
- * purchase flow: choose → pay → receive the code.
- */
 const STEPS = [
   {
     step: '1',
     marker: 'gt-06-step-1',
-    art: 'mascot-shopping-v2',
+    art: 'step-shopping',
     title: 'เลือกสินค้า',
     desc: 'เลือกประเภทบัตรและราคาที่ต้องการจากหน้าร้านของเรา',
   },
   {
     step: '2',
     marker: 'gt-06-step-2',
-    art: 'mascot-payment-v7',
+    art: 'step-payment',
     title: 'ชำระเงิน',
     desc: 'โอนเงินแล้วส่งสลิปยืนยัน',
   },
   {
     step: '3',
     marker: 'gt-06-step-3',
-    art: 'mascot-celebrate-v5',
+    art: 'step-celebration',
     title: 'รับโค้ด',
     desc: 'รับโค้ดหลังยืนยันการชำระเงิน',
   },
@@ -75,17 +62,7 @@ export function StepsSection(): React.JSX.Element {
                 </div>
               </div>
 
-                              <span className="relative mt-auto flex w-full flex-1 justify-center md:mt-0 md:w-auto">
-                <span aria-hidden="true" className="step-hill" />
-                {/* Correction 10: the approved characters carry more of each
-                    card (the audit read them as smaller than the reference)
-                    and the text block above sheds the padding that made room
-                    for nothing. */}
-                <HomeArt
-                  asset={item.art}
-                  className="relative z-10 h-[128px] w-auto translate-y-[4px] drop-shadow-[0_6px_8px_rgba(147,107,73,0.18)] transition-transform duration-moderate ease-out-quart group-hover:-translate-y-0.5 md:h-[204px] md:translate-y-0"
-                />
-              </span>
+              <HomeStepArt step={item.art} />
 
               {i < STEPS.length - 1 && (
                 <span aria-hidden="true" className="nk-step-arrow">
