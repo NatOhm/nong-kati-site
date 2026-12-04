@@ -296,7 +296,7 @@ export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: Facebo
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    'nk-t-nav transition-smart relative shrink-0 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold duration-interactive ease-ease-out',
+                    'nk-t-nav transition-smart relative shrink-0 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold duration-interactive ease-ease-out',
                     isActive
                       ? // Same active treatment as the sidebar: the fixed peach-100
                         // needs dark overrides — text-fg-brand-strong flips light in

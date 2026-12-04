@@ -2871,7 +2871,9 @@ unchanged.
     padding-inline: clamp(16px, 2.4vw, 36px);
   }
   .nk-nav-hero [data-nav-actions] { justify-self: end; }
-  .nk-nav-hero .nk-nav-links { gap: clamp(2px, 0.45vw, 7px); }
+  /* 38px label-to-label at 1440: the draft measures 35-41px between the
+     destination labels, so the 16px item padding takes the rest. */
+  .nk-nav-hero .nk-nav-links { gap: clamp(2px, 0.4vw, 6px); }
 
   /* Navbar fidelity (2026-12-04): the draft's active destination is the label
      in warm orange over a thin, label-width rule that sits just under the
@@ -2887,7 +2889,7 @@ unchanged.
   .nk-nav-links a[aria-current='page']::after {
     content: '';
     position: absolute;
-    inset: auto 12px 2px;
+    inset: auto 18px 2px;
     height: 2.5px;
     border-radius: 2px;
     background: #f2913a;
