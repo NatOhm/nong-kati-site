@@ -1344,3 +1344,84 @@ served `.next` was.
 - Verified on this candidate: `gitSha` equals the commit this section ships in
   with no suffix, `buildNumber` `709` = `git rev-list --count HEAD`, `version`
   `1.2.6`, database ok.
+
+## Correction 17 — header/navigation fidelity (Build 710)
+
+The owner's review of the homepage header: it did not look like the drafted
+band. The bar read as a toolbar — too tall, the lockup pushed in from the page
+edge, and every header action sitting in its own outlined circular plate —
+while the draft draws a flat cream band, a tighter lockup, destinations on a
+wider rhythm and two bare line marks at the right.
+
+The draft band was measured instead of guessed at. Its labels sit **35–41 px**
+apart at 1440 (column-run scan of the reference band in
+`compare-reference-v2-desktop.png`), its active destination is the label in
+warm orange over a thin rule on the label's own width, and its actions are a
+magnifier, a hairline and a cart with a badge — no containers.
+
+### What changed (1440)
+
+| | before | after |
+|---|---|---|
+| bar height | 64 px (65 with the border) | **58 px** (59) |
+| lockup | 120×46 at x 58 | **110×42 at x 35** |
+| page inset | `clamp(28px, 4vw, 70px)` | **`clamp(16px, 2.4vw, 36px)`** |
+| destination box | 45 px tall, `px-4 py-2.5` | **41 px, `px-4 py-2`** |
+| label to label | 44 px | **37–38 px** |
+| header actions | 8 of 8 with a 1 px outline + fill | **0 of 8 — bare marks** |
+| between magnifier and cart | — | **1×22 px hairline** |
+| active destination | pink pill / inset bar + short `::after` | **orange label, 2.5 px rule on the label width** |
+| hover on a destination | sunken pill + 2 px lift | **colour only** |
+| band's bottom edge | `inset 0 -1px 0` hairline | **none — the bar runs into the hero** |
+
+The bar is one height at every width (58 px from `md`, 56 px below it), so the
+stretched `md:h-16` step is gone. The lockup keeps its designed 42 px rather
+than the 46 px the hero block used to force. Destinations keep their 16 px
+padding — the flex gap does the tightening — so the active rule still lands on
+the label's own ink.
+
+`nk-nav-divider` is new and appears only where the magnifier does (the homepage
+at `xl`, where the desktop search field steps aside). The active/hover
+treatment is scoped to `.nk-nav-links` rather than the stage, so `/search`
+shows the same rule as the homepage instead of falling back to a pill.
+
+### Preserved
+
+Every destination, href, `aria-current` rule and the `/search`-with-category
+inert state; the search field and its suggestions; the cart badge and drawer;
+notifications, support, profile, theme and motion controls; the phone drawer and
+its 44×44 menu target; focus rings (the actions lose paint, not their
+`outline`); dark mode. No DOM was reordered — one decorative `<span>` was added.
+
+### Verification
+
+- `npx tsc --noEmit` 0 · `npm run lint` 0 · `npx vitest run` 173 files /
+  1758 passed / 16 skipped (unchanged), on `4f5da25`.
+- Build 710, `git rev-parse HEAD` `4f5da25`, `.next/GIT_SHA` and
+  `/api/v1/version.gitSha` agree; `buildNumber` 710 = `git rev-list --count
+  HEAD`; `/api/v1/health` healthy, database ok.
+- Captured at 1440 · 768 · 390 · 320 in both themes: bar 59/59/57/57 px, no
+  console errors, no 4xx/5xx on the homepage, `/api/v1/products` and
+  `/api/v1/categories` 200.
+- Behaviour smoke: hovering a destination leaves the box transparent with no
+  transform; the magnifier focuses with a 2 px outline at 44×44; the cart opens
+  its drawer; the phone menu is 44×44 and opens the drawer; the divider is
+  1×22 px at 1440 and `display:none` at 390.
+- Evidence: `tmp/acceptance-captures/navbar/` — `compare-1440-light.jpg`
+  (draft / before / after), `compare-1440-dark.jpg` (before / after / `/search`
+  active), `compare-390.jpg` (before / after light / after dark), plus the raw
+  `final-*` captures.
+
+### Known, out of scope for this correction
+
+- Our four destinations are `สินค้าทั้งหมด · สินค้าแนะนำ · รายการโปรด ·
+  คำสั่งซื้อ` — none of them is `/`, so the homepage bar shows **no active
+  destination** while the draft marks `หน้าแรก`. The treatment is implemented
+  and visible wherever a destination matches (`/search` is captured); adding a
+  home entry would change the client's label set and is left as a decision.
+- The draft's band carries a peach/pink tint that runs into the hero art; the
+  stage bar stays the flat cream `#fff7ec` it already had, which is within 1–2
+  levels of the hero's `#fdf1e4` top. Tinting it belongs with the artwork pass
+  Codex is still delivering.
+- Opening the phone drawer still prefetches `/account/coupons`, which 404s.
+  Pre-existing and unrelated to this change (no header markup or paint involved).
