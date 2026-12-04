@@ -2511,22 +2511,6 @@ unchanged.
   color: #ffa8bb;
 }
 
-.product-buy {
-  background-image: none;
-  background-color: #f2557d;
-  color: #ffffff;
-}
-
-html .product-buy:hover {
-  background-image: none;
-  background-color: #e8416e;
-}
-
-[data-theme='dark'] .product-buy {
-  background-color: #d94f70;
-  color: #ffffff;
-}
-
 /* ═══════════════════════════════════════════════════════════════════════════
    NK 2.0 · MOVIE NIGHT SURFACES (2026-12-04)
 
@@ -2648,7 +2632,7 @@ html .product-buy:hover {
 
 .nk-hero { min-height: 0; }
 .nk-hero-inner {
-  min-height: clamp(244px, 84vw, 540px);
+  min-height: clamp(225px, 78vw, 510px);
   padding: clamp(16px, 5vw, 42px) max(12px, 4vw) 0;
 }
 .nk-hero-copy {
@@ -2712,8 +2696,18 @@ html .product-buy:hover {
 }
 .nk-v2-cat .nk-cat-copy { width: 53%; padding-right: 0; }
 .nk-v2-cat .nk-cat-head { flex-direction: column; align-items: flex-start; }
+.nk-v2-cat-scene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--category-paint) 12%, var(--category-paint) 36%, transparent 66%);
+}
 .nk-v2-cat .nk-cat-name,
 .nk-v2-cat .nk-cat-count { overflow-wrap: anywhere; }
+.nk-type .nk-v2-cat .nk-cat-count {
+  color: #522e22;
+  white-space: normal;
+}
 [data-theme='dark'] .nk-type .nk-v2-cat .nk-cat-name { color: #fff2df; }
 [data-theme='dark'] .nk-type .nk-v2-cat .nk-cat-count { color: #ffe0c0; }
 
@@ -2754,16 +2748,25 @@ html .product-buy:hover {
   text-align: right;
   color: var(--promo-ink);
 }
-.nk-promo-copy:has(.nk-promo-body) {
-  background: radial-gradient(ellipse at center, var(--promo-paint) 18%, transparent 73%);
-}
 .nk-promo-headline-mobile { width: 100%; }
 .nk-promo-ribbon-flow { width: 86%; margin-right: 0; }
 .nk-type .nk-promo-body {
   max-width: 100%;
   font: 600 12px/1.5 var(--nk-font-display);
+  padding: 2px 6px;
+  border-radius: 10px;
+  background: var(--promo-paint);
   color: inherit;
   overflow-wrap: anywhere;
+}
+[data-theme='light'] .nk-v2-promo-scene {
+  mask-image: linear-gradient(#000 93%, transparent);
+}
+@media (max-width: 767px) {
+  .nk-type .nk-promo-body {
+    max-width: 90%;
+    align-self: flex-start;
+  }
 }
 .nk-promo-live-headline { font-size: clamp(15px, 2.2vw, 30px); overflow-wrap: anywhere; }
 .nk-promo-cta { max-width: 100%; }
