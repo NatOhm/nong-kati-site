@@ -25,7 +25,7 @@ import { MascotArt } from '@/components/brand/MascotArt';
 export function FarewellSection({ children }: { children: React.ReactNode }): React.JSX.Element {
   return (
     <section className="nk-farewell relative px-3 pb-2 pt-0 md:px-8 md:pb-8">
-      <div className="mx-auto grid max-w-[1200px] items-center gap-4 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:gap-10">
+      <div className="mx-auto grid max-w-[1200px] items-center gap-4 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:items-end md:gap-10">
         <div className="min-w-0">{children}</div>
 
         <div className="nk-farewell-compose relative flex items-center justify-center gap-2 md:gap-4">
