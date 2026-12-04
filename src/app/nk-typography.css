@@ -179,7 +179,14 @@
 
 @media (min-width: 768px) {
   .nk-type .nk-t-hero-lead {
-    max-inline-size: 24ch;
+    /* `em`, never `ch`: `ch` is the advance of "0" in the FIRST face of the
+     * stack, so the measure itself changed when the display face swapped in
+     * (24ch = 308 px in the Tahoma fallback, 427 px in Playpen Thai). The
+     * column then widened by 119 px, the lead dropped a line and the hero
+     * shrank 30 px — the 0.13 CLS at 1280 px. 17.8em is exactly the approved
+     * settled measure at 24 px and is identical in every face, so the wrap no
+     * longer depends on which font has arrived. */
+    max-inline-size: 17.8em;
     min-block-size: 3.1em;
   }
 }

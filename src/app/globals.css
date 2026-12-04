@@ -1654,7 +1654,9 @@ unchanged.
   z-index: 20;
   display: flex;
   translate: 0 -50%;
-  color: #f2913a;
+  /* Thin chocolate (2026-12-04): the reference connector is a delicate brown
+     arrow, not the saturated orange glyph this used to be. */
+  color: #7c4a2a;
   filter: drop-shadow(0 1px 0 #fff8ee);
 }
 
@@ -2550,8 +2552,35 @@ unchanged.
   color: #dcc0a6;
 }
 
+/* Thai wraps at word boundaries (ICU segmentation), so `pretty` only moves the
+   last break: it keeps a single trailing word such as "เงิน" or "เรา" off its
+   own line, which is where the 320 px cards looked broken. No size change. */
+.nk-step-card p {
+  line-break: loose;
+  text-wrap: pretty;
+}
+
+/* 320 px only: three columns must still fit, so the gutter, the band's side
+   padding and the card's inner padding give back the 15 px the text needs
+   (77 px → 92 px of measure at the same 10 px type). Nothing else changes:
+   the grid stays 3-up, the cards stay equal-height and the art stays pinned
+   to the lower edge. */
+@media (max-width: 359px) {
+  .nk-steps {
+    padding-inline: 6px;
+  }
+
+  .nk-steps .nk-step-grid {
+    gap: 4px;
+  }
+
+  .nk-steps .nk-step-card {
+    padding-inline: 4px;
+  }
+}
+
 [data-theme='dark'] .nk-step-arrow {
-  color: #ffb066;
+  color: #ffe1bd;
   filter: drop-shadow(0 1px 0 rgb(26 16 10 / 0.65));
 }
 
@@ -2837,8 +2866,13 @@ unchanged.
   .nk-hero-tile { width: 5.35%; max-width: 92px; }
   .nk-hero-tile-netflix { left: 53%; top: 21%; }
   .nk-hero-tile-spotify { left: 52%; top: 46%; }
-  .nk-hero-tile-disney { right: 4%; top: 23%; }
-  .nk-hero-tile-youtube { right: 3%; top: 47%; }
+  /* Right-hand tiles (2026-12-04): `right: 4%/3%` put Disney+ on the mascot's
+     ear/cheek and YouTube on the popcorn bucket, which read as a tile crossing
+     the artwork. `left` percentages clear the character (box ends at 85%) and
+     the bucket, and rebuild the reference's column: Disney+ over the TV's
+     lower edge, YouTube beneath it on the cushion. */
+  .nk-hero-tile-disney { left: 91.5%; right: auto; top: 23%; }
+  .nk-hero-tile-youtube { left: 91%; right: auto; top: 56%; }
   .nk-v2-step-art {
     /* Desktop: the copy column and the art fill the row, so the art must not
        grow — its height is the card's height. */
@@ -2879,7 +2913,9 @@ unchanged.
   }
   .nk-v2-faq { padding: 0; }
   .nk-v2-farewell-stage { display: contents; }
-  .nk-v2-thanks { left: 53%; bottom: 24%; width: min(18%, 290px); }
+  /* 20% against the reference's 20% of band width (was 18%, which read a size
+     smaller than the approved drawing). Placement is unchanged. */
+  .nk-v2-thanks { left: 53%; bottom: 24%; width: min(20%, 330px); }
   .nk-v2-farewell-scene { height: 100%; }
 }
 @media (min-width: 1280px) {

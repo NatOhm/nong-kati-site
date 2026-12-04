@@ -85,8 +85,10 @@ export function HeroMascotPoke(): React.JSX.Element {
           role="status"
           className="absolute inset-x-0 top-full z-20 mx-auto mt-1 w-fit max-w-full rounded-full bg-surface/95 px-3 py-1 text-center text-[11px] font-semibold leading-tight text-fg shadow-clay-xs md:text-xs"
         >
-          <span className="dark:hidden">อรุณสวัสดิ์นะคะ ☀️</span>
-          <span className="hidden dark:inline">ราตรีสวัสดิ์นะคะ 🌙</span>
+          {/* Nong Kati is a male character: playful lines take ฮะ, polite
+              customer copy takes ครับ. Never นะคะ here. */}
+          <span className="dark:hidden">อรุณสวัสดิ์ฮะ ☀️</span>
+          <span className="hidden dark:inline">ราตรีสวัสดิ์ฮะ 🌙</span>
         </p>
       )}
     </div>

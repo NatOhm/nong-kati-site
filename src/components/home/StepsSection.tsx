@@ -53,7 +53,7 @@ export function StepsSection(): React.JSX.Element {
           </div>
         </div>
 
-        <div className="mt-3 grid grid-cols-3 items-stretch gap-2 md:mt-5 md:gap-5">
+        <div className="nk-step-grid mt-3 grid grid-cols-3 items-stretch gap-2 md:mt-5 md:gap-5">
           {STEPS.map((item, i) => (
             <div
               key={item.step}
@@ -80,7 +80,9 @@ export function StepsSection(): React.JSX.Element {
 
               {i < STEPS.length - 1 && (
                 <span aria-hidden="true" className="nk-step-arrow">
-                  <ArrowRight size={16} strokeWidth={3} />
+                  {/* Thin chocolate in Cozy Day, warm cream at night — the
+                      reference draws a delicate connector, not a bold glyph. */}
+                  <ArrowRight size={16} strokeWidth={2} />
                 </span>
               )}
             </div>
