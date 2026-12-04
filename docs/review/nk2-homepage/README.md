@@ -1217,3 +1217,77 @@ Evidence: `docs/review/nk2-homepage/final/` —
 `promo-{1440,390,320}-{light,dark}.png`,
 `promo-before-after-{1440,390}-{light,dark}.jpg` (before = build `2b609bf`),
 `promo-reference-{1440,390}.jpg` (approved reference above, this build below).
+## Correction 16 — farewell composition (Build 701)
+
+The owner rejected the band above the footer: the thank-you lettering, the
+mascot, the pink doodle and the tiny heart read as four separate floating
+objects with a lot of empty cream around them. Nothing was redrawn — all four
+approved assets are the same files, and the footer band itself is untouched.
+
+### What was structurally wrong
+
+- The four pieces were a **vertical stack inside a full-width column**: a 320 px
+  lettering with a 210 px mascot directly under it, filling 341 px of a 551 px
+  column. That column was 341 px tall beside a 248 px FAQ, so the band carried a
+  125 px empty strip under the accordion, and the stack read as one narrow
+  ribbon floating in the middle of the band's right half.
+- The two accents were **absolute to the column, not to the artwork**. The
+  doodle sat at the column's very left edge — 115 px left of the lettering at
+  1440, 80 px at 390 — and the heart at `right: 10% / bottom: 18%`, ~200 px right
+  of the mascot's centre and 61 px above the composition's bottom. Both hung in
+  space: on a phone the doodle was above-left of the first line and the heart
+  below-right of the mascot, so the four parts spanned the full 366 px at three
+  different heights.
+- The composition then ended in its own padding (32 px desktop / 8 px phone),
+  so the block never closed on anything: cream under the FAQ, cream beside the
+  text, cream under the mascot.
+
+### What changed
+
+| | Before | After |
+| --- | --- | --- |
+| Grouping | lettering stacked above the mascot, accents on the column's edges | lettering **beside** the mascot, accents attached to the artwork |
+| Column use (1440) | 320 px content in a 551 px column | 522 px cluster (lettering 308.5 + gap 16 + mascot 198.4) |
+| Composition height | 341.6 / 245.2 / 245.2 px (1440 / 390 / 320) | 205.5 / 135.2 / 109.3 px |
+| Farewell band height | 373.6 / 499.2 / 522.4 px | 280.2 / 389.2 / 386.6 px |
+| Empty strip under the FAQ (1440) | 125.4 px | 32 px (the section's own `pb-8`) |
+| Doodle | absolute at the column's left edge, 17–22% of the column | underline under the lettering's second line, 42% of the lettering at `top: 90%` |
+| Heart | `right: 10% / bottom: 18%`, 28 px, ~200 px from the mascot | in the gap between lettering and mascot, 22 px desktop / 16 px phone |
+| Total page height (1440) | 3405 px | 3312 px |
+
+- The lettering and its doodle are now one `.nk-farewell-lockup`, so the swoosh
+  is positioned against the lettering box at every width instead of against the
+  column that only happened to look right at 1440.
+- The lettering and the mascot are **proportional** (56% / 36% of the column):
+  the cluster keeps its ratio from 320 to 1440 without a second breakpoint, and
+  the mascot stays the tallest element at every width — the reference's own
+  hierarchy, where the text supports the mascot.
+- The grid is `items-center` on `md+`, so the cluster is optically centred
+  against the FAQ instead of hanging from its top edge.
+- No new files and no re-crops: `gt-10-thank-you`, `gt-10-farewell-flourish`,
+  `he-04-pink-heart` and the `celebrate` mascot are the approved assets.
+
+### Preserved
+
+Approved artwork, Playpen Sans Thai + Anuphan, the cream/cocoa palette, the
+`nk-heading-art` dark re-ink of the lettering, the `sr-only` heading
+"ขอบคุณที่สนับสนุนครับ จาก น้องกะทิ", the FAQ accordion and its admin rows. The
+footer is untouched: `nk-footer-wave` keeps its 64/96 px and its `cover` crest,
+and the measured hand-off is unchanged — 0 px farewell→stats and 0 px
+stats→wave at 1440, the 64 px taskbar spacer at 390.
+
+### Verification
+
+- `npx tsc --noEmit` 0 · `npm run lint` 0 · `npm run build` 0 · `npm test`
+  173 files / 1759 passed / 16 skipped.
+- Geometry dump at 1440 / 1024 / 768 / 390 / 320 in both themes: the doodle's
+  box stays inside the composition's bottom edge, the heart stays in the
+  lettering↔mascot gap without crossing the mascot's box, and the lettering stays
+  inside its column.
+- Production captures at 1440 / 390 / 320 in both themes with no console errors.
+- Not measured this round: CLS. The band's height is static CSS and the section
+  is server-rendered.
+
+Evidence: `docs/review/nk2-homepage/final/` —
+`farewell-{1440,390,320}-{light,dark}.png`,
+`farewell-before-after-{1440,390}-{light,dark}.jpg` (before = build `f3883f6`).

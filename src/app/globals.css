@@ -2945,47 +2945,68 @@ unchanged.
 }
 
 /* ── Farewell ─────────────────────────────────────────────────────────────
-   The gold flourish and the pink heart sit clear of the thank-you lettering
-   and the mascot, so the composition reads on both breakpoints. Correction 10
-   pulls the four parts into one block: the audit read the mascot as detached
-   on desktop and as a separate band on a phone. */
+   Correction 16 — the four pieces are ONE cluster, grouped the way the
+   reference groups them: the lettering and the mascot sit side by side (the
+   mascot a head taller, so it anchors the block and the text supports it), the
+   pink doodle is an underline under the lettering's second line, and the heart
+   sits in the gap between them.
+
+   Before this the four were a vertical stack with two absolute accents parked
+   at the column's edges — a swoosh 115px left of the text, a heart 200px right
+   of the mascot — inside a column 341px tall standing next to a 248px FAQ. The
+   block therefore read as four floating objects and left a 125px empty band
+   under the accordion. Side by side, the cluster is 209px tall at 1440 and the
+   whole farewell band closes on the FAQ's own height. */
 .nk-farewell-compose {
   isolation: isolate;
 }
 
-.nk-farewell-compose > img:not(.nk-farewell-heart) {
-  display: block;
+/* Lettering and doodle travel together: the swoosh is placed against the
+   lettering box, never against the whole column, so it stays an underline at
+   every width instead of drifting into the margin. */
+.nk-farewell-lockup {
+  position: relative;
+  width: 56%;
+  flex: none;
+}
+
+.nk-farewell-lettering {
+  position: relative;
+  width: 100%;
+  height: auto;
+}
+
+.nk-farewell-mascot {
+  width: 36%;
+  flex: none;
+}
+
+.nk-farewell-flourish {
+  left: 7%;
+  top: 90%;
+  width: 42%;
+  height: auto;
+}
+
+.nk-farewell-heart {
+  left: 51%;
+  top: 29%;
+  width: 16px;
+  height: 16px;
 }
 
 @media (min-width: 768px) {
   .nk-farewell-compose {
     padding-top: 2px;
   }
-}
-.nk-farewell-flourish {
-  left: 6%;
-  top: 6%;
-  width: 22%;
-}
-
-.nk-farewell-heart {
-  right: 12%;
-  bottom: 16%;
-  width: 22px;
-  height: 22px;
-}
-
-@media (min-width: 768px) {
   .nk-farewell-flourish {
-    left: 0;
-    top: 2%;
-    width: 17%;
+    left: 6%;
   }
   .nk-farewell-heart {
-    right: 10%;
-    bottom: 18%;
-    width: 28px;
-    height: 28px;
+    left: 53%;
+    width: 22px;
+    height: 22px;
+    top: 24%;
   }
 }
 
