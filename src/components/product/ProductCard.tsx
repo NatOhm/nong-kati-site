@@ -130,6 +130,7 @@ export function ProductCard({
               />
             ) : (
               <ProductArt
+                surface="stage"
                 categorySlug={categorySlug}
                 name={name}
                 className="h-[62px] w-auto md:h-[76px]"

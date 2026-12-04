@@ -2693,10 +2693,14 @@ unchanged.
    painted floor, no empty strip under the mascot. */
 .nk-v2-step-art {
   display: block;
-  flex: none;
+  /* Phone: the art takes whatever height the tallest sibling's copy leaves.
+     Fixed height plus `margin-top: auto` had parked a dead band above the
+     mascot on the two shorter cards; letting the box grow fills it with the
+     character instead (the image stays width-limited, so it never stretches). */
+  flex: 1 1 auto;
   align-self: flex-end;
   width: calc(100% + 12px);
-  height: clamp(62px, 21vw, 116px);
+  min-height: 62px;
   margin-top: auto;
   background-size: contain;
   background-position: center bottom;
@@ -2836,6 +2840,9 @@ unchanged.
   .nk-hero-tile-disney { right: 4%; top: 23%; }
   .nk-hero-tile-youtube { right: 3%; top: 47%; }
   .nk-v2-step-art {
+    /* Desktop: the copy column and the art fill the row, so the art must not
+       grow — its height is the card's height. */
+    flex: none;
     width: 48%;
     height: clamp(96px, 11.4vw, 152px);
     margin-top: 0;
