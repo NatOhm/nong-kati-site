@@ -1217,7 +1217,7 @@ Evidence: `docs/review/nk2-homepage/final/` —
 `promo-{1440,390,320}-{light,dark}.png`,
 `promo-before-after-{1440,390}-{light,dark}.jpg` (before = build `2b609bf`),
 `promo-reference-{1440,390}.jpg` (approved reference above, this build below).
-## Correction 16 — farewell composition (Build 705)
+## Correction 16 — farewell composition (Build 709)
 
 The owner rejected the band above the footer: the thank-you lettering, the
 mascot, the pink doodle and the tiny heart read as four separate floating
@@ -1287,7 +1287,7 @@ stats→wave at 1440, the 64 px taskbar spacer at 390.
   inside its column.
 - Final candidate built from the committed HEAD after `rm -rf .next`:
   `/api/v1/version` reports `gitSha` = HEAD with no `-dirty` suffix,
-  `buildNumber` = `git rev-list --count HEAD` (705) and `version` 1.2.6, and
+  `buildNumber` = `git rev-list --count HEAD` (709) and `version` 1.2.6, and
   `/api/v1/health` reports `database: ok`.
 - Captures at 1440 / 390 / 320 in both themes taken from that running build, no
   console errors.
@@ -1303,6 +1303,19 @@ stats→wave at 1440, the 64 px taskbar spacer at 390.
 Evidence: `docs/review/nk2-homepage/final/` —
 `farewell-{1440,390,320}-{light,dark}.png`,
 `farewell-before-after-{1440,390}-{light,dark}.jpg` (before = build `f3883f6`).
+
+### Superseded by the painted scenes
+
+`e382138` ("Integrate the approved Cozy Day and Movie Night artwork") replaced
+this component composition — and correction 15's promo composition — with one
+painted scene per band and breakpoint (`nk-v2-farewell-scene`,
+`nk-v2-promo-scene`, `public/brand/homepage-v2/*`) plus the real GT-10 lettering
+on top. So the markup and the geometry table above describe the band between
+`286ad45` and that commit, not HEAD. The correction's goals survive in the
+painted version — one cluster, the lettering beside the mascot, the doodle under
+it, hearts at the mascot, a compact phone band — and the images in `final/` are
+the pre-`e382138` captures; the acceptance run's captures of the painted bands
+live with that run's artifacts, not here.
 
 ## Build integrity — the stale stamp on the Build 700 candidate (2026-12-04)
 
@@ -1329,5 +1342,5 @@ served `.next` was.
   commit count, means the process is serving a build that does not match the
   candidate — rebuild before capturing acceptance evidence.
 - Verified on this candidate: `gitSha` equals the commit this section ships in
-  with no suffix, `buildNumber` `705` = `git rev-list --count HEAD`, `version`
+  with no suffix, `buildNumber` `709` = `git rev-list --count HEAD`, `version`
   `1.2.6`, database ok.
