@@ -2648,57 +2648,72 @@ unchanged.
    let the ribbon cross two lines of Thai copy at 320px. */
 .nk-promo {
   aspect-ratio: auto;
-  min-height: min(352px, 92vw);
+  /* A flat floor, not a viewport-relative one. The copy column owns the top of
+     the band and the scene owns the bottom, so a 320px phone needs the same
+     352px of band as a 390px one: with the old `min(352px, 92vw)` the scene
+     lost 58px exactly where the button already sits lowest, and the sleeping
+     mascot had to be pushed under the CTA to stay inside the pink. */
+  min-height: 340px;
   overflow: hidden;
   background: transparent;
 }
 
-/* Correction 12 — the reference composition. Phone: she sleeps on her pillow at
-   the left, the GT-07 lettering and its ribbon own the upper right, the live
-   campaign sentence and the CTA sit under them as their own protected rows. */
+/* Correction 15 — one flow column on both breakpoints. Phone: the lettering,
+   its ribbon, the live campaign sentence and the CTA stack in reading order
+   from the upper right, so the group can never drift apart and a taller
+   sentence pushes the button down instead of landing on it. */
 .nk-promo-copy {
   position: relative;
   z-index: 10;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 5px;
+  gap: 7px;
   /* The blob's top edge dips at the left; the lettering starts below it so no
-     stroke ever rides the cream. */
-  padding: 18px 12px 12px;
+     stroke ever rides the page. */
+  padding: 15px 12px 10px;
   text-align: right;
 }
 
-/* The phone lockup owns the two graphic rows. Both children are in flow and
-   keep their own intrinsic size, so the paragraph starts after the ribbon's
-   ACTUAL height at any width, any text scale. */
+/* The lockup owns the two graphic rows. Both children are in flow, so the
+   sentence starts after the ribbon's ACTUAL height at any width, any text
+   scale — and the tag can be tucked under the lettering with a single gap. */
 .nk-promo-lockup {
   display: flex;
   width: 100%;
   flex-direction: column;
   align-items: flex-end;
-  gap: 0;
+  gap: 1px;
 }
 
+/* The approved lettering at the reference's own scale: its phone art is about
+   a third of the band's width, and at 76% (the previous pass) ours was over
+   half — it read as a section heading sitting on the campaign, not as the
+   campaign's lettering. */
 .nk-promo-headline-mobile {
-  width: 76%;
+  width: 52%;
   height: auto;
 }
 
 /* Shorter than the lettering and tucked under its right end, as the reference
-   draws the tag. */
+   draws the tag — roughly three quarters of the lettering's painted width. */
 .nk-promo-ribbon-flow {
-  width: 60%;
+  width: 40%;
   height: auto;
-  margin-right: 5%;
+  margin-right: 9%;
 }
 
-.nk-promo-body {
-  max-width: 50%;
-  font-size: 10px;
+/* Supporting copy: subordinate to the artwork through size and leading, not
+   through a new colour — the approved promotional ink stays (7.6:1 on pink).
+   `.nk-type` prefixes both this and the desktop twin because the typography
+   layer sets the same property at the same specificity. */
+.nk-type .nk-promo-body {
+  max-width: 74%;
+  font-size: 12px;
   font-weight: 500;
-  line-height: 1.35;
-  color: #7a3a45;
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
 }
 
 .nk-promo-cta {
@@ -2717,62 +2732,77 @@ unchanged.
   background: linear-gradient(180deg, #ffc264 0%, #fba438 55%, #f5951f 100%);
 }
 
-/* She is the left half of the scene: pillow on the cloud shelf, head clear of
-   the lettering on the right. */
+/* ── Scene layers, phone ──────────────────────────────────────────────────
+   Each layer is placed by its PAINTED shape, not by its box: the artwork files
+   carry transparent margins, so a box may bleed a few pixels while the drawing
+   stays inside the pink. The base blob's silhouette (measured from the PNG
+   alpha) bottoms out at ~93% of the band and curves up to ~78% at the outer
+   edges; the scene sits inside that curve, which is what stops the band from
+   being sliced by its own frame — the flat cream cut that read as a detached
+   edge in Movie Night. */
+
+/* She sleeps on her pillow at the lower left, the pillow resting on the blob's
+   own bottom edge and on the cream shelf behind her. */
 .nk-promo-sleep {
-  left: -7%;
-  bottom: 2%;
-  width: 54%;
+  left: 6%;
+  bottom: 5.5%;
+  width: 62%;
   z-index: 6;
 }
 
-/* ZZZ above her head, where the reference puts them. */
+/* The cream shelf she lies on: wider than she is, so it reads as ground rather
+   than as a second pillow, and tucked inside the pink. */
+.nk-promo-cloud {
+  left: 3%;
+  bottom: 2%;
+  width: 80%;
+  z-index: 2;
+  opacity: 0.95;
+}
+
+/* ZZZ just above her head, where the reference puts them. */
 .nk-promo-flourish {
-  left: 21%;
-  top: 40%;
+  left: 17%;
+  top: 47%;
   width: 15%;
   z-index: 7;
 }
 
 .nk-promo-heart-a {
-  right: 5%;
-  top: 43%;
+  right: 3%;
+  top: 36%;
   width: 5%;
   z-index: 7;
 }
 
 .nk-promo-heart-b {
   left: 8%;
-  top: 7%;
+  top: 11%;
   width: 5.5%;
   right: auto;
   z-index: 7;
 }
 
+/* The popcorn pile and the clapperboard are one vignette in the reference: the
+   pile leans on the board's lower left, both at the bottom right of the blob. */
 .nk-promo-popcorn {
-  right: 14%;
+  right: 21%;
   top: auto;
-  bottom: 0;
-  width: 11%;
+  bottom: 10%;
+  width: 8%;
   z-index: 2;
 }
 
-/* Reference bottom-right corner: popcorn pile behind the clapperboard, both
-   under the live copy so they can never sit on a sentence. */
 .nk-promo-clapper {
-  right: 2%;
-  bottom: 1%;
+  right: 8%;
+  bottom: 11%;
   width: 15%;
-  z-index: 2;
+  z-index: 4;
 }
 
+/* The lettering travels in the copy column now (`.nk-promo-lockup`); each
+   breakpoint renders the approved size drawn for its width. */
 .nk-promo-headline-desktop {
-  display: none;
-}
-
-/* Phone: the ribbon is an in-flow row inside the copy column, so the
-   positioned copy must not paint a second one over it. */
-.nk-promo-ribbon-abs {
   display: none;
 }
 
@@ -2780,72 +2810,73 @@ unchanged.
   display: none;
 }
 
-.nk-promo-cloud {
-  left: -4%;
-  bottom: -8%;
-  width: 78%;
-  /* Behind the sleeping mascot: the clouds are scenery, her face and body are
-     the subject (the desktop rule already stacks it below her). */
-  z-index: 2;
-  opacity: 0.95;
-}
-
 @media (min-width: 768px) {
   .nk-promo {
     /* Height, not aspect-ratio: with a min-height the ratio also forced a
        min-WIDTH (250 × 1240/268 = 1157 px), which overflowed every tablet. The
-       clamp keeps the four bands — lettering, ribbon, sentence, CTA — on
-       separate rows at 768–1100 and returns the 268 px band from 1280 up. */
+       clamp keeps the four rows — lettering, ribbon, sentence, CTA — on
+       separate rows at 768–1100 and returns the full band from 1280 up.
+
+       Correction 15: 268 → 285 px. At 268 the four rows fitted, but only by
+       putting the lettering's cream halo above the blob's shoulder and the
+       button on the blob's lower edge — invisible on cream, two cut edges on
+       cocoa. 1240 × 285 is also the reference band's own proportion (4.35:1). */
     aspect-ratio: auto;
     min-height: 0;
-    height: clamp(250px, 21vw, 268px);
+    height: clamp(250px, 23vw, 285px);
   }
 
-  /* Body and CTA share one column: the live campaign sentence sits directly
-     above the button. It used to be absolutely placed and its last line
-     covered the CTA, so the button could not be clicked at all. */
-  /* Desktop reference: the lettering and its ribbon are centred over the band,
-     so the live sentence and the CTA stack under them on the same axis. */
+  /* One column on the band's centre axis: lettering, its tag, the live
+     sentence, the button. The column is bottom-anchored, so the button keeps a
+     fixed distance from the band's edge however many lines the sentence takes
+     and the group grows upward inside the same silhouette at any width. */
   .nk-promo-copy {
     position: absolute;
     inset: 0;
     flex-direction: column;
     align-items: center;
     justify-content: flex-end;
-    gap: 8px;
-    padding: 0 30% 16px;
+    gap: 3px;
+    padding: 0 28% 34px;
     text-align: center;
   }
 
-  /* Desktop lettering and ribbon are positioned paint in the scene layer; the
-     phone-only in-flow lockup is not rendered at all. */
-  /* The desktop ribbon is a flow row above the sentence, not an absolute
-     overlay: bottom-anchored copy grows upward, and a two-line sentence at
-     768–1100 px rose into a positioned ribbon. In flow the gap is real. */
+  /* The lockup keeps the tag tucked under the lettering with a hairline gap:
+     the reference draws them as one lockup, not two stacked bands. */
   .nk-promo-lockup {
     display: flex;
     width: 100%;
     align-items: center;
     justify-content: center;
-    gap: 0;
+    gap: 3px;
   }
 
   .nk-promo-headline-mobile {
     display: none;
   }
 
-  .nk-promo-ribbon-flow {
-    /* Percent of the copy column (~40% of the band), so 48% ≈ the reference's
-       fifth-of-the-band tag. */
-    width: 48%;
-    max-width: 280px;
-    margin-right: 0;
+  .nk-promo-headline-desktop {
+    display: block;
+    width: 87%;
+    /* The reference sets its desktop lettering at about a third of the band. */
+    max-width: 440px;
+    height: auto;
   }
 
-  .nk-promo-body {
-    max-width: 34ch;
-    font-size: 12px;
-    line-height: 1.35;
+  .nk-promo-ribbon-flow {
+    /* ~17% of the band, as the reference draws the tag. The right margin is a
+       deliberate optical offset — a centred flex item moves left by half its
+       margin, which is the few percent the reference tucks the tag in from the
+       lettering's centre axis. */
+    width: 40%;
+    max-width: 200px;
+    margin-right: 14%;
+  }
+
+  .nk-type .nk-promo-body {
+    max-width: 42ch;
+    font-size: 12.5px;
+    line-height: 1.55;
   }
 
   .nk-promo-cta {
@@ -2853,69 +2884,63 @@ unchanged.
     flex: none;
   }
 
+  /* Same rule as the phone: place the drawing, not the file's box. The blob's
+     bottom edge runs from ~79% of the band at the far left up to ~91% at the
+     centre and back up at the right, so the mascot, the shelf, the popcorn and
+     the board all bottom out inside that curve instead of being cut flat by
+     the band's rectangular frame. */
   .nk-promo-sleep {
-    left: 0;
-    bottom: -2%;
-    width: 31%;
+    left: 3%;
+    bottom: 15.5%;
+    width: 26%;
     z-index: 6;
   }
+  .nk-promo-cloud {
+    left: 1%;
+    bottom: 8%;
+    width: 30%;
+    z-index: 2;
+  }
   .nk-promo-flourish {
-    left: 13%;
-    top: 11%;
+    left: 15%;
+    top: 17%;
     width: 7%;
   }
+  /* The two hearts frame the lockup in the reference: one under the lettering's
+     left end, one clear of its right end — never on the lettering itself. */
   .nk-promo-heart-a {
-    left: 35%;
-    top: 8%;
+    left: 28%;
+    top: 47%;
     width: 3.4%;
   }
   .nk-promo-heart-b {
-    left: 66%;
-    top: 5%;
+    left: 68%;
+    top: 14%;
     width: 3%;
     right: auto;
   }
+  /* The pile leans on the board's lower left, as the reference groups them. */
   .nk-promo-popcorn {
-    right: 16%;
+    right: 12%;
     top: auto;
-    bottom: 0;
-    width: 6%;
+    bottom: 18%;
+    width: 5.2%;
   }
   .nk-promo-clapper {
     display: block;
-    right: 6%;
-    bottom: 4%;
-    width: 8%;
+    right: 6.5%;
+    bottom: 22%;
+    width: 6%;
     z-index: 4;
   }
-  .nk-promo-headline-desktop {
-    display: block;
-    left: 27%;
-    top: 4%;
-    width: 46%;
-    z-index: 6;
-  }
-  .nk-promo-ribbon-abs {
-    /* The ribbon now travels in the copy column (see .nk-promo-lockup), so this
-       positioned copy stays out of the paint entirely. */
-    display: none;
-    left: 37%;
-    top: 40%;
-    width: 19%;
-    z-index: 5;
-  }
+  /* The sticker, not the copy: the reference lets the campaign badge sit on the
+     band's upper right, so this is the one layer allowed to cross the curve. */
   .nk-promo-badge {
     display: block;
-    right: 4%;
-    top: 6%;
-    width: 11%;
-    z-index: 4;
-  }
-  .nk-promo-cloud {
-    left: -2%;
-    bottom: -10%;
-    width: 30%;
-    z-index: 2;
+    right: 6%;
+    top: 12%;
+    width: 8.5%;
+    z-index: 5;
   }
 }
 

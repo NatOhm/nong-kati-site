@@ -11,10 +11,17 @@ import { hasPromoBannerCta, promoBannerVisible, type PromoBannerSettings } from 
  * placeholder. The section only exists while the shop runs a campaign.
  *
  * Layer order follows the production handoff: the breakpoint-specific organic
- * pink base, its cream dot overlay, Sleeping V2 on her pillow with the sleep
- * flourish, hearts, popcorn and the clapperboard, then the cloud foreground.
- * The headline is GT-07 lettering (desk-wide on desktop, two lines on a phone)
- * with its own ribbon, and GT-08 is the desktop campaign badge.
+ * pink base, its cream dot overlay, the cloud shelf, the clapperboard and its
+ * popcorn, Sleeping V2 on her pillow with the sleep flourish, hearts, then the
+ * copy. The headline is GT-07 lettering (desk-wide on desktop, two lines on a
+ * phone) with its own ribbon, and GT-08 is the desktop campaign badge.
+ *
+ * Composition (correction 15): the lettering, its ribbon, the live sentence and
+ * the CTA are ONE flow column on both breakpoints — the lockup (lettering +
+ * ribbon) can then never drift from the copy, and a taller sentence pushes the
+ * button instead of landing on it. Every scene layer is placed inside the pink
+ * blob's own painted silhouette (measured from the artwork's alpha), so nothing
+ * is cut by the band's rectangular edge and the silhouette stays organic.
  *
  * The live campaign stays the owner's: the CTA and its destination come from
  * `promoBanner` settings, and the headline falls back to real text whenever an
@@ -35,7 +42,10 @@ export function PromoBanner({ settings }: { settings: PromoBannerSettings }): Re
   const isExternal = showCta && !settings.ctaHref.startsWith('/');
   const usesApprovedArtwork = settings.headline.trim() === APPROVED_HEADLINE;
   const ctaClass =
-    'nk-promo-cta-btn nk-t-cta nk-cta-orange transition-smart inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full px-5 text-sm font-extrabold text-white active:scale-95 md:min-h-[46px] md:px-6';
+    /* One button height on every breakpoint: at 46px the desktop CTA reached
+       the pink's lower edge, while the band's fixed height left no room to
+       move the whole column up without pushing the lettering out of the top. */
+    'nk-promo-cta-btn nk-t-cta nk-cta-orange transition-smart inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full px-5 text-sm font-extrabold text-white active:scale-95 md:px-6';
 
   return (
     /* `#promo` is the taskbar's โปรโมชั่น destination (/#promo): a real in-page
@@ -63,30 +73,32 @@ export function PromoBanner({ settings }: { settings: PromoBannerSettings }): Re
             className="absolute inset-0 hidden h-full w-full md:block"
           />
 
-          <HomeArt asset="he-04-pink-heart" className="nk-promo-heart-a absolute" />
-          <HomeArt asset="he-04-cream-heart" className="nk-promo-heart-b absolute" />
+          <HomeArt asset="environment-cream-cloud" className="nk-promo-cloud absolute" />
           <HomeArt asset="he-03-popcorn-loose" className="nk-promo-popcorn absolute" />
           <HomeArt asset="he-03-clapperboard" className="nk-promo-clapper absolute" />
-          <HomeArt asset="promo-sleep-flourish" className="nk-promo-flourish absolute" />
           <HomeArt asset="mascot-sleep-v2" className="nk-promo-sleep absolute" />
-          <HomeArt asset="environment-cream-cloud" className="nk-promo-cloud absolute" />
+          <HomeArt asset="promo-sleep-flourish" className="nk-promo-flourish absolute" />
+          <HomeArt asset="he-04-pink-heart" className="nk-promo-heart-a absolute" />
+          <HomeArt asset="he-04-cream-heart" className="nk-promo-heart-b absolute" />
 
-          {usesApprovedArtwork && (
-            <HomeArt asset="gt-07-promo-headline-desktop" className="nk-promo-headline-desktop absolute" />
-          )}
-          {/* Desktop keeps the lettering and ribbon as positioned paint beside
-              the copy column. On a phone they are IN FLOW rows inside the
-              copy column instead (see `.nk-promo-lockup`), so the paragraph
-              can only ever start below the ribbon's real rendered height —
-              the 320px overlap the independent review measured. */}
-          <HomeArt asset="gt-07-promo-ribbon" className="nk-promo-ribbon-abs absolute" />
+          {/* The badge is the only lettering layer that stays in the scene: the
+              reference draws it as a sticker on the band's upper right. */}
           <HomeArt asset="gt-08-promo-badge" className="nk-promo-badge absolute" />
         </div>
 
         <div className="nk-promo-copy relative z-10">
           <div aria-hidden="true" className="nk-promo-lockup">
             {usesApprovedArtwork && (
-              <HomeArt asset="gt-07-promo-headline-mobile" className="nk-promo-headline-mobile" />
+              <>
+                <HomeArt
+                  asset="gt-07-promo-headline-desktop"
+                  className="nk-promo-headline-desktop"
+                />
+                <HomeArt
+                  asset="gt-07-promo-headline-mobile"
+                  className="nk-promo-headline-mobile"
+                />
+              </>
             )}
             <HomeArt asset="gt-07-promo-ribbon" className="nk-promo-ribbon-flow" />
           </div>

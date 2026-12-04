@@ -1146,3 +1146,74 @@ Evidence: `docs/review/nk2-homepage/final/` —
 `desktop-1440-{light,dark}.png`, `mobile-390-{light,dark}.png`,
 `mobile-320-{light,dark}.png`, `taskbar-{light,dark}-390.png`,
 `drawer-{light,dark}-390.png`.
+
+## Correction 15 — promotional band composition (Build 700)
+
+The owner kept the individual artwork but rejected the arrangement: in both
+themes the band read as separate pieces sharing a pink rectangle rather than as
+one illustrated scene. Nothing was redrawn — every change below is layout, size
+and stacking on the approved assets.
+
+### What was structurally wrong
+
+- The desktop lettering and ribbon were **positioned paint** in the scene layer
+  while the sentence and the CTA were a second, independently anchored column:
+  the "group" was four elements that only happened to line up at 1440.
+- The scene layers were sized by their file boxes, not by their drawings. The
+  pink blob's own silhouette (measured from the PNG alpha: its top edge runs
+  y 24–45 and its bottom edge y 191–244 inside a 268 px band) sits well inside
+  those boxes — so the mascot's pillow, the cream cloud, the popcorn and the
+  board all hung past the blob and were cut flat by the band's rectangular
+  frame. On cream that cut is invisible; on cocoa it is four hard edges.
+- The supporting sentence rendered at 18 px/600 in Playpen: the
+  `.nk-promo-body` size in `globals.css` never applied because the typography
+  layer's `.nk-type .nk-promo-body` wins on specificity. On a phone it broke
+  into three short ragged lines at half the band's width.
+
+### What changed
+
+| | Before | After |
+| --- | --- | --- |
+| Lettering width | 541 px painted (43.6% of the band) | 418 px (33.7%) — the reference's own third |
+| Phone lettering | 203 px (54%) | 139 px (37%) |
+| Ribbon | absolute paint on desktop, flow row on phones | the same in-flow lockup row at both breakpoints, 3 px under the lettering |
+| Support sentence | 18 px display face, 3 ragged lines at 50% on a phone | 12 / 12.5 px, balanced, two lines over 74% |
+| CTA | 46 px, its bottom on the blob's edge | 42 px, 8 px inside the curve at both breakpoints |
+| Band height | 268 desktop / `min(352px, 92vw)` phone | 285 desktop (the reference band's 4.35:1) / 340 phone |
+| Scene placement | file boxes, 5–28 px past the blob | painted shapes, inside the curve |
+
+- One flow column (`lettering → ribbon → sentence → CTA`) at both breakpoints,
+  so a longer admin sentence pushes the button instead of landing on it. The
+  dead absolute `.nk-promo-ribbon-abs` layer is gone.
+- The mascot, the cream shelf under her, the popcorn and the board are placed
+  by their painted bounds: the cloud reads as ground behind her pillow, the
+  pile leans on the board's lower left, and all four bottom out inside the
+  blob. The badge stays a sticker that may cross the shoulder, as the
+  reference draws it.
+- Phone heights are flat: `min(352px, 92vw)` gave a 320 px phone a 294 px band,
+  exactly where the button already sits lowest — the scene lost 58 px and the
+  mascot had to go under the CTA. 340 px keeps the rows protected at 320 and
+  leaves the scene its own third.
+
+### Preserved
+
+Approved artwork (no re-export, no new file), Playpen Sans Thai + Anuphan, the
+golden-orange CTA gradient and its ink, the admin headline/body/CTA and its
+destination, the `/#promo` anchor, the protected copy rows and the 320 px
+no-overlap fix.
+
+### Verification
+
+- `npx tsc --noEmit` 0 · `npm run lint` 0 · `npm run build` 0 · `npm test`
+  173 files / 1759 passed / 16 skipped.
+- Geometry dump of every layer at 1440 / 1024 / 768 / 390 / 320 in both themes:
+  no layer's box crosses the band, and no painted shape crosses the blob's
+  curve except the badge's intended sticker overlap.
+- Captures at 1440 / 390 / 320 in both themes with no console errors.
+- Not measured this round: CLS. The band's height is static CSS and the section
+  is server-rendered.
+
+Evidence: `docs/review/nk2-homepage/final/` —
+`promo-{1440,390,320}-{light,dark}.png`,
+`promo-before-after-{1440,390}-{light,dark}.jpg` (before = build `2b609bf`),
+`promo-reference-{1440,390}.jpg` (approved reference above, this build below).
