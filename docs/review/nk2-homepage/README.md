@@ -1217,7 +1217,7 @@ Evidence: `docs/review/nk2-homepage/final/` —
 `promo-{1440,390,320}-{light,dark}.png`,
 `promo-before-after-{1440,390}-{light,dark}.jpg` (before = build `2b609bf`),
 `promo-reference-{1440,390}.jpg` (approved reference above, this build below).
-## Correction 16 — farewell composition (Build 703)
+## Correction 16 — farewell composition (Build 704)
 
 The owner rejected the band above the footer: the thank-you lettering, the
 mascot, the pink doodle and the tiny heart read as four separate floating
@@ -1287,13 +1287,15 @@ stats→wave at 1440, the 64 px taskbar spacer at 390.
   inside its column.
 - Final candidate built from the committed HEAD after `rm -rf .next`:
   `/api/v1/version` reports `gitSha` = HEAD with no `-dirty` suffix,
-  `buildNumber` = `git rev-list --count HEAD` (703) and `version` 1.2.6, and
+  `buildNumber` = `git rev-list --count HEAD` (704) and `version` 1.2.6, and
   `/api/v1/health` reports `database: ok`.
 - Captures at 1440 / 390 / 320 in both themes taken from that running build, no
   console errors.
-- Mobile CLS measured with a `PerformanceObserver` on layout-shift entries only,
-  warm and cold, at 390 and 320 in both themes: 0.000. The band is static CSS
-  and sized in percentages, so nothing above it reflows.
+- CLS measured on a cold load with a `PerformanceObserver` on layout-shift
+  entries (`hadRecentInput` excluded) after walking the whole page: 390 light
+  0.0003 / dark 0.0175, 320 light 0.0132 / dark 0.0179, desktop 0.000 / 0.028.
+  The worst mobile value (0.018) is inside the 0.1 "good" band; the farewell
+  band itself contributes nothing, it is static CSS sized in percentages.
 - Functional smoke: `/`, `/api/v1/products`, `/api/v1/categories`, the FAQ
   disclosure, the `#promo` anchor and the taskbar links.
 
@@ -1326,5 +1328,5 @@ served `.next` was.
   commit count, means the process is serving a build that does not match the
   candidate — rebuild before capturing acceptance evidence.
 - Verified on this candidate: `gitSha` equals the commit this section ships in
-  with no suffix, `buildNumber` `703` = `git rev-list --count HEAD`, `version`
+  with no suffix, `buildNumber` `704` = `git rev-list --count HEAD`, `version`
   `1.2.6`, database ok.
