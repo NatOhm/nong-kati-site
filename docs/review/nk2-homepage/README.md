@@ -1608,3 +1608,171 @@ purpose or by inheritance:
 - `reference-steps-390-light.png`, `reference-steps-390-dark.png`,
   `reference-steps-1440-light.png`, `reference-steps-1440-dark.png` — the
   approved r1 proof above the delivered band at each width and theme.
+---
+
+## Correction 19 — desktop CLS, narrow cards, mascot voice, placement audit, hydration hunt
+
+**Candidate:** build 717 · `e815ded58f55d5a426b76ca4b47b464a7bb17638`
+(`/api/v1/version` and `.next/GIT_SHA` agree; health `healthy`, database `ok`).
+This log commit is documentation and evidence only — the compiled stamp is the
+code commit above, as in the previous candidate.
+Build 715's integration milestone is unchanged — the six approved alpha cutouts,
+the five-item bar, the optical product cards and the night parchment plate are
+all still the delivered ones. Nothing was pushed or deployed.
+
+### A · Desktop CLS — root cause was `ch`, not the font
+
+The hero lead carried `max-inline-size: 24ch`. `ch` is the advance of `0` in the
+**first face of the stack**, so the measure itself changed when the display face
+landed: 308 px in the Tahoma fallback, 427 px in Playpen Thai. Sampled every
+40 ms on build 715 at 1280 light:
+
+| t | face | lead measure | lead height | hero | #steps |
+|---|---|---|---|---|---|
+| 0 ms | fallback (7 faces ready) | 308 px | 112 px | 555 px | y 614 |
+| 186 ms | Playpen Thai (8th face) | 427 px | 74 px | 525 px | y 584 |
+
+One line less in the lead shortened the copy column by 37 px, so the hero lost
+30 px and every section below it moved up — the recorded 0.1344 / 0.1365.
+
+The measure is now `17.8em`, which is exactly the approved settled width
+(17.8 × 24 px = 427 px) and is identical in every face, because `em` depends on
+font-size only. No typography, size, weight, line-height, colour or hero
+composition changed. No other `ch` measure exists in the storefront CSS.
+
+CLS after the fix (cold context per run, both themes, the audit's scroll walk):
+
+| width | Cozy Day | Movie Night | before (light / dark) |
+|---|---|---|---|
+| 320 | 0.0003 | 0.0170 | 0.0099 / 0.0079 |
+| 360 | 0.0031 | 0.0031 | 0.0024 / 0.0088 |
+| 390 | 0.0181 | 0.0003 | 0.0124 / 0.0124 |
+| 430 | 0.0001 | 0.0138 | 0.0065 / 0.0111 |
+| 768 | 0.0001 | 0.0001 | 0.0001 / 0.0011 |
+| **1280** | **0.0018** | **0.0018** | **0.1344 / 0.1365** |
+| 1440 | 0.0000 | 0.0000 | 0.0211 / 0.0213 |
+| 1920 | 0.0007 | 0.0007 | 0.0218 / 0.0118 |
+
+Worst case is 0.0181 — under the 0.05 preference, not just the 0.10 target.
+
+### B · Narrow step cards
+
+Three columns stay at 320 and the 10 px copy size is untouched. The 15 px the
+copy was missing come from the band's side padding (12 → 6), the gutter
+(8 → 4) and the card's inner padding (8 → 4) at `< 360 px` only:
+
+| | before | after |
+|---|---|---|
+| card width | 93 px | 100 px |
+| copy measure | 77 px | 90 px |
+| card 1 last line | `เรา` alone | `ร้านของเรา` |
+
+`line-break: loose` + `text-wrap: pretty` on the card copy let Thai break at its
+own word boundaries and keep a single trailing word off its own line. All three
+descriptions keep their complete live wording — no character was cut or
+reworded. Cards remain equal height (203 px at 320, grid `items-stretch`) and
+the artwork stays anchored to the lower edge (measured 1 px gap on all three).
+
+Gutter arrows are now a thin chocolate `#7c4a2a` in Cozy Day and warm cream
+`#ffe1bd` in Movie Night, with `strokeWidth` 3 → 2, matching the reference
+connector.
+
+### C · Mascot voice
+
+Nong Kati is male. The poke dialogue was the only feminine-ending mascot copy in
+the codebase (`นะคะ` appeared exactly once, in `HeroMascotPoke`):
+
+- `อรุณสวัสดิ์นะคะ ☀️` → **`อรุณสวัสดิ์ฮะ ☀️`**
+- `ราตรีสวัสดิ์นะคะ 🌙` → **`ราตรีสวัสดิ์ฮะ 🌙`**
+
+Playful interaction takes ฮะ; the farewell lettering already said
+`ขอบคุณที่สนับสนุนครับ จาก น้องกะทิ` and is unchanged. No global replacement was
+run — a grep for `นะคะ`/`ค่ะ` across `src` now returns only the comment that
+documents this rule, so no customer or administrator copy was touched.
+
+### D · Hero and farewell placement — CSS or artwork?
+
+Each reported concern was measured before anything was changed:
+
+| concern | verdict | evidence |
+|---|---|---|
+| Hero artwork cropping / zoom | **artwork** | `background-size: 100% auto`: the 1500×578 light scene (1540×610 dark) is scaled to width and letterboxed, never cropped, up to 1.28× at 1920. At 1920 the light scene ends 22 px above the section edge. The tighter dark framing is baked into the night artwork. |
+| App tiles crossing artwork | **CSS** | Disney+ sat at `right: 4%` (1166–1243 px at 1440) on the mascot's ear/cheek — the character box ends at 1224. YouTube sat on the popcorn bucket. |
+| Greeting bubble | **CSS, correct** | Anchored to the mascot box's bottom edge; measured 111 × 30 px at (904, 424), inside the hero, no clipping in either theme. Only its copy changed (C). |
+| Farewell space | **artwork + one CSS size** | The band's height is the scene's own 1440×360 ratio; the cream field and the wave that crosses the mascot's feet are baked into the approved art. |
+| Farewell lettering size | **CSS** | `min(18%, 290px)` → `min(20%, 330px)`, the reference's 20 % of band width (256 px at 1280, 330 px at 1920). Placement unchanged. |
+| Footer transition | **CSS, correct** | The wave meets the footer directly; no seam, gap or stray band at any audited width. |
+
+The two CSS fixes: Disney+ moved to `left: 91.5%` (1280: 1171–1240, clear of the
+mascot box that ends at 1088) and YouTube to `left: 91%; top: 56%` (1280:
+1165–1233 at y 326–396, clear of the bucket), rebuilding the reference's
+right-hand column — Disney+ over the TV's lower edge, YouTube beneath it.
+
+**Reported for Codex, not changed:** the approved hero scene is composed tighter
+in Movie Night than in Cozy Day (2.525 vs 2.595 ratio, larger character in the
+same band), so the same CSS scale reads as more zoom at night; and the farewell
+mascot's feet are drawn behind the wave crest, so no CSS placement can show them
+fully.
+
+### E · React #418 — investigated, not reproduced
+
+The error was not accepted as "fixed by six reloads". What was run:
+
+- **16 audit loads** (8 widths × 2 themes, cold context each): 0 errors.
+- **18 deep loads at 1280** — returning light/dark, first visit, and first visit
+  / returning under 4× CPU throttling, with a different motion preference every
+  third run: **0** `#418`, 0 hydration warnings, 0 page errors.
+- **Server HTML vs hydrated DOM**: every rendered text node compared (207 nodes).
+  Identical. The only differences were Next's inline flight payload scripts
+  (per-request nonce and the consent-derived banner state), which React does not
+  hydrate as UI.
+- **Code paths that could diverge**, each checked: theme (`ThemeProvider` renders
+  `defaultTheme` first and adopts the stored/system value in an effect;
+  `theme-init.js` only writes `<html>` attributes, which `suppressHydrationWarning`
+  covers), consent (decided server-side from the cookie — verified: first visit
+  `data-consent-open="1"` and banner in both server HTML and DOM; returning
+  visitor absent in both), cart (state starts `null`, storage read post-mount),
+  campaign clock (server `initialNow` passed as the first client value),
+  announcement (server-read), notifications (fetched post-mount), reduced motion
+  (state starts `false`, `matchMedia` read in an effect).
+
+No root cause could be reproduced or found in those paths, so it stays recorded
+as **unexplained, not resolved**. The one other console message the audit can
+provoke is pre-existing and unrelated: opening the phone drawer still prefetches
+`/account/coupons`, which 404s.
+
+### F · Verification (build 717)
+
+- `npm run build` → 0 (`.next/GIT_SHA` `e815ded…`, `BUILD_NUMBER` 717).
+- `npx tsc --noEmit` → 0. `npm run lint` → 0.
+- `npm test` → **177 files, 1758 passed, 16 skipped, 0 failed** (the skips are
+  the four integration suites that need a live database or bash).
+- Storefront smoke: nav order exactly
+  หน้าหลัก|สินค้าทั้งหมด|วิธีการสั่งซื้อ|คำถามที่พบบ่อย|ติดต่อเรา with
+  `aria-current="page"` and `rgb(192,90,36)` on หน้าหลัก; utility drawer opens
+  with its 11 destinations; cart drawer opens; FAQ has 4 questions and toggles
+  `aria-expanded` false → true; hero and promo CTAs both `/search`;
+  `#steps` anchor lands at 96 px under the sticky bar; poke greeting reads
+  `อรุณสวัสดิ์ฮะ ☀️` inside the hero.
+- First visit vs returning: banner present → accepted → gone, cookie set, CLS
+  0.0181 before and after the accept; returning visitor gets no banner and CLS
+  0.0134. Announcement is disabled and absent in both.
+- Overflow 0 px, broken images 0, failed requests 0 at every width and theme.
+  The audit's only "clipped" hits are the product subtitles' intentional
+  `line-clamp-1` ellipsis.
+- PIX-I05 stays off (`NK_DELIVERY_TEMPLATES` unset).
+
+### Evidence — `docs/review/nk2-homepage/candidate-v4/`
+
+- `hero-1440-light.jpg`, `hero-1440-dark.jpg`, `hero-390-light.jpg` — the app
+  tiles clear of the character and the popcorn, both themes.
+- `steps-320-light.jpg`, `steps-390-light.jpg`, `steps-1440-light.jpg`,
+  `steps-1440-dark.jpg` — the card copy at 320/390 and the band at 1440.
+- `nav-1440-light.jpg`, `nav-390-light.jpg` — the five-destination bar with the
+  orange active item, and the phone header.
+- `promo-1440-light.jpg`, `promo-390-light.jpg`, `farewell-1440-light.jpg`,
+  `farewell-1440-dark.jpg`, `farewell-390-light.jpg` — promotion and farewell.
+- `full-1280-light.jpg`, `full-390-light.jpg`, `full-320-dark.jpg` — whole-page
+  desktop and phone.
+- `compare-hero-tiles-1440-light.jpg`, `compare-steps-320-light.jpg`,
+  `compare-farewell-1440-light.jpg` — build 715 above, this candidate below.
