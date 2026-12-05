@@ -2102,6 +2102,25 @@ unchanged.
   border-radius: 4px;
   z-index: 7;
   filter: drop-shadow(0 4px 6px rgb(124 45 18 / 0.2));
+  transition: opacity 160ms ease-out;
+}
+
+/* Before the theme attribute exists there is no correct place for the four
+   marks: Movie Night's offsets differ from Cozy Day's, and `/theme-init.js` is
+   an external file (CSP forbids inlining it), so it lands a few frames after
+   the first paint. Painting them at Cozy Day offsets for that gap moved every
+   tile when the attribute arrived — a 0.048 CLS on the dark desktop hero. They
+   are decoration (`aria-hidden`, no layout of their own), so they wait one
+   frame instead and never move. No-JS keeps them: `scripting: none` reveals
+   them because the attribute will never be set. */
+:root:not([data-theme]) .nk-hero-tile {
+  opacity: 0;
+}
+
+@media (scripting: none) {
+  :root:not([data-theme]) .nk-hero-tile {
+    opacity: 1;
+  }
 }
 
 /* Phone hero geometry is measured in HERO-WIDTH units: the approved mobile
