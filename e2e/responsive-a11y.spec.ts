@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 
+import { seedConsentCookie } from './helpers';
+
 /**
  * Responsive & keyboard-only audit gate (2026-09-28 audit round):
  *
@@ -279,12 +281,35 @@ test.describe('keyboard-only traversal', () => {
 /**
  * nk-01 §2.2/§2.3 budget, as a gate instead of a measurement note.
  *
- * The returning visitor has been measured repeatedly, but the FIRST visit
- * spends 124px of the fold on the consent strip and lands the first tile row
- * exactly on the 720px limit — zero slack, which is precisely the state a
- * later padding tweak breaks silently. No consent is seeded here, so the
- * banner is on screen and the test is measuring the real first-visit page.
+ * Build 719 replaced the pre-artwork hero with the approved 436px (phone) /
+ * 525px (desktop) composition, so the old absolute budgets (heading ≤ 562,
+ * first tile ≤ 720) described a page that no longer exists: the approved
+ * homepage puts the heading at 771 and the tile row at 791 on a 390×844
+ * screen. Re-baselining those two numbers as new magic constants would keep
+ * the same weakness in the other direction — a hero that grows another 100px
+ * would still pass on a tall phone.
+ *
+ * The contract is therefore structural, and self-scaling per engine:
+ *   · the category band may start no lower than the approved band stack
+ *     (hero + trust + one gutter), so a new band or a taller trust strip fails;
+ *   · the hero itself is capped at the approved height;
+ *   · the tile row must follow the heading immediately (band header + gap);
+ *   · the heading must be inside the first screen / above the taskbar.
+ * The absolute numbers below are fuses, not targets.
  */
+const APPROVED_FOLD = {
+  /** Largest approved hero box (desktop 525; phones 436/454). */
+  maxHeroHeight: 560,
+  /** Largest approved heading offset (first visit on the narrowest phone: 938). */
+  maxHeading: 960,
+  /** Gutter between the trust band and the category band (measured 24–39). */
+  maxBandGutter: 48,
+  /** Band header (art + label + “ดูทั้งหมด”) before the first tile (measured 20). */
+  maxBandHeader: 32,
+  /** Consent strip in flow before the band (measured 124). */
+  maxConsentHeight: 140,
+} as const;
+
 test.describe('first-viewport contract (nk-01 §2.2)', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
@@ -343,6 +368,27 @@ test.describe('first-viewport contract (nk-01 §2.2)', () => {
     }
   };
 
+  /** The approved stack invariant: hero + trust, then the band, no extra band. */
+  const assertApprovedBand = (fold: Fold): void => {
+    expect(fold.heroTop, 'hero not found').not.toBeNull();
+    expect(fold.heroHeight, 'hero has no box').not.toBeNull();
+    expect(
+      fold.heroHeight as number,
+      `hero (${fold.heroHeight}px) taller than the approved ${APPROVED_FOLD.maxHeroHeight}px`,
+    ).toBeLessThanOrEqual(APPROVED_FOLD.maxHeroHeight);
+    const gutter = (fold.heading as number) - ((fold.heroTop as number) + (fold.heroHeight as number));
+    const trust = fold.trustHeight ?? 0;
+    expect(
+      gutter,
+      `category band starts ${gutter}px below the hero (hero ${fold.heroTop}+${fold.heroHeight}, trust ${fold.trustTop}+${fold.trustHeight}, heading ${fold.heading}); approved maximum is trust + ${APPROVED_FOLD.maxBandGutter}`,
+    ).toBeLessThanOrEqual(trust + APPROVED_FOLD.maxBandGutter);
+    expect(
+      fold.heading as number,
+      `category heading (${fold.heading}) outside the approved band position (max ${APPROVED_FOLD.maxHeading})`,
+    ).toBeLessThanOrEqual(APPROVED_FOLD.maxHeading);
+    expect(fold.tile, 'first category tile not found').not.toBeNull();
+  };
+
   const readFold = async (page: import('@playwright/test').Page): Promise<Fold> =>
     page.evaluate(() => {
       const top = (el: Element | null): number | null =>
@@ -353,13 +399,12 @@ test.describe('first-viewport contract (nk-01 §2.2)', () => {
       const heading =
         [...document.querySelectorAll('h2')].find((h) => h.textContent?.includes('หมวดหมู่สินค้า')) ?? null;
       const tile = document.querySelector('a[href^="/category/"]');
-      const nav = [...document.querySelectorAll('body *')].find((el) => {
-        const cs = getComputedStyle(el);
-        const r = el.getBoundingClientRect();
-        return (
-          cs.position === 'fixed' && r.height > 40 && r.bottom >= window.innerHeight - 2 && el.querySelector('a[href="/cart"]')
-        );
-      }) ?? null;
+      // The taskbar is tagged, not inferred: the old scan looked for a fixed box
+      // holding an `a[href="/cart"]`, and Build 719's taskbar opens the cart
+      // drawer from a button instead, so it matched nothing and every fold read
+      // `navTop: null` — a silent loss of the one assertion that says the band
+      // is not buried under the fixed chrome.
+      const nav = document.querySelector('nav[data-mobile-taskbar]');
       // The banner is NOT fixed on phones any more (it sits in flow at the top
       // so it can never cover the buy box), so it is found by its own copy and
       // walked up to the first ancestor that holds both the copy and the accept
@@ -392,49 +437,54 @@ test.describe('first-viewport contract (nk-01 §2.2)', () => {
   }) => {
     await page.goto('/');
     // The first-visit banner must actually be up, or this test would silently
-    // measure the returning state and prove nothing about the zero-slack case.
+    // measure the returning state and prove nothing about the strip's cost.
     await expect(page.getByRole('button', { name: /ยอมรับ/ }).first()).toBeVisible();
     await waitForStableHeading(page);
 
     const fold = await readFold(page);
     expect(fold.consentHeight, 'consent strip missing from the first-visit fold').not.toBeNull();
-    // 124px is the band the budget was drawn around; a taller banner would eat
-    // the fold without anyone noticing until the tile slid under the nav.
-    expect(fold.consentHeight as number, 'consent strip taller than the 124px budget').toBeLessThanOrEqual(140);
+    // The strip is 124px in flow (Build 719); the budget is the strip plus
+    // slack, so a redesign of the banner cannot eat the first screen unnoticed.
+    expect(fold.consentHeight as number, 'consent strip taller than the 140px budget').toBeLessThanOrEqual(
+      APPROVED_FOLD.maxConsentHeight,
+    );
     expect(fold.heading, 'category heading not found').not.toBeNull();
     expect(fold.tile, 'first category tile not found').not.toBeNull();
 
-    // The contract has two budgets and the first visit is the second one:
-    // 562 is the RETURNING heading (no consent strip); with the 124px strip in
-    // the flow the heading lands at 684 and only the tile row has to stay above
-    // 720. Asserting 562 here would encode the wrong budget — the point of this
-    // test is that the consent band costs exactly the strip, no more, so the
-    // tile still fits.
-    expect(fold.heading as number, 'category heading pushed past 700').toBeLessThanOrEqual(700);
-    expect(fold.tile as number, 'first tile row pushed past 720').toBeLessThanOrEqual(720);
-    if (fold.navTop !== null) {
-      expect(
-        fold.tile as number,
-        `first tile row (${fold.tile}) must sit above the bottom nav (${fold.navTop})`,
-      ).toBeLessThan(fold.navTop);
-    }
-  });
-
-  test('returning visitor: heading ≤ 562 and first tile row ≤ 720', async ({ page }) => {
-    await page.addInitScript(() => {
-      localStorage.setItem(
-        'nk_cookie_consent',
-        JSON.stringify({ version: '1.0', necessary: true, analytics: false, marketing: false, timestamp: new Date().toISOString() }),
-      );
-    });
-    await page.goto('/');
-    await waitForStableHeading(page);
-    const fold = await readFold(page);
+    assertApprovedBand(fold);
+    expect(fold.tile as number, 'first tile row must follow the heading directly').toBeLessThanOrEqual(
+      (fold.heading as number) + APPROVED_FOLD.maxBandHeader,
+    );
+    // With the banner in flow the taskbar steps aside (data-consent-open), so
+    // the heading is measured against the viewport itself.
     expect(
       fold.heading as number,
-      `category heading at ${fold.heading} (hero ${fold.heroTop} + ${fold.heroHeight}, trust ${fold.trustTop} + ${fold.trustHeight})`,
-    ).toBeLessThanOrEqual(562);
-    expect(fold.tile as number).toBeLessThanOrEqual(720);
+      `category heading (${fold.heading}) must stay inside the first screen (${fold.viewport})`,
+    ).toBeLessThan(fold.viewport);
+  });
+
+  test('returning visitor: approved hero leaves the category heading inside the first screen', async ({
+    page,
+  }) => {
+    // The answer must reach the SERVER: `layout.tsx` reads the cookie, and a
+    // localStorage-only seed let the banner render and shift the page down by
+    // its own height during hydration. That is why the same returning-visitor
+    // test measured 771px on Chromium and 938px on WebKit (the banner still in
+    // flow) — the "registration contrast flake" and this one were the same bug.
+    await seedConsentCookie(page);
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: /ยอมรับ/ }).first()).toBeHidden();
+    await waitForStableHeading(page);
+    const fold = await readFold(page);
+    assertApprovedBand(fold);
+    expect(fold.tile as number, 'first tile row must follow the heading directly').toBeLessThanOrEqual(
+      (fold.heading as number) + APPROVED_FOLD.maxBandHeader,
+    );
+    expect(fold.navTop, 'mobile taskbar not found — [data-mobile-taskbar] is the tag the fold reads').not.toBeNull();
+    expect(
+      fold.heading as number,
+      `category heading (${fold.heading}) must sit above the taskbar (${fold.navTop})`,
+    ).toBeLessThan(fold.navTop as number);
   });
 });
 
@@ -455,12 +505,22 @@ for (const width of [320, 360, 390, 430] as const) {
         for (const tile of document.querySelectorAll('a[href^="/category/"]')) {
           const r = tile.getBoundingClientRect();
           if (r.width === 0) continue;
-          // A tile clips when its content is wider than the box it can paint in.
-          if (tile.scrollWidth > Math.ceil(r.width) + 1) bad.push((tile.textContent ?? '').trim().slice(0, 24));
+          /* Text, not pixels of decoration: the paint-only tile carries its
+             approved corner character at `right:-2% / bottom:-4%`, which the
+             tile's `overflow-hidden` is supposed to clip — measuring the
+             TILE's scrollWidth therefore reported the artwork's 4px bleed as
+             clipped text (all 12 phones saw it, 320–430px). The user-visible
+             contract is that no TEXT is cut, so measure the text leaves. */
           for (const span of tile.querySelectorAll('span')) {
-            if (span.children.length === 0 && span.scrollWidth > span.clientWidth + 1) {
+            if (span.children.length > 0) continue;
+            if (!(span.textContent ?? '').trim()) continue;
+            if (span.scrollWidth > span.clientWidth + 1) {
               bad.push(`label:${(span.textContent ?? '').trim()}`);
             }
+            // A name that wraps to more lines than the card can show is clipped
+            // just as surely, and scrollWidth would not see it.
+            const box = span.getBoundingClientRect();
+            if (box.height > r.height - 8) bad.push(`height:${(span.textContent ?? '').trim().slice(0, 20)}`);
           }
         }
         return bad;

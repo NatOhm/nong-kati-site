@@ -146,6 +146,10 @@ export function CategoryShowcase({
                 className={cn(
                   'category-tile nk-cat-card group relative block overflow-hidden rounded-2xl transition-transform duration-fast ease-out-quart hover:-translate-y-0.5 active:scale-[0.99] md:rounded-3xl',
                   art?.scene && `nk-v2-cat nk-v2-${art.scene}`,
+                  // Paint-only group: declares the gradient's own base colour so
+                  // the card has an opaque backdrop (see .nk-cat-paint). Its
+                  // corner character is deliberately clipped by the card.
+                  art?.tint && 'nk-cat-paint',
                   wideOnPhone && 'nk-cat-card--wide col-span-2 md:col-span-1',
                   !art && FALLBACK_TINTS[i % FALLBACK_TINTS.length],
                   art && 'shadow-[0_8px_18px_-14px_rgb(124_45_18_/_0.55),inset_0_0_0_1px_rgb(255_255_255_/_0.45)]',

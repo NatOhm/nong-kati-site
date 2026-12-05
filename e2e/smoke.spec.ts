@@ -413,37 +413,32 @@ test.describe('search suggestions are keyboard operable', () => {
     const term = await queryWithSuggestions(page);
     test.skip(term === null, 'catalog yielded no suggestion-bearing query');
     const navInput = page.locator('nav input[role="combobox"]').first();
-    // Phones hide the inline navbar combobox (width < lg) and open the
-    // full-screen search sheet instead — same feature, different surface.
+    /* Build 719's phone header carries a compact magnifier LINK instead of the
+       `เปิดค้นหา` button that opened a full-screen sheet: the link goes to
+       /search, which is the same destination the desktop field submits to.
+       The interaction contract is kept — reach the search surface by keyboard,
+       type, see the suggestion list, and have ArrowDown/Enter drive it — but
+       against the surface that actually ships. The old button exists nowhere
+       in the tree (`grep เปิดค้นหา src` → only this test), so waiting for it
+       could only ever time out. */
     if (!(await navInput.isVisible())) {
-      // A first visit has the consent strip in flow, and it deliberately makes
-      // the fixed taskbar step aside (`html[data-consent-open='1'] nav
-      // [data-mobile-taskbar]` in globals.css) — the opener cannot exist until
-      // the banner is answered. Seed the stored consent the way the touch-target
-      // gate does and reload into the returning-visitor state: clicking accept
-      // is a no-op before hydration on WebKit, and the banner may not even be
-      // mounted yet when this branch runs. The search surface and its keyboard
-      // contract are unchanged.
-      await page.evaluate(() => {
-        localStorage.setItem(
-          'nk_cookie_consent',
-          JSON.stringify({
-            version: '1.0',
-            necessary: true,
-            analytics: false,
-            marketing: false,
-            timestamp: new Date().toISOString(),
-          }),
-        );
-      });
-      await page.reload({ waitUntil: 'networkidle' });
-      const opener = page.getByRole('button', { name: 'เปิดค้นหา' });
-      await opener.waitFor({ state: 'visible', timeout: 20_000 });
+      const opener = page.getByRole('link', { name: 'ค้นหาสินค้า' }).first();
+      await expect(opener, 'phone header must expose the search link').toBeVisible();
+      const openerBox = await opener.boundingBox();
+      expect(openerBox!.height, 'phone search link target').toBeGreaterThanOrEqual(44);
       await opener.click();
-      const overlay = page.getByRole('dialog', { name: 'ค้นหาสินค้า' });
-      await expect(overlay).toBeVisible();
-      await overlay.locator('input[type="search"]').fill(term!);
-      await expect(overlay.getByRole('link').first()).toBeVisible({ timeout: 20_000 });
+      await page.waitForURL(/\/search/, { timeout: 20_000 });
+
+      const phoneInput = page.locator('input[role="combobox"]').first();
+      await expect(phoneInput).toBeVisible();
+      await phoneInput.click();
+      await phoneInput.fill(term!);
+      const phoneList = page.locator('[role="listbox"][aria-label="คำค้นแนะนำ"]');
+      await expect(phoneList).toBeVisible({ timeout: 20_000 });
+      await phoneInput.press('ArrowDown');
+      await expect(phoneInput).toHaveAttribute('aria-activedescendant', /./);
+      await phoneInput.press('Enter');
+      await page.waitForURL(/\/search\?q=/, { timeout: 20_000 });
       return;
     }
 

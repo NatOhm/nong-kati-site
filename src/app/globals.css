@@ -2702,6 +2702,17 @@ unchanged.
   --category-paint: #ffd4e0;
   background-color: var(--category-paint);
 }
+/* Paint-only card (productivity art: a tile + motif, no scene). Its gradient is
+   the ONE approved environment that is light in both themes, so the base
+   colour under it must be the gradient's first stop in both themes as well.
+   Without it the card painted its gradient over a transparent box, and every
+   consumer that resolves the background from `background-color` — forced
+   colours, print, and the contrast scanner — saw the page base beneath dark
+   ink (1.34:1 on the dark page). The gradient is opaque, so this changes no
+   pixel the customer sees. */
+.nk-cat-paint {
+  background-color: #ffe9c4;
+}
 .nk-v2-category-music { --category-paint: #ffe0af; }
 .nk-v2-category-chinese-apps { --category-paint: #f5bfcb; }
 [data-theme='dark'] .nk-v2-category-streaming { --category-paint: #50292a; }

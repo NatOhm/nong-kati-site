@@ -126,7 +126,48 @@ export async function setTheme(page: Page, theme: 'light' | 'dark'): Promise<voi
   }, theme);
   await page.reload();
   await page.waitForLoadState('domcontentloaded');
-  await page.waitForTimeout(700);
+  /* Wait for the settled theme, not a guessed 700ms. `data-theme` is applied
+     by /theme-init.js and the token swap is a CSS transition; a fixed wait
+     sometimes sampled the transition's midpoint, where the dark ink tokens
+     were already in force over the LIGHT page base — that is the intermittent
+     1:1 "สมัครสมาชิก" finding on /account/register (dark mode, WebKit), not a
+     contrast defect: 4/4 repeats passed once the paint had settled. */
+  await page.waitForFunction(
+    (t) => document.documentElement.getAttribute('data-theme') === t,
+    theme,
+    { timeout: 15_000 },
+  );
+  const paints = () =>
+    page.evaluate(() => {
+      const bg = (sel: string) => {
+        const el = document.querySelector(sel);
+        return el ? getComputedStyle(el).backgroundColor : '';
+      };
+      return [bg('body'), bg('main#main-content'), bg('header')].join('|');
+    });
+  await page.waitForTimeout(350);
+  let previous = await paints();
+  let stable = 0;
+  for (let i = 0; i < 40 && stable < 3; i += 1) {
+    await page.waitForTimeout(120);
+    const next = await paints();
+    stable = next === previous ? stable + 1 : 0;
+    previous = next;
+  }
+}
+
+/**
+ * Answer the cookie banner the way the app does (`nk_cookie_consent=1`), so the
+ * NEXT server render omits the banner.
+ *
+ * localStorage alone is invisible to `layout.tsx`: the banner is server-rendered
+ * in flow, and a storage-only seed left it on screen until hydration removed it,
+ * shifting every element below it by the banner's height. Tests that need the
+ * returning-visitor layout must seed this cookie, not just the storage record.
+ */
+export async function seedConsentCookie(page: Page): Promise<void> {
+  const origin = process.env['E2E_BASE_URL'] ?? `http://localhost:${process.env['E2E_PORT'] ?? '4200'}`;
+  await page.context().addCookies([{ name: 'nk_cookie_consent', value: '1', url: origin }]);
 }
 
 /**

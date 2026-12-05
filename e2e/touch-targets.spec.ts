@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-import { setTheme } from './helpers';
+import { seedConsentCookie, setTheme } from './helpers';
 
 /**
  * 44px minimum touch targets (WCAG 2.5.8 AAA / Apple HIG, audit #6).
@@ -48,20 +48,16 @@ test.describe('homepage stats consistency', () => {
 test.describe('touch targets (390×844)', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  /** Seed a stored consent so the banner stays closed and the taskbar shows. */
+  /**
+   * Close the banner from the SERVER's point of view so the taskbar is shown.
+   *
+   * The banner is server-rendered from the consent cookie (`layout.tsx`), so a
+   * localStorage-only seed left `data-consent-open="1"` on <html> and the
+   * taskbar hidden — the safe-area test then measured a transition to a box
+   * that had no height. The cookie makes the initial state deterministic.
+   */
   async function withConsent(page: import('@playwright/test').Page): Promise<void> {
-    await page.addInitScript(() => {
-      localStorage.setItem(
-        'nk_cookie_consent',
-        JSON.stringify({
-          version: '1.0',
-          necessary: true,
-          analytics: false,
-          marketing: false,
-          timestamp: new Date().toISOString(),
-        }),
-      );
-    });
+    await seedConsentCookie(page);
   }
 
   test('mobile taskbar items are ≥44px tall', async ({ page }) => {
@@ -235,11 +231,25 @@ test.describe('touch targets (390×844)', () => {
     expect(await meta.getAttribute('content')).toContain('viewport-fit=cover');
 
     const nav = page.locator('nav.fixed.bottom-0');
-    const main = page.locator('main#main-content');
     const navBefore = (await nav.boundingBox())!.height;
-    const mainBefore = parseFloat(
-      await main.evaluate((el) => getComputedStyle(el).paddingBottom),
-    );
+    /**
+     * The space reserved under the last content for the fixed taskbar.
+     *
+     * On the standard layout it is `main#main-content`'s own padding; the
+     * homepage renders the `stage` surface, where main carries no padding and
+     * the footer carries `calc(4rem + var(--nk-safe-bottom))` instead (measured
+     * 64px → 98px). Both are the same reservation, so the gate sums them; a
+     * homepage that reserved nothing at all still fails.
+     */
+    const reserved = () =>
+      page.evaluate(() => {
+        const pad = (sel: string) => {
+          const el = document.querySelector(sel);
+          return el ? parseFloat(getComputedStyle(el).paddingBottom) : 0;
+        };
+        return pad('main#main-content') + pad('footer');
+      });
+    const reservedBefore = await reserved();
 
     // Chromium has no notch, so the inset is 0 here. Drive the same custom
     // property a notched browser would and assert every consumer follows it —
@@ -248,11 +258,12 @@ test.describe('touch targets (390×844)', () => {
       document.documentElement.style.setProperty('--nk-safe-bottom', '34px'),
     );
     const navAfter = (await nav.boundingBox())!.height;
-    const mainAfter = parseFloat(
-      await main.evaluate((el) => getComputedStyle(el).paddingBottom),
-    );
+    const reservedAfter = await reserved();
     expect(navAfter - navBefore, 'taskbar absorbs the home-indicator inset').toBeCloseTo(34, 0);
-    expect(mainAfter - mainBefore, 'content spacer clears the grown taskbar').toBeCloseTo(34, 0);
+    expect(
+      reservedAfter - reservedBefore,
+      'content spacer clears the grown taskbar',
+    ).toBeCloseTo(34, 0);
     expect(await nav.evaluate((el) => getComputedStyle(el).paddingBottom)).toBe('34px');
 
     await page.evaluate(() => document.documentElement.style.removeProperty('--nk-safe-bottom'));
