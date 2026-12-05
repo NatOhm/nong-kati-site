@@ -23,6 +23,8 @@ interface FacebookNavbarProps {
   onMenuToggle?: () => void;
   /** Drawer state — the two hamburgers must report it via aria-expanded. */
   menuOpen?: boolean;
+  /** The drawer panel's id, owned by the layout (useId), for aria-controls. */
+  drawerId?: string;
   /**
    * The category filter in force on /search, when the current view is a
    * filtered catalog. On /search?category=<slug> the สินค้าทั้งหมด entry leads
@@ -62,6 +64,7 @@ const NAV_ITEMS = [
 export function FacebookNavbar({
   onMenuToggle,
   menuOpen = false,
+  drawerId,
   searchCategory,
   surface,
 }: FacebookNavbarProps) {
@@ -164,7 +167,7 @@ export function FacebookNavbar({
               type="button"
               onClick={onMenuToggle}
               aria-expanded={menuOpen}
-              aria-controls="nk-nav-drawer"
+              aria-controls={drawerId}
               className="clay-btn nav-matte transition-smart hidden h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-fg-muted duration-interactive ease-ease-out hover:-translate-y-0.5 hover:text-fg-brand active:translate-y-0 active:scale-95 active:shadow-clay-press md:flex xl:hidden"
               aria-label="เปิดเมนู"
             >
@@ -404,7 +407,7 @@ export function FacebookNavbar({
               onClick={onMenuToggle}
               aria-label="เปิดเมนู"
               aria-expanded={menuOpen}
-              aria-controls="nk-nav-drawer"
+              aria-controls={drawerId}
               className="transition-smart flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-fg-muted duration-interactive ease-ease-out active:scale-95 md:hidden"
             >
               <Menu size={22} />

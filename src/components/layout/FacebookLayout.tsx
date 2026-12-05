@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { FacebookNavbar } from './FacebookNavbar';
 import { FacebookSidebar } from './FacebookSidebar';
 import { PageTransition } from './PageTransition';
@@ -38,6 +38,10 @@ interface FacebookLayoutProps {
  */
 export function FacebookLayout({ children, searchCategory, surface }: FacebookLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  // The drawer's id is owned here: the two triggers live in the navbar and the
+  // panel lives in the sidebar, so `aria-controls` and the panel must agree on
+  // one value. `useId()` keeps it unique per mount (R6) instead of a literal id.
+  const drawerId = useId();
 
   return (
     <>
@@ -57,6 +61,7 @@ export function FacebookLayout({ children, searchCategory, surface }: FacebookLa
       <FacebookNavbar
         onMenuToggle={() => setSidebarOpen(true)}
         menuOpen={sidebarOpen}
+        drawerId={drawerId}
         searchCategory={searchCategory}
         surface={surface}
       />
@@ -64,7 +69,11 @@ export function FacebookLayout({ children, searchCategory, surface }: FacebookLa
       {/* Main content area with sidebar */}
       <div className="flex">
         {/* Left sidebar - fixed on desktop, drawer on mobile */}
-        <FacebookSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+        <FacebookSidebar
+          isOpen={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
+          id={drawerId}
+        />
 
         {/* Main content - centered in the remaining space, with a 550ms
             ease-out transition on navigation */}

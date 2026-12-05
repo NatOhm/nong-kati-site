@@ -116,6 +116,9 @@ type SidebarRow = NavItem | { skeleton: true };
 interface FacebookSidebarProps {
   isOpen?: boolean;
   onClose?: () => void;
+  /** Panel id — the layout derives it with useId() and the navbar's
+      `aria-controls` points at the same value. */
+  id?: string;
 }
 
 function SidebarContent({ onClose }: { onClose?: (() => void) | undefined }) {
@@ -370,6 +373,7 @@ function SidebarContent({ onClose }: { onClose?: (() => void) | undefined }) {
 export function FacebookSidebar({
   isOpen = false,
   onClose,
+  id,
 }: FacebookSidebarProps): React.JSX.Element {
   // 'closing' keeps the drawer in the DOM through the slide-out animation.
   const [closing, setClosing] = useState(false);
@@ -481,7 +485,7 @@ export function FacebookSidebar({
               control's drawer. The panel keeps its width, its focus trap, its
               scroll lock and its safe-area padding. */}
           <div
-            id="nk-nav-drawer"
+            id={id}
             role="dialog"
             aria-modal="true"
             aria-label="เมนูนำทาง"

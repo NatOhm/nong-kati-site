@@ -265,7 +265,9 @@ describe('navbar layout gates', () => {
       expect(
         stripComments(readFileSync(SIDEBAR, 'utf-8')),
         'the bell is phone-hidden AND the drawer has no coupon route → a phone has no path to a promo code',
-      ).toMatch(/href: '\/account\/coupons'/);
+        // Any route to the coupon listing satisfies the invariant. `/account/codes`
+        // is the page that exists; `/account/coupons` was a 404 and is gone.
+      ).toMatch(/href: '\/account\/(coupons|codes)'/);
     }
   });
 });

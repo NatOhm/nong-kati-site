@@ -296,9 +296,11 @@ describe('Poke Kati easter eggs (IS-06 / D4)', () => {
     expect(POKE).toContain('aria-label="ลูบหัวน้องกะทิ"');
     expect(POKE).toContain('type="button"');
     expect(POKE).not.toMatch(/onKeyDown|preventDefault\(\)/);
-    // The art box is the whole mascot column, which is ≥140px at every
-    // approved width, so the tap target is always larger than 44px.
-    expect(POKE).toContain('block w-full cursor-pointer');
-    expect(GLOBALS).toMatch(/\.nk-hero-mascot \{[^}]*width: 66%/);
+    // The target fills the composition box it is given, and that box is the
+    // painted character's own box at every approved width (≥140px), so the tap
+    // target is always larger than 44px. It fills height as well as width now:
+    // the box's height comes from the composition layer, not from a 1:1 ratio.
+    expect(POKE).toContain('block h-full w-full cursor-pointer');
+    expect(GLOBALS).toMatch(/\.nk-hero-mascot \{[^}]*pointer-events: auto/);
   });
 });

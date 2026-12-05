@@ -59,10 +59,21 @@ describe('CR-01A — hero art 140 / 175 / 189', () => {
   it('keeps the live copy in its protected column and sizes the mascot target', () => {
     expect(STAGE).toContain('nk-hero relative isolate overflow-hidden');
     expect(STAGE).toContain('nk-hero-copy');
-    // 2026-12-05 final artwork: the phone target follows the painted character
-    // (66% of the hero, seated at 34%), while desktop keeps the 20% column.
-    expect(GLOBALS).toMatch(/\.nk-hero-mascot \{[^}]*width: 66%/);
-    expect(GLOBALS).toMatch(/@media \(min-width: 768px\)[\s\S]*?\.nk-hero-mascot \{[^}]*width: 20%/);
+    // 2026-12-05 (owner correction): the target follows the painted character
+    // through the per-theme composition layer. One shared "66% of the section"
+    // guess could not sit on two different paintings, and it drifted as soon as
+    // the live copy made the section taller than the art, so the gate now locks
+    // the contract (art box + per-theme character box) instead of one number.
+    expect(GLOBALS).toMatch(/\.nk-hero-art \{[^}]*aspect-ratio: var\(--nk-hero-art-ratio/);
+    expect(GLOBALS).toMatch(
+      /@media \(max-width: 767px\)[\s\S]*?\.nk-hero-mascot \{[^}]*left: 51%[^}]*width: 30%/,
+    );
+    expect(GLOBALS).toMatch(
+      /@media \(min-width: 768px\)[\s\S]*?\.nk-hero-mascot \{[^}]*left: 57\.5%[^}]*width: 23\.5%/,
+    );
+    // Movie Night seats her later in the frame (74% vs 69%), so the dark theme
+    // moves the box with her rather than reusing the Cozy Day offsets.
+    expect(GLOBALS).toMatch(/\[data-theme='dark'\] \.nk-hero-mascot \{[^}]*left: 63\.5%/);
     expect(GLOBALS).toMatch(/\.nk-hero-copy \{[^}]*max-width: 48%/);
     expect(stripComments(POKE)).toContain('nk-v2-mascot-hit');
   });
