@@ -67,7 +67,7 @@ export function StepsSection(): React.JSX.Element {
                   <span className="sr-only">ขั้นตอนที่ {item.step}</span>
                 </span>
                 <div className="min-w-0">
-                  <h3 className="nk-t-step text-[12px] font-extrabold leading-tight text-[#5b3726] md:text-lg">
+                  <h3 className="nk-t-step text-[12px] font-bold leading-tight text-[#5b3726] md:text-lg">
                     {item.title}
                   </h3>
                   <p className="mt-0.5 text-[10px] leading-tight text-[#8a6248] md:mt-1 md:text-[13px] md:leading-snug">

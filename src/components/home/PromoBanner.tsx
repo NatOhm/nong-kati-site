@@ -22,7 +22,7 @@ export function PromoBanner({ settings }: { settings: PromoBannerSettings }): Re
     /* One button height on every breakpoint: at 46px the desktop CTA reached
        the pink's lower edge, while the band's fixed height left no room to
        move the whole column up without pushing the lettering out of the top. */
-    'nk-promo-cta-btn nk-t-cta nk-cta-orange transition-smart inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full px-5 text-sm font-extrabold active:scale-95 md:px-6';
+    'nk-promo-cta-btn nk-t-cta nk-cta-orange transition-smart inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full px-5 text-sm font-bold active:scale-95 md:px-6';
 
   return (
     /* `#promo` is the taskbar's โปรโมชั่น destination (/#promo): a real in-page
@@ -59,7 +59,7 @@ export function PromoBanner({ settings }: { settings: PromoBannerSettings }): Re
             className={
               usesApprovedArtwork
                 ? 'sr-only'
-                : 'nk-promo-live-headline nk-t-step font-extrabold leading-tight'
+                : 'nk-promo-live-headline nk-t-step font-bold leading-tight'
             }
           >
             {settings.headline}

@@ -49,7 +49,10 @@ const NAV_ITEMS: NavItem[] = [
   // the notification bell no longer renders on a phone: its content (live
   // coupon codes + campaign alerts) is reachable here through the account's
   // own coupons page. Support moved here too, alongside the taskbar item.
-  { icon: Bell, href: '/account/coupons', label: 'โค้ดส่วนลดและการแจ้งเตือน', color: 'text-rose-400' },
+  // Was '/account/coupons', a route that never existed: every tap on this
+  // entry landed on the 404 page (owner report 2026-12-05, "coupon controls do
+  // not work"). The page that actually lists coupon codes is /account/codes.
+  { icon: Bell, href: '/account/codes', label: 'โค้ดส่วนลดและการแจ้งเตือน', color: 'text-rose-400' },
   { icon: Headset, href: '/account/support', label: 'ช่วยเหลือ', color: 'text-teal-500' },
   {
     icon: MessageCircle,
@@ -471,8 +474,14 @@ export function FacebookSidebar({
             aria-hidden="true"
           />
           {/* Drawer: squishy slide-in / slide-out, rounded clay edge, themed scrollbar.
-              z-[70] paints the panel over the navbar icons, not beside them. */}
+              z-[70] paints the panel over the navbar icons, not beside them.
+              Owner correction (2026-12-05): every storefront hamburger sits on
+              the RIGHT of the bar, so the panel now enters from that same edge.
+              A right-edge panel that slid in from the left read as a different
+              control's drawer. The panel keeps its width, its focus trap, its
+              scroll lock and its safe-area padding. */}
           <div
+            id="nk-nav-drawer"
             role="dialog"
             aria-modal="true"
             aria-label="เมนูนำทาง"
@@ -481,9 +490,14 @@ export function FacebookSidebar({
             onKeyDown={handleTab}
             onAnimationEnd={handleAnimationEnd}
             className={cn(
-              'nk-type drawer-scroll fixed left-0 top-0 z-[70] h-full w-[300px] overflow-y-auto rounded-r-[28px] bg-surface-base shadow-[6px_0_24px_rgba(78,56,32,0.35)]',
-              closing ? 'drawer-panel-out' : 'drawer-panel',
+              'nk-type drawer-scroll fixed right-0 top-0 z-[70] h-full w-[300px] max-w-[86vw] overflow-y-auto rounded-l-[28px] bg-surface-base shadow-[-6px_0_24px_rgba(78,56,32,0.35)]',
+              closing ? 'drawer-panel-right-out' : 'drawer-panel-right',
             )}
+            style={{
+              paddingTop: 'var(--nk-safe-top)',
+              paddingRight: 'var(--nk-safe-right)',
+              paddingBottom: 'var(--nk-safe-bottom)',
+            }}
           >
             <SidebarContent onClose={onClose} />
           </div>

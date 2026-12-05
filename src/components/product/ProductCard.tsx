@@ -179,13 +179,13 @@ export function ProductCard({
                 <del className="product-was text-[10px] text-[#b09480]">
                   {formatThb(promotion.originalPriceThb)}
                 </del>
-                <span className="product-price text-[17px] font-extrabold leading-none tabular-nums">
+                <span className="product-price text-[17px] font-bold leading-none tabular-nums">
                   {formatThb(promotion.discountedPriceThb)}
                 </span>
               </div>
             </div>
           ) : (
-            <span className="product-price text-[17px] font-extrabold leading-none tabular-nums md:text-[19px]">
+            <span className="product-price text-[17px] font-bold leading-none tabular-nums md:text-[19px]">
               {formatThb(price)}
             </span>
           )}

@@ -42,14 +42,20 @@ export function HeroMascotPoke(): React.JSX.Element {
   }, [clearTimers]);
 
   return (
-    <div className={cn("relative z-10 w-full", mascotUrl && "nk-v2-admin-mascot")}>
+    /* `h-full`: the interaction target's height now comes from the composition
+       layer (`.nk-hero-mascot`), not from a 1:1 aspect ratio on the button. */
+    <div className={cn('relative z-10 h-full w-full', mascotUrl && 'nk-v2-admin-mascot')}>
       <button
         type="button"
         onClick={poke}
         aria-label="ลูบหัวน้องกะทิ"
         title="ลูบหัวน้องกะทิ"
+        /* The ring is defined in globals.css (`.nk-v2-mascot-hit`): it hugs the
+           character's own box and only paints for keyboard focus. The old
+           `rounded-full` + Tailwind outline drew a large circle straight across
+           the approved artwork, which is what the owner saw. */
         className={cn(
-          'nk-v2-mascot-hit block w-full cursor-pointer rounded-full border-0 bg-transparent p-0 focus-visible:outline focus-visible:outline-2',
+          'nk-v2-mascot-hit block h-full w-full cursor-pointer border-0 bg-transparent p-0',
           reacting && !reducedMotion && 'mascot-poke',
         )}
       >

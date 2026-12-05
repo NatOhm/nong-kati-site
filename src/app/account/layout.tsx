@@ -118,7 +118,7 @@ function AccountLayoutInner({
             banner; it targets this main landmark. */}
         {/* tabIndex={-1}: fragment navigation from the skip link must move
             focus to the landmark (SPA jumps don't do it on their own). */}
-        <main id="main-content" tabIndex={-1} className="outline-none">
+        <main id="main-content" tabIndex={-1} className="nk-type outline-none">
           {children}
         </main>
       </>
@@ -131,7 +131,7 @@ function AccountLayoutInner({
     // Even the transient loading state owns the main landmark so the
     // "exactly one main per page" invariant holds in every branch.
     return (
-      <main id="main-content" className="flex min-h-[60vh] items-center justify-center">
+      <main id="main-content" className="nk-type flex min-h-[60vh] items-center justify-center">
         <div
           className="h-10 w-10 animate-spin rounded-full border-4 border-peach-200 border-t-peach-500"
           role="status"
@@ -146,7 +146,7 @@ function AccountLayoutInner({
       {/* Skip link is global (app/layout.tsx). */}
       {/* pb-24 on phones: the sitewide fixed taskbar is 56px tall and sits on
           top of whatever scrolls under it (last orders/codes were unreadable). */}
-      <div className="mx-auto max-w-6xl px-4 pb-24 pt-8 lg:pb-8">
+      <div className="nk-type mx-auto max-w-6xl px-4 pb-24 pt-8 lg:pb-8">
         <div className="flex flex-col gap-6 md:flex-row">
           {/* Sidebar */}
           <aside className="w-full shrink-0 md:w-56">
@@ -214,7 +214,7 @@ function AccountLayoutInner({
           </aside>
 
           {/* Main Content — focusable skip-link target (same spec as above) */}
-          <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+          <main id="main-content" tabIndex={-1} className="nk-type flex-1 outline-none">
             {children}
           </main>
         </div>

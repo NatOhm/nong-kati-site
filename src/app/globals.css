@@ -574,6 +574,34 @@ body {
   animation: drawer-slide-out 550ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
+/* Storefront drawer, right edge (owner correction 2026-12-05).
+   Every storefront hamburger sits on the right of the bar, so its panel enters
+   from that edge. The admin rail keeps the left-hand pair above — this is a
+   separate class, not a flipped shared one, so the management chrome is
+   untouched. */
+@keyframes drawer-slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes drawer-slide-out-right {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.drawer-panel-right {
+  animation: drawer-slide-in-right 550ms cubic-bezier(0.34, 1.2, 0.64, 1) both;
+}
+.drawer-panel-right-out {
+  animation: drawer-slide-out-right 550ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
 /* ── Branded scrollbar (storefront only) ──────────────────────────────────
    Native CSS only — no JS scrolling, no wrapper element, so keyboard scrolling
    and the browser's own scroll behaviour are exactly the UA's. The scope is
@@ -1918,7 +1946,7 @@ unchanged.
 .nk-hero-price {
   margin-top: 5px;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.3;
   color: #96203c;
 }
@@ -1939,7 +1967,7 @@ unchanged.
     0 8px 16px -8px rgb(180 96 12 / 0.6);
   color: #fffdf7;
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 700;
   text-shadow: 0 1px 0 rgb(150 74 6 / 0.25);
 }
 
@@ -2000,7 +2028,7 @@ unchanged.
 .nk-hero-trust-title {
   display: block;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.3;
   color: #6a3c22;
   overflow-wrap: anywhere; /* Thai has no spaces: never clip at 320px */
@@ -2161,34 +2189,14 @@ unchanged.
     height: 22px;
   }
 
-  .nk-hero-mascot {
-    left: 52%;
-    top: 11%;
-    width: 34%;
-  }
   .nk-hero-tile {
     display: block;
-    width: 5.8%;
     filter: drop-shadow(0 5px 8px rgb(124 45 18 / 0.22));
   }
-  /* Right-hand tiles sit clear of the character's painted edge (her art's
-     silhouette ends at ~79.4% of the hero), inside the polka disc. */
-  .nk-hero-tile-netflix {
-    left: 45%;
-    top: 16%;
-  }
-  .nk-hero-tile-spotify {
-    left: 44%;
-    top: 35%;
-  }
-  .nk-hero-tile-disney {
-    left: 81%;
-    top: 30%;
-  }
-  .nk-hero-tile-youtube {
-    left: 85%;
-    top: 52%;
-  }
+  /* Mascot target and tile offsets live in the per-theme composition block
+     further down ("Hero composition system", 2026-12-05). They are no longer
+     declared here: two blocks disagreeing about the same property is how the
+     target ended up off the character in Movie Night. */
 }
 
 /* ── Category cards ───────────────────────────────────────────────────────
@@ -2239,7 +2247,7 @@ unchanged.
 
 .nk-type .nk-cat-card .nk-cat-name {
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.25;
   color: #5b3726;
   /* Thai breaks land on word boundaries; `pretty` keeps a short last line from
@@ -2664,7 +2672,27 @@ unchanged.
   background: #422d26;
   box-shadow: inset 0 0 0 1px #765644;
 }
-.nk-v2-mascot-hit { aspect-ratio: 1; }
+/* The live poke target is a soft-edged box that sits ON the character, not a
+   1:1 square. A square inscribed at 20 % of the hero drew a large circle
+   across the artwork the moment it took keyboard focus, which is the outline
+   the owner reported. Keyboard focus still paints — `:focus-visible` below is
+   a 3 px ring plus a halo, both inside the character's own box — while a mouse
+   click paints nothing (the global `:focus:not(:focus-visible)` rule). */
+.nk-hero .nk-v2-mascot-hit {
+  border-radius: 28px;
+  outline: none;
+}
+
+.nk-hero .nk-v2-mascot-hit:focus-visible {
+  outline: 3px solid #f7941d;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 8px rgb(255 250 241 / 0.45);
+}
+
+[data-theme='dark'] .nk-hero .nk-v2-mascot-hit:focus-visible {
+  outline-color: #ffd7aa;
+  box-shadow: 0 0 0 8px rgb(20 10 6 / 0.35);
+}
 .nk-hero:has(.nk-v2-admin-mascot) .nk-v2-hero-scene { display: none; }
 /* Phone placement (2026-12-05, final artwork): the approved mobile paintings
    seat the cushion low and to the right, so the four marks use the placement
@@ -2672,13 +2700,107 @@ unchanged.
    `cqw` over a 9.4cqw box. Spotify lands on the lower-left cushion and cloud:
    below the paws, clear of the remote and the face. The `min-width: 768px`
    layer later in this file overrides every offset here for tablets and up. */
+/* ── Hero composition system (RC correction, 2026-12-05) ──────────────────
+   The live layer is measured against the APPROVED PAINTING, not the section.
+
+   Why: the section grows taller than the artwork whenever the live copy (or a
+   long trust badge) needs more room, and the phone paintings are not even the
+   same height in the two themes (780×674 Cozy Day vs 780×750 Movie Night).
+   Every offset used to be a percentage of the section, so the same tile landed
+   on the character's cheek in one theme and in empty sky in the other, and the
+   mascot's interaction target was a fixed 20%-wide square at 65% that covered
+   her shoulder instead of her.
+
+   `.nk-hero-art` IS the painting: full width, the painting's own aspect ratio,
+   pinned to the hero's top-left. A percentage inside it is a percentage of the
+   artwork at every viewport width. The mascot target and the four app tiles are
+   then placed on the character and in the clear ground each painting actually
+   has — same contract, two geometries. */
+.nk-hero-art {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: var(--nk-hero-art-ratio, 780 / 674);
+  z-index: 12;
+  pointer-events: none;
+}
+
+.nk-hero-mascot {
+  position: absolute;
+  pointer-events: auto;
+  z-index: 14;
+}
+
+/* Phone: Cozy Day painting (780×674). The character occupies 53–79 % of the
+   art horizontally and 24–60 % vertically; the tiles use the ground the
+   painting leaves clear (left of the disc, right of the pillow). */
 @media (max-width: 767px) {
-  .nk-hero-tile { width: 9.4cqw; }
-  .nk-hero-tile-netflix { left: 48.6%; top: 12.7cqw; }
-  .nk-hero-tile-spotify { left: 49.3%; top: 55.4cqw; }
-  .nk-hero-tile-disney { left: 89.3%; right: auto; top: 20.7cqw; }
-  .nk-hero-tile-youtube { left: 89.2%; right: auto; top: 54.3cqw; }
-  .nk-hero-mascot { top: 7cqw; left: 34%; width: 66%; z-index: 14; }
+  .nk-hero { --nk-hero-art-ratio: 780 / 674; }
+
+  .nk-hero-mascot {
+    left: 51%;
+    top: 21%;
+    width: 30%;
+    height: 42%;
+  }
+
+  /* Phone tiles: the left half of a phone painting is where the LIVE COPY
+     sits, so the four marks own the right column beside the character, above
+     and below the bucket. They used to sit at 39–41 %, directly on the
+     approved lettering (a Netflix badge over the word แอพพรีเมียม). */
+  .nk-hero-tile { width: 9.4%; }
+  .nk-hero-tile-netflix { left: 81%; top: 2%; }
+  .nk-hero-tile-spotify { left: 82%; top: 62%; }
+  .nk-hero-tile-disney { left: 87%; right: auto; top: 30%; }
+  .nk-hero-tile-youtube { left: 87%; right: auto; top: 78%; }
+}
+
+/* Phone: Movie Night painting (780×750) — taller frame, character 50–79 % ×
+   18–55 %, TV and curtain on the right, bucket 79–89 % × 42–57 %. */
+[data-theme='dark'] .nk-hero { --nk-hero-art-ratio: 780 / 750; }
+
+@media (max-width: 767px) {
+  [data-theme='dark'] .nk-hero-mascot { left: 48%; top: 15%; width: 32%; height: 43%; }
+  [data-theme='dark'] .nk-hero-tile-netflix { left: 78%; top: 6%; }
+  [data-theme='dark'] .nk-hero-tile-spotify { left: 82%; top: 30%; }
+  [data-theme='dark'] .nk-hero-tile-disney { left: 84%; top: 58%; }
+  [data-theme='dark'] .nk-hero-tile-youtube { left: 79%; top: 74%; }
+}
+
+/* Desktop/tablet: both approved paintings are 1536×630 (aspect 2.438). The
+   character is 58.5–81 % × 3.5–70 % in Cozy Day and 64–83.5 % × 10–69 % in
+   Movie Night; the tiles sit in each painting's clear ground — outside her
+   silhouette, off the popcorn bucket, and never past the right edge. */
+@media (min-width: 768px) {
+  .nk-hero { --nk-hero-art-ratio: 1536 / 630; }
+
+  .nk-hero-mascot { left: 57.5%; top: 3.5%; width: 23.5%; height: 66%; }
+
+  .nk-hero-tile { width: 5.35%; max-width: 92px; }
+  .nk-hero-tile-netflix { left: 51.5%; top: 15%; }
+  .nk-hero-tile-spotify { left: 50.5%; top: 38%; }
+  .nk-hero-tile-disney { left: 84.5%; right: auto; top: 6%; }
+  .nk-hero-tile-youtube { left: 87.5%; right: auto; top: 60%; }
+}
+
+[data-theme='dark'] .nk-hero {
+  --nk-hero-art-ratio: 780 / 750;
+}
+
+@media (min-width: 768px) {
+  [data-theme='dark'] .nk-hero { --nk-hero-art-ratio: 1536 / 630; }
+
+  [data-theme='dark'] .nk-hero-mascot { left: 63.5%; top: 10%; width: 20%; height: 59%; }
+  /* Movie Night's right side is already occupied by the painting's own props
+     (the TV in the disc's corner, the curtain, the bucket), so the marks sit
+     beside her on the disc's left instead of on her cheek — the placement the
+     Cozy Day painting would not allow, because there the left ground belongs
+     to the copy column. */
+  [data-theme='dark'] .nk-hero-tile-netflix { left: 54%; top: 13%; }
+  [data-theme='dark'] .nk-hero-tile-spotify { left: 51.5%; top: 38%; }
+  [data-theme='dark'] .nk-hero-tile-disney { left: 55%; top: 56%; }
+  [data-theme='dark'] .nk-hero-tile-youtube { left: 92.5%; top: 64%; }
 }
 
 /* The V2 alpha cutouts end at the character's own body, so the art is pinned
@@ -2837,17 +2959,11 @@ unchanged.
   .nk-hero-copy { max-width: 46%; padding: 0 0 12px 9%; }
   .nk-hero-copy .nk-hero-headline--desktop { width: min(100%, 490px); }
   .nk-hero-trust { width: 43%; margin: 0 0 0 max(7%, calc((100% - 1020px) / 2)); }
-  .nk-hero-mascot { top: 20%; left: 65%; width: 20%; }
-  .nk-hero-tile { width: 5.35%; max-width: 92px; }
-  .nk-hero-tile-netflix { left: 53%; top: 21%; }
-  .nk-hero-tile-spotify { left: 52%; top: 46%; }
-  /* Right-hand tiles (2026-12-04): `right: 4%/3%` put Disney+ on the mascot's
-     ear/cheek and YouTube on the popcorn bucket, which read as a tile crossing
-     the artwork. `left` percentages clear the character (box ends at 85%) and
-     the bucket, and rebuild the reference's column: Disney+ over the TV's
-     lower edge, YouTube beneath it on the cushion. */
-  .nk-hero-tile-disney { left: 91.5%; right: auto; top: 23%; }
-  .nk-hero-tile-youtube { left: 91%; right: auto; top: 56%; }
+  /* Hero mascot + app-tile placement moved to the per-theme composition block
+     above ("Hero composition system", 2026-12-05). Nothing here may re-declare
+     `.nk-hero-mascot` or `.nk-hero-tile-*` positions: a later rule of equal
+     specificity silently won the cascade and is what put the target off the
+     character in one theme. */
   .nk-v2-step-art {
     /* Desktop: the copy column and the art fill the row, so the art must not
        grow — its height is the card's height. */

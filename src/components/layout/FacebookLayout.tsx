@@ -56,6 +56,7 @@ export function FacebookLayout({ children, searchCategory, surface }: FacebookLa
       {/* Top navigation */}
       <FacebookNavbar
         onMenuToggle={() => setSidebarOpen(true)}
+        menuOpen={sidebarOpen}
         searchCategory={searchCategory}
         surface={surface}
       />

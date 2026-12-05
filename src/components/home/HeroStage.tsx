@@ -24,26 +24,42 @@ export function HeroStage({
     <section className="nk-hero relative isolate overflow-hidden">
       <HomeScene scene="hero" className="nk-v2-hero-scene absolute inset-0" />
 
-      {/* The four approved app tiles float ABOVE the scene (and above the
-          mascot's container) so no part of a tile is ever hidden behind her.
-          Paint only: `pointer-events: none`, outside the accessibility tree. */}
-      <div aria-hidden="true" className="nk-hero-tiles absolute inset-0">
-        <HomeArt
-          asset="he-05-netflix-tile"
-          className="nk-hero-tile nk-hero-tile-netflix absolute"
-        />
-        <HomeArt
-          asset="he-05-spotify-tile"
-          className="nk-hero-tile nk-hero-tile-spotify absolute"
-        />
-        <HomeArt
-          asset="he-05-disney-plus-tile"
-          className="nk-hero-tile nk-hero-tile-disney absolute"
-        />
-        <HomeArt
-          asset="he-05-youtube-tile"
-          className="nk-hero-tile nk-hero-tile-youtube absolute"
-        />
+      {/* Composition layer (owner correction, 2026-12-05).
+
+          The four app tiles and the mascot's interaction target are placed on a
+          box that is exactly the approved painting: same width, same aspect
+          ratio, top-left origin. Every offset inside it is therefore a
+          percentage OF THE ARTWORK, so a tile lands on the same part of the
+          scene at every width instead of drifting as the section grows taller
+          than the painting. Cozy Day's two paintings and Movie Night's two are
+          different sizes (mobile 780×674 vs 780×750), so the ratio and the
+          offsets are per theme — one system, two geometries. */}
+      <div className="nk-hero-art">
+        {/* Tiles float ABOVE the scene and above the mascot's container so no
+            part of a tile is ever hidden behind her. Paint only:
+            `pointer-events: none`, outside the accessibility tree. */}
+        <div aria-hidden="true" className="nk-hero-tiles absolute inset-0">
+          <HomeArt
+            asset="he-05-netflix-tile"
+            className="nk-hero-tile nk-hero-tile-netflix absolute"
+          />
+          <HomeArt
+            asset="he-05-spotify-tile"
+            className="nk-hero-tile nk-hero-tile-spotify absolute"
+          />
+          <HomeArt
+            asset="he-05-disney-plus-tile"
+            className="nk-hero-tile nk-hero-tile-disney absolute"
+          />
+          <HomeArt
+            asset="he-05-youtube-tile"
+            className="nk-hero-tile nk-hero-tile-youtube absolute"
+          />
+        </div>
+
+        <div className="nk-hero-mascot">
+          <HeroMascotPoke />
+        </div>
       </div>
 
       {/* ── Live copy over the protected left column ──────────────────────── */}
@@ -86,10 +102,6 @@ export function HeroStage({
           </Link>
         </div>
 
-      </div>
-
-      <div className="nk-hero-mascot absolute">
-        <HeroMascotPoke />
       </div>
 
       {/* The trust region is its own band: full width under the phone scene,

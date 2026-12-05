@@ -12,6 +12,7 @@ import { NotificationsDropdown } from './NotificationsDropdown';
 import { ThemeToggle } from './ThemeToggle';
 import { MotionToggle } from './MotionToggle';
 import { ProfileMenu } from './ProfileMenu';
+import { OverflowMenu } from './OverflowMenu';
 import { useCustomerSession } from './useCustomerSession';
 import { AcornIcon, HamsterFace } from '@/components/ui/ClayIcons';
 import { BrandLockup } from '@/components/brand/BrandLockup';
@@ -20,6 +21,8 @@ import { useComboboxKeyboard } from '@/hooks/useComboboxKeyboard';
 
 interface FacebookNavbarProps {
   onMenuToggle?: () => void;
+  /** Drawer state — the two hamburgers must report it via aria-expanded. */
+  menuOpen?: boolean;
   /**
    * The category filter in force on /search, when the current view is a
    * filtered catalog. On /search?category=<slug> the สินค้าทั้งหมด entry leads
@@ -56,7 +59,12 @@ const NAV_ITEMS = [
   { href: '/account/support', label: 'ติดต่อเรา', jump: false },
 ];
 
-export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: FacebookNavbarProps) {
+export function FacebookNavbar({
+  onMenuToggle,
+  menuOpen = false,
+  searchCategory,
+  surface,
+}: FacebookNavbarProps) {
   const pathname = usePathname();
   // Real session state — the support desk and profile links depend on it
   const sessionState = useCustomerSession();
@@ -153,7 +161,10 @@ export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: Facebo
                 client's reference puts it at the far right (see the action
                 cluster), so this one stops at md. */}
             <button
+              type="button"
               onClick={onMenuToggle}
+              aria-expanded={menuOpen}
+              aria-controls="nk-nav-drawer"
               className="clay-btn nav-matte transition-smart hidden h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-fg-muted duration-interactive ease-ease-out hover:-translate-y-0.5 hover:text-fg-brand active:translate-y-0 active:scale-95 active:shadow-clay-press md:flex xl:hidden"
               aria-label="เปิดเมนู"
             >
@@ -389,8 +400,11 @@ export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: Facebo
             {/* Menu — far right on phones, exactly as the reference draws it.
                 Same drawer, same 44px target as the tablet button above. */}
             <button
+              type="button"
               onClick={onMenuToggle}
               aria-label="เปิดเมนู"
+              aria-expanded={menuOpen}
+              aria-controls="nk-nav-drawer"
               className="transition-smart flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-fg-muted duration-interactive ease-ease-out active:scale-95 md:hidden"
             >
               <Menu size={22} />
@@ -410,19 +424,14 @@ export function FacebookNavbar({ onMenuToggle, searchCategory, surface }: Facebo
               <MotionToggle />
             </div>
 
-            {/* Utility drawer (xl). The draft keeps only the destinations and
-                the search · cart pair on the bar, so everything that is not a
-                destination — สินค้าแนะนำ, รายการโปรด, คำสั่งซื้อ, โค้ดส่วนลด,
-                ช่วยเหลือ, categories — opens here in the drawer that already
-                carries them below xl. Same control, same 44px target. */}
-            <button
-              onClick={onMenuToggle}
-              aria-label="เมนูเพิ่มเติม"
-              title="เมนูเพิ่มเติม"
-              className="transition-smart hidden h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-fg-muted duration-interactive ease-ease-out hover:text-fg-brand active:scale-95 xl:flex"
-            >
-              <Menu size={22} />
-            </button>
+            {/* Overflow (xl). The draft keeps only the destinations and the
+                search · cart pair on the bar, so everything that is not a
+                destination opens here. Owner correction (2026-12-05): it opens
+                a compact dropdown anchored to this trigger, not the left-hand
+                phone drawer — the trigger sits on the right edge and so does
+                its panel. Secondary destinations only; the five main ones stay
+                in the row above. */}
+            <OverflowMenu />
           </div>
         </div>
       </nav>
