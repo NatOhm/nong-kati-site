@@ -31,7 +31,9 @@ test.describe('desktop overflow menu (replaces the left-hand drawer)', () => {
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
     await trigger.click();
 
-    const menu = page.getByRole('menu', { name: 'เมนูเพิ่มเติม' });
+    // The panel is a disclosure (a labelled list of links), not an ARIA menu —
+    // see e2e/overflow-keyboard.spec.ts for the keyboard contract.
+    const menu = page.locator('#nk-overflow-menu');
     await expect(menu).toBeVisible();
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
 
@@ -80,9 +82,9 @@ test.describe('desktop overflow menu (replaces the left-hand drawer)', () => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const trigger = page.getByRole('button', { name: 'เมนูเพิ่มเติม' });
     await trigger.click();
-    await expect(page.getByRole('menu', { name: 'เมนูเพิ่มเติม' })).toBeVisible();
+    await expect(page.locator('#nk-overflow-menu')).toBeVisible();
     await page.mouse.click(120, 500);
-    await expect(page.getByRole('menu', { name: 'เมนูเพิ่มเติม' })).toHaveCount(0);
+    await expect(page.locator('#nk-overflow-menu')).toHaveCount(0);
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   });
 });

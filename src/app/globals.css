@@ -2755,7 +2755,32 @@ unchanged.
    art horizontally and 24–60 % vertically; the tiles use the ground the
    painting leaves clear (left of the disc, right of the pillow). */
 @media (max-width: 767px) {
-  .nk-hero { --nk-hero-art-ratio: 780 / 674; }
+  .nk-hero {
+    --nk-hero-art-ratio: 780 / 674;
+    --nk-hero-art-block: calc(100cqw * 674 / 780);
+  }
+
+  /* Phone: the trust strip may not start above the painting's bottom edge.
+
+     The composition layer is ABSOLUTE, so it contributes no height: the
+     section is laid out from `.nk-hero-inner` plus the strip. Whenever the
+     painting was taller than the live copy — every phone width, since
+     674/780 and 750/780 of the width is taller than the copy block — the
+     strip began part-way up the artwork and painted OVER its lower band.
+     In Movie Night (750/780, taller painting) that band is where the YouTube
+     tile sits, so at 390 and 430 px the strip covered the bottom 11 px of the
+     tile (and, in both themes, up to 52 px of the approved painting).
+
+     The fix is flow, not stacking: the copy column is guaranteed at least as
+     tall as the artwork, so the strip always begins at the painting's bottom
+     edge and nothing inside the artwork is covered. `100cqw` is the hero's
+     own inline size (it is an inline-size container on phones), which is
+     exactly the width the art box is measured from — no 100vw scrollbar gap.
+     Tile, mascot and copy offsets are untouched: they are percentages OF THE
+     ARTWORK, so growing the section moves none of them. */
+  .nk-hero-inner {
+    min-height: max(clamp(225px, 78vw, 510px), var(--nk-hero-art-block));
+  }
 
   .nk-hero-mascot {
     left: 51%;
@@ -2777,7 +2802,12 @@ unchanged.
 
 /* Phone: Movie Night painting (780×750) — taller frame, character 50–79 % ×
    18–55 %, TV and curtain on the right, bucket 79–89 % × 42–57 %. */
-[data-theme='dark'] .nk-hero { --nk-hero-art-ratio: 780 / 750; }
+[data-theme='dark'] .nk-hero {
+  --nk-hero-art-ratio: 780 / 750;
+  /* Movie Night's phone painting is taller (780×750) than Cozy Day's, so the
+     reserved block that keeps the trust strip off the artwork is taller too. */
+  --nk-hero-art-block: calc(100cqw * 750 / 780);
+}
 
 @media (max-width: 767px) {
   [data-theme='dark'] .nk-hero-mascot { left: 48%; top: 15%; width: 32%; height: 43%; }
