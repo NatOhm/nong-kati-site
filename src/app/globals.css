@@ -2953,7 +2953,12 @@ unchanged.
     padding: clamp(20px, 4vw, 62px) 0 0;
   }
   .nk-hero {
-    min-height: clamp(330px, 41vw, 760px);
+    /* The section must never be shorter than its painting: the composition
+       layer and every app tile are placed against the artwork's own box, so a
+       760px cap at 1920 clipped the bottom of the scene (and 28px of cloud)
+       while the offsets still pointed at the full painting. 630/1536 is the
+       approved desktop aspect; content taller than it still grows the section. */
+    min-height: max(330px, calc(100vw * 630 / 1536));
     padding-bottom: 18px;
   }
   .nk-hero-copy { max-width: 46%; padding: 0 0 12px 9%; }
