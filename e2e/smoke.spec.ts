@@ -487,7 +487,11 @@ test.describe('homepage navigation', () => {
         timeout: 20_000,
       })
       .not.toBe(homeHeading);
-    await expect(page.locator('main a[href^="/product/"]').first()).toBeVisible();
+    // …and the homepage left the screen. The product grid is not a safe signal:
+    // the first tile can be a category the fixture database left empty
+    // (streaming had 0 products at the phone widths), which is a data fact, not
+    // a routing one.
+    await expect(page.getByText('จ่ายง่าย ได้โค้ด')).toHaveCount(0);
     expect(errors, `client transition threw: ${errors.join(' | ')}`).toEqual([]);
   });
 });
