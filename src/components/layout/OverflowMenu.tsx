@@ -38,7 +38,12 @@ const ITEMS = [
   { href: '/account/wishlist', label: 'รายการโปรด', icon: Heart },
   { href: '/account/orders', label: 'คำสั่งซื้อของฉัน', icon: ShoppingBag },
   { href: '/orders/lookup', label: 'ติดตามคำสั่งซื้อ', icon: PackageSearch },
-  { href: '/account/codes', label: 'โค้ดส่วนลดของฉัน', icon: Ticket },
+  // /account/codes lists PURCHASED gift codes, so the label says so. The entry
+  // used to read โค้ดส่วนลดของฉัน and point at /account/coupons (a 404): there is
+  // no customer-facing discount-coupon page in the app (discount codes are
+  // published in the notification bell and entered at checkout), and pointing a
+  // coupon label at a gift-code page would be a working link to the wrong thing.
+  { href: '/account/codes', label: 'โค้ดที่ซื้อ', icon: Ticket },
   { href: '/account/support', label: 'ช่วยเหลือ', icon: Headset },
 ] as const;
 

@@ -133,12 +133,15 @@ test.describe('phone drawer', () => {
       .not.toBe('hidden');
   });
 
-  test('the coupon row lands on a real route instead of the 404 page', async ({ page }) => {
+  test('the codes row lands on a real route instead of the 404 page', async ({ page }) => {
     await withConsent(page);
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'เปิดเมนู' }).click();
 
-    const row = page.getByRole('link', { name: 'โค้ดส่วนลดและการแจ้งเตือน' });
+    // The row used to read โค้ดส่วนลด… and link /account/coupons (a 404). No
+    // customer-facing coupon page exists, so the row now names the page it
+    // opens; coupon codes surface in the notification bell and at checkout.
+    const row = page.getByRole('link', { name: 'โค้ดที่ซื้อ' });
     await expect(row).toHaveAttribute('href', '/account/codes');
 
     await row.click();

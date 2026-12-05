@@ -22,11 +22,13 @@
  *       reintroduce the horizontal scroll the a11y audit removed.
  *  G4 — the right-hand action cluster stays `shrink-0` so it never gives up
  *       width and silently drops an affordance.
- *  G7 — the notifications/coupon bell must not sit behind a `hidden …:`
- *       wrapper: it is the only place phones can see an active coupon code
- *       (client feedback 2026-11-01).
+ *  G7 — every destination the storefront chrome renders must be a page that
+ *       exists. A working-looking row that lands on the 404 page is the same
+ *       class of bug the owner reported on 2026-12-05 ("coupon controls do
+ *       not work": the drawer row pointed at /account/coupons, which was
+ *       never a route).
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
@@ -36,6 +38,7 @@ const NOTIFICATIONS = path.join(process.cwd(), 'src/components/layout/Notificati
 const POPOVER = path.join(process.cwd(), 'src/components/ui/AnchoredPopover.tsx');
 const CATALOG_SEARCH = path.join(process.cwd(), 'src/components/search/CatalogSearchBox.tsx');
 const SIDEBAR = path.join(process.cwd(), 'src/components/layout/FacebookSidebar.tsx');
+const OVERFLOW = path.join(process.cwd(), 'src/components/layout/OverflowMenu.tsx');
 
 let source = '';
 
@@ -238,36 +241,36 @@ describe('navbar layout gates', () => {
   });
 
   /**
-   * G7 — the coupon/promo entry is reachable at phone widths.
+   * G7 — no storefront chrome row may point at a route that does not exist.
    *
-   * Client feedback (2026-11-01): "โค้ดส่วนลดมันอยู่ตรงไหนของมือถือ". The bell
-   * is the ONLY place the storefront surfaces the active coupon codes
-   * (`/api/v1/notifications` → live coupons + promotions), and it sat inside
-   * `hidden md:block`, so a phone had no route to a promo code at all: not the
-   * header, not the sidebar, not the bottom taskbar. A `hidden …:` wrapper
-   * below `md` re-breaks exactly the discovery the customer reported, so it is
-   * a gate, not a style choice.
+   * Owner report 2026-12-05 ("coupon controls do not work"): the drawer row read
+   * โค้ดส่วนลดของฉัน and linked `/account/coupons` — a route the app never had, so
+   * every tap landed on the 404 page. A link is not a destination, so this gate
+   * resolves every literal `href` the three chrome components render against the
+   * App Router tree. (The coupon *itself* is a product gap, not a link bug: no
+   * customer-facing coupon page exists — codes are published in the notification
+   * bell and entered at checkout — so the row now names what it opens, โค้ดที่ซื้อ.)
    */
-  it('G7 — phones always have a route to the coupon codes', () => {
-    const src = stripComments(source);
-    expect(src, 'the navbar no longer renders NotificationsDropdown').toContain(
-      '<NotificationsDropdown',
-    );
-    // 2026-12-03 (client reference): the phone header is wordmark · search ·
-    // cart · menu, so the bell now starts at md. The invariant is unchanged —
-    // a phone must still reach the live coupons — and it is now carried by the
-    // drawer's โค้ดส่วนลดและการแจ้งเตือน row. Either arrangement passes; a
-    // phone-hidden bell with no drawer route fails.
-    const bellHiddenOnPhones = /<div[^>]*className="[^"]*\bhidden\b[^"]*"[^>]*>\s*<NotificationsDropdown/.test(
-      src,
-    );
-    if (bellHiddenOnPhones) {
-      expect(
-        stripComments(readFileSync(SIDEBAR, 'utf-8')),
-        'the bell is phone-hidden AND the drawer has no coupon route → a phone has no path to a promo code',
-        // Any route to the coupon listing satisfies the invariant. `/account/codes`
-        // is the page that exists; `/account/coupons` was a 404 and is gone.
-      ).toMatch(/href: '\/account\/(coupons|codes)'/);
+  it('G7 — every chrome destination resolves to a real page', () => {
+    const root = process.cwd();
+    const hrefs = new Set<string>();
+    for (const file of [NAVBAR, SIDEBAR, OVERFLOW]) {
+      const src = stripComments(readFileSync(file, 'utf-8'));
+      for (const m of src.matchAll(/href:\s*['"`]([^'"`]+)['"`]/g)) hrefs.add(m[1] ?? '');
+      for (const m of src.matchAll(/href="([^"]+)"/g)) hrefs.add(m[1] ?? '');
     }
+
+    const missing: string[] = [];
+    for (const raw of hrefs) {
+      // Interpolated URLs and anchors/absolute links are not static routes.
+      if (raw.includes('${') || raw.startsWith('#') || /^https?:/.test(raw)) continue;
+      const withoutHash = raw.split('#')[0] ?? '';
+      const clean = (withoutHash.split('?')[0] ?? '').replace(/\/$/, '') || '/';
+      const page = clean === '/' ? 'src/app/page.tsx' : `src/app${clean}/page.tsx`;
+      if (!existsSync(path.join(root, page))) missing.push(`${raw} → ${page}`);
+    }
+
+    expect(missing, `chrome links with no page behind them: ${missing.join(', ')}`).toEqual([]);
+    expect(hrefs.size, 'the scan found no chrome links at all').toBeGreaterThan(3);
   });
 });

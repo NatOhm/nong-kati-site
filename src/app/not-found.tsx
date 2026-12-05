@@ -7,7 +7,11 @@ import { HamsterSleeping } from '@/components/ui/ClayIcons';
  */
 export default function NotFound(): React.JSX.Element {
   return (
-    <div className="flex min-h-[70vh] flex-col items-center justify-center px-4 py-16 text-center">
+    // `nk-type` is what maps every legacy family utility (font-display,
+    // font-sans) onto the approved Playpen/Anuphan stacks; without it this page
+    // rendered in Mitr + Noto Sans Thai Looped while the rest of the store
+    // used the pairing (owner correction 2026-12-05, codex finding 3).
+    <div className="nk-type flex min-h-[70vh] flex-col items-center justify-center px-4 py-16 text-center">
       <div className="relative mb-6">
         <HamsterSleeping size={150} className="drop-shadow-[0_8px_14px_rgba(147,107,73,0.3)]" />
         {/* drifting Zzz */}

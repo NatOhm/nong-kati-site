@@ -45,14 +45,17 @@ const NAV_ITEMS: NavItem[] = [
   // never existed, so every one 404'd and the drawer never followed the
   // catalogue (client report 2026-11-02: "3 ขีดไม่ซิงก์หมวดหมู่").
   { icon: ShoppingBag, href: '/orders/lookup', label: 'คำสั่งซื้อ', color: 'text-orange-400' },
-  // The client's phone header keeps only wordmark · search · cart · menu, so
-  // the notification bell no longer renders on a phone: its content (live
-  // coupon codes + campaign alerts) is reachable here through the account's
-  // own coupons page. Support moved here too, alongside the taskbar item.
-  // Was '/account/coupons', a route that never existed: every tap on this
-  // entry landed on the 404 page (owner report 2026-12-05, "coupon controls do
-  // not work"). The page that actually lists coupon codes is /account/codes.
-  { icon: Bell, href: '/account/codes', label: 'โค้ดส่วนลดและการแจ้งเตือน', color: 'text-rose-400' },
+  // This row used to read โค้ดส่วนลด… and point at '/account/coupons', a route
+  // that never existed (owner report 2026-12-05, "coupon controls do not
+  // work"): every tap landed on the 404 page.
+  //
+  // The honest destination is /account/codes, which lists PURCHASED gift codes,
+  // so the row now says what it is. There is no customer-facing discount-coupon
+  // page anywhere in the app (see docs/review/owner-feedback-2026-12-05 →
+  // "Coupons: what exists"); discount codes are published in the notification
+  // bell on desktop and validated at checkout. Labelling a purchased-codes page
+  // "my coupons" would be the same lie with a working link.
+  { icon: Bell, href: '/account/codes', label: 'โค้ดที่ซื้อ', color: 'text-rose-400' },
   { icon: Headset, href: '/account/support', label: 'ช่วยเหลือ', color: 'text-teal-500' },
   {
     icon: MessageCircle,

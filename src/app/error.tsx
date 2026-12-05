@@ -19,7 +19,9 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <div className="flex min-h-[70vh] flex-col items-center justify-center px-4 py-16 text-center">
+    // Same shell as not-found.tsx: `nk-type` is the only thing that puts this
+    // boundary on the approved pairing (it rendered Mitr + Noto Looped before).
+    <div className="nk-type flex min-h-[70vh] flex-col items-center justify-center px-4 py-16 text-center">
       <div className="relative mb-6">
         <HamsterSleeping size={150} className="drop-shadow-[0_8px_14px_rgba(147,107,73,0.3)]" />
         <div
