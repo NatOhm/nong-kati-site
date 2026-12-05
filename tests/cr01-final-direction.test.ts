@@ -59,7 +59,9 @@ describe('CR-01A — hero art 140 / 175 / 189', () => {
   it('keeps the live copy in its protected column and sizes the mascot target', () => {
     expect(STAGE).toContain('nk-hero relative isolate overflow-hidden');
     expect(STAGE).toContain('nk-hero-copy');
-    expect(GLOBALS).toMatch(/\.nk-hero-mascot \{[^}]*width: 27%/);
+    // 2026-12-05 final artwork: the phone target follows the painted character
+    // (66% of the hero, seated at 34%), while desktop keeps the 20% column.
+    expect(GLOBALS).toMatch(/\.nk-hero-mascot \{[^}]*width: 66%/);
     expect(GLOBALS).toMatch(/@media \(min-width: 768px\)[\s\S]*?\.nk-hero-mascot \{[^}]*width: 20%/);
     expect(GLOBALS).toMatch(/\.nk-hero-copy \{[^}]*max-width: 48%/);
     expect(stripComments(POKE)).toContain('nk-v2-mascot-hit');

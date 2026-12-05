@@ -299,6 +299,6 @@ describe('Poke Kati easter eggs (IS-06 / D4)', () => {
     // The art box is the whole mascot column, which is ≥140px at every
     // approved width, so the tap target is always larger than 44px.
     expect(POKE).toContain('block w-full cursor-pointer');
-    expect(GLOBALS).toMatch(/\.nk-hero-mascot \{[^}]*width: 42%/);
+    expect(GLOBALS).toMatch(/\.nk-hero-mascot \{[^}]*width: 66%/);
   });
 });

@@ -2068,69 +2068,20 @@ unchanged.
    of an aligned row under the copy. They stay clear of the lettering, the
    promise lines and the CTA, which own the protected left column. */
 
+/* The tile chrome every breakpoint shares (the old base block also carried the
+   phone width, which now lives in the hero-width rule below). */
 .nk-hero-tile {
-  width: 12%;
   border-radius: 4px;
   z-index: 7;
   filter: drop-shadow(0 4px 6px rgb(124 45 18 / 0.2));
 }
 
-.nk-hero-tile-netflix {
-  left: 48%;
-  top: 16%;
-}
-
-.nk-hero-tile-spotify {
-  left: 48.5%;
-  top: 45%;
-}
-
-.nk-hero-tile-disney {
-  left: 88%;
-  top: 8%;
-}
-
-.nk-hero-tile-youtube {
-  left: 88%;
-  top: 42%;
-}
-
-/* Seated, not floating: the art already carries her cushion, so she is placed
-   low enough that the cushion crosses the disc's lower edge. */
-.nk-hero-mascot {
-  left: 47%;
-  top: 17%;
-  width: 42%;
-  z-index: 3;
-}
-
-/* 320 px (2026-12-03 QA): the protected copy column is 52% wide, so a tile at
-   48% sat on the third Thai line. The two left marks move to the disc edge and
-   the mascot shrinks a notch, keeping the overlap on the illustration side. */
-@media (max-width: 359px) {
-  .nk-hero-tile-netflix {
-    left: 54%;
-    top: 15%;
-  }
-
-  .nk-hero-tile-spotify {
-    left: 51%;
-    top: 46%;
-  }
-
-  .nk-hero-tile-disney {
-    left: 85%;
-    top: 7%;
-  }
-
-  .nk-hero-tile-youtube {
-    left: 85%;
-    top: 41%;
-  }
-
-  .nk-hero-mascot {
-    left: 49%;
-    width: 44%;
+/* Phone hero geometry is measured in HERO-WIDTH units: the approved mobile
+   paintings are 780 wide and the app tiles are specified in `cqw`, so the hero
+   itself is the inline-size container those offsets measure against. */
+@media (max-width: 767px) {
+  .nk-hero {
+    container-type: inline-size;
   }
 }
 
@@ -2692,6 +2643,15 @@ unchanged.
 [data-theme='dark'] .nk-hero {
   background: linear-gradient(#422521, #2f1b19 76%, var(--bg-base));
 }
+/* The approved Movie Night painting is opaque and already ends in #38291f, so
+   the scene paints the same cocoa behind it: wherever the desktop section
+   grows taller than the art (tablet, or a taller live copy block) the join
+   stays invisible instead of exposing the page gradient. */
+@media (min-width: 768px) {
+  [data-theme='dark'] .nk-v2-hero-scene {
+    background-color: #38291f;
+  }
+}
 [data-theme='dark'] .nk-type .nk-hero-lead,
 [data-theme='dark'] .nk-type .nk-hero-price,
 [data-theme='dark'] .nk-type .nk-hero-trust-title,
@@ -2704,18 +2664,22 @@ unchanged.
   background: #422d26;
   box-shadow: inset 0 0 0 1px #765644;
 }
-.nk-hero-mascot {
-  top: 18%;
-  left: 61%;
-  width: 27%;
-  z-index: 14;
-}
 .nk-v2-mascot-hit { aspect-ratio: 1; }
 .nk-hero:has(.nk-v2-admin-mascot) .nk-v2-hero-scene { display: none; }
-.nk-hero-tile-netflix { left: 48%; top: 11%; }
-.nk-hero-tile-spotify { left: 48%; top: 27%; }
-.nk-hero-tile-disney { right: 2%; top: 15%; }
-.nk-hero-tile-youtube { right: 1%; top: 31%; }
+/* Phone placement (2026-12-05, final artwork): the approved mobile paintings
+   seat the cushion low and to the right, so the four marks use the placement
+   manifest's hero-width offsets — 48.6/12.7, 49.3/55.4, 89.3/20.7, 89.2/54.3 in
+   `cqw` over a 9.4cqw box. Spotify lands on the lower-left cushion and cloud:
+   below the paws, clear of the remote and the face. The `min-width: 768px`
+   layer later in this file overrides every offset here for tablets and up. */
+@media (max-width: 767px) {
+  .nk-hero-tile { width: 9.4cqw; }
+  .nk-hero-tile-netflix { left: 48.6%; top: 12.7cqw; }
+  .nk-hero-tile-spotify { left: 49.3%; top: 55.4cqw; }
+  .nk-hero-tile-disney { left: 89.3%; right: auto; top: 20.7cqw; }
+  .nk-hero-tile-youtube { left: 89.2%; right: auto; top: 54.3cqw; }
+  .nk-hero-mascot { top: 7cqw; left: 34%; width: 66%; z-index: 14; }
+}
 
 /* The V2 alpha cutouts end at the character's own body, so the art is pinned
    to the card's lower edge and the card closes on it: no bottom padding, no

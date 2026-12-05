@@ -49,20 +49,20 @@
       "sha256": "ec0e3cd6d8936c1ee0508c0a46d6a9c4e95f616e26a6bd9c31e4cbc161744ce2"
     },
     "farewell-desktop": {
-      "src": "/brand/homepage-v2/light-farewell-desktop.0691b2c7b799.webp",
+      "src": "/brand/homepage-v2/light-farewell-desktop.db76d7dca500.webp",
       "size": [
         1440,
         360
       ],
-      "sha256": "0691b2c7b79962610a2bf6586d8d0aa38f7073f30b7029692082b90cfc2dcabc"
+      "sha256": "db76d7dca5000c5072ecd397e5a53b5fad3671dac0943b85273b8bf3204856ec"
     },
     "farewell-mobile": {
-      "src": "/brand/homepage-v2/light-farewell-mobile.cc7e3fd406f7.webp",
+      "src": "/brand/homepage-v2/light-farewell-mobile.7f2ea1358038.webp",
       "size": [
         780,
         405
       ],
-      "sha256": "cc7e3fd406f749b83c602428ec4f513635111239ad9d62905f82e24620d95040"
+      "sha256": "7f2ea1358038c56c79297752a82ab42641532202edba38315f403ec0bbd8c840"
     },
     "gt-08-promo-badge": {
       "src": "/brand/homepage-v2/light-gt-08-promo-badge.20b7c13e923f.webp",
@@ -73,20 +73,20 @@
       "sha256": "20b7c13e923f522e74a4159a4699a51b0db6919db00a3d563d0ea12d79dd8071"
     },
     "hero-desktop": {
-      "src": "/brand/homepage-v2/light-hero-desktop.84eaa27778ec.webp",
+      "src": "/brand/homepage-v2/light-hero-desktop.1210e5d7d86c.webp",
       "size": [
-        1500,
-        578
+        1536,
+        630
       ],
-      "sha256": "84eaa27778ec939bbc593df3f2a41e355bc81a660a77931db8b60acf910f681e"
+      "sha256": "1210e5d7d86cc1dc21f11ba1be988067b7825a15cda0727da2fa1ec4b42765ec"
     },
     "hero-mobile": {
-      "src": "/brand/homepage-v2/light-hero-mobile.3a8c39a896b9.webp",
+      "src": "/brand/homepage-v2/light-hero-mobile.5841baf350a4.webp",
       "size": [
         780,
-        650
+        674
       ],
-      "sha256": "3a8c39a896b93c563621832251cb47b1c8700c167fc7d6e71dadcc3238ae9176"
+      "sha256": "5841baf350a43a5e5e0ca609063dfa3885ed80fc36babe845ec4ce9d748d7ace"
     },
     "promo-desktop": {
       "src": "/brand/homepage-v2/light-promo-desktop.62a6686b4fc0.webp",
@@ -179,20 +179,20 @@
       "sha256": "a79bc8af6755d2e0d8639a9dc7814ca223af650b6e75d7b6896b9c5a9a26c17c"
     },
     "farewell-desktop": {
-      "src": "/brand/homepage-v2/dark-farewell-desktop.ec13143314b4.webp",
+      "src": "/brand/homepage-v2/dark-farewell-desktop.f057025a7f65.webp",
       "size": [
         1440,
         365
       ],
-      "sha256": "ec13143314b424ceac1b5863cdf6bb386b9c6298246cc2346c2ae25551a619b7"
+      "sha256": "f057025a7f6559c6144c0d2782ba928271c69aae929b153e8ac271f09c628b1f"
     },
     "farewell-mobile": {
-      "src": "/brand/homepage-v2/dark-farewell-mobile.1d00f87063c7.webp",
+      "src": "/brand/homepage-v2/dark-farewell-mobile.1b2f630092c4.webp",
       "size": [
         780,
         394
       ],
-      "sha256": "1d00f87063c72a86957f427f5f6c106ec64ae600604a9e62aa4bbb453474fc5c"
+      "sha256": "1b2f630092c45631a66a41370f18794fb1efb3755b061f06cb73930c88758e5c"
     },
     "gt-03-categories-night-cream": {
       "src": "/brand/homepage-v2/dark-gt-03-categories-night-cream.35dc87129ac1.webp",
@@ -235,20 +235,20 @@
       "sha256": "3b7c93ab6f557f893ab8d921fd16ecda7f39a4a6d6329692bac10a12e8bbb11b"
     },
     "hero-desktop": {
-      "src": "/brand/homepage-v2/dark-hero-desktop.66fde88eefaa.webp",
+      "src": "/brand/homepage-v2/dark-hero-desktop.476ad7e71543.webp",
       "size": [
-        1540,
-        610
+        1536,
+        630
       ],
-      "sha256": "66fde88eefaaaf3c89d9449cab63958fbfcc17e3b0c3c020853293b72974c21f"
+      "sha256": "476ad7e71543729b0857f0b0fc79850497b1a978a0683fa58d0bf17cb0c6f102"
     },
     "hero-mobile": {
-      "src": "/brand/homepage-v2/dark-hero-mobile.b1aa7d70e5f8.webp",
+      "src": "/brand/homepage-v2/dark-hero-mobile.a7df257dddcd.webp",
       "size": [
         780,
         750
       ],
-      "sha256": "b1aa7d70e5f8c398b648e797c69874b9df0d772078afb220b826be1f7613515e"
+      "sha256": "a7df257dddcd49f5c5454eebc60996e64eb4cd88998bfe7bc416f42b061f3c77"
     },
     "promo-desktop": {
       "src": "/brand/homepage-v2/dark-promo-desktop.26815116c553.webp",
