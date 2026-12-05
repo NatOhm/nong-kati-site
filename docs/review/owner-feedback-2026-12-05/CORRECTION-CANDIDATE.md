@@ -6,15 +6,15 @@
 | --- | --- |
 | Branch | `fix/2.0-owner-feedback` |
 | Base | annotated tag `release-candidate-2.0-build722` → commit `1571fd4` (both tags left exactly where they were: RC-722 still resolves to `1571fd4`, acceptance-719 to `65cf3d9`) |
-| Code HEAD (the commit the runtime stamps) | `fce2bdc` |
-| Branch tip | this report's commit — documents and screenshots only, no source change after `fce2bdc` |
-| Runtime build | **Build 729** · `buildId 7YNFK7fZXtFeyKkXfM3HX` · `gitSha fce2bdc0bb871862507f998c08209b7058aab31d` |
-| Build stamp source | `npm run build` on a clean tree — the stamp line printed no `-dirty` suffix |
-| Worktree | `tmp/nk2-corrections` (built and served from its own `node_modules` junction) |
+| Code HEAD (the commit the runtime stamps) | `163968d` |
+| Branch tip | this report's commit — documents and screenshots only, no source change after `163968d` |
+| Runtime build | **Build 732** · `buildId gORBbIdDvaEeKID1Z1ilT` · `gitSha 163968d1e63942ba877f9ca13f2060052c4c9f63` |
+| Build stamp source | `npm run build` on a clean tree — the stamp line printed no `-dirty` suffix and `/api/v1/version` agrees |
 
 Commits on top of the frozen candidate:
 
 ```
+163968d fix(nav,type): name the codes row honestly and put error pages on the pairing
 fce2bdc fix(hero): hold the app marks until the theme is known
 d48ecf4 docs(review): correction evidence screenshots and refreshed type sheet
 f8a79ce fix(hero): let the section match its painting at large widths
@@ -23,204 +23,233 @@ f8a79ce fix(hero): let the section match its painting at large widths
 548ad55 fix(storefront): owner feedback round — hero composition, nav, coupons, type
 ```
 
-No push, no deployment, no production data touched. Build 722 on `127.0.0.1:4200` is still
-running untouched, and was used for every "before" capture below.
+No push, no deployment, no production data touched. Build 722 on `127.0.0.1:4200` still runs
+untouched and supplied every "before" capture. **Artwork is byte-identical to the base**:
+`git diff --stat 1571fd4 HEAD -- public/` is empty, and the four hero paintings hash the same at
+both commits (e.g. `7f5e7390feb88798…` dark-category-chinese-apps-desktop,
+`4647ab5a40a440f4…` dark-category-streaming-desktop).
 
 ---
 
-## 2. What the owner reported, and what actually caused it
+## 2. Coupons and the account controls
 
-### A. Hero mascot and app tiles sat in the wrong place
+**The reported control.** The drawer row read `โค้ดส่วนลดและการแจ้งเตือน` and the desktop menu
+`โค้ดส่วนลดของฉัน`; both linked `/account/coupons`. Reproduced by clicking on Build 722: **HTTP
+404**. No route, controller or page for that path has ever existed in this app.
 
-**Cause.** The mascot button and the four streaming badges were positioned against the
-*hero section* (`top: 20%`, `left: 57.5%`) while the painting is a background image inside
-that section. The section is taller than the painting whenever the copy column needs the
-room, so every offset pointed somewhere else — and the two paintings place the character in
-different spots (≈69% of the frame in Cozy Day, ≈74% in Movie Night), so one set of numbers
-could not be right in both themes. The click target was also a fixed 288×288 square that
-usually landed beside her, and its `rounded-full` produced the "circular outline" the owner
-saw on a mouse click.
+**What exists, verified in the running app:**
 
-**Fix.** A dedicated composition layer, `.nk-hero-art`, reproduces the painting's own box
-(`width: 100%` + the art's `aspect-ratio`, per theme: 780/674 Cozy Day mobile, 780/750 Movie
-Night mobile, 1536/630 both desktops). Tiles and the mascot target are now placed as
-percentages *of that box*, so they travel with the character at every width. Offsets were
-read off a 10% grid laid over all four paintings. The target box is the character's own
-withers-to-paws rectangle (338×390 at 1440 light, 288×348 dark, 117×142 / 125×161 at 390),
-not a square; the `rounded-full` and the Tailwind outline utilities are gone.
+| Surface | What it is | Where |
+| --- | --- | --- |
+| `/account/codes` | **Purchased gift codes** ("โค้ดที่ซื้อ"), one row per delivered code, searchable, with a "used" state and an empty state | customer page |
+| Notification bell | The only storefront surface that publishes **active discount coupons** and automatic promotions (`/api/v1/notifications`) | desktop navbar |
+| `/checkout` | Coupon entry + validation (`/api/v1/coupons/validate`), i.e. the **redemption** path | checkout step 1 |
+| `/management/coupons` | Admin CRUD for coupons | admin, permission-gated |
 
-Keyboard focus is preserved and now honest: 3px ring + soft halo hugging that same box
-(`rgb(247, 148, 29)` light, `rgb(255, 215, 170)` dark), painted on `:focus-visible` only, so
-a mouse click shows nothing.
+There is **no customer-facing coupon page**: no list of my coupons, no redemption history
+(`CouponRedemption` rows are written server-side only and read by nobody), and nothing under
+`/account/*` that mentions coupons.
 
-| Before (722) | After (729) |
+**What the correction does.** The link is fixed to a page that exists *and* the label now names
+that page — `โค้ดที่ซื้อ` — because pointing a coupon label at a gift-code page would be a
+working link to the wrong thing, which is the worse version of the bug. Nothing is invented, no
+page is added, and authentication is untouched: signed out, the row lands on
+`/account/login?next=%2Faccount%2Fcodes`.
+
+**Recommended scope for a real coupon surface (not built here, owner decision):**
+1. `GET /api/v1/account/coupons` — active coupons the customer can use (reusing the notification
+   reader's filters) plus their `CouponRedemption` history.
+2. `/account/coupons` — list with code, discount, minimum spend, expiry, used/unused, and the
+   empty state; add the row back to the drawer and the overflow menu.
+3. A phone entry point: today the bell is `md+` only, so a phone has no coupon discovery at all.
+4. Tests: redemption, expired coupon, per-customer limit reached, guest guard.
+
+**Verified through the UI (build 732):**
+
+| Step | Result |
+| --- | --- |
+| Guest opens a guarded account page | `/account/login?next=%2Faccount%2Fcodes` (not a 404) |
+| Sign in on that page | lands on `/account/codes`, `h1 = โค้ดที่ซื้อ` — return destination honoured |
+| Fresh account's codes page | empty state: "ยังไม่มีโค้ด — โค้ดจะแสดงที่นี่เมื่อคำสั่งซื้อสำเร็จและส่งมอบแล้ว" |
+| Desktop overflow → `โค้ดที่ซื้อ` | `/account/codes`, authenticated, 200 |
+| Phone drawer → `โค้ดที่ซื้อ` | `/account/codes`, authenticated, 200 (no login bounce) |
+| Bell (signed in, coupon seeded) | lists `NKFB10 · โปรโมท: ลด 10%` |
+| Checkout with an item + `NKFB10` | "ใช้โค้ด NKFB10 แล้ว — ลด ฿2.50"; summary ฿25.00 → **฿22.50** |
+
+![notifications carry the coupon](after-notifications-coupon-1440.jpg)
+![coupon redeemed at checkout](after-checkout-coupon-1440.jpg)
+![authenticated codes page](after-account-codes-authenticated-1440.jpg)
+
+FAQ and promotion were verified against **seeded fixtures** (three FAQ rows, an enabled promo
+band, one active coupon), then the fixtures were removed again so the shop is left as found:
+
+![FAQ with seeded rows](after-faq-light-1440.jpg)
+![promo band with live copy](after-promo-light-1440.jpg)
+
+Both demonstrate the split the owner asked for: the FAQ heading and the promo lockup are
+**approved artwork**, while the questions/answers and the campaign sentence are live text.
+
+---
+
+## 3. Hero interaction target
+
+**What Codex saw.** At 390 px the 288×288 hit box of the mascot button sat over the copy's right
+edge and swallowed taps. Reproduced with a point grid over the copy, CTA and trust rows:
+
+| Build 722 | 320 | 360 | 390 | 430 |
+| --- | --- | --- | --- | --- |
+| copy points hitting the button | 64/288 | 70/288 | **77/288** | 77/288 |
+| right-edge strip (12 px band) hitting the button | **210/288** | 240/276 | **258/282** | 270/276 |
+| CTA points hitting the button | – | 30/264 | 45/264 | 33/264 |
+
+**Fix.** The target is the character's own rectangle inside a composition layer that mirrors the
+painting (`.nk-hero-art`, per-theme aspect ratio), not a 288 px square anchored to the section:
+
+| Build 732 | 320 | 360 | 390 | 430 | 768 | 1024 | 1280 | 1440 | 1920 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| copy / CTA / trust points hitting it | 0 | 0 | **0** | 0 | 0 | 0 | 0 | 0 | 0 |
+| hit box (light) | 96×116 | 108×131 | 117×142 | 129×156 | 180×208 | 241×277 | 301×347 | 338×390 | 451×520 |
+| hit box (dark) | 102×132 | 115×149 | 125×161 | 138×178 | 154×186 | 205×248 | 256×310 | 288×348 | 384×465 |
+
+Zero interception in both themes at every width, and the box is still far above 44×44.
+
+**Focus.** Keyboard focus is preserved and intentional: the 17th tab stop reaches the button
+(`aria-label="ลูบหัวน้องกะทิ"`), and it paints `3px solid rgb(247,148,29)` with a 3px offset and an
+8px halo in light, `rgb(255,215,170)` with a dark halo in Movie Night — a rounded rectangle on
+the character, not the old circle across the artwork. A **mouse click leaves the element with
+`outline-style: none`**, so ordinary pointer interaction shows nothing.
+
+![keyboard focus, light](after-mascot-keyboard-focus-light-1440.jpg)
+![keyboard focus, dark](after-mascot-keyboard-focus-dark-1440.jpg)
+
+**Composition (addressed separately, as Codex asked).** The hit box is not the visual placement:
+the `aspect-ratio` layer plus per-theme offsets move the four badges and the character box with
+the actual painting. Before/after, both themes:
+
+| Before (722) | After (732) |
 | --- | --- |
 | ![before 1440 light](before-hero-1440-light.jpg) | ![after 1440 light](hero-1440-light.jpg) |
 | ![before 1440 dark](before-hero-1440-dark.jpg) | ![after 1440 dark](hero-1440-dark.jpg) |
 | ![before 390 light](before-hero-390-light.jpg) | ![after 390 light](hero-390-light.jpg) |
 | ![before 390 dark](before-hero-390-dark.jpg) | ![after 390 dark](hero-390-dark.jpg) |
 
-Tablet, where the two columns compete hardest: ![1024 light](hero-1024-light.jpg)
-![1024 dark](hero-1024-dark.jpg)
+Tablet: ![1024 light](hero-1024-light.jpg) ![1024 dark](hero-1024-dark.jpg)
 
-Keyboard focus on the character: ![mascot focus](hero-mascot-keyboard-focus-1440.jpg)
+Two defects were found while verifying and fixed rather than shipped: the painting was clipped
+28 px at 1920 (the section floor now equals the painting's aspect), and the dark hero shifted
+0.0477 CLS on first paint because per-theme badge offsets were painted before the external
+theme script ran (badges now hold until `data-theme` exists; `@media (scripting: none)` keeps
+them for no-JS).
 
-Measured hit box (Chromium, candidate build):
+---
 
-| Width | Light | Dark |
+## 4. Typography
+
+**Unsupported weight.** Category titles requested Playpen Sans Thai 800 while the packaged range
+is 600–700 — confirmed as `font-weight: 800` on Build 722 and now **700**, with `font-synthesis:
+none` so no face can be faked. Five storefront elements and the CSS block carried 800; all are
+700. The only remaining `800` in the tree is `app/docs/manual/manual.module.css` (the internal
+manual, outside the storefront shell).
+
+**Actual faces loaded on `/`** (from `document.fonts`, not from the stylesheet):
+
+| family@weight | status |
+| --- | --- |
+| NK Playpen Thai@600 700 | **loaded** |
+| NK Anuphan@400 700 | **loaded** |
+| NK Playpen Fallback@600 700, NK Anuphan Fallback@400 700 | loaded |
+| Mitr@400/500/600/700, Noto Sans Thai Looped@400/500/600/700, JetBrains Mono@400/500 | unloaded |
+
+Note: `document.fonts.check('800 16px "NK Playpen Thai"')` returns `true` even though no 800 face
+exists — `check()` answers "can the browser use this family", not "does this weight exist". The
+face list plus the computed weight is the evidence.
+
+**Normalisation.** The approved pairing stands: Playpen Sans Thai for expressive headings and
+character-led copy, Anuphan for functional and supporting content. Nothing was flattened to one
+family, no new family was added.
+
+**Auth and error pages.** `/account/login` and `/account/*` now render Anuphan (they were Noto
+Sans Thai Looped). The **404 and the error boundary were still on Mitr + Noto Sans Thai Looped**
+because they live outside the `nk-type` shell; both now carry it:
+
+| Page | Before (722) | After (732) |
 | --- | --- | --- |
-| 320 | 96×116 at 163,115 | 102×132 at 154,103 |
-| 390 | 117×142 at 199,128 | 125×161 at 187,113 |
-| 1024 | 241×277 at 589,74 | 205×248 at 650,101 |
-| 1440 | 338×390 at 828,80 | 288×348 at 914,118 |
-| 1920 | 451×520 at 1104,87 | 384×465 at 1219,138 |
+| `/account/login` h1 | Noto Sans Thai Looped 700 | NK Anuphan 700 |
+| 404 h1 | Mitr 700, body Noto Sans Thai Looped | **NK Playpen Thai 700**, body NK Anuphan |
 
-Artwork, character identity, colours and the approved phone composition were not
-regenerated or re-cropped.
-
-### B. Typography was inconsistent
-
-**Cause.** `/account/*` renders in its own layout, which never carried the `nk-type` shell,
-so the account pages fell back to legacy Noto Sans Thai Looped while every storefront page
-used the approved pairing. Separately, five storefront elements declared weight 800, which
-neither Playpen Sans Thai (600–700) nor Anuphan (400–700) ships: `font-synthesis: none`
-painted them at 700 while the CSS named a weight no file contains.
-
-**Fix.** `nk-type` on the account layout's mains and container; every 800 is now 700. The
-approved pairing is unchanged and nothing was globally flattened to one family:
-**Playpen Sans Thai** for expressive headings and character-led copy, **Anuphan** for
-functional text, navigation, prices, descriptions and controls.
-
-Full comparison sheet (families per surface, weights, live text roles, and the list of baked
-lettering that must stay artwork): [`typography-comparison.md`](typography-comparison.md).
-
-### C. Account and coupon controls
-
-**Cause.** The drawer's coupon row linked to `/account/coupons`, **which does not exist** —
-the page is `/account/codes`. Every tap from the drawer 404'd. Reproduced by clicking the
-visible control on Build 722, not by calling the API.
-
-**Fix.** The href now points at the real page. No page was invented, no auth bypassed:
-signed out, the row lands on `/account/login?next=%2Faccount%2Fcodes`, exactly like the
-other account rows.
-
-Account pages after the type fix (both captured signed out, guard intact):
-![account login](account-login-1440.jpg) ![codes guard](account-codes-guest-guard-1440.jpg)
-
-### D. Hamburger menu
-
-**Cause.** One drawer implementation served both breakpoints: it opened at `x=0` from a
-right-hand trigger on desktop, and on phones it was neither right-anchored nor
-focus-managed.
-
-**Fix — desktop (≥1280).** The trigger now opens a compact overflow dropdown anchored to
-it, holding only the six secondary destinations (สินค้าแนะนำ, รายการโปรด, คำสั่งซื้อของฉัน,
-ติดตามคำสั่งซื้อ, โค้ดส่วนลดของฉัน, ช่วยเหลือ). The five primary destinations stay in the
-navbar and are **not** duplicated.
-
-![desktop dropdown](desktop-overflow-dropdown-1440.jpg) ![closed, focus on trigger](desktop-dropdown-closed-focus-1440.jpg)
-
-**Fix — phone.** The drawer is anchored to the right edge, keeps the bottom nav and the
-`safe-area-inset-bottom` padding, and both breakpoints share: outside click closes, Escape
-closes, focus returns to the trigger, `aria-expanded` + `aria-controls` are wired, and body
-scroll is locked while open. The drawer id comes from `useId()` in the layout and is passed
-down, so there is no literal id to collide with a second instance.
-
-![drawer light](mobile-drawer-390-light.jpg) ![drawer dark](mobile-drawer-390-dark.jpg)
-
-The admin rail keeps its own left-anchored panel (`.drawer-panel`); the storefront drawer is
-a separate class pair (`.drawer-panel-right*`) so the two behaviours cannot drift back into
-one.
+**Baked artwork stays artwork.** Verified: the FAQ heading is an `<img>` (GT-09, no live text to
+style), the promo lockup is GT-07 artwork, and the hero headline, category/feature lettering,
+promo ribbon and farewell lettering are images with `sr-only` headings. No CSS was pointed at
+them. Full comparison sheet: [`typography-comparison.md`](typography-comparison.md).
 
 ---
 
-## 3. Two defects found while verifying (fixed rather than shipped)
+## 5. Navigation
 
-1. **The painting was clipped at large widths.** The composition layer is measured against
-   the artwork's box, and the section's `min-height` was capped at 760px — at 1920 the
-   section was 28px shorter than the painting, cutting the bottom of the scene while every
-   offset still pointed at the full image. The floor is now the painting's own aspect
-   (`max(330px, 100vw × 630/1536)`), so section and art match exactly (591/591 at 1440,
-   788/788 at 1920).
-2. **Dark hero shifted on first paint.** Because the badges now use per-theme offsets, and
-   `/theme-init.js` is an external file (the enforced nonce CSP forbids inlining it), the
-   dark hero painted them at Cozy Day positions for a frame and then moved them — 0.0477
-   CLS at 1440 dark. The badges are decoration (`aria-hidden`, no layout of their own), so
-   they hold invisible until `data-theme` exists and never move; `@media (scripting: none)`
-   reveals them so a no-JS visitor still sees them.
+Unchanged from the approved direction, re-verified signed in:
+
+- **Desktop (≥1280):** the hamburger opens a dropdown anchored to the trigger with the six
+  secondary destinations (สินค้าแนะนำ, รายการโปรด, คำสั่งซื้อของฉัน, ติดตามคำสั่งซื้อ,
+  โค้ดที่ซื้อ, ช่วยเหลือ). The five primaries stay in the bar and are not duplicated.
+- **Phone:** right-edge drawer (`x = 90…390`, width 300 at a 390 viewport), bottom taskbar and
+  `safe-area-inset-bottom` preserved.
+- Both: outside click, Escape, focus restoration, `aria-expanded`, `aria-controls`, scroll lock.
+- The drawer id comes from `useId()` in the layout; the admin rail keeps its own left panel.
+
+![authenticated desktop menu](after-desktop-overflow-authenticated-1440.jpg)
+![authenticated phone drawer](after-mobile-drawer-authenticated-390.jpg)
+
+**New gate (`G7`).** The old G7 asserted "the drawer has a coupon row" — the premise the bug
+came from. It now resolves **every literal `href` the navbar, drawer and overflow menu render**
+against the App Router tree, so a working-looking row that points at nothing fails in CI. That is
+the bug class, not the one link.
 
 ---
 
-## 4. Verification
-
-All results below are from **Build 729 / `fce2bdc`**, clean tree.
+## 6. Verification (Build 732 / `163968d`, clean tree)
 
 | Check | Result |
 | --- | --- |
-| `npx tsc --noEmit` | clean (exit 0) |
-| `npm run lint` | clean (exit 0) |
-| `npm run test` | **173 files passed**, 4 skipped · **1758 tests passed**, 16 skipped · 0 failed |
-| `npx playwright test` (full suite, 2 device profiles) | **268 passed**, 0 failed, 10 skipped (8.8 min) |
-| New `e2e/nav-controls.spec.ts` | 8/8 — dropdown contents, anchor position, drawer edge, outside click, Escape, focus return, `aria-expanded`, scroll lock |
-| Focused account/coupon checks | drawer row → `/account/codes`; signed out → login with `next`; `/account/login` and `/account/codes` now render NK Anuphan |
-| Runtime stamps | `/api/v1/version` → `buildNumber 729`, `buildId 7YNFK7fZXtFeyKkXfM3HX`, `gitSha fce2bdc…` (no `-dirty`) |
+| `npx tsc --noEmit` | clean |
+| `npm run lint` | clean |
+| `npm run test` | 173 files passed, 4 skipped · **1758 tests passed**, 16 skipped, 0 failed |
+| `npx playwright test` (full suite, 2 profiles) | **268 passed**, 0 failed, 10 skipped (12.4 min) |
+| `e2e/nav-controls.spec.ts` | 8/8 incl. the codes row, drawer edge, Escape, focus return, `aria-expanded`, scroll lock |
+| Hit test, 9 widths × 2 themes | 0 copy/CTA/trust points reach the mascot (was 77/288 + 258/282 at 390) |
+| Pointer vs keyboard | click → `outline-style: none`; 17th tab stop → 3px ring + halo |
+| Responsive sweep, 9 widths × 2 themes | no clipping, no horizontal scroll, hero box = art box at 1280/1440/1920 |
+| CLS | worst **0.0207** (430 dark), 0.0000–0.0112 elsewhere — inside the 0.10 budget |
+| Artwork | `git diff 1571fd4 HEAD -- public/` empty; hero painting hashes identical |
 
-The 10 skips are pre-existing `test.skip` annotations, not filtered failures: the five
-keyboard-only traversal cases in `responsive-a11y.spec.ts` and the iOS picker case in
-`ios-safari.spec.ts`, each on both device profiles.
-
-Four source gates had encoded the *old* implementation (a single 66% phone mascot width, the
-art-after-CTA ordering, a literal drawer id, the `/account/coupons` href). They were
-rewritten to assert the new contract — art box plus per-theme character box, `useId`-derived
-drawer id, "any route to the coupon listing" — so the invariants they exist for still fail
-loudly if broken. No assertion was deleted or loosened to make a red test green.
-
-### Responsive sweep, both themes (`tmp/audit/responsive-729.json`)
-
-320 / 360 / 390 / 430 / 768 / 1024 / 1280 / 1440 / 1920 in light and dark: **no element
-clipped, no horizontal scroll**, section and art box identical, and CLS:
-
-| Width | Light | Dark |
-| --- | --- | --- |
-| 320 | 0.0000 | 0.0007 |
-| 360 | 0.0000 | 0.0009 |
-| 390 | 0.0000 | 0.0098 |
-| 430 | 0.0000 | 0.0123 |
-| 768 | 0.0010 | 0.0040 |
-| 1024 | 0.0000 | 0.0047 |
-| 1280 | 0.0017 | 0.0076 |
-| 1440 | 0.0000 | 0.0000 |
-| 1920 | 0.0006 | 0.0000 |
-
-Worst case **0.0123**, well inside the 0.10 budget (Build 722 baseline measured 0.000–0.002,
-so this is not a hidden regression).
+The 10 skips are pre-existing `test.skip` annotations (five keyboard-traversal cases in
+`responsive-a11y.spec.ts`, the iOS picker case in `ios-safari.spec.ts`, each on both profiles).
 
 ---
 
-## 5. Deliberately untouched
+## 7. Deliberately untouched
 
-- Artwork, character identity, category/feature/FAQ lettering, promo ribbon: untouched.
-- CTA colours, business logic, payment, slip verification, admin surfaces: untouched.
-- PIX-I05: still disabled.
-- No new font family; no global flattening to a single typeface.
-- Patch notes page and changelog expansion: **not implemented** (postponed by the owner).
-- Preservation tags untouched; nothing pushed or deployed.
+Artwork and character identity; CTA colours; business logic, payment, slip verification and admin
+surfaces; PIX-I05 (still disabled); the patch-notes page and changelog (postponed by the owner).
+No new font family, no single-family flattening, no unrelated redesign, no production change, no
+push, no deployment.
 
-## 6. Limitations
+## 8. Limitations / open items
 
-- **No physical handsets.** The phone results are Chromium with iPhone/Android device
-  emulation. The `safe-area-inset-bottom` padding on the drawer and bottom nav is measured
-  from computed styles, not from a real notch.
-- **No-JS badges** are guarded by `@media (scripting: none)` but that path was not exercised
-  in a JavaScript-disabled browser run.
-- `npm run secret:scan` still exits 2 (gitleaks is not vendored locally) — same as the frozen
-  candidate; CI fetches the pinned binary itself.
-- Nothing here has been reviewed by eye on a real device or by the owner. The screenshots
-  above are the visual evidence; the acceptance decision stays with the owner.
+- **No customer coupon page exists** — see §2 for the recommended scope. Until it is built, the
+  phone has no coupon discovery surface at all (the bell is `md+`).
+- **No physical handsets.** Phone evidence is Chromium device emulation; `safe-area-inset-bottom`
+  is read from computed styles, not from a real notch.
+- **No-JS badges** are guarded by `@media (scripting: none)` but that path was not exercised in a
+  JavaScript-disabled browser.
+- `npm run secret:scan` still exits 2 (gitleaks not vendored locally), same as the frozen
+  candidate.
+- **The owner's five original screenshots are not in this workspace.** Everything here is
+  re-captured from the two builds; drop the five originals into
+  `docs/review/owner-feedback-2026-12-05/` and they can be added to §2–§3 side by side.
+- Nothing here has been reviewed by eye on a device or accepted by the owner.
 
-## 7. Review entry point
+## 9. Review entry point
 
-Serve `tmp/nk2-corrections` on `127.0.0.1:4300` (already running) and compare against Build
-722 on `127.0.0.1:4200`. The four owner items map to: homepage hero (both themes, 390/1024/
-1440/1920), any `/account/*` page for type, the drawer's coupon row, and the hamburger at
-1280 and at 390.
+Serve `tmp/nk2-corrections` on `127.0.0.1:4300` (already running) and compare with Build 722 on
+`127.0.0.1:4200`: hero at 390/1024/1440/1920 in both themes, `/account/login` + a 404 for type,
+the drawer/dropdown codes row, and checkout with a coupon code.
