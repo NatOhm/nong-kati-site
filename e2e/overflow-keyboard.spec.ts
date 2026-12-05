@@ -70,8 +70,10 @@ test.describe('desktop overflow disclosure — keyboard', () => {
     expect(reached).toEqual([...DESTINATIONS]);
 
     // One step past the last destination: the panel closes and focus lands on
-    // the next real control after the trigger instead of dead-ending on <body>
-    // or jumping into the hero.
+    // the next real control after the trigger instead of dead-ending on <body>.
+    // That next control is the hero CTA — legitimate here, because the panel was
+    // walked first. At 732 it was reached *instead of* the panel, which is the
+    // assertion the loop above now guards.
     await page.keyboard.press('Tab');
     await expect(page.locator(PANEL)).toHaveCount(0);
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
@@ -81,12 +83,12 @@ test.describe('desktop overflow disclosure — keyboard', () => {
       return {
         isBody: el === document.body || el === null,
         tag: el?.tagName ?? null,
-        heroCta: el?.classList.contains('nk-hero-cta') ?? false,
+        inPanel: !!document.querySelector('#nk-overflow-menu')?.contains(el ?? null),
       };
     });
     expect(after.isBody, 'focus fell to the document instead of the next control').toBe(false);
-    expect(after.heroCta, 'Tab still skips the panel and lands on the hero CTA').toBe(false);
-    expect(after.tag).not.toBeNull();
+    expect(['A', 'BUTTON']).toContain(after.tag);
+    expect(after.inPanel, 'focus is still on a destination after the panel closed').toBe(false);
   });
 
   test('Arrow keys and Home/End walk the destinations', async ({ page }) => {

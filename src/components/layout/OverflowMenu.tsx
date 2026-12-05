@@ -91,9 +91,26 @@ export function OverflowMenu(): React.JSX.Element {
 
   // Opening moves focus onto the first destination. Without this the panel is
   // only reachable by a pointer, which is the defect this model fixes.
+  //
+  // The retry is required, not defensive padding: the panel is portaled and
+  // starts `visibility: hidden` until its measured position lands (the
+  // AnchoredPopover contract), and a hidden element cannot take focus. The
+  // first `focus()` in the same commit can therefore be swallowed, so keep
+  // asking for a few frames until the browser accepts it.
   useEffect(() => {
     if (!open) return;
-    itemEls()[0]?.focus();
+    let frame = 0;
+    let attempts = 0;
+    const focusFirst = (): void => {
+      const first = itemEls()[0];
+      if (first) first.focus();
+      if (first && document.activeElement === first) return;
+      if (attempts >= 6) return;
+      attempts += 1;
+      frame = requestAnimationFrame(focusFirst);
+    };
+    frame = requestAnimationFrame(focusFirst);
+    return () => cancelAnimationFrame(frame);
   }, [open, itemEls]);
 
   // Focus leaving the panel (or its trigger) closes it: an open overlay must
