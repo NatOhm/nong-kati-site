@@ -20,7 +20,7 @@ The approved pairing is Playpen Sans Thai (expressive, 600–700) plus Anuphan
 
 | Surface | Before | After |
 | --- | --- | --- |
-| `/` | 400 / 500 / 600 / 700 / 800 | 400 / 500 / 600 / 700 / 800 |
+| `/` | 400 / 500 / 600 / 700 / 800 | 400 / 500 / 600 / 700 |
 | `/search` | 400 / 500 / 600 / 700 | 400 / 500 / 600 / 700 |
 | `/account/login` | 400 / 500 / 700 | 400 / 500 / 700 |
 | `/account/codes` | 400 / 500 / 700 | 400 / 500 / 700 |
@@ -37,7 +37,7 @@ no file contains. Every 800 is now 700.
 | `p` on `/` | เริ่ม ฿ 25 · ส่งโค้ดถึงอีเมล | NK Anuphan · 12px · w500 · lh 16.2px · ls 0.16px | NK Anuphan · 12px · w500 · lh 16.2px · ls 0.16px |
 | `a` on `/` | ช้อปเลย | NK Playpen Thai · 17px · w700 · lh 24.65px · ls 0.16px | NK Playpen Thai · 17px · w700 · lh 24.65px · ls 0.16px |
 | `span` on `/` | รับประกัน 7 วัน | NK Anuphan · 12px · w600 · lh 15.6px · ls 0.16px | NK Anuphan · 12px · w600 · lh 15.6px · ls 0.16px |
-| `span` on `/` | สตรีมมิ่ง | NK Playpen Thai · 19px · w800 · lh 23.75px · ls 0.16px | NK Playpen Thai · 19px · w800 · lh 23.75px · ls 0.16px |
+| `span` on `/` | สตรีมมิ่ง | NK Playpen Thai · 19px · w800 · lh 23.75px · ls 0.16px | NK Playpen Thai · 19px · w700 · lh 23.75px · ls 0.16px |
 | `h1` on `/account/login` | เข้าสู่ระบบ | Noto Sans Thai Looped · 24px · w700 · lh 31.2px · ls -0.48px | NK Anuphan · 24px · w700 · lh 31.2px · ls -0.48px |
 | `button` on `/account/login` | กลับ | Noto Sans Thai Looped · 14px · w400 · lh 21px · ls 0.14px | NK Anuphan · 14px · w400 · lh 21px · ls 0.14px |
 | `h1` on `/account/codes` | เข้าสู่ระบบ | Noto Sans Thai Looped · 24px · w700 · lh 31.2px · ls -0.48px | NK Anuphan · 24px · w700 · lh 31.2px · ls -0.48px |
