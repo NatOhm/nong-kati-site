@@ -2757,29 +2757,36 @@ unchanged.
 @media (max-width: 767px) {
   .nk-hero {
     --nk-hero-art-ratio: 780 / 674;
+    /* The painting's own height; the strip's floor is 84.5 % of it. */
     --nk-hero-art-block: calc(100cqw * 674 / 780);
   }
 
-  /* Phone: the trust strip may not start above the painting's bottom edge.
+  /* Phone: the trust strip may never reach the lowest app tile.
 
      The composition layer is ABSOLUTE, so it contributes no height: the
      section is laid out from `.nk-hero-inner` plus the strip. Whenever the
      painting was taller than the live copy — every phone width, since
      674/780 and 750/780 of the width is taller than the copy block — the
-     strip began part-way up the artwork and painted OVER its lower band.
-     In Movie Night (750/780, taller painting) that band is where the YouTube
-     tile sits, so at 390 and 430 px the strip covered the bottom 11 px of the
-     tile (and, in both themes, up to 52 px of the approved painting).
+     strip began part-way up the artwork and painted over its lower band.
+     That overlap of the FOREGROUND is the approved look (desktop does the
+     same with a negative margin): what was wrong is that in Movie Night the
+     band also holds the YouTube tile, so at 390 and 430 px the strip covered
+     the bottom 11 px of the tile.
 
-     The fix is flow, not stacking: the copy column is guaranteed at least as
-     tall as the artwork, so the strip always begins at the painting's bottom
-     edge and nothing inside the artwork is covered. `100cqw` is the hero's
-     own inline size (it is an inline-size container on phones), which is
-     exactly the width the art box is measured from — no 100vw scrollbar gap.
-     Tile, mascot and copy offsets are untouched: they are percentages OF THE
-     ARTWORK, so growing the section moves none of them. */
+     So the floor is the painting's height only UP TO the lowest tile's bottom
+     edge, never the whole painting. Reserving the whole painting was tried
+     and rejected: it opened 70–80 px of empty background under the CTA and
+     pushed the category band past the approved first-viewport contract.
+     The lowest tile (YouTube) measures 84.0–84.1 % of the painting's height at
+     320/360/390/430 in both themes (both scale with the width, so the ratio is
+     stable); 84.5 % leaves a 2 px clearance. `100cqw` is the hero's own inline
+     size (it is an inline-size container on phones), which is exactly the
+     width the art box is measured from — no 100vw scrollbar gap. Tile, mascot
+     and copy offsets are untouched: they are percentages OF THE ARTWORK, so
+     growing the section moves none of them, and a taller copy column (longer
+     copy, larger text) still wins the max(). */
   .nk-hero-inner {
-    min-height: max(clamp(225px, 78vw, 510px), var(--nk-hero-art-block));
+    min-height: max(clamp(225px, 78vw, 510px), calc(var(--nk-hero-art-block) * 0.845));
   }
 
   .nk-hero-mascot {
@@ -2805,7 +2812,7 @@ unchanged.
 [data-theme='dark'] .nk-hero {
   --nk-hero-art-ratio: 780 / 750;
   /* Movie Night's phone painting is taller (780×750) than Cozy Day's, so the
-     reserved block that keeps the trust strip off the artwork is taller too. */
+     block that keeps the trust strip off the app tiles is taller too. */
   --nk-hero-art-block: calc(100cqw * 750 / 780);
 }
 

@@ -12,10 +12,12 @@ import { seedConsentCookie, setTheme } from './helpers';
  * (every phone width). The strip owns `z-index: 20` and the tiles `z-index: 7`,
  * so the strip simply covered them.
  *
- * These gates assert the outcome the owner asked for, not the mechanism: every
+ * The strip overlapping the painting's own foreground band is the approved look
+ * (desktop does it with a negative margin); covering an app tile is not. These
+ * gates assert the outcome the owner asked for, not the mechanism: every
  * approved app tile is fully painted inside the artwork, and no tile intersects
- * the trust strip at any supported width in either theme —
- * `build 732` fails both loops, the corrected build passes.
+ * the trust strip at any supported width in either theme — `build 732` fails
+ * both loops, the corrected build passes.
  */
 
 const TILES = ['netflix', 'spotify', 'disney', 'youtube'] as const;
