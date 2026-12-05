@@ -221,8 +221,12 @@ test.describe('checkout flow creates an order', () => {
 
     // §2 definition of done, link half: the confirmationUuid link renders
     // the order (not a 404) — the delivery email links to this exact path.
+    // domcontentloaded, not load: the assertion below is about the order that
+    // is rendered, and waiting on every image/QR subresource only adds a way
+    // for a slow third-party asset to time the whole order flow out.
     const confirmation = await page.goto(
       `/checkout/confirmation/${created?.order.confirmationUuid}`,
+      { waitUntil: 'domcontentloaded' },
     );
     expect(confirmation?.status()).toBe(200);
     await expect(page.getByText(created?.order.orderNumber ?? '').first()).toBeVisible();
