@@ -429,7 +429,10 @@ test.describe('search suggestions are keyboard operable', () => {
       await opener.click();
       await page.waitForURL(/\/search/, { timeout: 20_000 });
 
-      const phoneInput = page.locator('input[role="combobox"]').first();
+      // Scope to <main>: the header keeps the desktop combobox in the DOM at
+      // 0×0 (hidden by CSS), so an unscoped `.first()` resolved to that input
+      // and reported "hidden" even though /search had rendered its own box.
+      const phoneInput = page.locator('main input[role="combobox"]').first();
       await expect(phoneInput).toBeVisible();
       await phoneInput.click();
       await phoneInput.fill(term!);
@@ -453,5 +456,38 @@ test.describe('search suggestions are keyboard operable', () => {
     const id = await input.getAttribute('aria-activedescendant');
     expect(id, 'navbar combobox must expose its active option').toBeTruthy();
     await expect(listbox.locator(`[id="${id}"]`)).toHaveAttribute('aria-selected', 'true');
+  });
+});
+
+/* ─── Client transitions out of the homepage ────────────────────────────────
+   Regression guard for the 2026-12-05 finding: /theme-init.js mutated the
+   viewport meta and a MutationObserver kept deleting the tag React inserts, so
+   React's next head reconciliation threw "removeChild of null" and every client
+   transition out of a homepage load was aborted — the URL changed while the
+   homepage stayed painted. A route walk that never STARTS on the homepage
+   (checkout starts on a product page) could not see it. */
+
+test.describe('homepage navigation', () => {
+  test('tapping a category replaces the page and throws nothing', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e).split('\n')[0] ?? ''));
+    await page.goto('/');
+    const homeHeading = (await page.locator('main h1').first().textContent())?.trim() ?? '';
+    const tile = page.locator('a[href^="/category/"]').first();
+    const href = (await tile.getAttribute('href')) ?? '';
+    expect(href, 'homepage must link a category tile').toMatch(/^\/category\//);
+
+    await tile.click();
+    await page.waitForURL(new RegExp(href.replace(/\//g, '\/')), { timeout: 20_000 });
+
+    // The destination must actually be painted: a distinct h1 and the product
+    // grid, not the homepage still on screen under a new URL.
+    await expect
+      .poll(async () => (await page.locator('main h1').first().textContent())?.trim(), {
+        timeout: 20_000,
+      })
+      .not.toBe(homeHeading);
+    await expect(page.locator('main a[href^="/product/"]').first()).toBeVisible();
+    expect(errors, `client transition threw: ${errors.join(' | ')}`).toEqual([]);
   });
 });

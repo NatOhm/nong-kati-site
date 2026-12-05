@@ -40,22 +40,37 @@ export const dynamic = 'force-dynamic';
  * Values follow --bg-base (tokens.css): peach-50 cream in light, clay-950 in
  * dark. Keyed on the OS scheme — the in-app toggle cannot reach this meta.
  */
-export const viewport: Viewport = {
-  // Phones only: extend the page under the notch / home indicator so the fixed
-  // taskbar and the sticky buy bar can pad themselves with env(safe-area-inset-*).
-  // Without cover, Safari letterboxes the page above the home indicator and
-  // `env()` reports 0 — safe, but the taskbar floats on a cream strip.
-  viewportFit: 'cover',
-  // NB: `interactiveWidget` is intentionally NOT declared here. It is a
-  // Chromium-only viewport key — Safari logs "not recognized and ignored" and
-  // then gets none of the behaviour it implies, so declaring it made the
-  // keyboard story look solved on iOS when it was not. Chromium still gets it
-  // from /theme-init.js, which adds it only for Chromium user agents.
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#FFF7ED' },
-    { media: '(prefers-color-scheme: dark)', color: '#3A2A18' },
-  ],
-};
+/**
+ * Viewport, decided on the SERVER from the user agent.
+ *
+ * `interactiveWidget` is a Chromium-only key: Safari logs "not recognized and
+ * ignored" and gets none of the behaviour it implies, so only Chrome for
+ * Android may receive it. That used to be done by /theme-init.js, which added
+ * the hint to the rendered tag and then removed the duplicate React inserts —
+ * with a MutationObserver that kept deleting nodes React owns. Every client
+ * transition after a homepage load then died in the reconciler with
+ * `TypeError: Cannot read properties of null (reading 'removeChild')`: the URL
+ * changed, the old page stayed painted, and the customer had to reload.
+ * Rendering the tag per request means React owns the only viewport node in the
+ * document, nothing has to be removed, and each UA still gets exactly the
+ * content it should.
+ */
+export async function generateViewport(): Promise<Viewport> {
+  const ua = (await headers()).get('user-agent') ?? '';
+  const isChromeAndroid = /Android/.test(ua) && /Chrome\//.test(ua);
+  return {
+    // Phones only: extend the page under the notch / home indicator so the fixed
+    // taskbar and the sticky buy bar can pad themselves with env(safe-area-inset-*).
+    // Without cover, Safari letterboxes the page above the home indicator and
+    // `env()` reports 0 — safe, but the taskbar floats on a cream strip.
+    viewportFit: 'cover',
+    ...(isChromeAndroid ? { interactiveWidget: 'resizes-content' as const } : {}),
+    themeColor: [
+      { media: '(prefers-color-scheme: light)', color: '#FFF7ED' },
+      { media: '(prefers-color-scheme: dark)', color: '#3A2A18' },
+    ],
+  };
+}
 
 // Rounded, friendly faces: Mitr for display, Noto Sans Thai Looped for UI body.
 //

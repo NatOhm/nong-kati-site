@@ -9,12 +9,19 @@ below is what actually shipped the live build.
 > same flow spelled out manually; keep them as the fallback and as the explanation of what the
 > script does. This file predates the script.
 
-> **Current live build (Nov 30, 2026): Nong Kati 2.0 — `192fec3`, v1.2.6 #672, BUILD_ID
-> `yh2mJwkQu8yZc00lkG9hm`.** Deployed through the Plesk Node.js console, not the scheduled task — see
-> [deploy-nodejs-console.md](deploy-nodejs-console.md). That release applied two migrations the
-> previous deploy had left pending (`20261117093000_giftcode_available_requires_variant`,
-> `20261129120000_delivery_templates`) and left a verified #576 rollback copy on the host.
+> **Current live build (verified 2026-12-05): Nong Kati 2.0 — `4f3a64d`, v1.2.6 #674, BUILD_ID
+> `STc27Tyvs1JrgGJMN1RGN`.** Read it back with `GET /api/v1/version` before every deploy; the stamps
+> in this paragraph are a record, not a promise. Deployed through the Plesk Node.js console, not the
+> scheduled task — see [deploy-nodejs-console.md](deploy-nodejs-console.md). That line descends from
+> #672 (`192fec3`, BUILD_ID `yh2mJwkQu8yZc00lkG9hm`), which applied the two migrations the previous
+> deploy had left pending (`20261117093000_giftcode_available_requires_variant`,
+> `20261129120000_delivery_templates`) and left a #576 rollback copy on the host.
 > Post-release state and open findings: [review/release-2.0-stabilization.md](review/release-2.0-stabilization.md).
+>
+> **Migration state at the deployed line: three applied, none pending.** A release built on top of
+> #674 (including the accepted homepage candidate #719) must add **no** migration; if it does, that
+> migration runs *before* the swap through the console (see the console runbook) and the pre-deploy
+> database dump becomes the only rollback for it.
 
 > **Task 250 ("deploy bundle pull") is obsolete — do not run it.** It still pins a foreign build, has
 > no migration or `prisma generate` step, and its guard rejects every current release. It stays

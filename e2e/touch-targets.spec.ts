@@ -222,10 +222,10 @@ test.describe('touch targets (390×844)', () => {
 
     // viewport-fit=cover is what makes iOS report non-zero env(safe-area-inset-*)
     // and lets the taskbar paint under the home indicator instead of on a strip.
-    // `/theme-init.js` adds the Chromium-only `interactive-widget` hint and
-    // removes the tag React inserts during hydration in a load-time task, so a
-    // read taken the instant `goto` resolves can catch both tags. Assert the
-    // settled invariant instead — exactly one viewport tag, carrying cover.
+    // The tag is rendered per request now (generateViewport, UA-aware), so the
+    // document must carry exactly one of them and nothing may be added or
+    // removed client-side — a duplicate is what made React fail its head
+    // reconciliation and abort client transitions.
     const meta = page.locator('meta[name="viewport"]');
     await expect(meta, 'the duplicate viewport tag must be removed').toHaveCount(1);
     expect(await meta.getAttribute('content')).toContain('viewport-fit=cover');
