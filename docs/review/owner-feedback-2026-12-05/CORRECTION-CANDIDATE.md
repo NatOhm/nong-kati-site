@@ -6,7 +6,8 @@
 | --- | --- |
 | Branch | `fix/2.0-owner-feedback` |
 | Base | annotated tag `release-candidate-2.0-build722` → commit `1571fd4` (both tags left exactly where they were: RC-722 still resolves to `1571fd4`, acceptance-719 to `65cf3d9`) |
-| Candidate HEAD | `fce2bdc` |
+| Code HEAD (the commit the runtime stamps) | `fce2bdc` |
+| Branch tip | this report's commit — documents and screenshots only, no source change after `fce2bdc` |
 | Runtime build | **Build 729** · `buildId 7YNFK7fZXtFeyKkXfM3HX` · `gitSha fce2bdc0bb871862507f998c08209b7058aab31d` |
 | Build stamp source | `npm run build` on a clean tree — the stamp line printed no `-dirty` suffix |
 | Worktree | `tmp/nk2-corrections` (built and served from its own `node_modules` junction) |
