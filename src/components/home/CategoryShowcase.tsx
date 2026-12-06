@@ -46,6 +46,22 @@ const GROUP_ART: Record<CategoryArtGroup, GroupArt> = {
 
 const FALLBACK_TINTS = ['tile-streaming', 'tile-tools', 'tile-music', 'tile-editing'];
 
+/**
+ * Desktop column count for a band of `count` categories.
+ *
+ * Correction 10: four live categories used to land in a three-column grid, so
+ * the fourth card sat alone under an unbalanced row. The count is read from the
+ * catalogue — never a hardcoded four — and the four-column arrangement only
+ * takes effect at `lg`, where 228 px per card still leaves the live name and
+ * count readable. Five or more keep the three-column rhythm and wrap.
+ */
+function desktopColumns(count: number): string {
+  if (count === 1) return 'md:grid-cols-1';
+  if (count === 2) return 'md:grid-cols-2';
+  if (count === 4) return 'md:grid-cols-2 lg:grid-cols-4';
+  return 'md:grid-cols-3';
+}
+
 /** A recognisable app mark for the card's own catalogue entry, independent of
  *  the decorative environment the group was dealt.
  *
@@ -115,29 +131,31 @@ export function CategoryShowcase({
           </div>
           <Link
             href="/search"
-            className="-my-3 inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border border-[#f0dcc6] bg-[#fffaf1] px-3 py-1.5 text-xs font-semibold text-[#b32a4f] transition-colors hover:border-[#f2b9c4]"
+            className="nk-cat-viewall -my-3 inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border border-[#f0dcc6] bg-[#fffaf1] px-3 py-1.5 text-xs font-semibold text-[#b32a4f] transition-colors hover:border-[#f2b9c4]"
           >
             {hrefLabel}
             <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
 
-        <div
-          className={cn(
-            'grid grid-cols-2 gap-2.5 md:gap-4',
-            items.length === 3 ? 'md:grid-cols-3' : items.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3',
-          )}
-        >
+        <div className={cn('grid grid-cols-2 gap-2.5 md:gap-4', desktopColumns(items.length))}>
           {items.map((item, i) => {
             const group = plan[i] ?? null;
             const art = group ? GROUP_ART[group] : null;
             /* The chip mark: an approved app mark when one is semantically
-               right, otherwise the group's own approved motif. */
+               right, otherwise the group's own approved motif — except the
+               paint-only Tools card, whose badge used to duplicate its own
+               decorative calendar illustration. That card now shows the
+               catalogue's own `CategoryIcon` glyph instead (owner correction
+               2026-12-05), and keeps the calendar as decoration only. */
             const chipArt =
-              art && group ? (appTileFor(item.slug, item.name, group) ?? art.motif ?? null) : null;
+              art && group && group !== 'productivity'
+                ? (appTileFor(item.slug, item.name, group) ?? art.motif ?? null)
+                : null;
             // Mobile reference: the last tile of a three-card band runs full
-            // width, everything else is a two-up card.
-            const wideOnPhone = items.length === 3 && i === items.length - 1;
+            // width, and a lone category does too; everything else is a
+            // two-up card.
+            const wideOnPhone = (items.length === 3 && i === items.length - 1) || items.length === 1;
 
             return (
               <Link
@@ -149,12 +167,11 @@ export function CategoryShowcase({
                   // Paint-only group: declares the gradient's own base colour so
                   // the card has an opaque backdrop (see .nk-cat-paint). Its
                   // corner character is deliberately clipped by the card.
-                  art?.tint && 'nk-cat-paint',
+                  art?.tint && 'nk-cat-paint nk-cat-tint',
                   wideOnPhone && 'nk-cat-card--wide col-span-2 md:col-span-1',
                   !art && FALLBACK_TINTS[i % FALLBACK_TINTS.length],
                   art && 'shadow-[0_8px_18px_-14px_rgb(124_45_18_/_0.55),inset_0_0_0_1px_rgb(255_255_255_/_0.45)]',
                 )}
-                style={art?.tint ? { backgroundImage: art.tint } : undefined}
               >
                 {art && (
                   <>
@@ -190,7 +207,7 @@ export function CategoryShowcase({
                       {chipArt ? (
                         <HomeArt asset={chipArt} className="h-full w-full" />
                       ) : (
-                        <CategoryIcon name={item.icon} size={18} className="text-[#a9521a]" />
+                        <CategoryIcon name={item.icon} size={18} className="nk-cat-chip-icon" />
                       )}
                     </span>
                     <span className="nk-cat-name nk-t-category min-w-0">{item.name}</span>

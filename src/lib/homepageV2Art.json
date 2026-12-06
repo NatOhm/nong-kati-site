@@ -80,6 +80,14 @@
       ],
       "sha256": "1210e5d7d86cc1dc21f11ba1be988067b7825a15cda0727da2fa1ec4b42765ec"
     },
+    "hero-desktop-legacy": {
+      "src": "/brand/homepage-v2/light-hero-desktop.1210e5d7d86c.webp",
+      "size": [
+        1536,
+        630
+      ],
+      "sha256": "1210e5d7d86cc1dc21f11ba1be988067b7825a15cda0727da2fa1ec4b42765ec"
+    },
     "hero-mobile": {
       "src": "/brand/homepage-v2/light-hero-mobile.5841baf350a4.webp",
       "size": [
@@ -235,6 +243,14 @@
       "sha256": "3b7c93ab6f557f893ab8d921fd16ecda7f39a4a6d6329692bac10a12e8bbb11b"
     },
     "hero-desktop": {
+      "src": "/brand/homepage-v2/dark-hero-desktop-centered.62b26a112d95.webp",
+      "size": [
+        1920,
+        788
+      ],
+      "sha256": "62b26a112d9597d00a36f4eceb288d70f275f278ed275a53225f6e8dca95184c"
+    },
+    "hero-desktop-legacy": {
       "src": "/brand/homepage-v2/dark-hero-desktop.476ad7e71543.webp",
       "size": [
         1536,

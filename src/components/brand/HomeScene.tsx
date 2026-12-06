@@ -19,6 +19,39 @@ function paint(light: string, dark: string, mobileLight = light, mobileDark = da
 
 export function HomeScene({ scene, className }: { scene: Scene; className: string }) {
   const { light, dark } = artwork;
+  if (scene === 'hero') {
+    /* Two desktop geometry targets, one for each breakpoint band:
+       - legacy: the full-bleed 1536×630 paintings the tablet layout is still
+         measured against (768–1023), including the original Movie Night file;
+       - wide: the approved centred 1280×525 stage. Movie Night uses the
+         recomposed 1920×788 painting there; Cozy Day keeps its own painting.
+       The phone artwork is shared and both spans are hidden below 1024, so only
+       one of them is ever painted. */
+    return (
+      <>
+        <span
+          aria-hidden="true"
+          className={`nk-v2-paint ${className} nk-v2-hero-scene-legacy`}
+          style={paint(
+            light['hero-desktop-legacy'].src,
+            dark['hero-desktop-legacy'].src,
+            light['hero-mobile'].src,
+            dark['hero-mobile'].src,
+          )}
+        />
+        <span
+          aria-hidden="true"
+          className={`nk-v2-paint ${className} nk-v2-hero-scene-wide`}
+          style={paint(
+            light['hero-desktop'].src,
+            dark['hero-desktop'].src,
+            light['hero-mobile'].src,
+            dark['hero-mobile'].src,
+          )}
+        />
+      </>
+    );
+  }
   return <span aria-hidden="true" className={`nk-v2-paint ${className}`} style={paint(
     light[`${scene}-desktop`].src,
     dark[`${scene}-desktop`].src,

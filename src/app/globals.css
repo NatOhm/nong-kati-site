@@ -3110,3 +3110,200 @@ unchanged.
     color: #c05a24;
   }
 }
+
+/* ── Approved centred desktop hero (owner approval, 2026-12-06) ────────────
+   One composition container — 1280 CSS px — holds the live copy and the
+   painting at every desktop width above 1024. The painting renders at 100 % of
+   that stage (Movie Night's recomposed 1920×788 export; Cozy Day's approved
+   1536×630), so the section height follows the CONTAINER, never `100vw`:
+   788/1920 × min(100cqw, 1280px) ≈ 525 px at the cap. The atmosphere stays
+   full-bleed on the section; only the artwork is centred.
+
+   The tablet band (768–1023) deliberately keeps the previous full-width
+   geometry and the original Movie Night painting (`hero-desktop-legacy`): it
+   was approved at that geometry and was not part of this round.
+
+   App tiles and the mascot target are percentages of `.nk-hero-art`, which is
+   now exactly the centred stage, so ONE placement system serves both themes.
+   The values are the approved Movie Night placement manifest:
+   Netflix 51/12, Spotify 49/36, Disney+ 86/8, YouTube 89/58 (width 5.2 %,
+   max 68 px); the mascot control at 57.6/11.6, 23 % × 58 %. */
+.nk-v2-hero-scene-wide { display: none; }
+
+@media (min-width: 1024px) {
+  .nk-hero {
+    container-type: inline-size;
+    --nk-hero-stage: min(100cqw, 1280px);
+    /* Height derived from the STAGE, not the viewport: 525.3 px at 1280. A
+       taller live copy column still wins, and the full-bleed atmosphere fills
+       whatever the copy needs. */
+    min-height: calc(var(--nk-hero-stage) * 788 / 1920);
+    padding-bottom: 0;
+  }
+
+  .nk-hero-inner {
+    max-width: 1280px;
+    min-height: 0;
+    margin-inline: auto;
+    padding: 28px 0 0;
+  }
+
+  .nk-hero-copy {
+    max-width: 44%;
+    padding: 0 0 20px 56px;
+  }
+
+  .nk-hero-copy .nk-hero-headline--desktop {
+    width: min(100%, 490px);
+  }
+
+  /* Trust sits in the copy column: same 56 px inset, three compact columns,
+     20 px under the CTA (the approved review placement). */
+  .nk-hero-trust {
+    width: calc(var(--nk-hero-stage) * 0.44 - 56px);
+    max-width: none;
+    margin: 20px 0 0 calc((100% - var(--nk-hero-stage)) / 2 + 56px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* The composition layer IS the centred stage.
+
+     `:root` (not `[data-theme]`) because `/theme-init.js` lands a few frames
+     after first paint: a stage sized only once the attribute exists would
+     snap from full width to 1280 and move every tile — a 0.098 CLS at 1920.
+     `:root` keeps specificity equal to the per-theme rules while always
+     matching, so the geometry is identical before and after the theme. */
+  :root .nk-hero-art {
+    left: 50%;
+    transform: translateX(-50%);
+    width: var(--nk-hero-stage);
+    height: auto;
+    aspect-ratio: 1280 / 525.333;
+  }
+
+  .nk-v2-hero-scene-legacy { display: none; }
+  .nk-v2-hero-scene-wide { display: block; }
+
+  :root .nk-v2-hero-scene-wide {
+    left: 50%;
+    right: auto;
+    width: var(--nk-hero-stage);
+    transform: translateX(-50%);
+    background-color: transparent;
+    background-position: center top;
+    background-size: 100% auto;
+  }
+
+  /* One tile system in both themes (approved placement manifest). */
+  :root .nk-hero-tile {
+    width: 5.2%;
+    max-width: 68px;
+  }
+  :root .nk-hero-tile-netflix { left: 51%; right: auto; top: 12%; }
+  :root .nk-hero-tile-spotify { left: 49%; right: auto; top: 36%; }
+  :root .nk-hero-tile-disney { left: 86%; right: auto; top: 8%; }
+  :root .nk-hero-tile-youtube { left: 89%; right: auto; top: 58%; }
+
+  /* The touch/keyboard target follows the recomposed character. */
+  :root .nk-hero-mascot {
+    left: 57.6%;
+    top: 11.6%;
+    width: 23%;
+    height: 58%;
+  }
+}
+
+/* Cozy Day: the approved painting is authored full-bleed, so at the 1280 stage
+   its own edge meets the page with a faint tonal step (≈25/255). A short
+   horizontal fade dissolves that edge into the page's cream without touching
+   any painted content — the disc and character start far inside it. Movie
+   Night needs none: its recomposed export already fades to transparent. */
+@media (min-width: 1024px) {
+  [data-theme='light'] .nk-v2-hero-scene-wide {
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 72px,
+      #000 calc(100% - 72px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 72px,
+      #000 calc(100% - 72px),
+      transparent 100%
+    );
+  }
+}
+
+/* Movie Night atmosphere: the approved full-width cocoa recipe. The recomposed
+   painting fades to transparency at its own perimeter, so the scene box stays
+   transparent and there is no seam where the centred stage meets the page. */
+@media (min-width: 1024px) {
+  [data-theme='dark'] .nk-hero {
+    background:
+      radial-gradient(
+        ellipse 620px 420px at calc(50% + 302px) 37%,
+        rgb(109 49 51 / 0.4),
+        transparent 100%
+      ),
+      linear-gradient(180deg, #422521 0%, #3b211f 48%, #2f1b19 77%, #38291f 100%);
+  }
+}
+
+/* ── Category corrections (owner approval, 2026-12-06) ───────────────────── */
+
+/* Theme-aware Tools surface. The approved cream gradient is a day material;
+   the night twin is the cocoa step, with ink that keeps its contrast. */
+.nk-cat-tint {
+  background-image: linear-gradient(120deg, #ffe9c4, #ffd79a 55%, #ffc886);
+}
+[data-theme='dark'] .nk-cat-tint {
+  background-image: linear-gradient(120deg, #4a3426, #5d4230 55%, #6b4b34);
+}
+[data-theme='dark'] .nk-cat-paint {
+  background-color: #4a3426;
+}
+[data-theme='dark'] .nk-cat-paint .nk-cat-name {
+  color: #ffe9c4;
+}
+[data-theme='dark'] .nk-cat-paint .nk-cat-count {
+  color: #e3c3a4;
+}
+
+/* The badge glyph (CategoryIcon) replaces the duplicated calendar motif. */
+.nk-cat-chip-icon {
+  color: #a9521a;
+}
+[data-theme='dark'] .nk-cat-paint .nk-cat-chip-icon {
+  color: #ffe9c4;
+}
+
+/* Tools character: fit the card instead of bleeding, so the expression stays
+   visible and the artwork never crosses the card's live rows. */
+.nk-cat-paint .nk-cat-art {
+  top: auto;
+  right: 3%;
+  bottom: 0;
+  width: auto;
+  height: 96%;
+}
+@media (min-width: 768px) {
+  .nk-cat-paint .nk-cat-art {
+    right: 4%;
+    bottom: 2%;
+    width: auto;
+    height: 92%;
+  }
+}
+
+/* View All follows the theme instead of staying a day pill at night. */
+[data-theme='dark'] .nk-cat-viewall {
+  background: #422d26;
+  border-color: #765644;
+  color: #ffd7aa;
+}
+[data-theme='dark'] .nk-cat-viewall:hover {
+  border-color: #a17a60;
+}
