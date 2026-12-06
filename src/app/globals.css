@@ -3280,8 +3280,37 @@ unchanged.
   color: #ffe9c4;
 }
 
-/* Tools character: fit the card instead of bleeding, so the expression stays
-   visible and the artwork never crosses the card's live rows. */
+/* ── Paint-only category cards: the protected live-text column ─────────────
+   Owner correction, 2026-12-06. Codex measured the Tools product count under
+   the mascot at 320 and 360 px. The cause was geometric, not cosmetic: this
+   was the only card whose decoration was sized by HEIGHT with `width: auto`,
+   so on a 143 px two-up card the character grew to ~100 px wide and painted
+   from x≈39 straight through the copy column at x≈8–98 (opaque overlap of
+   472 px² over "มากกว่า 2 รายการ" at 320 px, 186 px² at 390 px — measured from
+   the artwork's own alpha channel, not from box overlap).
+
+   The card now states the same two-column contract every other category tile
+   already uses:
+     · `--nk-cat-art-col` is the illustration column. Both decorative layers
+       are sized from it and may only paint inside it.
+     · the copy column ends exactly where that column begins, so no category
+       name or product count can ever reach the character, whatever the card
+       height or the number of wrapped lines;
+     · the type scale is untouched (12 px name / 10 px count at this width).
+       A count that no longer fits one 143 px line takes a second line —
+       natural Thai wrapping — instead of growing under the artwork.
+
+   Nothing here is keyed to a slug or a category name: any category dealt the
+   paint-only composition (a new or renamed group, an unknown slug that falls
+   through to it) inherits the same protection. */
+.nk-cat-art--phone {
+  display: none;
+}
+
+/* Tablet/desktop keeps the accepted composition: the character fills the right
+   of the card and the live rows stay in the 60 % copy column. Declared BEFORE
+   the phone block, because the phone block sets the same properties and the
+   later rule wins the cascade. */
 .nk-cat-paint .nk-cat-art {
   top: auto;
   right: 3%;
@@ -3295,6 +3324,47 @@ unchanged.
     bottom: 2%;
     width: auto;
     height: 92%;
+  }
+}
+
+@media (max-width: 767px) {
+  .nk-cat-paint {
+    --nk-cat-art-col: 46%;
+  }
+
+  /* The portrait cut replaces the landscape one on a phone card. */
+  .nk-cat-paint .nk-cat-art--wide {
+    display: none;
+  }
+  .nk-cat-paint .nk-cat-art--phone {
+    display: block;
+  }
+
+  .nk-cat-paint .nk-cat-copy {
+    width: calc(100% - var(--nk-cat-art-col));
+    padding: 8px 6px 8px 8px;
+  }
+
+  .nk-cat-paint .nk-cat-name {
+    overflow-wrap: anywhere;
+  }
+
+  .nk-type .nk-cat-paint .nk-cat-count {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* The character keeps its own column, bottom-anchored, and is contained by
+     the card so the face, the paws and the cloud are whole — the previous
+     `height: 96%` bled it off the bottom and left corner. */
+  .nk-cat-paint .nk-cat-art {
+    top: auto;
+    right: 1%;
+    bottom: 0;
+    width: var(--nk-cat-art-col);
+    height: auto;
+    max-height: 100%;
+    object-position: bottom right;
   }
 }
 

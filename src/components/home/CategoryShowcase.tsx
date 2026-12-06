@@ -29,6 +29,11 @@ export interface CategoryShowcaseItem {
 interface GroupArt {
   tint?: string;
   art?: HomepageArtId;
+  /** The same composition drawn for a phone card. The scene groups answer this
+   *  through their own light/dark mobile variants; the paint-only composition
+   *  is a composite character + calendar and ships a portrait cut for the
+   *  narrow two-up card (197×292 instead of 221×237). */
+  artMobile?: HomepageArtId;
   motif?: HomepageArtId;
   scene?: 'category-streaming' | 'category-music' | 'category-chinese-apps';
 }
@@ -39,7 +44,7 @@ const GROUP_ART: Record<CategoryArtGroup, GroupArt> = {
   chinese: { scene: 'category-chinese-apps' },
   productivity: {
     art: 'cat-02-productivity-desktop-art-only',
-    motif: 'cat-02-productivity-motif',
+    artMobile: 'cat-02-productivity-mobile-art-only',
     tint: 'linear-gradient(120deg, #ffe9c4, #ffd79a 55%, #ffc886)',
   },
 };
@@ -147,7 +152,16 @@ export function CategoryShowcase({
                paint-only Tools card, whose badge used to duplicate its own
                decorative calendar illustration. That card now shows the
                catalogue's own `CategoryIcon` glyph instead (owner correction
-               2026-12-05), and keeps the calendar as decoration only. */
+               2026-12-05).
+
+               Correction (2026-12-06): the calendar does not need a badge AND
+               a motif layer at all — the paint-only composition asset already
+               draws the calendar, the note and the sparkles above the
+               character. `cat-02-productivity-motif` was therefore a second
+               copy of the same drawing, offset from the first, which is the
+               doubled calendar Codex reported on the narrow card. The motif
+               entry is gone from this group, not hidden with CSS: nothing
+               downloads it and only one calendar can ever be painted. */
             const chipArt =
               art && group && group !== 'productivity'
                 ? (appTileFor(item.slug, item.name, group) ?? art.motif ?? null)
@@ -178,7 +192,12 @@ export function CategoryShowcase({
                     {art.motif && chipArt !== art.motif && (
                       <HomeArt asset={art.motif} className="nk-cat-motif absolute" />
                     )}
-                    {art.art && <HomeArt asset={art.art} className="nk-cat-art absolute" />}
+                    {art.art && (
+                      <HomeArt asset={art.art} className="nk-cat-art nk-cat-art--wide absolute" />
+                    )}
+                    {art.artMobile && (
+                      <HomeArt asset={art.artMobile} className="nk-cat-art nk-cat-art--phone absolute" />
+                    )}
                     {art.scene && <HomeScene scene={art.scene} className="nk-v2-cat-scene absolute inset-0" />}
                   </>
                 )}

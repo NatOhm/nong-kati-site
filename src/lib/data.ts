@@ -197,6 +197,14 @@ async function getCategoriesWithProductCountsUncached(): Promise<
 > {
   const [cats, { firstImage, firstSlug }] = await Promise.all([
     prisma.category.findMany({
+      // Customer navigation offers LIVE categories only. `isActive: false` is a
+      // staff-side switch (a retired or half-built group), and this reader is
+      // what the homepage cards, the /search chip row and the phone drawer all
+      // link from — so a deactivated record used to appear as a category link
+      // with 0 products, which is the zero-product "PIX I05" entry Codex saw in
+      // both preview drawers (owner correction, 2026-12-06). The product count
+      // was already filtered to active products; the category itself was not.
+      where: { isActive: true },
       orderBy: { sortOrder: 'asc' },
       // Count only sellable products: a chip counting hidden products can show
       // (2) above a listing that correctly returns none.

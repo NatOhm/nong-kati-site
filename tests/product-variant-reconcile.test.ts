@@ -465,4 +465,22 @@ describe('category listing vs chip counts (screenshot: "work space (2)" แต�
       (chipCall!.include! as { _count: { select: { products: unknown } } })._count.select.products,
     ).toEqual({ where: { isActive: true } });
   });
+
+  it('never serves a deactivated category to customer navigation', async () => {
+    // Owner correction 2026-12-06: the preview drawers listed a zero-product
+    // "PIX I05" entry. The record is an INACTIVE staff-side category, and this
+    // reader — the one behind the homepage cards, the /search chip row and the
+    // phone drawer — never filtered it. A hidden category is not a link.
+    const { getCategoriesWithProductCounts } = await import('@/lib/data');
+    await getCategoriesWithProductCounts();
+
+    const readerCall = prismaMock.category.findMany.mock.calls
+      .map((c: unknown[]) => c[0] as { where?: unknown; include?: unknown } | undefined)
+      .find((c) => c?.include);
+    expect(readerCall).toBeDefined();
+    expect(
+      readerCall!.where,
+      'the customer category reader stopped asking for live categories only',
+    ).toEqual({ isActive: true });
+  });
 });
