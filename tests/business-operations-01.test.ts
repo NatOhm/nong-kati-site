@@ -11,6 +11,8 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { parseSlipTime, slipTimeProblem } from '@/lib/payment/slipTimestamp';
+
 const { prismaMock } = vi.hoisted(() => ({
   prismaMock: {
     order: { aggregate: vi.fn() },
@@ -220,5 +222,38 @@ describe('global verified-slip claim', () => {
       amountThb: 10,
     });
     expect(replay.ok).toBe(false);
+  });
+});
+
+describe('slip timestamp sanity', () => {
+  const now = new Date('2026-12-07T12:00:00+07:00');
+
+  it('reads the provider spellings a real payload uses', () => {
+    expect(parseSlipTime('2026-12-07T11:30:00+07:00')?.toISOString()).toBe(
+      '2026-12-07T04:30:00.000Z',
+    );
+    expect(parseSlipTime('2026-12-07 11:30')?.toISOString()).toBe('2026-12-07T04:30:00.000Z');
+    expect(parseSlipTime('07/12/2026 11:30')?.toISOString()).toBe('2026-12-07T04:30:00.000Z');
+    expect(parseSlipTime(1_765_090_200)?.getTime()).toBe(1_765_090_200_000);
+  });
+
+  it('accepts a normal same-day transfer', () => {
+    expect(slipTimeProblem({ data: { dateTime: '2026-12-07 11:30' } }, now)).toBeNull();
+  });
+
+  it('parks a timestamp far in the future', () => {
+    expect(slipTimeProblem({ data: { dateTime: '2026-12-08 09:00' } }, now)).toBe(
+      'SLIP_TIME_FUTURE',
+    );
+  });
+
+  it('parks a stale transfer beyond the acceptance window', () => {
+    expect(slipTimeProblem({ data: { dateTime: '2026-11-01 09:00' } }, now)).toBe('SLIP_STALE');
+  });
+
+  it('does not invent a verdict when the provider sent no usable time', () => {
+    expect(slipTimeProblem({}, now)).toBeNull();
+    expect(slipTimeProblem({ data: { dateTime: 'not-a-date' } }, now)).toBeNull();
+    expect(slipTimeProblem(null, now)).toBeNull();
   });
 });

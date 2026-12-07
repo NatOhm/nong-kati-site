@@ -84,6 +84,37 @@ export function AdminShell({
     };
   }, []);
 
+  /**
+   * Global support badge. The tickets page has its own per-ticket unread
+   * markers; this is the one every OTHER management page shows (top-bar bell),
+   * so an admin editing products still notices a customer reply. Polling is
+   * cheap, 30s, and pauses while the tab is hidden.
+   */
+  const [supportUnread, setSupportUnread] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    const refresh = async (): Promise<void> => {
+      if (document.visibilityState === 'hidden') return;
+      try {
+        const res = await adminFetch('/api/v1/admin/tickets/unread');
+        if (!res.ok) return;
+        const data = (await res.json()) as { unread?: number };
+        if (!cancelled) setSupportUnread(Math.max(0, Number(data.unread ?? 0) || 0));
+      } catch {
+        /* a badge must never break the shell */
+      }
+    };
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 30_000);
+    const onVisible = (): void => void refresh();
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, []);
+
   const staffName = profile?.fullName ?? staffNameProp ?? 'แอดมิน';
   const staffRole = profile?.role ?? staffRoleProp;
 
@@ -114,7 +145,7 @@ export function AdminShell({
         <AdminTopBar
           staffName={staffName}
           staffRole={staffRole}
-          notificationCount={notificationCount}
+          notificationCount={notificationCount + supportUnread}
           breadcrumbs={breadcrumbs ?? []}
           onSidebarToggle={() => setMobileNavOpen(true)}
         />

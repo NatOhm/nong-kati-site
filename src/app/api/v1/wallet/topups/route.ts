@@ -8,6 +8,7 @@ import { sniffSlipMime, writeSlip } from '@/lib/slipStore';
 import { roundThb, incrementWalletBalance } from '@/lib/walletCredit';
 import { getManualTransferInfo } from '@/lib/data';
 import { isSlipAutoVerifyEnabled, verifySlipImage } from '@/lib/payment/slipVerifyFlow';
+import { slipTimeProblem } from '@/lib/payment/slipTimestamp';
 import { claimVerifiedSlip } from '@/lib/payment/verifiedSlipClaim';
 import { writeAuditLog } from '@/lib/auditLog';
 import { notifyTopUp } from '@/lib/notify';
@@ -31,7 +32,15 @@ const AUTO_REVIEW_MESSAGE: Record<string, string> = {
   RECEIVER_UNCONFIGURED: 'ร้านยังไม่ได้ตั้งบัญชีรับเงิน — ส่งเรื่องให้แอดมินตรวจสอบแล้ว',
   INVALID_SLIP: 'ตรวจสลิปไม่ผ่าน — ส่งเรื่องให้แอดมินตรวจสอบแล้ว',
   SLIP_DELAYED: 'ธนาคารยังไม่พบสลิป (อาจใช้เวลา 2–3 นาที) — แอดมินจะตรวจสอบให้',
+  SLIP_STALE: 'เวลาบนสลิปเก่าเกินช่วงที่ระบบยอมรับ — ส่งเรื่องให้แอดมินตรวจสอบแล้ว',
+  SLIP_TIME_FUTURE: 'เวลาบนสลิปผิดปกติ (ล่วงหน้า) — ส่งเรื่องให้แอดมินตรวจสอบแล้ว',
 };
+
+function isUniqueViolation(e: unknown): boolean {
+  const code = (e as { code?: string } | null)?.code;
+  const msg = e instanceof Error ? e.message : String(e);
+  return code === 'P2002' || msg.includes('Duplicate entry') || msg.includes('Unique constraint');
+}
 
 /**
  * POST /api/v1/wallet/topups — ขอเติมเงินผ่านการโอนเข้าบัญชีร้าน.
@@ -155,12 +164,15 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       { status: 201 },
     );
 
-  // No slip or no provider configured: the existing manual queue is the path.
-  if (!slipBytes || !isSlipAutoVerifyEnabled()) {
+  const manualInfo = await getManualTransferInfo();
+
+  // Automatic credit is DISABLED by default (Settings → โอนเงินแมนนวล →
+  // autoTopupEnabled). Until an operator turns it on after a controlled live
+  // slip check, every upload parks in the manual queue exactly as before —
+  // unproven automatic credit is never exposed to all customers by a deploy.
+  if (!slipBytes || !isSlipAutoVerifyEnabled() || manualInfo.autoTopupEnabled !== true) {
     return pendingResponse('ส่งคำขอเติมเงินแล้ว — แอดมินจะตรวจสอบและเพิ่มเครดิตให้ภายใน 2 ชั่วโมง');
   }
-
-  const manualInfo = await getManualTransferInfo();
   const result = await verifySlipImage({
     imageBase64: slipBytes.toString('base64'),
     imageMime: sniffSlipMime(slipBytes),
@@ -187,6 +199,49 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       AUTO_REVIEW_MESSAGE[result.code] ??
         'ตรวจสลิปอัตโนมัติไม่สำเร็จ — ส่งเรื่องให้แอดมินตรวจสอบแล้ว',
     );
+  }
+
+  // A timestamp we could read but that is impossible parks the slip. An absent
+  // or unparseable one is not a verdict (see slipTimestamp.ts).
+  const timeProblem = slipTimeProblem(result.raw);
+  if (timeProblem) {
+    await prisma.topUpLog
+      .update({ where: { id: log.id }, data: { failureReason: timeProblem } })
+      .catch(() => {});
+    return pendingResponse(
+      AUTO_REVIEW_MESSAGE[timeProblem] ?? 'เวลาบนสลิปผิดปกติ — ส่งเรื่องให้แอดมินตรวจสอบแล้ว',
+    );
+  }
+
+  // Record the provider's evidence BEFORE moving money: if the credit
+  // transaction fails (or an admin races it), the reference is still on the
+  // row, so a later manual approval can enforce the SAME global claim instead
+  // of approving a slip with no identity. The unique index here also refuses a
+  // reference another top-up already recorded.
+  try {
+    await prisma.topUpLog.update({
+      where: { id: log.id },
+      data: {
+        slipVerifiedRef: result.ref,
+        slipVerifiedAt: new Date(),
+        slipReceiverAccount: result.receiverAccount,
+        slipVerifiedBy: result.verifiedBy,
+      },
+    });
+  } catch (e) {
+    if (isUniqueViolation(e)) {
+      await prisma.topUpLog
+        .update({
+          where: { id: log.id },
+          data: { failureReason: `DUPLICATE_REF:${result.ref}` },
+        })
+        .catch(() => {});
+      return pendingResponse(
+        'สลิปนี้ถูกใช้เติมเงิน/ชำระเงินไปแล้ว — ส่งเรื่องให้แอดมินตรวจสอบ',
+      );
+    }
+    console.error('[topup] could not record slip evidence:', e instanceof Error ? e.message : e);
+    return pendingResponse('ตรวจสลิปผ่านแต่บันทึกหลักฐานไม่สำเร็จ — แอดมินจะตรวจสอบให้');
   }
 
   try {

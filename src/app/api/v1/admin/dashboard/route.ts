@@ -154,10 +154,11 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   const stockRows = await prisma.productVariant.findMany({
     select: {
       id: true,
+      productId: true,
       label: true,
       stock: true,
       isActive: true,
-      product: { select: { name: true } },
+      product: { select: { name: true, isActive: true } },
       _count: { select: { giftCodes: { where: { status: 'available' } } } },
     },
   });
@@ -175,6 +176,21 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     .filter((r) => r.row.isActive && r.availability.estimatedAvailable <= LOW_STOCK_THRESHOLD)
     .sort((a, b) => a.availability.estimatedAvailable - b.availability.estimatedAvailable)
     .slice(0, 8);
+  // The count behind the shortcut must use the SAME unit as /management/
+  // inventory, which counts active PRODUCT rows whose summed estimate is low —
+  // not variants, and not the display list capped at eight (the old
+  // `lowStock.length` printed "8" beside a page that showed 30).
+  const lowStockByProduct = new Map<string, number>();
+  for (const r of stockAvailability) {
+    if (!r.row.product.isActive) continue;
+    lowStockByProduct.set(
+      r.row.productId,
+      (lowStockByProduct.get(r.row.productId) ?? 0) + r.availability.estimatedAvailable,
+    );
+  }
+  const lowStockAlerts = [...lowStockByProduct.values()].filter(
+    (available) => available <= LOW_STOCK_THRESHOLD,
+  ).length;
 
   const canSeeFullPii = check.payload?.perms.includes('customers:read:full') ?? false;
 
@@ -232,7 +248,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       todayCompleted: todayStatusCount('completed'),
       todayFailed: todayStatusCount('expired'),
       pendingManualFulfilment: statusCount('pending_manual_fulfilment'),
-      lowStockAlerts: lowStock.length,
+      lowStockAlerts,
       weekOrders: summary.ordersCount,
       weekRevenue: summary.grossRevenueThb,
       monthOrders: monthAgg._count._all,

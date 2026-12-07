@@ -6,6 +6,8 @@ import { getAdminToken } from '@/lib/adminRequest';
 import { writeAuditLog } from '@/lib/auditLog';
 import { notifyTopUp } from '@/lib/notify';
 import { incrementWalletBalance } from '@/lib/walletCredit';
+import { claimVerifiedSlip } from '@/lib/payment/verifiedSlipClaim';
+import { normalizeBankRef } from '@/lib/payment/manualConfirmation';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,6 +51,12 @@ export async function POST(
     return NextResponse.json({ error: 'INVALID_ACTION' }, { status: 400 });
   }
   const note = typeof body['note'] === 'string' ? body['note'].trim().slice(0, 190) : '';
+  // Manual approval may be the FIRST time a row gets an enforceable identity:
+  // historical rows (and rows whose provider answer was stored only as
+  // `DUPLICATE_REF:<ref>`) carry no `slipVerifiedRef`. An operator can supply
+  // the reference from the slip; without one the approval is refused rather
+  // than laundering a transfer the global claim may already hold.
+  const bankRefInput = normalizeBankRef(body['bankRef']);
 
   const { id } = await ctx.params;
 
@@ -70,11 +78,38 @@ export async function POST(
         throw new Error('DUPLICATE_REF');
       }
 
+      // Resolve the bank reference this approval is allowed to redeem: the one
+      // the verifier already recorded, the one a refused auto-credit named, or
+      // the one the operator typed from the slip.
+      const duplicateRef = log.failureReason?.startsWith('DUPLICATE_REF:')
+        ? log.failureReason.slice('DUPLICATE_REF:'.length).trim()
+        : '';
+      const approvalRef =
+        action === 'approve'
+          ? (log.slipVerifiedRef ?? normalizeBankRef(duplicateRef) ?? bankRefInput)
+          : null;
+      if (action === 'approve' && !approvalRef) throw new Error('BANK_REF_REQUIRED');
+
+      if (action === 'approve' && approvalRef) {
+        // Global replay guard: order payments and top-ups share one claim.
+        // This is what makes "Approve" unable to bypass the automatic path.
+        const claim = await claimVerifiedSlip(tx, {
+          ref: approvalRef,
+          workflow: 'topup',
+          refId: id,
+          amountThb: Number(log.amountThb),
+        });
+        if (!claim.ok) throw new Error('DUPLICATE_REF');
+      }
+
       const moved = await tx.topUpLog.updateMany({
         where: { id, status: 'pending' },
         data: {
           status: action === 'approve' ? 'completed' : 'failed',
           reviewedById: adminId,
+          ...(action === 'approve' && approvalRef
+            ? { slipVerifiedRef: approvalRef, slipVerifiedAt: log.slipVerifiedAt ?? new Date() }
+            : {}),
           // `reference` already holds the transfer slip path
           // (/api/v1/payments/slip-download/…); writing `note` over it erased
           // the only evidence of the transfer the admin just checked. The
@@ -131,7 +166,11 @@ export async function POST(
     if (code === 'TOPUP_NOT_FOUND') {
       return NextResponse.json({ error: code }, { status: 404 });
     }
-    if (code === 'ALREADY_REVIEWED' || code === 'DUPLICATE_REF') {
+    if (
+      code === 'ALREADY_REVIEWED' ||
+      code === 'DUPLICATE_REF' ||
+      code === 'BANK_REF_REQUIRED'
+    ) {
       return NextResponse.json({ error: code }, { status: 409 });
     }
     return NextResponse.json({ error: 'TOPUP_REVIEW_FAILED' }, { status: 500 });

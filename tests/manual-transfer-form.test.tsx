@@ -97,6 +97,8 @@ describe('manual-transfer panel — the loaded account survives a save', () => {
 
     expect(savedBody()).toEqual({
       enabled: true,
+      // Opt-in, default off — persisted so the panel round-trips it.
+      autoTopupEnabled: false,
       accountType: 'bank',
       accountName: 'กนกนาถ โรจนวุฒิ',
       accountNumber: '199-1-73578-6',

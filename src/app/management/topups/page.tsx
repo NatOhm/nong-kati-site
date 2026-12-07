@@ -79,12 +79,31 @@ export default function AdminTopupsPage(): React.JSX.Element {
     setReviewingId(id);
     setReviewMsg(null);
     setReviewErr(null);
-    try {
-      await adminJson<{ success: boolean }>(`/api/v1/admin/topups/${id}`, {
+    const post = (bankRef?: string) =>
+      adminJson<{ success: boolean }>(`/api/v1/admin/topups/${id}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action }),
+        body: JSON.stringify({ action, ...(bankRef ? { bankRef } : {}) }),
       });
+    try {
+      try {
+        await post();
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : '';
+        // A historical/pending row with no provider-recorded reference needs
+        // the operator to type the transfer reference: approval may not create
+        // a second redemption of a bank transfer the claim already holds.
+        if (action === 'approve' && msg.includes('BANK_REF_REQUIRED')) {
+          const ref = window.prompt('กรอกเลขอ้างอิงการโอนจากสลิป (กันการใช้สลิปซ้ำ)');
+          if (!ref || ref.trim() === '') {
+            setReviewErr('ต้องระบุเลขอ้างอิงการโอนก่อนอนุมัติ');
+            return;
+          }
+          await post(ref.trim());
+        } else {
+          throw e;
+        }
+      }
       setReviewMsg(
         action === 'approve' ? 'อนุมัติแล้ว — เพิ่มเครดิตเข้ากระเป๋าลูกค้า' : 'ปฏิเสธคำขอแล้ว',
       );
@@ -96,9 +115,13 @@ export default function AdminTopupsPage(): React.JSX.Element {
           ? 'รายการนี้ถูกตรวจสอบไปแล้ว'
           : msg.includes('TOPUP_NOT_FOUND')
             ? 'ไม่พบรายการนี้'
-            : msg.includes('FORBIDDEN') || msg.includes('INSUFFICIENT_PERMISSIONS')
-              ? 'ไม่มีสิทธิ์อนุมัติ — ต้องมีสิทธิ์จัดการลูกค้า'
-              : 'ดำเนินการไม่สำเร็จ กรุณาลองใหม่',
+            : msg.includes('DUPLICATE_REF')
+              ? 'สลิป/เลขอ้างอิงนี้ถูกใช้ไปแล้ว — อนุมัติซ้ำไม่ได้'
+              : msg.includes('BANK_REF_REQUIRED')
+                ? 'ต้องระบุเลขอ้างอิงการโอนก่อนอนุมัติ'
+                : msg.includes('FORBIDDEN') || msg.includes('INSUFFICIENT_PERMISSIONS')
+                  ? 'ไม่มีสิทธิ์อนุมัติ — ต้องมีสิทธิ์จัดการลูกค้า'
+                  : 'ดำเนินการไม่สำเร็จ กรุณาลองใหม่',
       );
     } finally {
       setReviewingId(null);

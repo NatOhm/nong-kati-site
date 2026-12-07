@@ -135,7 +135,7 @@ export default function AdminAnalyticsPage(): React.JSX.Element {
                 hint={`วันนี้ ${data.sales.todayOrders.toLocaleString('th-TH')} รายการ`}
               />
               <MetricTile
-                label="รายได้เดือนนี้"
+                label="รายได้รวมเดือนนี้ (ก่อน VAT)"
                 tone="positive"
                 value={<MoneyValue amount={data.sales.monthRevenue} tone="positive" />}
                 icon={<DollarSign size={13} aria-hidden="true" />}
@@ -172,9 +172,15 @@ export default function AdminAnalyticsPage(): React.JSX.Element {
             </ChartFrame>
 
             <div className="grid gap-4 md:grid-cols-2">
-              <ReportCard title="รายได้" description="ยอดรวมถึงสุทธิ พร้อม VAT และส่วนลด">
+              <ReportCard
+                title="รายได้"
+                description="เดือนปัจจุบัน · รวมก่อน VAT ถึงสุทธิ — รายได้สุทธิคือก่อน VAT หลังหักส่วนลดและคืนเงิน; เงินเติมกระเป๋าไม่นับเป็นรายได้"
+              >
                 <div className="space-y-3">
-                  <BreakdownRow label="รายได้รวม" value={<MoneyValue amount={data.revenue.grossRevenue} />} />
+                  <BreakdownRow
+                    label="รายได้รวม (ก่อน VAT)"
+                    value={<MoneyValue amount={data.revenue.grossRevenue} />}
+                  />
                   <BreakdownRow label="VAT ที่จัดเก็บ" value={<MoneyValue amount={data.revenue.vatCollected} />} />
                   <BreakdownRow
                     label="ส่วนลด"
@@ -197,7 +203,7 @@ export default function AdminAnalyticsPage(): React.JSX.Element {
                     }
                   />
                   <BreakdownRow
-                    label="รายได้สุทธิ"
+                    label="รายได้สุทธิ (ก่อน VAT)"
                     strong
                     divided
                     tone="positive"

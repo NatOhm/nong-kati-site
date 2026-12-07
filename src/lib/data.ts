@@ -899,6 +899,12 @@ export async function getAnnouncement(): Promise<AnnouncementContent> {
 
 export interface ManualTransferInfo {
   enabled: boolean;
+  /**
+   * Automatic wallet credit from a verified slip. DISABLED unless an operator
+   * turns it on after a controlled live-slip check: an unproven auto-credit
+   * must never reach all customers just because a build deployed.
+   */
+  autoTopupEnabled: boolean;
   /** Name on the receiving account — shown as-is. */
   accountName: string | null;
   accountNumber: string | null;
@@ -923,6 +929,7 @@ export interface ManualTransferInfo {
 export async function getManualTransferInfo(): Promise<ManualTransferInfo> {
   const empty: ManualTransferInfo = {
     enabled: false,
+    autoTopupEnabled: false,
     accountName: null,
     accountNumber: null,
     accountType: 'promptpay',
@@ -936,6 +943,7 @@ export async function getManualTransferInfo(): Promise<ManualTransferInfo> {
     const type = parsed.accountType === 'bank' ? 'bank' : 'promptpay';
     return {
       enabled: parsed.enabled === true,
+      autoTopupEnabled: parsed.autoTopupEnabled === true,
       accountName: typeof parsed.accountName === 'string' ? parsed.accountName : null,
       accountNumber: typeof parsed.accountNumber === 'string' ? parsed.accountNumber : null,
       accountType: type,

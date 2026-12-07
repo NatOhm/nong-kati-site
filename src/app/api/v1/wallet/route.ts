@@ -91,6 +91,17 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       amountThb: Number(t.amountThb),
       method: t.method,
       status: t.status,
+      // Why a pending request needs a human. The customer must be able to tell
+      // "still verifying" from "the slip was already used" without asking
+      // support — the provider reason is not exposed, only this state.
+      reviewState:
+        t.status === 'pending'
+          ? t.failureReason?.startsWith('DUPLICATE_REF')
+            ? 'duplicate'
+            : t.failureReason
+              ? 'manual_review'
+              : 'pending'
+          : null,
       // Slip route (if any) so a pending request can say a slip is attached.
       hasSlip: Boolean(t.reference?.startsWith('/api/v1/payments/slip-download/')),
       createdAt: t.createdAt.toISOString(),

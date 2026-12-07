@@ -105,3 +105,33 @@ WHERE `adminReply` IS NOT NULL AND `adminReply` <> '';
 UPDATE `SupportTicket`
 SET `adminReadAt` = `updatedAt`
 WHERE `adminReadAt` IS NULL;
+
+-- ── Historical replay protection ─────────────────────────────────────────────
+-- VerifiedSlipClaim is empty on a Build 739 database, so without this backfill
+-- a reference that ALREADY settled an order or a top-up would look free: the
+-- new automatic top-up path could redeem the same bank transfer a second time.
+-- Every reference the old schema recorded becomes a claim row. Order rows win a
+-- collision (INSERT IGNORE keeps the first), and normalisation mirrors
+-- `normalizeClaimRef` (NFKC is not available in MariaDB; trim/collapse/upper is
+-- the same key for the ASCII bank references the provider issues).
+INSERT IGNORE INTO `VerifiedSlipClaim` (`id`, `ref`, `workflow`, `refId`, `amountThb`, `createdAt`)
+SELECT
+    CONCAT('vsc_ord_', `id`),
+    UPPER(REGEXP_REPLACE(TRIM(`slipVerifiedRef`), '[[:space:]]+', ' ')),
+    'order',
+    `orderId`,
+    `amountThb`,
+    COALESCE(`slipVerifiedAt`, `createdAt`)
+FROM `PaymentAttempt`
+WHERE `slipVerifiedRef` IS NOT NULL AND TRIM(`slipVerifiedRef`) <> '';
+
+INSERT IGNORE INTO `VerifiedSlipClaim` (`id`, `ref`, `workflow`, `refId`, `amountThb`, `createdAt`)
+SELECT
+    CONCAT('vsc_top_', `id`),
+    UPPER(REGEXP_REPLACE(TRIM(`slipVerifiedRef`), '[[:space:]]+', ' ')),
+    'topup',
+    `id`,
+    `amountThb`,
+    COALESCE(`slipVerifiedAt`, `createdAt`)
+FROM `TopUpLog`
+WHERE `slipVerifiedRef` IS NOT NULL AND TRIM(`slipVerifiedRef`) <> '';

@@ -33,6 +33,8 @@ interface LedgerRow {
   amountThb: number;
   method: string;
   status: string;
+  /** `pending` only: still verifying / needs manual review / is a duplicate. */
+  reviewState?: 'pending' | 'manual_review' | 'duplicate' | null;
   hasSlip?: boolean;
   createdAt: string;
 }
@@ -60,6 +62,16 @@ const STATUS_BADGE: Record<string, { label: string; className: string }> = {
   completed: { label: 'สำเร็จ', className: 'bg-jade-500/15 text-jade-700' },
   pending: { label: 'รอตรวจสอบ', className: 'bg-topaz-400/20 text-peach-800' },
   failed: { label: 'ไม่สำเร็จ', className: 'bg-coral-500/15 text-fg-error' },
+};
+
+/** Why a pending top-up has not credited — never the raw provider code. */
+const REVIEW_BADGE: Record<string, { label: string; className: string }> = {
+  pending: { label: 'กำลังตรวจสอบสลิป', className: 'bg-topaz-400/20 text-peach-800' },
+  manual_review: { label: 'รอแอดมินตรวจสอบ', className: 'bg-topaz-400/20 text-peach-800' },
+  duplicate: {
+    label: 'สลิปซ้ำ / ถูกใช้แล้ว — รอแอดมิน',
+    className: 'bg-coral-500/15 text-fg-error',
+  },
 };
 
 function ledgerLabel(method: string): string {
@@ -379,7 +391,10 @@ export default function WalletPage(): React.JSX.Element {
         ) : (
           <div className="mt-3 space-y-2">
             {ledger.map((t) => {
-              const badge = STATUS_BADGE[t.status] ?? {
+              const badge = (t.status === 'pending' && t.reviewState
+                ? REVIEW_BADGE[t.reviewState]
+                : null) ??
+                STATUS_BADGE[t.status] ?? {
                 label: t.status,
                 className: 'bg-surface text-fg-muted',
               };

@@ -450,7 +450,7 @@ export default function AdminDashboardPage(): React.JSX.Element {
           />
           <KPICard
             icon={DollarSign}
-            label="รายได้"
+            label="รายได้รวม (ก่อน VAT)"
             value={formatThb(current.revenue)}
             subtitle={`เฉลี่ย ${formatThb(current.orders > 0 ? current.revenue / current.orders : 0)}/ออเดอร์`}
             iconBg="bg-jade-500/15 text-jade-700"
@@ -473,6 +473,14 @@ export default function AdminDashboardPage(): React.JSX.Element {
           />
         </div>
 
+        {/* Financial definitions — the independent tester could not tell which
+            period a number covered, or whether "รายได้" was gross or net. */}
+        <p className="text-[11px] leading-relaxed text-fg-placeholder">
+          ตัวเลขในการ์ดด้านบนเป็นของ <span className="font-semibold">{data.period.labelTh}</span>{' '}
+          · รายได้รวม = ยอดที่ลูกค้าจ่ายก่อนหัก VAT · รายได้สุทธิ = ก่อน VAT หลังหักส่วนลดและคืนเงิน
+          · เงินเติมกระเป๋า (top-up) ไม่นับเป็นรายได้ขายสินค้า
+        </p>
+
         {/* ── Gross Profit (cost snapshot basis) ── */}
         <div className="rounded-xl border border-line-subtle bg-surface p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -490,15 +498,21 @@ export default function AdminDashboardPage(): React.JSX.Element {
             <MiniStat label="คืนเงิน" value={revenue.refundAmount} icon={RotateCcw} tone="negative" />
           </MetricGrid>
           <p className="mt-3 text-[11px] text-fg-placeholder">
-            รายได้ก่อน VAT {formatThb(revenue.netRevenueExVat)} · ค่าสื่อ/ค่าธรรมเนียมผู้ให้บริการชำระเงิน: ไม่มีข้อมูล
-            · ต้นทุนจากการคืนเงิน: ไม่ทราบ
+            กำไรขั้นต้น = รายได้ก่อน VAT − ต้นทุนสินค้าที่บันทึกไว้ (ไม่ใช่กำไรสุทธิ) · รายได้ก่อน VAT{' '}
+            {formatThb(revenue.netRevenueExVat)} · ค่าธรรมเนียมผู้ให้บริการชำระเงิน: ไม่มีข้อมูล ·
+            ต้นทุนจากการคืนเงิน: ไม่ทราบ
           </p>
         </div>
 
         {/* ── Revenue Breakdown Bar ── */}
         <div className="rounded-xl border border-line-subtle bg-surface p-5">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-fg-secondary">รายได้เดือนนี้</h2>
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-fg-secondary">รายได้เดือนนี้</h2>
+              <p className="text-[10px] text-fg-placeholder">
+                ภาพรวมเดือนปัจจุบัน — ไม่ขึ้นกับช่วงที่เลือกด้านบน
+              </p>
+            </div>
             <span className="text-xs text-fg-placeholder">
               {new Date().toLocaleDateString('th-TH', { month: 'long', year: 'numeric' })}
             </span>
@@ -506,19 +520,19 @@ export default function AdminDashboardPage(): React.JSX.Element {
           {/* 5 figures: 3-up at 768 (5-up made ฿1,234.56 wrap), 5-up at 1280. */}
           <MetricGrid columns={5}>
             <MiniStat
-              label="รายได้รวม"
+              label="รายได้รวม (ก่อน VAT)"
               value={revenue.revenueThisMonth.grossRevenue}
               icon={DollarSign}
               tone="positive"
             />
             <MiniStat
-              label="รายได้สุทธิ"
+              label="รายได้สุทธิ (ก่อน VAT)"
               value={revenue.revenueThisMonth.netRevenue}
               icon={TrendingUp}
               tone="brand"
             />
             <MiniStat
-              label="VAT"
+              label="VAT ที่จัดเก็บ"
               value={revenue.revenueThisMonth.vatCollected}
               icon={BarChart3}
               tone="muted"
@@ -888,14 +902,18 @@ export default function AdminDashboardPage(): React.JSX.Element {
         <div className="rounded-xl border border-line-subtle bg-surface p-5">
           <h2 className="mb-4 text-sm font-semibold text-fg-secondary">ดำเนินการด่วน</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Same filter as the "รอส่งโค้ด" card: a badge says how many
+                orders need action, so the destination lists exactly those
+                instead of the full order history (U01). */}
             <QuickAction
-              href="/management/orders"
+              href="/management/orders?status=pending_manual_fulfilment"
               icon={ShoppingCart}
               label="จัดการคำสั่งซื้อ"
               {...(sales.pendingManualFulfilment > 0
                 ? { badge: sales.pendingManualFulfilment }
                 : {})}
             />
+            {/* Product rows, the same unit the inventory page counts. */}
             <QuickAction
               href="/management/inventory"
               icon={Package}

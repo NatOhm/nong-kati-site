@@ -13,6 +13,7 @@ import { useSettingsSaver, type RegisterSaver, Section, Field, ToggleSwitch } fr
 // ─── Payment Settings ─────────────────────────────────────
 export interface ManualTransferForm {
   enabled: boolean;
+  autoTopupEnabled: boolean;
   accountType: 'promptpay' | 'bank';
   accountName: string;
   accountNumber: string;
@@ -32,6 +33,7 @@ export function ManualTransferSettings({
 }): React.JSX.Element {
   const [form, setForm] = useState<ManualTransferForm>({
     enabled: false,
+    autoTopupEnabled: false,
     accountType: 'promptpay',
     accountName: '',
     accountNumber: '',
@@ -88,6 +90,7 @@ export function ManualTransferSettings({
         setForm((f) => ({
           ...f,
           enabled: data.enabled ?? f.enabled,
+          autoTopupEnabled: data.autoTopupEnabled ?? f.autoTopupEnabled,
           accountType: data.accountType === 'bank' ? 'bank' : f.accountType,
           accountName: data.accountName ?? f.accountName,
           accountNumber: data.accountNumber ?? f.accountNumber,
@@ -120,6 +123,7 @@ export function ManualTransferSettings({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           enabled: form.enabled,
+          autoTopupEnabled: form.autoTopupEnabled,
           accountType: form.accountType,
           accountName: form.accountName,
           accountNumber: form.accountNumber,
@@ -314,6 +318,30 @@ export function ManualTransferSettings({
           </div>
         )}
       </div>
+
+      {form.enabled && (
+        <div className="rounded-lg border border-line-subtle bg-surface p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold text-fg">เติมเครดิตอัตโนมัติจากสลิป</p>
+              <p className="mt-0.5 text-xs text-fg-placeholder">
+                ปิดไว้เป็นค่าเริ่มต้น — เปิดเฉพาะหลังทดสอบสลิปจริงบนเซิร์ฟเวอร์นี้แล้วเท่านั้น
+                เมื่อเปิด สลิปที่ตรวจผ่านจะเพิ่มเครดิตเข้ากระเป๋าทันที
+              </p>
+            </div>
+            <ToggleSwitch
+              enabled={form.autoTopupEnabled}
+              onChange={(v) => set('autoTopupEnabled', v)}
+            />
+          </div>
+          {form.autoTopupEnabled && (
+            <p className="mt-3 rounded-md border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
+              เปิดใช้งานแล้ว: สลิปที่ผู้ให้บริการยืนยันและผ่านการตรวจบัญชีผู้รับ/กันสลิปซ้ำจะเพิ่มเครดิตอัตโนมัติ
+              — ทุกกรณีที่ไม่ผ่านจะยังส่งเข้าแอดมินตามเดิม
+            </p>
+          )}
+        </div>
+      )}
 
       {error && (
         <div className="border-error bg-error mt-3 flex items-center gap-2 rounded-lg border px-4 py-3 text-sm text-fg-error">

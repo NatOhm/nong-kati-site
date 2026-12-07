@@ -118,10 +118,13 @@ export function AdminTopBar({
         {/* Light/dark toggle — admin follows the sitewide theme */}
         <ThemeToggle />
 
-        {/* Notifications */}
-        <button
+        {/* Notifications — opens the customer conversations the count comes
+            from (the badge is global; the per-ticket markers live there). */}
+        <Link
+          href="/management/tickets"
           className="relative rounded p-1.5 text-fg-placeholder hover:bg-surface hover:text-fg"
           aria-label={`การแจ้งเตือน (${notificationCount})`}
+          title="เปิดข้อความลูกค้า"
         >
           <Bell size={18} strokeWidth={1.5} />
           {notificationCount > 0 && (
@@ -129,7 +132,7 @@ export function AdminTopBar({
               {notificationCount > 9 ? '9+' : notificationCount}
             </span>
           )}
-        </button>
+        </Link>
 
         {/* User info — md→lg on 2026-10-29: the release chip adds 144px to
             this row, and between 768–1023px the name wrapped to two lines and

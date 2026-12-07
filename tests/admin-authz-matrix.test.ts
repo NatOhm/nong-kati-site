@@ -344,6 +344,8 @@ const ROUTE_COVERAGE: MatrixRow[] = [
   { method: 'DELETE', path: '/tags/t-1', perm: 'products:write' },
   // tickets
   { method: 'GET', path: '/tickets', perm: 'tickets:read' },
+  // global support badge polled by AdminShell (same gate as the list)
+  { method: 'GET', path: '/tickets/unread', perm: 'tickets:read' },
   { method: 'GET', path: '/tickets/tk-1', perm: 'tickets:read' },
   { method: 'PATCH', path: '/tickets/tk-1', perm: 'tickets:write', body: {} },
   // topups

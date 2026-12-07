@@ -212,6 +212,11 @@ export async function PUT(
     // attacker-controlled image.
     next = {};
     if (typeof b['enabled'] === 'boolean') next['enabled'] = b['enabled'];
+    // Auto-credit is opt-in and defaults to FALSE (absent = disabled) — see
+    // getManualTransferInfo(). Only an explicit true turns it on.
+    if (typeof b['autoTopupEnabled'] === 'boolean') {
+      next['autoTopupEnabled'] = b['autoTopupEnabled'];
+    }
     if (b['accountType'] === 'promptpay' || b['accountType'] === 'bank') {
       next['accountType'] = b['accountType'];
     }

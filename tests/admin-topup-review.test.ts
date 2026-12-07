@@ -41,6 +41,11 @@ vi.mock('@/lib/rbac', () => ({
 }));
 vi.mock('@/lib/adminRequest', () => ({ getAdminToken: vi.fn(() => 'token') }));
 vi.mock('@/lib/auditLog', () => ({ writeAuditLog: vi.fn() }));
+// The route now claims the bank reference inside the same transaction; this
+// suite is about the note column, so a permissive claim keeps it focused.
+vi.mock('@/lib/payment/verifiedSlipClaim', () => ({
+  claimVerifiedSlip: vi.fn(async () => ({ ok: true })),
+}));
 
 import { POST } from '@/app/api/v1/admin/topups/[id]/route';
 
@@ -53,6 +58,9 @@ function pending(reference: string | null): void {
     customerId: 'cus-1',
     amountThb: 100,
     reference,
+    // A verified row carries the reference the approval must enforce.
+    slipVerifiedRef: 'REF-SLIP-1',
+    failureReason: null,
     customer: { email: 'somchai@example.test' },
   });
   prismaMock.topUpLog.updateMany.mockResolvedValue({ count: 1 });
