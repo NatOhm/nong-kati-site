@@ -1,6 +1,7 @@
 # Nong Kati 2.0 — Functional Release Clearance
 
 Date: 2026-12-07 · Candidate branch: `feature/2.0-business-operations-01`
+Frozen functional commit: `024ce2c8a8d99c5bc9dbf165a87745e0691c28ba`
 Parent commit before this freeze: `b8d8765`
 Production: Build 739 (unchanged; no production migration or deployment performed).
 
