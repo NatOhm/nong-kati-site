@@ -187,6 +187,11 @@ export function CartProvider({ children }: { children: React.ReactNode }): React
     (item: Omit<CartItemData, 'quantity' | 'lineTotalThb'>, quantity: number = 1) => {
       setCart((prev) => {
         if (!prev) return prev;
+        // A stale product page can still show an item the server has since
+        // sold out. Nothing may enter the cart with zero deliverable units
+        // (SHOP-02) — checkout would reject it anyway, after the customer has
+        // filled the whole form.
+        if (item.availableQuantity <= 0) return prev;
 
         const existingIndex = prev.items.findIndex((i) => i.variantId === item.variantId);
         let newItems: CartItemData[];
@@ -194,7 +199,8 @@ export function CartProvider({ children }: { children: React.ReactNode }): React
         if (existingIndex >= 0) {
           newItems = prev.items.map((i, idx) => {
             if (idx !== existingIndex) return i;
-            const newQty = Math.min(i.quantity + quantity, i.maxQuantity, 100);
+            const cap = Math.min(i.maxQuantity, i.availableQuantity, 100);
+            const newQty = Math.min(i.quantity + quantity, cap);
             return {
               ...i,
               quantity: newQty,
@@ -202,10 +208,15 @@ export function CartProvider({ children }: { children: React.ReactNode }): React
             };
           });
         } else {
+          const newQty = Math.max(
+            0,
+            Math.min(quantity, item.maxQuantity, item.availableQuantity, 100),
+          );
+          if (newQty <= 0) return prev;
           const newItem: CartItemData = {
             ...item,
-            quantity: Math.min(quantity, item.maxQuantity, 100),
-            lineTotalThb: Math.round(item.unitPriceThb * quantity * 100) / 100,
+            quantity: newQty,
+            lineTotalThb: Math.round(item.unitPriceThb * newQty * 100) / 100,
           };
           newItems = [...prev.items, newItem];
         }

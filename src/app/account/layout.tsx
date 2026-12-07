@@ -226,7 +226,19 @@ function AccountLayoutInner({
 // Pages that should NOT show the sidebar (auth pages). magic-link is public
 // too: it is the passwordless sign-in surface and consumes ?token= links
 // opened straight from email (guests must never be redirected away from it).
-const PUBLIC_ACCOUNT_ROUTES = ['/account/login', '/account/register', '/account/magic-link'];
+//
+// AUTH-01: recovery is a SIGNED-OUT flow by definition. Leaving forgot-password
+// and reset-password out of this list made the guard bounce every guest to
+// /account/login?next=/account/forgot-password — the link in the login page
+// looped back to the login page, so no one could ever request or consume a
+// reset token.
+const PUBLIC_ACCOUNT_ROUTES = [
+  '/account/login',
+  '/account/register',
+  '/account/magic-link',
+  '/account/forgot-password',
+  '/account/reset-password',
+];
 
 export default function AccountLayout({
   children,

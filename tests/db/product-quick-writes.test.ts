@@ -31,7 +31,7 @@ import { NextRequest } from 'next/server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { issueAdminJwt } from '@/lib/jwt';
-import { ROLE_PERMISSIONS } from '@/types/auth';
+import { ROLE_PERMISSIONS, ROUTE_PERMISSIONS } from '@/types/auth';
 import { PATCH as patchProduct } from '@/app/api/v1/admin/products/[id]/route';
 import { POST as duplicateProduct } from '@/app/api/v1/admin/products/[id]/duplicate/route';
 
@@ -47,6 +47,7 @@ let v1 = '';
 let v2 = '';
 let copyId = '';
 let adminId = '';
+let limitedAdminId = '';
 let token = '';
 let writeOnlyToken = '';
 
@@ -89,9 +90,21 @@ describe.skipIf(!loopback)('PIX-I02 quick product writes on the real engine', ()
     token = await issueAdminJwt(admin.id, admin.email, 'super_admin', [
       ...ROLE_PERMISSIONS['super_admin'],
     ]);
-    // The write-only token must fail on permission, not on the live role, so
-    // the route sees a real signed token that simply lacks products:delete.
-    writeOnlyToken = await issueAdminJwt(admin.id, admin.email, 'super_admin', [
+    // AUTH-05: effective permissions now come from the live role, so a token
+    // cannot be narrower than the account. The permission-scope case therefore
+    // needs a REAL lesser account: finance_viewer holds products:read only.
+    const limited = await prisma.adminUser.create({
+      data: {
+        email: `pix-i02-limited-${suffix}@example.test`.toLowerCase(),
+        fullName: 'PIX I02 limited fixture',
+        role: 'finance_viewer',
+        status: 'active',
+        passwordHash: 'scrypt$1$1$1$fixture$fixture',
+      },
+      select: { id: true, email: true },
+    });
+    limitedAdminId = limited.id;
+    writeOnlyToken = await issueAdminJwt(limited.id, limited.email, 'finance_viewer', [
       'products:read',
       'products:write',
     ]);
@@ -168,6 +181,7 @@ describe.skipIf(!loopback)('PIX-I02 quick product writes on the real engine', ()
     await prisma.auditLog.deleteMany({ where: { recordId: { in: productIds } } });
     if (categoryId) await prisma.category.deleteMany({ where: { id: categoryId } });
     if (adminId) await prisma.adminUser.deleteMany({ where: { id: adminId } });
+    if (limitedAdminId) await prisma.adminUser.deleteMany({ where: { id: limitedAdminId } });
     await prisma.$disconnect();
   });
 
@@ -288,7 +302,10 @@ describe.skipIf(!loopback)('PIX-I02 quick product writes on the real engine', ()
     expect([200, 300]).toContain(Number(stored.price));
   });
 
-  it('DELETE still requires products:delete, not products:write (D1)', async () => {
+  it('DELETE is refused to an account without the delete permission (D1)', async () => {
+    // The split itself is declared once, here:
+    expect(ROUTE_PERMISSIONS['DELETE /api/v1/admin/products/:id']).toEqual(['products:delete']);
+
     const { DELETE } = await import('@/app/api/v1/admin/products/[id]/route');
     const res = await DELETE(request('DELETE', undefined, writeOnlyToken), ctxFor(copyId));
     expect(res.status).toBe(403);

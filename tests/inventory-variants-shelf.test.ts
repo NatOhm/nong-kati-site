@@ -302,10 +302,18 @@ describe('GET /admin/inventory — the availability read stays permission-scoped
   });
 
   it('403 without inventory:read — pending demand is not visible through products:read', async () => {
-    // A catalogue role that can list products still must not see the demand
-    // projection on the inventory endpoint.
+    // A marketing role can list products but has no inventory:read, so it must
+    // not see the demand projection on the inventory endpoint. The role (not
+    // the token's snapshot) is what counts since AUTH-05: permissions are
+    // derived from the live AdminUser row, so the fixture has to BE that role.
+    prismaMock.adminUser.findUnique.mockResolvedValueOnce({
+      role: 'marketing_manager',
+      status: 'active',
+      sessionsInvalidBefore: null,
+      mustChangePassword: false,
+    });
     const { issueAdminJwt } = await import('@/lib/jwt');
-    const limited = await issueAdminJwt('adm_catalogue', 'cat@test.local', 'super_admin', [
+    const limited = await issueAdminJwt('adm_marketing', 'mkt@test.local', 'marketing_manager', [
       'products:read',
     ]);
     const res = await get(`nk_admin_at=${limited}`);

@@ -169,3 +169,44 @@ describe('clearCart durability', () => {
     expect(storedLineCount()).toBe(0);
   });
 });
+
+/**
+ * SHOP-02: a product page/card rendered before the last code sold can still
+ * carry stock > 0 into the cart. `addItem` used to mark such a line inStock and
+ * take the quantity as given, so the reject came at checkout after the whole
+ * form was filled. The cart now refuses zero deliverable units and clamps to
+ * what the page said was available.
+ */
+describe('addItem availability guard', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  async function mountEmpty(): Promise<void> {
+    apiRef.current = null;
+    render(
+      <CartProvider>
+        <Probe />
+      </CartProvider>,
+    );
+    await waitFor(() => expect(ctx().isLoaded).toBe(true));
+  }
+
+  it('does not add a stale line with no deliverable units', async () => {
+    await mountEmpty();
+    act(() => ctx().addItem({ ...ITEM, inStock: false, availableQuantity: 0, maxQuantity: 0 }, 1));
+    expect(ctx().cart?.items).toHaveLength(0);
+  });
+
+  it('clamps the requested quantity to the available units', async () => {
+    await mountEmpty();
+    act(() => ctx().addItem({ ...ITEM, availableQuantity: 2, maxQuantity: 10 }, 5));
+    const line = ctx().cart?.items[0];
+    expect(line?.quantity).toBe(2);
+    expect(line?.lineTotalThb).toBe(200);
+  });
+});

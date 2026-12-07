@@ -9,6 +9,7 @@
  */
 
 import { constantTimeEquals } from '@/lib/crypto';
+import { ROLE_PERMISSIONS } from '@/types/auth';
 import type { AdminJwtPayload, Permission, AdminRole } from '@/types/auth';
 import { prisma } from './db';
 
@@ -205,9 +206,21 @@ export async function verifyAdminJwt(token: string): Promise<AdminJwtPayload | n
     // The result was a super_admin staring at "insufficient permissions"
     // with no hint that a password change was the actual blocker. Flag the
     // reason so `checkPermission` can answer honestly.
-    return { ...payload, perms: [], passwordChangeRequired: true };
+    return { ...payload, role: user.role, perms: [], passwordChangeRequired: true };
   }
-  return payload;
+  // AUTH-05: the token's permission list is a snapshot from sign-in. When the
+  // permission map changes (a capability added in an Update, or a role's map
+  // narrowed), the sidebar — gated on the LIVE role — and the API — gated on
+  // the stale token — disagreed until the 15-minute token expired: the label
+  // said Super Admin while a menu item answered 403 (or a narrowed role kept
+  // an ability the UI no longer offered). The role row is already read above,
+  // so derive the effective set from it. This narrows access as often as it
+  // widens it; it never grants anything the role map does not contain.
+  return { ...payload, role: user.role, perms: rolePermissions(user.role) };
+}
+
+function rolePermissions(role: string): Permission[] {
+  return ROLE_PERMISSIONS[role as AdminRole] ?? [];
 }
 
 /**

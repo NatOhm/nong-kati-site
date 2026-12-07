@@ -212,7 +212,10 @@ describe("the 'available' sort", () => {
 });
 
 describe('availableOnly filter', () => {
-  it('adds an active-variant stock>0 predicate to the query', async () => {
+  // SHOP-02: `stock > 0` alone advertised variants whose deliverable accounts
+  // were all sold; the PDP called them sold out while the listing and quick
+  // view still offered them. Availability now means stock AND a code.
+  it('requires an active variant with stock AND an available code', async () => {
     serve([key('a', { stock: 2 })]);
 
     const { getCatalogProducts } = await import('@/lib/data');
@@ -221,7 +224,13 @@ describe('availableOnly filter', () => {
     const args = (prismaMock.product.findMany.mock.calls as unknown as [
       { where: Record<string, unknown> },
     ][])[0]![0];
-    expect(args.where['variants']).toEqual({ some: { stock: { gt: 0 }, isActive: true } });
+    expect(args.where['variants']).toEqual({
+      some: {
+        stock: { gt: 0 },
+        isActive: true,
+        giftCodes: { some: { status: 'available' } },
+      },
+    });
   });
 
   it('omits the predicate when the filter is off', async () => {
@@ -336,7 +345,7 @@ describe('getProductsByCategory — the category page path', () => {
     expect(args.where['variants']).toBeUndefined();
   });
 
-  it('passes the availability predicate through when asked', async () => {
+  it('passes the stock-plus-code availability predicate through when asked', async () => {
     serve([key('a', { stock: 1 })]);
     const { getProductsByCategory } = await import('@/lib/data');
     await getProductsByCategory('steam', 1, 24, 'featured', true);
@@ -344,7 +353,13 @@ describe('getProductsByCategory — the category page path', () => {
     const args = (prismaMock.product.findMany.mock.calls as unknown as [
       { where: Record<string, unknown> },
     ][])[0]![0];
-    expect(args.where['variants']).toEqual({ some: { stock: { gt: 0 }, isActive: true } });
+    expect(args.where['variants']).toEqual({
+      some: {
+        stock: { gt: 0 },
+        isActive: true,
+        giftCodes: { some: { status: 'available' } },
+      },
+    });
   });
 
   it('no longer issues the old skip/take ordering query', async () => {

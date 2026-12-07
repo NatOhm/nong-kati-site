@@ -15,7 +15,7 @@ import { parseSlipTime, slipTimeProblem } from '@/lib/payment/slipTimestamp';
 
 const { prismaMock } = vi.hoisted(() => ({
   prismaMock: {
-    order: { aggregate: vi.fn() },
+    order: { aggregate: vi.fn(), findMany: vi.fn() },
     orderItem: { findMany: vi.fn() },
     refund: { aggregate: vi.fn() },
   },
@@ -34,6 +34,9 @@ beforeEach(() => {
     _sum: { totalAmountThb: null, vatAmountThb: null, discountThb: null, promotionDiscountThb: null },
   });
   prismaMock.orderItem.findMany.mockResolvedValue([]);
+  // FIN-01: summariseRange also reads per-order payment provenance; these
+  // profit cases assert cost maths only, so no order needs classifying.
+  prismaMock.order.findMany.mockResolvedValue([]);
   prismaMock.refund.aggregate.mockResolvedValue({ _sum: { amountThb: null } });
 });
 

@@ -163,16 +163,20 @@ export default async function SearchPage({
                   for the same reason the sort/pager are. */}
               {!dbDown && (
                 <div className="mt-3">
+                  {/* Active state is the CLEAR action: it must omit
+                      `available`, not echo the flag back (SHOP-01 — the
+                      toggle re-applied its own filter and could never be
+                      turned off). */}
                   {availableOnly ? (
                     <Link
                       href={buildUrl({
                         q: query || undefined,
                         category: categorySlug,
                         sort,
-                        available: availableOnly,
                       })}
                       className="inline-flex min-h-[44px] items-center rounded-full border border-line-brand bg-peach-50 px-3 py-1.5 text-sm font-medium text-fg-brand"
                       aria-pressed="true"
+                      aria-label="ล้างตัวกรองเฉพาะที่มีของ"
                     >
                       ✓ เฉพาะที่มีของ
                     </Link>

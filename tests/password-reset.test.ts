@@ -4,6 +4,8 @@
  * phone-otp test suite style. Run: npx vitest run
  */
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const txMock = {
@@ -297,5 +299,25 @@ describe('passwordResetUrl', () => {
     expect(passwordResetUrl('abc_def', 'https://nong-kati.vercel.app/')).toBe(
       'https://nong-kati.vercel.app/account/reset-password?token=abc_def',
     );
+  });
+});
+
+/**
+ * AUTH-01: the recovery screens are SIGNED-OUT screens. The account layout's
+ * guest guard used to treat every /account/* path except login/register/
+ * magic-link as private, so /account/forgot-password redirected guests to
+ * /account/login?next=… — and the "ลืมรหัสผ่าน" link on the login page led
+ * straight back to itself. The token machinery below was fine all along; no
+ * customer could reach it.
+ *
+ * The route list is JSX-adjacent (a client component), so this pins the source
+ * contract the way the repo's other route-list gates do.
+ */
+describe('recovery routes are reachable while signed out', () => {
+  it('lists forgot-password and reset-password as public account routes', () => {
+    const layout = readFileSync(join(process.cwd(), 'src/app/account/layout.tsx'), 'utf8');
+    const block = layout.match(/const PUBLIC_ACCOUNT_ROUTES = \[([\s\S]*?)\];/)?.[1] ?? '';
+    expect(block).toContain("'/account/forgot-password'");
+    expect(block).toContain("'/account/reset-password'");
   });
 });

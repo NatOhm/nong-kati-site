@@ -62,6 +62,14 @@ export default function ForgotPasswordPage(): React.JSX.Element {
         setError('รูปแบบอีเมลไม่ถูกต้อง');
       } else if (data.error === 'RATE_LIMITED') {
         setError('ขอลิงก์บ่อยเกินไป — กรุณารอสักครู่แล้วลองใหม่');
+      } else if (data.error === 'EMAIL_DELIVERY_UNAVAILABLE') {
+        // The route refuses to claim "sent" when delivery is down (audit #2),
+        // so the page must not answer with a generic failure either: the
+        // customer needs to know the mailbox is not coming and to contact the
+        // shop, not to keep retrying an email that will never arrive.
+        setError(
+          'ระบบส่งอีเมลขัดข้องชั่วคราว — ยังไม่ได้ส่งลิงก์ กรุณาติดต่อทีมงานที่หน้าติดต่อเรา หรือลองใหม่ภายหลัง',
+        );
       } else {
         setError('เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง');
       }

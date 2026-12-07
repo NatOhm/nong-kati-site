@@ -59,6 +59,11 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   // Awaited first: if the summary query fails, the remaining aggregate
   // promises must not be created and left unhandled.
   const summary = await summarizeRange(range);
+  // "Today" money answers a different question from the selected range, so it
+  // gets its own summary: recognised sales vs money actually received. FIN-01:
+  // an order an admin marked paid, or a legacy row with no payment attempt,
+  // must not appear as cash received.
+  const todaySummary = range.preset === 'today' ? summary : await summarizeRange(resolveRange('today'));
 
   const [
     todayAgg,
@@ -244,7 +249,10 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   return NextResponse.json({
     sales: {
       todayOrders: todayAgg._count._all,
-      todayRevenue: Number(todayAgg._sum.totalAmountThb ?? 0),
+      todayRevenue: todaySummary.grossRevenueThb,
+      todayCashReceived: todaySummary.cashReceivedThb,
+      todayUnverifiedRevenue: todaySummary.unverifiedRevenueThb,
+      todayUnverifiedOrders: todaySummary.unverifiedOrders,
       todayCompleted: todayStatusCount('completed'),
       todayFailed: todayStatusCount('expired'),
       pendingManualFulfilment: statusCount('pending_manual_fulfilment'),
@@ -271,6 +279,16 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       netRevenueExVat: summary.netRevenueExVatThb,
       vatCollected: summary.vatThb,
       refundAmount,
+      // Money actually received in the range (FIN-01): proven payments and
+      // wallet debits. `unverifiedRevenue` is recognised sales with no
+      // payment evidence — shown, never counted as received.
+      cashReceived: summary.cashReceivedThb,
+      verifiedReceived: summary.verifiedReceivedThb,
+      verifiedOrders: summary.verifiedOrders,
+      walletReceived: summary.walletReceivedThb,
+      walletOrders: summary.walletOrders,
+      unverifiedRevenue: summary.unverifiedRevenueThb,
+      unverifiedOrders: summary.unverifiedOrders,
       discountAmount: summary.discountThb,
       promotionDiscountAmount: summary.promotionDiscountThb,
       averageOrderValue,

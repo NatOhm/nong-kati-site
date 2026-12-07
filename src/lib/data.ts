@@ -436,7 +436,12 @@ interface CatalogOrderKey {
   name: string;
   createdAt: Date;
   isFeatured: boolean;
-  variants: { price: unknown; stock: number; isActive: boolean }[];
+  variants: {
+    price: unknown;
+    stock: number;
+    isActive: boolean;
+    _count?: { giftCodes: number };
+  }[];
 }
 
 const catalogOrderSelect = {
@@ -444,20 +449,43 @@ const catalogOrderSelect = {
   name: true,
   createdAt: true,
   isFeatured: true,
-  variants: { select: { price: true, stock: true, isActive: true } },
+  variants: {
+    select: {
+      price: true,
+      stock: true,
+      isActive: true,
+      _count: { select: { giftCodes: { where: { status: 'available' } } } },
+    },
+  },
 } as const;
 
 /**
- * "At least one ACTIVE variant has stock" — the same set `createOrder`
- * will actually accept (`productVariant.findMany({ where: { id: { in },
- * isActive: true } })`), so the catalog never advertises availability the
- * order route would then reject with OUT_OF_STOCK.
+ * "At least one ACTIVE variant has something deliverable" — nominal stock AND
+ * an available account. `stock > 0` alone advertised variants whose codes were
+ * all sold: the PDP showed them sold out while the listing/quick view still
+ * offered "ใส่ตะกร้า" (SHOP-02). Same rule the catalogue card, quick view and
+ * PDP now share.
  */
-const AVAILABILITY_FILTER = { some: { stock: { gt: 0 }, isActive: true } } as const;
+const AVAILABILITY_FILTER = {
+  some: {
+    stock: { gt: 0 },
+    isActive: true,
+    giftCodes: { some: { status: 'available' } },
+  },
+} as const;
 
-/** Sellable units across ACTIVE variants only. */
+/** Sellable units across ACTIVE variants only (never nominal stock alone). */
 function totalStock(key: CatalogOrderKey): number {
-  return key.variants.reduce((sum, v) => (v.isActive ? sum + Number(v.stock ?? 0) : sum), 0);
+  return key.variants.reduce(
+    (sum, v) =>
+      v.isActive
+        ? sum +
+          (v._count
+            ? sellableStock(Number(v.stock ?? 0), Number(v._count.giftCodes ?? 0))
+            : Number(v.stock ?? 0))
+        : sum,
+    0,
+  );
 }
 
 /**
@@ -526,7 +554,10 @@ export async function getFeaturedProducts(): Promise<ProductItem[]> {
       where: { isFeatured: true, isActive: true },
       include: {
         category: { select: { id: true, name: true, slug: true } },
-        variants: { orderBy: { sortOrder: 'asc' } },
+        variants: {
+        orderBy: { sortOrder: 'asc' },
+        include: { _count: { select: { giftCodes: { where: { status: 'available' } } } } },
+      },
         aliases: true,
       },
       orderBy: { createdAt: 'desc' },
@@ -572,7 +603,10 @@ export async function getProductsByCategory(
     where: { id: { in: pageIds } },
     include: {
       category: { select: { id: true, name: true, slug: true } },
-      variants: { orderBy: { sortOrder: 'asc' } },
+      variants: {
+        orderBy: { sortOrder: 'asc' },
+        include: { _count: { select: { giftCodes: { where: { status: 'available' } } } } },
+      },
       aliases: true,
     },
   });
@@ -700,7 +734,10 @@ export async function getCatalogProducts(
     where: { id: { in: pageIds } },
     include: {
       category: { select: { id: true, name: true, slug: true } },
-      variants: { orderBy: { sortOrder: 'asc' } },
+      variants: {
+        orderBy: { sortOrder: 'asc' },
+        include: { _count: { select: { giftCodes: { where: { status: 'available' } } } } },
+      },
       aliases: true,
     },
   });
@@ -740,7 +777,10 @@ export async function searchProducts(
       where,
       include: {
         category: { select: { id: true, name: true, slug: true } },
-        variants: { orderBy: { sortOrder: 'asc' } },
+        variants: {
+        orderBy: { sortOrder: 'asc' },
+        include: { _count: { select: { giftCodes: { where: { status: 'available' } } } } },
+      },
         aliases: true,
       },
       skip: (page - 1) * limit,
@@ -794,7 +834,11 @@ export async function getWishlistProducts(customerId: string): Promise<ProductIt
       product: {
         include: {
           category: { select: { id: true, name: true, slug: true } },
-          variants: { where: { isActive: true }, orderBy: { sortOrder: 'asc' } },
+          variants: {
+            where: { isActive: true },
+            orderBy: { sortOrder: 'asc' },
+            include: { _count: { select: { giftCodes: { where: { status: 'available' } } } } },
+          },
           aliases: true,
         },
       },

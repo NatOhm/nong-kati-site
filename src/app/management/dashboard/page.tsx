@@ -24,6 +24,7 @@ import {
   ChevronRight,
   Activity,
   RefreshCw,
+  ShieldCheck,
 } from 'lucide-react';
 import { AdminShell } from '@/components/layout/AdminShell';
 import {
@@ -155,6 +156,13 @@ interface DashboardData {
   };
   revenue: {
     grossRevenue: number;
+    cashReceived: number;
+    verifiedReceived: number;
+    verifiedOrders: number;
+    walletReceived: number;
+    walletOrders: number;
+    unverifiedRevenue: number;
+    unverifiedOrders: number;
     netRevenue: number;
     netRevenueExVat: number;
     vatCollected: number;
@@ -244,6 +252,13 @@ const EMPTY: DashboardData = {
   period: { preset: 'today', labelTh: 'วันนี้', fromDay: null, toDay: null, bucket: 'day' },
   revenue: {
     grossRevenue: 0,
+    cashReceived: 0,
+    verifiedReceived: 0,
+    verifiedOrders: 0,
+    walletReceived: 0,
+    walletOrders: 0,
+    unverifiedRevenue: 0,
+    unverifiedOrders: 0,
     netRevenue: 0,
     netRevenueExVat: 0,
     vatCollected: 0,
@@ -473,13 +488,82 @@ export default function AdminDashboardPage(): React.JSX.Element {
           />
         </div>
 
+        {/* ── Quick Actions — daily work first (client PDF pp. 15–16). They
+            used to sit below every chart, so the two things an operator opens
+            the dashboard to do were the last items on the page. ── */}
+        <div className="rounded-xl border border-line-subtle bg-surface p-5">
+          <h2 className="mb-4 text-sm font-semibold text-fg-secondary">ดำเนินการด่วน</h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Same filter as the "รอส่งโค้ด" card: a badge says how many
+                orders need action, so the destination lists exactly those
+                instead of the full order history (U01). */}
+            <QuickAction
+              href="/management/orders?status=pending_manual_fulfilment"
+              icon={ShoppingCart}
+              label="จัดการคำสั่งซื้อ"
+              {...(sales.pendingManualFulfilment > 0
+                ? { badge: sales.pendingManualFulfilment }
+                : {})}
+            />
+            {/* Product rows, the same unit the inventory page counts. */}
+            <QuickAction
+              href="/management/inventory"
+              icon={Package}
+              label="จัดการคลังสินค้า"
+              {...(sales.lowStockAlerts > 0 ? { badge: sales.lowStockAlerts } : {})}
+            />
+            <QuickAction href="/management/products" icon={Eye} label="ดูสินค้าทั้งหมด" />
+            <QuickAction href="/management/customers" icon={Users} label="จัดการลูกค้า" />
+          </div>
+        </div>
+
         {/* Financial definitions — the independent tester could not tell which
             period a number covered, or whether "รายได้" was gross or net. */}
         <p className="text-[11px] leading-relaxed text-fg-placeholder">
           ตัวเลขในการ์ดด้านบนเป็นของ <span className="font-semibold">{data.period.labelTh}</span>{' '}
           · รายได้รวม = ยอดที่ลูกค้าจ่ายก่อนหัก VAT · รายได้สุทธิ = ก่อน VAT หลังหักส่วนลดและคืนเงิน
-          · เงินเติมกระเป๋า (top-up) ไม่นับเป็นรายได้ขายสินค้า
+          · เงินเติมกระเป๋า (top-up) ไม่นับเป็นรายได้ขายสินค้า · “รายได้” ไม่เท่ากับ “เงินรับจริง” —
+          ดูการ์ดเงินรับจริงด้านล่าง
         </p>
+
+        {/* Money received vs recognised sales (FIN-01). An order can be
+            completed by an admin or exist as legacy data without any payment
+            evidence; that is sales on paper, not cash in the bank. */}
+        <div className="rounded-xl border border-line-subtle bg-surface p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-fg-secondary">
+              เงินรับจริง · {data.period.labelTh}
+            </h2>
+            <span className="text-xs text-fg-placeholder">
+              ยืนยันจากสลิป/ผู้ให้บริการ หรือหักจากกระเป๋า
+            </span>
+          </div>
+          <MetricGrid columns={3}>
+            <MiniStat
+              label="เงินรับจริง"
+              value={revenue.cashReceived}
+              icon={DollarSign}
+              tone="positive"
+            />
+            <MiniStat
+              label="ยืนยันการชำระแล้ว"
+              value={revenue.verifiedReceived}
+              icon={ShieldCheck}
+              tone="brand"
+            />
+            <MiniStat
+              label="ยังไม่มีหลักฐานการรับเงิน"
+              value={revenue.unverifiedRevenue}
+              icon={AlertTriangle}
+              tone="negative"
+            />
+          </MetricGrid>
+          <p className="mt-3 text-[11px] text-fg-placeholder">
+            ยอดที่ยังไม่มีหลักฐาน {revenue.unverifiedOrders} ออเดอร์ — อาจเป็นออเดอร์ที่แอดมินกดยืนยันเองโดยไม่มีสลิป
+            หรือข้อมูลเก่าก่อนมีระบบตรวจสลิป จึงยังนับเป็นยอดขายแต่ <span className="font-semibold">ไม่ใช่เงินที่ได้รับ</span>{' '}
+            · จ่ายจากกระเป๋า {formatThb(revenue.walletReceived)} ({revenue.walletOrders} ออเดอร์) นับครั้งเดียวตอนเติมเงิน
+          </p>
+        </div>
 
         {/* ── Gross Profit (cost snapshot basis) ── */}
         <div className="rounded-xl border border-line-subtle bg-surface p-5">
@@ -895,33 +979,6 @@ export default function AdminDashboardPage(): React.JSX.Element {
                 })
               )}
             </div>
-          </div>
-        </div>
-
-        {/* ── Quick Actions ── */}
-        <div className="rounded-xl border border-line-subtle bg-surface p-5">
-          <h2 className="mb-4 text-sm font-semibold text-fg-secondary">ดำเนินการด่วน</h2>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {/* Same filter as the "รอส่งโค้ด" card: a badge says how many
-                orders need action, so the destination lists exactly those
-                instead of the full order history (U01). */}
-            <QuickAction
-              href="/management/orders?status=pending_manual_fulfilment"
-              icon={ShoppingCart}
-              label="จัดการคำสั่งซื้อ"
-              {...(sales.pendingManualFulfilment > 0
-                ? { badge: sales.pendingManualFulfilment }
-                : {})}
-            />
-            {/* Product rows, the same unit the inventory page counts. */}
-            <QuickAction
-              href="/management/inventory"
-              icon={Package}
-              label="จัดการคลังสินค้า"
-              {...(sales.lowStockAlerts > 0 ? { badge: sales.lowStockAlerts } : {})}
-            />
-            <QuickAction href="/management/products" icon={Eye} label="ดูสินค้าทั้งหมด" />
-            <QuickAction href="/management/customers" icon={Users} label="จัดการลูกค้า" />
           </div>
         </div>
 

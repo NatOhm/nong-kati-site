@@ -87,6 +87,7 @@
 | RP    | Recommended catalog includes only active, admin-featured products | `tests/recommended-products.test.ts` | `npm test` (vitest) | Unit Tests |
 | GC    | Stored accounts + manual assignment to an order — audited reveal, atomic void, masked list; declared-vs-built route ratchet | `tests/admin-stored-accounts.test.ts` | `npm test` (vitest) | Unit Tests |
 | FP    | Forced password change — never looks like a permissions problem; layout redirect cannot loop | `tests/admin-forced-password-change.test.ts` | `npm test` (vitest) | Unit Tests |
+| AUTH05 | Live role permissions — effective perms derive from the live AdminUser role, not the sign-in snapshot, so the role label, sidebar and API agree after a permission-map change | `tests/admin-live-permissions.test.ts` | `npm test` (vitest) | Unit Tests |
 | FR    | FAQ rich-text answers — allowlisted tags only, hardened links, browser block markup normalized to line breaks | `tests/faq-richtext.test.ts` | `npm test` (vitest) | Unit Tests |
 | FQ    | FAQ section visibility toggle — flag `enabled` ใน `SiteSetting['faq']` (row เดิมที่ไม่มี flag = ยังแสดง, ปิด/เปิดได้โดยไม่ลบคำถามที่บันทึกไว้, PUT เปลี่ยนเฉพาะ visibility ต้องบันทึกได้แม้ item list ว่าง) | `tests/faq-settings.test.ts` | `npm test` (vitest) | Unit Tests |
 | TB    | Trust badges (ส่วน "ทำไมต้อง Nong-Kati?") — flag `enabled` + หัวข้อ + รายการป้ายใน `SiteSetting['trustBadges']` (row เดิม/JSON พัง = ใช้ชุดเริ่มต้น, icon ที่ไม่รู้จัก fallback เป็น shield แทนการลบป้าย, toggle/หัวข้อต้องรอดแม้ payload ไม่มี item ที่ใช้ได้, cap 8 ป้าย) | `tests/trust-badges.test.ts` | `npm test` (vitest) | Unit Tests |
@@ -1922,3 +1923,22 @@ A Bangkok Bank / GSB transfer is published to the provider 2–3 minutes after i
 - **รันยังไง:** `npx vitest run tests/theme-parity-movie-night.test.ts`
 - **แก้อย่างไรเมื่อแดง:** ถ้าเพิ่มพื้นผิวใหม่ที่ถือข้อความ ให้เพิ่มคู่ `[data-theme='dark']` ในบล็อก “MOVIE NIGHT SURFACES” ของ `globals.css` และเพิ่ม gate ที่นี่ — ห้ามแก้ด้วยการใส่ `text-white` ใน JSX เพราะจะพังโหมดสว่าง; ถ้าต้องเปลี่ยนสีหัวข้อ ให้แก้ที่ `.nk-heading-art` ไม่ใช่แก้ไฟล์ SVG ที่อนุมัติแล้ว
 - **negative control:** ลบบล็อก `[data-theme='dark'] [data-nav-surface='stage']` → M1 แดง; ลบ `.nk-heading-art` filter → M2 แดง; คืน `-webkit-line-clamp: 2` ให้ `.nk-hero-trust-desc` → M7 แดง; เพิ่ม `--nk-text-promo` ในบล็อกกลางคืน → M6 แดง
+
+## สิทธิ์ตามบทบาทที่ live (7 ธ.ค. 2569) — `tests/admin-live-permissions.test.ts`
+
+ลูกค้าแจ้ง (PDF หน้า 21): บัญชีที่แสดงว่า **Super Admin** กลับใช้งานบางอย่างไม่ได้ / สิทธิ์ที่เห็นกับที่ทำได้ไม่ตรงกัน — ตรวจแล้วไม่ใช่การจงใจลดสิทธิ์ และไม่ได้แก้ด้วยการเปิดประตูให้กว้างขึ้น
+
+ต้นเหตุคือ token แอดมินพก `perms` ที่ snapshot ไว้ตอนล็อกอิน ขณะที่เมนูและป้ายบทบาทอ่าน **role สด** จากฐานข้อมูล ดังนั้นเมื่อ permission map เปลี่ยน (เพิ่มสิทธิ์ในรุ่นใหม่ หรือลดสิทธิ์ของบทบาท) ทั้งสองฝั่งจะขัดกันจนกว่า access token อายุ 15 นาทีจะหมด — ป้ายบอก Super Admin แต่ API ตอบ 403 หรือกลับกัน
+
+`verifyAdminJwt` อ่านแถว `AdminUser` อยู่แล้วเพื่อตัดบัญชีที่ถูกปิด/ลดบทบาท/ต้องเปลี่ยนรหัส เทสนี้ปักครึ่งที่เหลือ: ชุดสิทธิ์ที่ใช้จริงต้องมาจาก role ในแถวนั้น
+
+| ตัว | บังคับว่า |
+|---|---|
+| AUTH05-1 | token ที่ mint ก่อนมีสิทธิ์ใหม่ (perms ว่าง) ของ support_agent ยังเปิด `tickets:read` ได้หลังตรวจ — เพราะ role สดมีสิทธิ์นั้น |
+| AUTH05-2 | สิทธิ์ที่ role ไม่มี ที่ role ไม่มี ถูกปฏิเสธ (`settings:write` = false) — ไม่ได้กลายเป็น super admin |
+| AUTH05-3 | token ที่ mint ตอนเป็น super_admin แล้วถูก demote ต้องตายทั้งใบ (role ไม่ตรง = null) และสิทธิ์เดิมไม่รอด |
+| AUTH05-4 | บัญชีที่ต้องเปลี่ยนรหัสยังได้ perms ว่างเหมือนเดิม |
+
+- **อยู่ไฟล์ไหน:** `src/lib/jwt.ts`
+- **รันยังไง:** `npx vitest run tests/admin-live-permissions.test.ts`
+- **แก้อย่างไรเมื่อแดง:** ห้ามแก้ด้วยการเชื่อ `payload.perms` อีก — ต้องอ่าน role จาก DB แล้ว map ผ่าน `ROLE_PERMISSIONS` ทุกครั้ง
