@@ -161,6 +161,18 @@ interface DashboardData {
     verifiedOrders: number;
     walletReceived: number;
     walletOrders: number;
+    walletDeposits: number;
+    walletDepositsCount: number;
+    walletDepositsUnverified: number;
+    walletDepositsUnverifiedCount: number;
+    adminGrantedCredit: number;
+    totalIncomingCash: number;
+    manualClaim: number;
+    manualClaimOrders: number;
+    unclassifiedRevenue: number;
+    unclassifiedOrders: number;
+    complimentaryOrders: number;
+    recordedCost: number;
     unverifiedRevenue: number;
     unverifiedOrders: number;
     netRevenue: number;
@@ -257,6 +269,18 @@ const EMPTY: DashboardData = {
     verifiedOrders: 0,
     walletReceived: 0,
     walletOrders: 0,
+    walletDeposits: 0,
+    walletDepositsCount: 0,
+    walletDepositsUnverified: 0,
+    walletDepositsUnverifiedCount: 0,
+    adminGrantedCredit: 0,
+    totalIncomingCash: 0,
+    manualClaim: 0,
+    manualClaimOrders: 0,
+    unclassifiedRevenue: 0,
+    unclassifiedOrders: 0,
+    complimentaryOrders: 0,
+    recordedCost: 0,
     unverifiedRevenue: 0,
     unverifiedOrders: 0,
     netRevenue: 0,
@@ -532,24 +556,30 @@ export default function AdminDashboardPage(): React.JSX.Element {
         <div className="rounded-xl border border-line-subtle bg-surface p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-fg-secondary">
-              เงินรับจริง · {data.period.labelTh}
+              เงินเข้า–ออก · {data.period.labelTh}
             </h2>
             <span className="text-xs text-fg-placeholder">
-              ยืนยันจากสลิป/ผู้ให้บริการ หรือหักจากกระเป๋า
+              ยอดขาย ≠ เงินเข้า · จ่ายด้วยเครดิตกระเป๋าไม่ใช่เงินเข้าใหม่
             </span>
           </div>
-          <MetricGrid columns={3}>
+          <MetricGrid columns={4}>
             <MiniStat
-              label="เงินรับจริง"
+              label="รับชำระจากภายนอก (ผู้ให้บริการ)"
               value={revenue.cashReceived}
-              icon={DollarSign}
+              icon={Banknote}
               tone="positive"
             />
             <MiniStat
-              label="ยืนยันการชำระแล้ว"
-              value={revenue.verifiedReceived}
-              icon={ShieldCheck}
+              label="เติมกระเป๋า (เงินเข้า)"
+              value={revenue.walletDeposits}
+              icon={Wallet}
               tone="brand"
+            />
+            <MiniStat
+              label="จ่ายด้วยเครดิตกระเป๋า (ไม่ใช่เงินเข้า)"
+              value={revenue.walletReceived}
+              icon={CreditCard}
+              tone="neutral"
             />
             <MiniStat
               label="ยังไม่มีหลักฐานการรับเงิน"
@@ -558,10 +588,20 @@ export default function AdminDashboardPage(): React.JSX.Element {
               tone="negative"
             />
           </MetricGrid>
-          <p className="mt-3 text-[11px] text-fg-placeholder">
-            ยอดที่ยังไม่มีหลักฐาน {revenue.unverifiedOrders} ออเดอร์ — อาจเป็นออเดอร์ที่แอดมินกดยืนยันเองโดยไม่มีสลิป
-            หรือข้อมูลเก่าก่อนมีระบบตรวจสลิป จึงยังนับเป็นยอดขายแต่ <span className="font-semibold">ไม่ใช่เงินที่ได้รับ</span>{' '}
-            · จ่ายจากกระเป๋า {formatThb(revenue.walletReceived)} ({revenue.walletOrders} ออเดอร์) นับครั้งเดียวตอนเติมเงิน
+          <p className="mt-3 text-[11px] leading-relaxed text-fg-placeholder">
+            เงินเข้าจริงรวม {formatThb(revenue.totalIncomingCash)} = ชำระภายนอก{' '}
+            {formatThb(revenue.cashReceived)} + เติมกระเป๋า {formatThb(revenue.walletDeposits)}{' '}
+            ({revenue.walletDepositsCount} รายการ)
+            · จ่ายด้วยเครดิตกระเป๋า {formatThb(revenue.walletReceived)} ({revenue.walletOrders} ออเดอร์){' '}
+            <span className="font-semibold">ไม่นับเป็นเงินเข้าใหม่</span> — นับครั้งเดียวตอนเติมเงิน
+            · ยังไม่มีหลักฐาน {revenue.unverifiedOrders} ออเดอร์: แอดมินยืนยันเอง (มีเลขอ้างอิงที่พิมพ์เอง){' '}
+            {formatThb(revenue.manualClaim)} ({revenue.manualClaimOrders}) และข้อมูลเก่า{' '}
+            {formatThb(revenue.unclassifiedRevenue)} ({revenue.unclassifiedOrders}) — เป็นยอดขายบนกระดาษ
+            แต่ <span className="font-semibold">ไม่ใช่เงินที่ได้รับ</span>
+            · เติมกระเป๋าที่ไม่มีหลักฐานผู้ให้บริการ {formatThb(revenue.walletDepositsUnverified)} ({' '}
+            {revenue.walletDepositsUnverifiedCount} รายการ) · เครดิตที่แอดมินให้{' '}
+            {formatThb(revenue.adminGrantedCredit)} · ของแถม/ออกให้ฟรี {revenue.complimentaryOrders} ออเดอร์
+            (ไม่นับเป็นรายได้)
           </p>
         </div>
 

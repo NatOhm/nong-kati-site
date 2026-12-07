@@ -115,7 +115,7 @@ const { prismaMock } = vi.hoisted(() => {
     adminUser: { findUnique: vi.fn() },
     customer: { findMany: vi.fn(), findUnique: vi.fn(), count: vi.fn() },
     order: { findMany: vi.fn(), findUnique: vi.fn(), groupBy: vi.fn(), aggregate: vi.fn() },
-    topUpLog: { findMany: vi.fn(), aggregate: vi.fn(), count: vi.fn() },
+    topUpLog: { findMany: vi.fn(), aggregate: vi.fn(), count: vi.fn(), groupBy: vi.fn() },
     auditLog: { create: vi.fn().mockResolvedValue({}) },
     // dashboard route models (recentOrders + aggregates)
     refund: { aggregate: vi.fn() },
@@ -151,6 +151,7 @@ beforeEach(() => {
   prismaMock.topUpLog.findMany.mockResolvedValue([FIXTURE.topUp]);
   prismaMock.topUpLog.aggregate.mockResolvedValue({ _sum: { amountThb: null }, _count: 0 });
   prismaMock.topUpLog.count.mockResolvedValue(0);
+  prismaMock.topUpLog.groupBy.mockResolvedValue([]);
 
   // Dashboard defaults: every aggregate/groupBy is empty/zero — individual
   // tests only override the branches that carry PII (order.findMany for

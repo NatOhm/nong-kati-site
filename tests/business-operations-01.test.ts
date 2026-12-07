@@ -18,6 +18,7 @@ const { prismaMock } = vi.hoisted(() => ({
     order: { aggregate: vi.fn(), findMany: vi.fn() },
     orderItem: { findMany: vi.fn() },
     refund: { aggregate: vi.fn() },
+    topUpLog: { groupBy: vi.fn(), aggregate: vi.fn() },
   },
 }));
 
@@ -38,6 +39,9 @@ beforeEach(() => {
   // profit cases assert cost maths only, so no order needs classifying.
   prismaMock.order.findMany.mockResolvedValue([]);
   prismaMock.refund.aggregate.mockResolvedValue({ _sum: { amountThb: null } });
+  // Deposit/granted-credit provenance is irrelevant to the cost-maths cases.
+  prismaMock.topUpLog.groupBy.mockResolvedValue([]);
+  prismaMock.topUpLog.aggregate.mockResolvedValue({ _sum: { amountThb: null }, _count: { _all: 0 } });
 });
 
 describe('Bangkok-time range resolver', () => {

@@ -251,6 +251,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       todayOrders: todayAgg._count._all,
       todayRevenue: todaySummary.grossRevenueThb,
       todayCashReceived: todaySummary.cashReceivedThb,
+      todayWalletDeposits: todaySummary.walletDepositsThb,
       todayUnverifiedRevenue: todaySummary.unverifiedRevenueThb,
       todayUnverifiedOrders: todaySummary.unverifiedOrders,
       todayCompleted: todayStatusCount('completed'),
@@ -279,14 +280,29 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       netRevenueExVat: summary.netRevenueExVatThb,
       vatCollected: summary.vatThb,
       refundAmount,
-      // Money actually received in the range (FIN-01): proven payments and
-      // wallet debits. `unverifiedRevenue` is recognised sales with no
-      // payment evidence — shown, never counted as received.
+      // Money actually received in the range (FIN-01, 2026-12-07):
+      //  - cashReceived = external payments proven by a provider attempt.
+      //  - walletDeposits = completed top-ups (money in at top-up time).
+      //  - walletFundedSales = purchases paid from the wallet — a debit, NOT
+      //    new cash (the money was counted at deposit).
+      //  - manualClaim / unclassified = recognised sales without proof.
       cashReceived: summary.cashReceivedThb,
-      verifiedReceived: summary.verifiedReceivedThb,
-      verifiedOrders: summary.verifiedOrders,
-      walletReceived: summary.walletReceivedThb,
+      verifiedReceived: summary.externalReceivedThb,
+      verifiedOrders: summary.externalOrders,
+      walletReceived: summary.walletFundedSalesThb,
       walletOrders: summary.walletOrders,
+      walletDeposits: summary.walletDepositsThb,
+      walletDepositsCount: summary.walletDepositsCount,
+      walletDepositsUnverified: summary.walletDepositsUnverifiedThb,
+      walletDepositsUnverifiedCount: summary.walletDepositsUnverifiedCount,
+      adminGrantedCredit: summary.adminGrantedCreditThb,
+      totalIncomingCash: summary.totalIncomingCashThb,
+      manualClaim: summary.manualClaimThb,
+      manualClaimOrders: summary.manualClaimOrders,
+      unclassifiedRevenue: summary.unclassifiedRevenueThb,
+      unclassifiedOrders: summary.unclassifiedOrders,
+      complimentaryOrders: summary.complimentaryOrders,
+      recordedCost: summary.recordedCostThb,
       unverifiedRevenue: summary.unverifiedRevenueThb,
       unverifiedOrders: summary.unverifiedOrders,
       discountAmount: summary.discountThb,

@@ -17,11 +17,17 @@
  *  - Recognised sales and money actually received are DIFFERENT numbers. An
  *    order can reach a revenue status by an administrator marking it paid by
  *    hand, or by legacy data that carries no payment attempt at all; neither
- *    proves a customer paid. Only a succeeded payment attempt (provider, or a
- *    manual settlement carrying its bank reference) counts as received, and a
- *    wallet order counts once because its money entered at top-up time.
- *    Unproven rows stay visible as `unverified*` — never silently dropped and
- *    never rewritten (FIN-01).
+ *    proves a customer paid. A manually typed bank reference is an operator
+ *    assertion, NOT independent evidence, so it never becomes "received".
+ *    Only a succeeded PROVIDER attempt counts as external money.
+ *  - A wallet-funded purchase creates no new incoming cash: the money arrived
+ *    when the wallet was topped up. Deposits are therefore reported separately
+ *    from product sales and from each other, so one top-up followed by a wallet
+ *    purchase can never be counted twice (2026-12-07 client feedback).
+ *  - Complimentary / zero-charge deliveries are counted but never create
+ *    sales revenue. Legacy rows without provenance are "unclassified".
+ *    Unproven rows stay visible — never silently dropped and never rewritten
+ *    (FIN-01).
  */
 import { prisma } from '@/lib/db';
 import { createdAtFilter, type ResolvedRange } from '@/lib/reports/dateRange';
@@ -33,15 +39,35 @@ export interface FinancialSummary {
   units: number;
   /** Recognised sales value (VAT-inclusive) — accounting revenue, not cash. */
   grossRevenueThb: number;
-  /** Proven incoming money: settled provider/manual payments + wallet debits. */
-  cashReceivedThb: number;
-  /** Orders settled by a succeeded attempt carrying provider or bank evidence. */
-  verifiedReceivedThb: number;
-  verifiedOrders: number;
-  /** Orders paid from the customer wallet (money arrived as an earlier top-up). */
-  walletReceivedThb: number;
+  /** External money proven by a succeeded PROVIDER attempt (not manual). */
+  externalReceivedThb: number;
+  externalOrders: number;
+  /** Wallet-funded purchases. A debit: no new incoming cash at this moment. */
+  walletFundedSalesThb: number;
   walletOrders: number;
-  /** Revenue-status orders with no payment evidence (admin/comp/legacy). */
+  /** Manual settlements (bank reference typed by staff) — claim, not proof. */
+  manualClaimThb: number;
+  manualClaimOrders: number;
+  /** Revenue-status rows with no payment attempt at all (legacy). */
+  unclassifiedRevenueThb: number;
+  unclassifiedOrders: number;
+  /** Zero-charge deliveries (admin-granted / complimentary). Never revenue. */
+  complimentaryOrders: number;
+  /** Completed customer top-ups in the range — external money into wallets. */
+  walletDepositsThb: number;
+  walletDepositsCount: number;
+  /** Deposits credited without a trustworthy provider reference (historical). */
+  walletDepositsUnverifiedThb: number;
+  walletDepositsUnverifiedCount: number;
+  /** Credit granted by staff (admin_credit) — not customer money. */
+  adminGrantedCreditThb: number;
+  /** Refunds returned as wallet credit — money going back, not coming in. */
+  refundCreditThb: number;
+  /** External payments received for orders in this range (no deposits). */
+  cashReceivedThb: number;
+  /** True money in from customers = external payments + wallet deposits. */
+  totalIncomingCashThb: number;
+  /** Everything with no independent proof = manual claims + unclassified. */
   unverifiedRevenueThb: number;
   unverifiedOrders: number;
   /** Recorded ex-VAT net revenue (sum of finalLineExVat). */
@@ -55,6 +81,8 @@ export interface FinancialSummary {
   knownCostRevenueThb: number;
   /** Ex-VAT revenue on lines whose cost is unknown. */
   unknownCostRevenueThb: number;
+  /** Recorded product cost of the units sold (snapshot × quantity). */
+  recordedCostThb: number;
   /** knownCostRevenue − recorded cost of those units. */
   grossProfitThb: number;
   /** known / total ex-VAT revenue, rounded to whole percent. */
@@ -79,7 +107,10 @@ export async function summarizeRange(range: ResolvedRange): Promise<FinancialSum
   const dateFilter = createdAtFilter(range);
   const where = { status: { in: [...REVENUE_STATUSES] }, ...(dateFilter.gte ? { createdAt: dateFilter } : {}) };
 
-  const [orderAgg, items, refundAgg, orders] = await Promise.all([
+  const topupDateFilter = dateFilter.gte || dateFilter.lt ? { createdAt: dateFilter } : {};
+  const depositMethods = ['bank_transfer', 'promptpay', 'credit_card', 'manual', 'slip'];
+
+  const [orderAgg, items, refundAgg, orders, topupGroups, unverifiedTopupAgg] = await Promise.all([
     prisma.order.aggregate({
       where,
       _count: { _all: true },
@@ -106,34 +137,88 @@ export async function summarizeRange(range: ResolvedRange): Promise<FinancialSum
         },
       },
     }),
+    // Wallet deposits are money IN, but at top-up time — never at purchase.
+    prisma.topUpLog.groupBy({
+      by: ['method'],
+      where: { status: 'completed', amountThb: { gt: 0 }, ...topupDateFilter },
+      _sum: { amountThb: true },
+      _count: { _all: true },
+    }),
+    // Historical tops-ups completed by staff carry no provider reference; the
+    // credited balance is real, the provenance is not. Reported separately.
+    prisma.topUpLog.aggregate({
+      where: {
+        status: 'completed',
+        amountThb: { gt: 0 },
+        slipVerifiedRef: null,
+        method: { in: ['bank_transfer', 'manual', 'slip'] },
+        ...topupDateFilter,
+      },
+      _sum: { amountThb: true },
+      _count: { _all: true },
+    }),
   ]);
 
-  let verifiedReceivedThb = 0;
-  let verifiedOrders = 0;
-  let walletReceivedThb = 0;
+  let externalReceivedThb = 0;
+  let externalOrders = 0;
+  let walletFundedSalesThb = 0;
   let walletOrders = 0;
-  let unverifiedRevenueThb = 0;
-  let unverifiedOrders = 0;
+  let manualClaimThb = 0;
+  let manualClaimOrders = 0;
+  let unclassifiedRevenueThb = 0;
+  let unclassifiedOrders = 0;
+  let complimentaryOrders = 0;
   for (const order of orders) {
     const amount = Number(order.totalAmountThb);
-    // A provider-authorised attempt proves the money; a manual settlement
-    // proves it only when it carries the bank reference it was made against
-    // (Update 01 made that reference mandatory for new approvals). A legacy
-    // manual attempt with no reference is an operator assertion, not evidence.
-    const settled = order.paymentAttempts.some(
-      (a) => a.gatewayName !== 'manual' || Boolean(a.slipVerifiedRef),
-    );
-    if (settled) {
-      verifiedOrders += 1;
-      verifiedReceivedThb += amount;
-    } else if (order.paymentMethod === 'wallet') {
+    // Zero-charge delivery (admin-granted / complimentary): real fulfilment,
+    // no sales revenue, and no payment to classify.
+    if (amount <= 0) {
+      complimentaryOrders += 1;
+      continue;
+    }
+    if (order.paymentMethod === 'wallet') {
       walletOrders += 1;
-      walletReceivedThb += amount;
-    } else {
-      unverifiedOrders += 1;
-      unverifiedRevenueThb += amount;
+      walletFundedSalesThb += amount;
+      continue;
+    }
+    // Only a provider-authorised attempt proves external money arrived. A
+    // manual settlement is an operator's typed reference — it stays a claim
+    // until an independent source confirms it, so it is never "received".
+    const providerSettled = order.paymentAttempts.some((a) => a.gatewayName !== 'manual');
+    if (providerSettled) {
+      externalOrders += 1;
+      externalReceivedThb += amount;
+      continue;
+    }
+    if (order.paymentAttempts.some((a) => a.gatewayName === 'manual')) {
+      manualClaimOrders += 1;
+      manualClaimThb += amount;
+      continue;
+    }
+    // Legacy completed row: no attempt at all.
+    unclassifiedOrders += 1;
+    unclassifiedRevenueThb += amount;
+  }
+
+  let walletDepositsThb = 0;
+  let walletDepositsCount = 0;
+  let adminGrantedCreditThb = 0;
+  let refundCreditThb = 0;
+  for (const group of topupGroups) {
+    const sum = Number(group._sum.amountThb ?? 0);
+    if (depositMethods.includes(group.method)) {
+      walletDepositsThb += sum;
+      walletDepositsCount += group._count._all;
+    } else if (group.method === 'admin_credit') {
+      adminGrantedCreditThb += sum;
+    } else if (group.method === 'refund_credit') {
+      refundCreditThb += sum;
     }
   }
+  const walletDepositsUnverifiedThb = Number(unverifiedTopupAgg._sum.amountThb ?? 0);
+  const walletDepositsUnverifiedCount = unverifiedTopupAgg._count._all;
+  const unverifiedRevenueThb = manualClaimThb + unclassifiedRevenueThb;
+  const unverifiedOrders = manualClaimOrders + unclassifiedOrders;
 
   let units = 0;
   let netRevenueExVatThb = 0;
@@ -162,11 +247,26 @@ export async function summarizeRange(range: ResolvedRange): Promise<FinancialSum
     ordersCount,
     units,
     grossRevenueThb: round2(grossRevenueThb),
-    cashReceivedThb: round2(verifiedReceivedThb + walletReceivedThb),
-    verifiedReceivedThb: round2(verifiedReceivedThb),
-    verifiedOrders,
-    walletReceivedThb: round2(walletReceivedThb),
+    // A wallet debit is not incoming cash; deposits are money that arrived
+    // earlier. Keeping them apart is what makes a top-up + spend pair count
+    // exactly once.
+    cashReceivedThb: round2(externalReceivedThb),
+    totalIncomingCashThb: round2(externalReceivedThb + walletDepositsThb),
+    externalReceivedThb: round2(externalReceivedThb),
+    externalOrders,
+    walletFundedSalesThb: round2(walletFundedSalesThb),
     walletOrders,
+    manualClaimThb: round2(manualClaimThb),
+    manualClaimOrders,
+    unclassifiedRevenueThb: round2(unclassifiedRevenueThb),
+    unclassifiedOrders,
+    complimentaryOrders,
+    walletDepositsThb: round2(walletDepositsThb),
+    walletDepositsCount,
+    walletDepositsUnverifiedThb: round2(walletDepositsUnverifiedThb),
+    walletDepositsUnverifiedCount,
+    adminGrantedCreditThb: round2(adminGrantedCreditThb),
+    refundCreditThb: round2(refundCreditThb),
     unverifiedRevenueThb: round2(unverifiedRevenueThb),
     unverifiedOrders,
     netRevenueExVatThb: round2(netRevenueExVatThb),
@@ -176,6 +276,7 @@ export async function summarizeRange(range: ResolvedRange): Promise<FinancialSum
     refundedThb: round2(Number(refundAgg._sum.amountThb ?? 0)),
     knownCostRevenueThb: round2(knownCostRevenueThb),
     unknownCostRevenueThb: round2(unknownCostRevenueThb),
+    recordedCostThb: round2(recordedCostThb),
     grossProfitThb,
     profitCoveragePct:
       netRevenueExVatThb > 0 ? Math.round((knownCostRevenueThb / netRevenueExVatThb) * 100) : 0,
