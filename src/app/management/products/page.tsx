@@ -915,7 +915,7 @@ export default function AdminProductsPage(): React.JSX.Element {
             { key: 'category', label: 'หมวดหมู่', width: 150 },
             {
               key: 'prices',
-              label: 'ต้นทุนจริง / ราคา / ราคา VIP / ราคาขาจร',
+              label: 'ต้นทุน / ราคา / กำไรขั้นต้น / Margin',
               align: 'right',
               width: 230,
             },
@@ -1019,6 +1019,28 @@ export default function AdminProductsPage(): React.JSX.Element {
                             tone="tier2"
                             onCommit={(raw) => void inlineEdit(product, v.id, 'dealerPrice', raw)}
                           />
+                          {/* Selling price, cost, gross profit and margin in
+                              one glance — the cost field is authoritative for
+                              the sellable unit. Unknown cost is stated, never
+                              shown as 100% margin. */}
+                          <p className="text-[11px] text-fg-placeholder">
+                            {v.cost === null ? (
+                              <span className="text-fg-warning">ยังไม่ทราบต้นทุน</span>
+                            ) : v.price > 0 ? (
+                              <>
+                                กำไรขั้นต้น{' '}
+                                <span className="font-semibold text-fg-success">
+                                  {(v.price - v.cost).toFixed(2)} ฿
+                                </span>{' '}
+                                · Margin{' '}
+                                <span className="font-semibold text-fg">
+                                  {Math.round(((v.price - v.cost) / v.price) * 1000) / 10}%
+                                </span>
+                              </>
+                            ) : (
+                              '—'
+                            )}
+                          </p>
                         </div>
                       );
                     })()}

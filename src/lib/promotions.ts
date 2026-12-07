@@ -695,6 +695,8 @@ export interface ResolvedOrderPricing {
 interface resolvedVariant {
   id: string;
   price: unknown;
+  /** Sellable-unit cost snapshot source; null = unknown. */
+  costThb: unknown;
   memberPrice: number | null;
   dealerPrice: number | null;
   stock: number;
@@ -728,6 +730,7 @@ export async function resolveOrderPricing(
   // Coerce Prisma Decimal fields to plain numbers for the pricing math.
   for (const v of byId.values()) {
     v.price = Number(v.price);
+    v.costThb = v.costThb != null ? Number(v.costThb) : null;
     v.memberPrice = v.memberPrice != null ? Number(v.memberPrice) : null;
     v.dealerPrice = v.dealerPrice != null ? Number(v.dealerPrice) : null;
   }

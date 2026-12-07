@@ -19,7 +19,7 @@ const { prismaMock } = vi.hoisted(() => {
     refund: { aggregate: vi.fn() },
     customer: { count: vi.fn(), findMany: vi.fn() },
     productVariant: { aggregate: vi.fn(), findMany: vi.fn() },
-    orderItem: { groupBy: vi.fn() },
+    orderItem: { groupBy: vi.fn(), findMany: vi.fn() },
   };
   return { prismaMock };
 });
@@ -75,7 +75,12 @@ beforeEach(() => {
       return { _count: { _all: 2 }, _sum: { totalAmountThb: '50', discountThb: '0' } };
     }
     if (where['status'] === 'completed') {
-      // all-time completed (allAgg)
+      // all-time completed (legacy aggregate)
+      return { _count: { _all: 30 }, _sum: { totalAmountThb: String(ALL_TIME_GROSS), discountThb: '20' } };
+    }
+    // Range summary for the default all-time preset: status is the revenue
+    // set { in: [...] }, not the legacy single 'completed' string.
+    if (typeof where['status'] === 'object' && where['status'] !== null) {
       return { _count: { _all: 30 }, _sum: { totalAmountThb: String(ALL_TIME_GROSS), discountThb: '20' } };
     }
     return { _count: { _all: 0 }, _sum: { totalAmountThb: null, discountThb: null } };
@@ -121,6 +126,7 @@ beforeEach(() => {
   });
   prismaMock.productVariant.findMany.mockResolvedValue([]);
   prismaMock.orderItem.groupBy.mockResolvedValue([]);
+  prismaMock.orderItem.findMany.mockResolvedValue([]);
 });
 
 type DashboardBody = {

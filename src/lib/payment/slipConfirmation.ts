@@ -16,6 +16,7 @@ import { claimOrderForConfirmation } from '@/api/orders';
 import { prisma } from '@/lib/db';
 import { fulfilOrder } from '@/lib/fulfilment';
 import { recordPaymentReconciliation } from '@/lib/paymentReconciliation';
+import { claimVerifiedSlip } from '@/lib/payment/verifiedSlipClaim';
 import {
   CONFIRM_TX_ATTEMPTS,
   CONFIRM_TX_MAX_WAIT_MS,
@@ -163,8 +164,10 @@ export async function confirmVerifiedSlip(args: {
   receiverAccount: string | null;
   verifiedBy: string;
   raw: unknown;
+  /** The provider-verified amount (stored on the shared claim). */
+  amountThb: number;
 }): Promise<SlipConfirmOutcome> {
-  const { orderId, orderNumber, attemptId, ref, receiverAccount, verifiedBy, raw } = args;
+  const { orderId, orderNumber, attemptId, ref, receiverAccount, verifiedBy, raw, amountThb } = args;
   const settled = {
     status: 'succeeded',
     slipVerifiedRef: ref,
@@ -181,6 +184,15 @@ export async function confirmVerifiedSlip(args: {
             where: { id: attemptId },
             data: { ...settled, gatewayResponse: raw as object },
           });
+          // Cross-workflow replay guard: the same bank reference may not also
+          // fund a wallet top-up (see VerifiedSlipClaim).
+          const claim = await claimVerifiedSlip(tx, {
+            ref,
+            workflow: 'order',
+            refId: orderId,
+            amountThb,
+          });
+          if (!claim.ok) throw new Error('SLIP_CLAIM_CONFLICT');
           // Production review HIGH-2: the bank verified this transfer, so
           // coupon state changes after QR issuance cannot strand the money.
           const claimed = await claimOrderForConfirmation(orderId, tx, { paidExternally: true });
@@ -206,7 +218,9 @@ export async function confirmVerifiedSlip(args: {
     // The proven case only: our own index refused THIS bank ref. `unique !== null`
     // with any other (or no) name is handled by the parking path below, which
     // keeps the settled evidence and asks a human.
-    if (unique === 'slip_verified_ref') return { kind: 'duplicate_slip' };
+    if (unique === 'slip_verified_ref' || msg === 'SLIP_CLAIM_CONFLICT') {
+      return { kind: 'duplicate_slip' };
+    }
     if (msg === 'ALREADY_CLAIMED') return { kind: 'already_claimed', stage: 'claim' };
 
     if (msg === 'INSUFFICIENT_STOCK') {
@@ -220,6 +234,8 @@ export async function confirmVerifiedSlip(args: {
         // fulfilment never consumed the coupon's allowance.
         await prisma.$transaction(async (tx) => {
           await tx.paymentAttempt.update({ where: { id: attemptId }, data: settled });
+          const claim = await claimVerifiedSlip(tx, { ref, workflow: 'order', refId: orderId, amountThb });
+          if (!claim.ok) throw new Error('SLIP_CLAIM_CONFLICT');
           const claimed = await claimOrderForConfirmation(orderId, tx, { paidExternally: true });
           if (!claimed) throw new Error('ALREADY_CLAIMED');
           await tx.order.update({
@@ -233,6 +249,7 @@ export async function confirmVerifiedSlip(args: {
         return { kind: 'parked', reason: 'INSUFFICIENT_STOCK' };
       } catch (recoveryErr) {
         const recMsg = recoveryErr instanceof Error ? recoveryErr.message : String(recoveryErr);
+        if (recMsg === 'SLIP_CLAIM_CONFLICT') return { kind: 'duplicate_slip' };
         if (recMsg === 'ALREADY_CLAIMED') {
           const orderStatus = await currentOrderStatus(orderId);
           // The admin button or a racing verify won → the payment is handled.
@@ -264,6 +281,8 @@ export async function confirmVerifiedSlip(args: {
       await prisma.$transaction(
         async (tx) => {
           await tx.paymentAttempt.update({ where: { id: attemptId }, data: settled });
+          const claim = await claimVerifiedSlip(tx, { ref, workflow: 'order', refId: orderId, amountThb });
+          if (!claim.ok) throw new Error('SLIP_CLAIM_CONFLICT');
           const claimed = await claimOrderForConfirmation(orderId, tx, { paidExternally: true });
           if (!claimed) throw new Error('ALREADY_CLAIMED');
           await tx.order.update({
@@ -303,6 +322,7 @@ export async function confirmVerifiedSlip(args: {
       return { kind: 'parked', reason: 'DELIVERY_PENDING' };
     } catch (parkErr) {
       const parkMsg = parkErr instanceof Error ? parkErr.message : String(parkErr);
+      if (parkMsg === 'SLIP_CLAIM_CONFLICT') return { kind: 'duplicate_slip' };
       if (parkMsg === 'ALREADY_CLAIMED') {
         const orderStatus = await currentOrderStatus(orderId);
         if (orderStatus !== null && orderStatus !== 'pending_payment') {

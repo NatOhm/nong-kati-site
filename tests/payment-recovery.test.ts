@@ -48,6 +48,10 @@ const { prismaMock, auditCreate, ordersMock, fulfilmentMock, rbacMock } = vi.hoi
       // attempt (manual-transfer checkout never calls /payments/initiate).
       create: vi.fn(async () => ({ id: 'att-manual' })),
     },
+    verifiedSlipClaim: {
+      findUnique: vi.fn(async () => null),
+      create: vi.fn(async () => ({})),
+    },
     order: {
       findUnique: vi.fn(),
       update: vi.fn(async () => ({})),

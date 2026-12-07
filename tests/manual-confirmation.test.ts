@@ -31,6 +31,10 @@ function fakeTx(findFirstAnswers: unknown[]) {
       update: vi.fn(async () => ({})),
       create: vi.fn(async () => ({ id: 'attempt-new' })),
     },
+    verifiedSlipClaim: {
+      findUnique: vi.fn(async () => null),
+      create: vi.fn(async () => ({})),
+    },
   };
 }
 

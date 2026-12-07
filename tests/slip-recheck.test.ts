@@ -59,6 +59,7 @@ const { prismaMock, provider, ordersMock, fulfilmentMock, notifyMock, storeMock,
         update: vi.fn(),
       },
       order: { findUnique: vi.fn(), update: vi.fn() },
+      verifiedSlipClaim: { findUnique: vi.fn(async () => null), create: vi.fn(async () => ({})) },
       $transaction: vi.fn(async (fn: (tx: unknown) => Promise<unknown>) => fn(prismaMock)),
     };
     const provider = { verifySlip2Go: vi.fn(), verifySlip: vi.fn() };

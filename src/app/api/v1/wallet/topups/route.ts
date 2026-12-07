@@ -4,8 +4,13 @@ import { getCustomerFromToken } from '@/api/customerAuth';
 import { prisma } from '@/lib/db';
 import { decodeDataUrl } from '@/lib/imageStore';
 import { mintSlipStorageKey, slipImageRoute } from '@/lib/slipSecurity';
-import { writeSlip } from '@/lib/slipStore';
-import { roundThb } from '@/lib/walletCredit';
+import { sniffSlipMime, writeSlip } from '@/lib/slipStore';
+import { roundThb, incrementWalletBalance } from '@/lib/walletCredit';
+import { getManualTransferInfo } from '@/lib/data';
+import { isSlipAutoVerifyEnabled, verifySlipImage } from '@/lib/payment/slipVerifyFlow';
+import { claimVerifiedSlip } from '@/lib/payment/verifiedSlipClaim';
+import { writeAuditLog } from '@/lib/auditLog';
+import { notifyTopUp } from '@/lib/notify';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,16 +21,37 @@ const MAX_TOPUP_THB = 100_000;
 /** Guard against ledger spam from a stuck client — not a business limit. */
 const MAX_PENDING_PER_CUSTOMER = 3;
 
+/** Thai copy for an automatic verification that could NOT credit. */
+const AUTO_REVIEW_MESSAGE: Record<string, string> = {
+  AMOUNT_MISMATCH: 'ยอดโอนในสลิปไม่ตรงกับยอดเติมเงิน — ส่งเรื่องให้แอดมินตรวจสอบแล้ว',
+  RECEIVER_MISMATCH: 'บัญชีผู้รับในสลิปไม่ตรงกับร้าน — ส่งเรื่องให้แอดมินตรวจสอบแล้ว',
+  RECEIVER_MISSING: 'ธนาคารไม่ได้ระบุบัญชีผู้รับ — ส่งเรื่องให้แอดมินตรวจสอบแล้ว',
+  RECEIVER_UNPROVEN: 'ยืนยันบัญชีผู้รับได้ไม่เต็มร้อย — ส่งเรื่องให้แอดมินตรวจสอบแล้ว',
+  SLIP_DUPLICATE: 'สลิปนี้เคยถูกใช้ไปแล้ว — ส่งเรื่องให้แอดมินตรวจสอบ',
+  RECEIVER_UNCONFIGURED: 'ร้านยังไม่ได้ตั้งบัญชีรับเงิน — ส่งเรื่องให้แอดมินตรวจสอบแล้ว',
+  INVALID_SLIP: 'ตรวจสลิปไม่ผ่าน — ส่งเรื่องให้แอดมินตรวจสอบแล้ว',
+  SLIP_DELAYED: 'ธนาคารยังไม่พบสลิป (อาจใช้เวลา 2–3 นาที) — แอดมินจะตรวจสอบให้',
+};
+
 /**
  * POST /api/v1/wallet/topups — ขอเติมเงินผ่านการโอนเข้าบัญชีร้าน.
  *
- * Client ask (2026-11-13): "ปรับเพิ่มเรื่องการเติมเงินผ่าน บช ด้วยได้มั้ย".
- * The customer transfers to the account shown on the wallet page and sends
- * the slip with the request. Nothing is credited here: the row starts
- * `pending` and an admin approves it in ประวัติเติมเงิน, which is what keeps a
- * forged request from minting credit. The slip image lives in the private
- * `slip:` namespace (same as order slips) and its route is stored as the
- * reference so the review screen can display it.
+ * The slip is stored privately and a `pending` TopUpLog is created first (the
+ * durable record exists whatever the provider answers). When automatic
+ * verification is configured, the SAME hardened stack used for order payments
+ * (verifySlipImage: provider fallback, amount re-check, receiver policy) decides
+ * whether the wallet can be credited immediately.
+ *
+ * Money invariants:
+ *  - Credit + ledger status + global VerifiedSlipClaim happen in ONE
+ *    transaction. The conditional `status: 'pending'` update is the CAS, so a
+ *    manual approval racing the automatic path credits exactly once.
+ *  - VerifiedSlipClaim is shared with order payments, so one bank reference
+ *    cannot fund an order AND a top-up (or two top-ups) even concurrently.
+ *  - A verification failure never credits; the row stays pending for a human.
+ *  - Manual approval cannot bypass duplicate protection: this route marks a
+ *    replay `failureReason = DUPLICATE_REF:<ref>` and the admin route refuses
+ *    to approve that row.
  *
  * Body: multipart { amountThb, slip?: File, note?: string }.
  */
@@ -39,6 +65,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   let amountRaw = '';
   let note = '';
   let slipDataUrl: string | null = null;
+  let slipBytes: Buffer | null = null;
   try {
     const form = await req.formData();
     amountRaw = String(form.get('amountThb') ?? '').trim();
@@ -52,8 +79,6 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         return NextResponse.json({ error: 'UNSUPPORTED_TYPE' }, { status: 415 });
       }
       const buf = Buffer.from(await file.arrayBuffer());
-      // Content sniffing — the declared MIME must match the bytes, exactly as
-      // the order-slip upload requires.
       const png = buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
       const jpg = buf[0] === 0xff && buf[1] === 0xd8;
       const webp =
@@ -64,6 +89,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       if (!((declaredPng && png) || (!declaredPng && !declaredWebp && jpg) || (declaredWebp && webp))) {
         return NextResponse.json({ error: 'CONTENT_MISMATCH' }, { status: 400 });
       }
+      slipBytes = buf;
       slipDataUrl = `data:${file.type};base64,${buf.toString('base64')}`;
     }
   } catch {
@@ -88,9 +114,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   // Every request gets its own private key, so a re-upload never replaces
   // earlier evidence.
   let reference: string | null = null;
-  if (slipDataUrl) {
-    // Private file under NK_SLIP_DIR (src/lib/slipStore.ts), not a settings
-    // row: same evidence rules as an order slip.
+  if (slipDataUrl && slipBytes) {
     const decoded = decodeDataUrl(slipDataUrl);
     if (decoded) {
       const key = mintSlipStorageKey();
@@ -115,18 +139,149 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     select: { id: true, amountThb: true, status: true, createdAt: true },
   });
 
-  return NextResponse.json(
-    {
-      success: true,
-      topup: {
-        id: log.id,
-        amountThb: Number(log.amountThb),
-        status: log.status,
-        hasSlip: Boolean(slipDataUrl),
-        createdAt: log.createdAt.toISOString(),
+  const pendingResponse = (message: string) =>
+    NextResponse.json(
+      {
+        success: true,
+        topup: {
+          id: log.id,
+          amountThb: Number(log.amountThb),
+          status: 'pending',
+          hasSlip: Boolean(slipDataUrl),
+          createdAt: log.createdAt.toISOString(),
+        },
+        message,
       },
-      message: 'ส่งคำขอเติมเงินแล้ว — แอดมินจะตรวจสอบและเพิ่มเครดิตให้ภายใน 2 ชั่วโมง',
-    },
-    { status: 201 },
-  );
+      { status: 201 },
+    );
+
+  // No slip or no provider configured: the existing manual queue is the path.
+  if (!slipBytes || !isSlipAutoVerifyEnabled()) {
+    return pendingResponse('ส่งคำขอเติมเงินแล้ว — แอดมินจะตรวจสอบและเพิ่มเครดิตให้ภายใน 2 ชั่วโมง');
+  }
+
+  const manualInfo = await getManualTransferInfo();
+  const result = await verifySlipImage({
+    imageBase64: slipBytes.toString('base64'),
+    imageMime: sniffSlipMime(slipBytes),
+    expectedAmountThb: amount,
+    storeAccountNumber: manualInfo.accountNumber,
+    // receiverIsProven needs the HOLDER NAME, not only the digits: a mask that
+    // fits cannot prove the account. If the shop has not configured
+    // manual-transfer.accountName, genuine slips park as RECEIVER_UNPROVEN —
+    // that is a configuration task, never a reason to skip the check.
+    storeAccountName: manualInfo.accountName,
+  });
+
+  if (!result.ok) {
+    await prisma.topUpLog
+      .update({
+        where: { id: log.id },
+        data: {
+          failureReason: result.code,
+          ...(result.receiverAccount ? { slipReceiverAccount: result.receiverAccount } : {}),
+        },
+      })
+      .catch(() => {});
+    return pendingResponse(
+      AUTO_REVIEW_MESSAGE[result.code] ??
+        'ตรวจสลิปอัตโนมัติไม่สำเร็จ — ส่งเรื่องให้แอดมินตรวจสอบแล้ว',
+    );
+  }
+
+  try {
+    const balanceThb = await prisma.$transaction(
+      async (tx) => {
+        // Cross-workflow replay protection. Throws before any money moves.
+        const claim = await claimVerifiedSlip(tx, {
+          ref: result.ref,
+          workflow: 'topup',
+          refId: log.id,
+          amountThb: amount,
+        });
+        if (!claim.ok) throw new Error('DUPLICATE_REF');
+
+        const moved = await tx.topUpLog.updateMany({
+          where: { id: log.id, status: 'pending' },
+          data: {
+            status: 'completed',
+            slipVerifiedRef: result.ref,
+            slipVerifiedAt: new Date(),
+            slipReceiverAccount: result.receiverAccount,
+            slipVerifiedBy: result.verifiedBy,
+          },
+        });
+        // Lost the race to a human approval: that path already credited.
+        if (moved.count !== 1) throw new Error('ALREADY_REVIEWED');
+
+        const balance = await incrementWalletBalance(tx, session.id, amount);
+
+        await writeAuditLog({
+          actorType: 'system',
+          actorId: 'auto-slip',
+          actorEmail: '',
+          action: 'customer_topup_auto_approved',
+          tableName: 'TopUpLog',
+          recordId: log.id,
+          diff: { before: { status: 'pending' }, after: { status: 'completed' } },
+          metadata: {
+            customerId: session.id,
+            amountThb: amount,
+            slipRef: result.ref,
+            verifiedBy: result.verifiedBy,
+          },
+          tx,
+        });
+        return balance;
+      },
+      { isolationLevel: 'Serializable' },
+    );
+
+    // After commit — a Discord outage must never undo a credit.
+    void notifyTopUp({
+      customerEmail: session.email,
+      amountThb: amount,
+      balanceAfterThb: balanceThb,
+    });
+
+    return NextResponse.json(
+      {
+        success: true,
+        credited: true,
+        topup: {
+          id: log.id,
+          amountThb: amount,
+          status: 'completed',
+          hasSlip: true,
+          createdAt: log.createdAt.toISOString(),
+        },
+        balanceThb,
+        message: 'ตรวจสลิปอัตโนมัติสำเร็จ — เพิ่มเครดิตเข้ากระเป๋าแล้ว',
+      },
+      { status: 201 },
+    );
+  } catch (err) {
+    const code = err instanceof Error ? err.message : 'AUTO_CREDIT_FAILED';
+    if (code === 'DUPLICATE_REF') {
+      // Record the refused reference so manual approval cannot bypass the
+      // claim (the admin route refuses DUPLICATE_REF rows).
+      await prisma.topUpLog
+        .update({
+          where: { id: log.id },
+          data: {
+            failureReason: `DUPLICATE_REF:${result.ref}`,
+            slipReceiverAccount: result.receiverAccount,
+          },
+        })
+        .catch(() => {});
+      return pendingResponse(
+        'สลิปนี้ถูกใช้เติมเงิน/ชำระเงินไปแล้ว — ส่งเรื่องให้แอดมินตรวจสอบ',
+      );
+    }
+    if (code === 'ALREADY_REVIEWED') {
+      return pendingResponse('รายการนี้ได้รับการตรวจสอบไปแล้ว');
+    }
+    console.error('[topup] automatic credit failed:', code);
+    return pendingResponse('ตรวจสลิปผ่านแต่บันทึกเครดิตไม่สำเร็จ — แอดมินจะตรวจสอบให้');
+  }
 }

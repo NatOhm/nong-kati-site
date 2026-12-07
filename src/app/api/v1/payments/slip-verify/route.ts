@@ -476,6 +476,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     receiverAccount: result.receiverAccount,
     verifiedBy: result.verifiedBy,
     raw: result.raw,
+    amountThb: result.amountThb,
   });
 
   if (outcome.kind === 'duplicate_slip') {

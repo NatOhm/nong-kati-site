@@ -73,6 +73,10 @@ type Tx = {
     findUnique: (args: Row) => Promise<Row | null>;
     updateMany: (args: Row) => Promise<{ count: number }>;
   };
+  verifiedSlipClaim: {
+    findUnique: (args: Row) => Promise<Row | null>;
+    create: (args: Row) => Promise<Row>;
+  };
 };
 
 const h = vi.hoisted(() => ({
@@ -215,6 +219,10 @@ function makeTx(draft: Store): Tx {
         return {};
       },
     },
+    verifiedSlipClaim: {
+      findUnique: async () => null,
+      create: async () => ({}),
+    },
     order: {
       update: async (args: Row) => {
         const { data } = pick(args);
@@ -292,6 +300,10 @@ function installDb(): void {
         if (row) Object.assign(row, data);
         return {};
       },
+    },
+    verifiedSlipClaim: {
+      findUnique: async () => null,
+      create: async () => ({}),
     },
     $transaction: async (
       fn: (tx: Tx) => Promise<unknown>,

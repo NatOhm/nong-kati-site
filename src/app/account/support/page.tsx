@@ -19,6 +19,15 @@ interface MyTicket {
   status: string;
   createdAt: string;
   adminReply: string | null;
+  unreadCount?: number;
+}
+
+interface ThreadMessage {
+  id: string;
+  authorType: string;
+  authorName: string | null;
+  body: string;
+  createdAt: string;
 }
 
 const STATUS_TH: Record<string, string> = {
@@ -34,6 +43,12 @@ export default function AccountSupportPage(): React.JSX.Element {
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<string | null>(null);
   const [mine, setMine] = useState<MyTicket[] | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [thread, setThread] = useState<ThreadMessage[] | null>(null);
+  const [threadLoading, setThreadLoading] = useState(false);
+  const [replyBody, setReplyBody] = useState('');
+  const [replyBusy, setReplyBusy] = useState(false);
+  const [replyError, setReplyError] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -49,6 +64,77 @@ export default function AccountSupportPage(): React.JSX.Element {
       alive = false;
     };
   }, []);
+
+  const loadThread = useCallback(async (id: string) => {
+    setThreadLoading(true);
+    setReplyError(null);
+    try {
+      const res = await fetch(`/api/v1/account/support?ticket=${encodeURIComponent(id)}`, {
+        credentials: 'include',
+      });
+      const d = (await res.json()) as { messages?: ThreadMessage[] };
+      setThread(d.messages ?? []);
+    } catch {
+      setThread([]);
+    } finally {
+      setThreadLoading(false);
+    }
+  }, []);
+
+  const openThread = useCallback(
+    (id: string) => {
+      setOpenId(id);
+      setReplyBody('');
+      void loadThread(id);
+    },
+    [loadThread],
+  );
+
+  // Open the conversation the notification bell linked to (?ticket=<id>).
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('ticket');
+    if (id) openThread(id);
+  }, [openThread]);
+
+  // Poll the open conversation while the tab is visible. Hidden tabs skip the
+  // request entirely; coming back refreshes immediately.
+  useEffect(() => {
+    if (!openId) return;
+    const tick = (): void => {
+      if (document.visibilityState === 'visible') void loadThread(openId);
+    };
+    const interval = window.setInterval(tick, 20_000);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, [openId, loadThread]);
+
+  const sendReply = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      if (!openId || !replyBody.trim() || replyBusy) return;
+      setReplyBusy(true);
+      setReplyError(null);
+      try {
+        const res = await fetch('/api/v1/account/support', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ticketId: openId, message: replyBody }),
+        });
+        if (!res.ok) {
+          setReplyError('ส่งข้อความไม่สำเร็จ กรุณาลองใหม่');
+          return;
+        }
+        setReplyBody('');
+        await loadThread(openId);
+      } finally {
+        setReplyBusy(false);
+      }
+    },
+    [openId, replyBody, replyBusy, loadThread],
+  );
 
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
@@ -170,8 +256,20 @@ export default function AccountSupportPage(): React.JSX.Element {
           <div className="space-y-3">
             {mine.map((t) => (
               <div key={t.id} className="rounded-md border border-line-subtle p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-sm font-semibold text-fg">{t.ticketNumber}</span>
+                <button
+                  type="button"
+                  onClick={() => (openId === t.id ? setOpenId(null) : openThread(t.id))}
+                  className="flex w-full flex-wrap items-center justify-between gap-2 text-left"
+                  aria-expanded={openId === t.id}
+                >
+                  <span className="flex items-center gap-2 font-mono text-sm font-semibold text-fg">
+                    {t.ticketNumber}
+                    {(t.unreadCount ?? 0) > 0 && (
+                      <span className="rounded-full bg-crimson-700 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                        ใหม่ {t.unreadCount}
+                      </span>
+                    )}
+                  </span>
                   <span
                     className={cn(
                       'rounded-full px-2 py-0.5 text-xs font-medium',
@@ -182,12 +280,66 @@ export default function AccountSupportPage(): React.JSX.Element {
                   >
                     {STATUS_TH[t.status] ?? t.status}
                   </span>
-                </div>
+                </button>
                 <p className="mt-1 text-sm font-medium text-fg">{t.subject}</p>
-                {t.adminReply && (
-                  <div className="bg-surface-sunken mt-2 rounded-md p-3 text-sm text-fg">
-                    <span className="font-semibold text-fg">ทีมงานตอบกลับ:</span> {t.adminReply}
+
+                {openId === t.id ? (
+                  <div className="mt-3 space-y-2 border-t border-line-subtle pt-3">
+                    {threadLoading && !thread ? (
+                      <p className="text-xs text-fg-placeholder">กำลังโหลดบทสนทนา…</p>
+                    ) : (
+                      (thread ?? []).map((m) => (
+                        <div
+                          key={m.id}
+                          className={cn(
+                            'max-w-[85%] rounded-lg px-3 py-2 text-sm',
+                            m.authorType === 'admin'
+                              ? 'ml-auto bg-peach-100 text-fg'
+                              : 'bg-surface-sunken text-fg',
+                          )}
+                        >
+                          <p className="text-[11px] text-fg-placeholder">
+                            {m.authorType === 'admin' ? 'ทีมงาน' : 'คุณ'} ·{' '}
+                            {new Date(m.createdAt).toLocaleString('th-TH')}
+                          </p>
+                          <p className="whitespace-pre-wrap">{m.body}</p>
+                        </div>
+                      ))
+                    )}
+
+                    {t.status !== 'closed' && (
+                      <form onSubmit={sendReply} className="flex items-start gap-2 pt-1">
+                        <textarea
+                          value={replyBody}
+                          onChange={(e) => setReplyBody(e.target.value)}
+                          rows={2}
+                          maxLength={5000}
+                          placeholder="พิมพ์ข้อความถึงทีมงาน…"
+                          aria-label="ข้อความตอบกลับ"
+                          className="flex-1 rounded-md border border-line-subtle bg-surface px-3 py-2 text-sm text-fg placeholder:text-fg-muted focus:border-line-brand"
+                        />
+                        <button
+                          type="submit"
+                          disabled={replyBusy || !replyBody.trim()}
+                          className="inline-flex items-center gap-1 rounded-md bg-peach-500 px-3 py-2 text-sm font-medium text-white hover:bg-peach-400 disabled:opacity-50"
+                        >
+                          {replyBusy ? (
+                            <Loader2 size={14} className="animate-spin" />
+                          ) : (
+                            <Send size={14} />
+                          )}
+                          ส่ง
+                        </button>
+                      </form>
+                    )}
+                    {replyError && <p className="text-xs text-fg-error">{replyError}</p>}
                   </div>
+                ) : (
+                  t.adminReply && (
+                    <div className="bg-surface-sunken mt-2 rounded-md p-3 text-sm text-fg">
+                      <span className="font-semibold text-fg">ทีมงานตอบกลับ:</span> {t.adminReply}
+                    </div>
+                  )
                 )}
               </div>
             ))}

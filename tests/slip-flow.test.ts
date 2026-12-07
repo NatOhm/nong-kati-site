@@ -40,6 +40,12 @@ const h = vi.hoisted(() => {
       create: vi.fn(async (_args: Row): Promise<Row> => ({ id: 'att-new' })),
       update: vi.fn(async (_args: Row): Promise<Row> => ({})),
     },
+    // Shared cross-workflow replay claim (order + top-up). Fresh refs claim
+    // successfully; tests that exercise a replay can override these.
+    verifiedSlipClaim: {
+      findUnique: vi.fn(async (_args: Row): Promise<Row | null> => null),
+      create: vi.fn(async (_args: Row): Promise<Row> => ({})),
+    },
     productVariant: {
       findMany: vi.fn(async (_args: Row): Promise<Row[]> => []),
     },

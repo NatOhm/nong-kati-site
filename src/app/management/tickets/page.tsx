@@ -43,6 +43,15 @@ interface TicketListItem {
   customerName: string | null;
   createdAt: string;
   answeredAt: string | null;
+  unreadCount?: number;
+}
+
+interface ThreadMessage {
+  id: string;
+  authorType: string;
+  authorName: string | null;
+  body: string;
+  createdAt: string;
 }
 
 interface TicketDetail extends TicketListItem {
@@ -50,6 +59,7 @@ interface TicketDetail extends TicketListItem {
   adminReply: string | null;
   answeredByName: string | null;
   closedAt: string | null;
+  messages?: ThreadMessage[];
 }
 
 const STATUS_TH: Record<string, string> = {
@@ -168,6 +178,27 @@ export default function AdminTicketsPage(): React.JSX.Element {
     setActionMsg(null);
   }, []);
 
+  // Poll the open conversation while visible; hidden tabs do nothing. Opening
+  // the detail already marks the shared inbox read server-side, so a poll
+  // never loses a concurrently arriving customer message.
+  const selectedId = selected?.id ?? null;
+  useEffect(() => {
+    if (!selectedId) return;
+    const id = selectedId;
+    const tick = (): void => {
+      if (document.visibilityState !== 'visible') return;
+      void adminJson<{ ticket: TicketDetail }>(`/api/v1/admin/tickets/${id}`)
+        .then((data) => setSelected(data.ticket))
+        .catch(() => undefined);
+    };
+    const interval = window.setInterval(tick, 20_000);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, [selectedId]);
+
   return (
     <AdminShell staffRole="super_admin" breadcrumbs={[{ label: 'ตั๋วสนับสนุน' }]}>
       <div className="space-y-6">
@@ -282,7 +313,16 @@ export default function AdminTicketsPage(): React.JSX.Element {
                   onClick={() => void openDetail(t.id)}
                   className="cursor-pointer border-b border-line-subtle last:border-0 hover:bg-surface-elevated"
                 >
-                  <td className="px-4 py-3 font-mono text-xs">{t.ticketNumber}</td>
+                  <td className="px-4 py-3 font-mono text-xs">
+                    <span className="flex items-center gap-1.5">
+                      {t.ticketNumber}
+                      {(t.unreadCount ?? 0) > 0 && (
+                        <span className="rounded-full bg-crimson-700 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                          {t.unreadCount}
+                        </span>
+                      )}
+                    </span>
+                  </td>
                   <td className="max-w-[240px] truncate px-4 py-3 font-medium text-fg">
                     {t.subject}
                   </td>
@@ -336,23 +376,41 @@ export default function AdminTicketsPage(): React.JSX.Element {
               </div>
 
               <div className="space-y-3">
-                <ConversationMessage
-                  side="customer"
-                  meta={`ลูกค้า · ${new Date(selected.createdAt).toLocaleString('th-TH')}`}
-                >
-                  {selected.message}
-                </ConversationMessage>
-                {selected.adminReply && (
-                  <ConversationMessage
-                    side="staff"
-                    meta={`ตอบกลับโดย ${selected.answeredByName ?? 'แอดมิน'}${
-                      selected.answeredAt
-                        ? ` · ${new Date(selected.answeredAt).toLocaleString('th-TH')}`
-                        : ''
-                    }`}
-                  >
-                    {selected.adminReply}
-                  </ConversationMessage>
+                {(selected.messages ?? []).length > 0 ? (
+                  (selected.messages ?? []).map((m) => (
+                    <ConversationMessage
+                      key={m.id}
+                      side={m.authorType === 'admin' ? 'staff' : 'customer'}
+                      meta={`${
+                        m.authorType === 'admin'
+                          ? `ตอบกลับโดย ${m.authorName ?? 'แอดมิน'}`
+                          : 'ลูกค้า'
+                      } · ${new Date(m.createdAt).toLocaleString('th-TH')}`}
+                    >
+                      {m.body}
+                    </ConversationMessage>
+                  ))
+                ) : (
+                  <>
+                    <ConversationMessage
+                      side="customer"
+                      meta={`ลูกค้า · ${new Date(selected.createdAt).toLocaleString('th-TH')}`}
+                    >
+                      {selected.message}
+                    </ConversationMessage>
+                    {selected.adminReply && (
+                      <ConversationMessage
+                        side="staff"
+                        meta={`ตอบกลับโดย ${selected.answeredByName ?? 'แอดมิน'}${
+                          selected.answeredAt
+                            ? ` · ${new Date(selected.answeredAt).toLocaleString('th-TH')}`
+                            : ''
+                        }`}
+                      >
+                        {selected.adminReply}
+                      </ConversationMessage>
+                    )}
+                  </>
                 )}
               </div>
 

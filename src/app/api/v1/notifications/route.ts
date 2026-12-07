@@ -85,8 +85,32 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     body: string;
     expiresAt: string | null;
     read: boolean;
+    type?: 'coupon' | 'promotion' | 'support';
+    href?: string;
     links?: Array<{ label: string; href: string }>;
   }> = [];
+
+  // Durable events (support replies) first — they are the items a customer
+  // must not miss, and they carry their own read state.
+  if (session) {
+    const events = await prisma.notification.findMany({
+      where: { customerId: session.id },
+      orderBy: { createdAt: 'desc' },
+      take: 20,
+      select: { id: true, type: true, title: true, body: true, href: true, readAt: true },
+    });
+    for (const n of events) {
+      items.push({
+        id: `event:${n.id}`,
+        title: n.title,
+        body: n.body,
+        expiresAt: null,
+        read: n.readAt !== null,
+        type: 'support',
+        ...(n.href ? { href: n.href } : {}),
+      });
+    }
+  }
 
   // Coupons first (code-based, tracked as read)
   for (const c of coupons) {
@@ -107,6 +131,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
         }`,
       expiresAt: c.expiresAt?.toISOString() ?? null,
       read: readCouponIds.includes(c.id),
+      type: 'coupon',
     });
   }
 
@@ -134,6 +159,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       body: customDescription ? `${details} — ${customDescription}` : details,
       expiresAt: p.expiresAt?.toISOString() ?? null,
       read: false, // promotions are automatic — always show as new
+      type: 'promotion',
       links: p.scope === 'all'
         ? [{ label: 'ดูสินค้าทั้งหมด', href: '/search' }]
         : productRows.map((row) => ({ label: row.product.name, href: `/product/${encodeURIComponent(row.product.slug)}` })),
@@ -168,5 +194,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       skipDuplicates: true,
     });
   }
+  // Event notifications (support replies) are marked read by row, scoped to
+  // this customer. Concurrent new events stay unread for the next fetch.
+  await prisma.notification.updateMany({
+    where: { customerId: session.id, readAt: null },
+    data: { readAt: new Date() },
+  });
   return NextResponse.json({ success: true });
 }

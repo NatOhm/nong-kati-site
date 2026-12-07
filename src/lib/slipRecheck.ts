@@ -279,6 +279,7 @@ export async function recheckDelayedAttempt(attemptId: string): Promise<RecheckO
     receiverAccount: verification.receiverAccount,
     verifiedBy: verification.verifiedBy,
     raw: verification.raw,
+    amountThb: verification.amountThb,
   });
 
   if (outcome.kind === 'confirmed' || outcome.kind === 'parked') {

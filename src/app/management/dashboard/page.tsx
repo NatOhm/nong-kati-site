@@ -143,13 +143,30 @@ interface DashboardData {
     weekRevenue: number;
     monthOrders: number;
     monthRevenue: number;
+    rangeOrders: number;
+    rangeRevenue: number;
+  };
+  period: {
+    preset: string;
+    labelTh: string;
+    fromDay: string | null;
+    toDay: string | null;
+    bucket: 'day' | 'month';
   };
   revenue: {
     grossRevenue: number;
     netRevenue: number;
+    netRevenueExVat: number;
     vatCollected: number;
     refundAmount: number;
     discountAmount: number;
+    promotionDiscountAmount: number;
+    grossProfit: number;
+    knownCostRevenue: number;
+    unknownCostRevenue: number;
+    profitCoveragePct: number;
+    refundCostRecovery: 'unknown';
+    paymentFees: 'unavailable';
     revenueByDay: { date: string; revenue: number; isToday: boolean }[];
     revenueByPaymentMethod: { method: string; count: number; total: number }[];
     promptpaySharePct: number;
@@ -168,6 +185,7 @@ interface DashboardData {
     totalCustomers: number;
     activeCustomers: number;
     newCustomersThisMonth: number;
+    newCustomersInRange: number;
     averageOrdersPerCustomer: number;
     averageCustomerLifetimeValue: number;
     returningCustomerRate: number;
@@ -220,13 +238,24 @@ const EMPTY: DashboardData = {
     weekRevenue: 0,
     monthOrders: 0,
     monthRevenue: 0,
+    rangeOrders: 0,
+    rangeRevenue: 0,
   },
+  period: { preset: 'today', labelTh: 'วันนี้', fromDay: null, toDay: null, bucket: 'day' },
   revenue: {
     grossRevenue: 0,
     netRevenue: 0,
+    netRevenueExVat: 0,
     vatCollected: 0,
     refundAmount: 0,
     discountAmount: 0,
+    promotionDiscountAmount: 0,
+    grossProfit: 0,
+    knownCostRevenue: 0,
+    unknownCostRevenue: 0,
+    profitCoveragePct: 0,
+    refundCostRecovery: 'unknown',
+    paymentFees: 'unavailable',
     revenueByDay: Array.from({ length: 7 }, () => ({ date: '', revenue: 0, isToday: false })),
     revenueByPaymentMethod: [],
     promptpaySharePct: 0,
@@ -243,6 +272,7 @@ const EMPTY: DashboardData = {
     totalCustomers: 0,
     activeCustomers: 0,
     newCustomersThisMonth: 0,
+    newCustomersInRange: 0,
     averageOrdersPerCustomer: 0,
     averageCustomerLifetimeValue: 0,
     returningCustomerRate: 0,
@@ -266,11 +296,19 @@ export default function AdminDashboardPage(): React.JSX.Element {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<number | null>(null);
-  const [activeTab, setActiveTab] = useState<'today' | 'week' | 'month'>('today');
+  // One shared Bangkok-time range for every metric on the page.
+  const [preset, setPreset] = useState('today');
+  const [customFrom, setCustomFrom] = useState('');
+  const [customTo, setCustomTo] = useState('');
 
   const load = useCallback(async () => {
     try {
-      const d = await adminJson<DashboardData>('/api/v1/admin/dashboard');
+      const params = new URLSearchParams({ range: preset });
+      if (preset === 'custom') {
+        if (customFrom) params.set('from', customFrom);
+        if (customTo) params.set('to', customTo);
+      }
+      const d = await adminJson<DashboardData>(`/api/v1/admin/dashboard?${params.toString()}`);
       setData(d);
       setLastUpdated(Date.now());
     } catch {
@@ -279,7 +317,7 @@ export default function AdminDashboardPage(): React.JSX.Element {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [preset, customFrom, customTo]);
 
   useEffect(() => {
     void load();
@@ -314,12 +352,11 @@ export default function AdminDashboardPage(): React.JSX.Element {
   const recentOrders = data.recentOrders;
   const lowStockItems = data.stock.lowStock;
 
-  const tabData = {
-    today: { orders: sales.todayOrders, revenue: sales.todayRevenue, label: 'วันนี้' },
-    week: { orders: sales.weekOrders, revenue: sales.weekRevenue, label: 'สัปดาห์นี้' },
-    month: { orders: sales.monthOrders, revenue: sales.monthRevenue, label: 'เดือนนี้' },
+  const current = {
+    orders: sales.rangeOrders,
+    revenue: sales.rangeRevenue,
+    label: data.period.labelTh,
   };
-  const current = tabData[activeTab];
 
   const paymentMax = Math.max(...revenue.revenueByPaymentMethod.map((p) => p.count));
 
@@ -357,22 +394,48 @@ export default function AdminDashboardPage(): React.JSX.Element {
               </button>
             </p>
           </div>
-          <div className="flex items-center gap-1 rounded-lg border border-line-subtle bg-surface p-1">
-            {(['today', 'week', 'month'] as const).map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                aria-pressed={activeTab === tab}
-                className={cn(
-                  'transition-smart rounded-md px-3 py-1.5 text-xs font-medium',
-                  activeTab === tab
-                    ? 'bg-peach-500 text-white'
-                    : 'text-fg-placeholder hover:text-fg',
-                )}
-              >
-                {tabData[tab].label}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-2">
+            <label htmlFor="dashboard-range" className="sr-only">
+              ช่วงเวลา
+            </label>
+            <select
+              id="dashboard-range"
+              value={preset}
+              onChange={(e) => setPreset(e.target.value)}
+              className="rounded-lg border border-line-subtle bg-surface px-3 py-1.5 text-xs font-medium text-fg"
+            >
+              <option value="today">วันนี้</option>
+              <option value="7d">7 วันล่าสุด</option>
+              <option value="30d">30 วันล่าสุด</option>
+              <option value="90d">90 วันล่าสุด</option>
+              <option value="month">เดือนนี้</option>
+              <option value="prev_month">เดือนก่อน</option>
+              <option value="year">ปีนี้</option>
+              <option value="all">ทั้งหมด</option>
+              <option value="custom">กำหนดเอง</option>
+            </select>
+            {preset === 'custom' && (
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="date"
+                  aria-label="ตั้งแต่วันที่"
+                  value={customFrom}
+                  onChange={(e) => setCustomFrom(e.target.value)}
+                  className="rounded-lg border border-line-subtle bg-surface px-2 py-1.5 text-xs text-fg"
+                />
+                <span className="text-xs text-fg-placeholder">ถึง</span>
+                <input
+                  type="date"
+                  aria-label="ถึงวันที่"
+                  value={customTo}
+                  onChange={(e) => setCustomTo(e.target.value)}
+                  className="rounded-lg border border-line-subtle bg-surface px-2 py-1.5 text-xs text-fg"
+                />
+              </div>
+            )}
+            <span className="rounded-full bg-surface px-2.5 py-1 text-xs text-fg-placeholder">
+              {data.period.labelTh}
+            </span>
           </div>
         </div>
 
@@ -405,9 +468,31 @@ export default function AdminDashboardPage(): React.JSX.Element {
             icon={Users}
             label="ลูกค้าทั้งหมด"
             value={customers.totalCustomers.toLocaleString()}
-            subtitle={`+${customers.newCustomersThisMonth} เดือนนี้ · ${customers.returningCustomerRate}% กลับมาซื้อ`}
+            subtitle={`+${customers.newCustomersInRange} ในช่วงนี้ · ${customers.returningCustomerRate}% กลับมาซื้อ`}
             iconBg="bg-surface text-fg-muted"
           />
+        </div>
+
+        {/* ── Gross Profit (cost snapshot basis) ── */}
+        <div className="rounded-xl border border-line-subtle bg-surface p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-fg-secondary">
+              กำไรขั้นต้น · {data.period.labelTh}
+            </h2>
+            <span className="text-xs text-fg-placeholder">
+              ครอบคลุมต้นทุน {revenue.profitCoveragePct}% ของรายได้ก่อน VAT
+            </span>
+          </div>
+          <MetricGrid columns={4}>
+            <MiniStat label="กำไรขั้นต้น" value={revenue.grossProfit} icon={TrendingUp} tone="positive" />
+            <MiniStat label="รายได้ที่ทราบต้นทุน" value={revenue.knownCostRevenue} icon={DollarSign} tone="brand" />
+            <MiniStat label="รายได้ที่ยังไม่ทราบต้นทุน" value={revenue.unknownCostRevenue} icon={AlertTriangle} tone="muted" />
+            <MiniStat label="คืนเงิน" value={revenue.refundAmount} icon={RotateCcw} tone="negative" />
+          </MetricGrid>
+          <p className="mt-3 text-[11px] text-fg-placeholder">
+            รายได้ก่อน VAT {formatThb(revenue.netRevenueExVat)} · ค่าสื่อ/ค่าธรรมเนียมผู้ให้บริการชำระเงิน: ไม่มีข้อมูล
+            · ต้นทุนจากการคืนเงิน: ไม่ทราบ
+          </p>
         </div>
 
         {/* ── Revenue Breakdown Bar ── */}
@@ -458,7 +543,9 @@ export default function AdminDashboardPage(): React.JSX.Element {
           {/* Revenue Chart */}
           <div className="rounded-xl border border-line-subtle bg-surface p-5 lg:col-span-2">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-fg-secondary">รายได้ 7 วันล่าสุด</h2>
+              <h2 className="text-sm font-semibold text-fg-secondary">
+                รายได้ · {data.period.labelTh}
+              </h2>
               <Link
                 href="/management/analytics"
                 className="flex items-center gap-1 text-xs text-fg-brand hover:text-fg-brand"

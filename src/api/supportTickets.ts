@@ -9,6 +9,13 @@ import { createHmac, randomInt } from 'node:crypto';
 
 import { prisma } from '@/lib/db';
 import { checkPermission } from '@/lib/rbac';
+import {
+  appendAdminMessage,
+  adminUnreadTicketCount,
+  loadThread,
+  markThreadRead,
+  type SupportMessageView,
+} from '@/lib/supportMessages';
 import type { SupportTicket, AdminUser } from '@prisma/client';
 
 const SECRET =
@@ -63,16 +70,33 @@ export async function createSupportTicket(
   });
   if (!rl.allowed) return { error: 'RATE_LIMITED' };
 
-  const ticket = await prisma.supportTicket.create({
-    data: {
-      ticketNumber: await nextTicketNumber(),
-      customerId: input.customerId,
-      customerEmail: input.email,
-      customerName: input.name,
-      subject: input.subject,
-      message: input.message,
-      status: 'open',
-    },
+  const ticketNumber = await nextTicketNumber();
+  const ticket = await prisma.$transaction(async (tx) => {
+    const created = await tx.supportTicket.create({
+      data: {
+        ticketNumber,
+        customerId: input.customerId,
+        customerEmail: input.email,
+        customerName: input.name,
+        subject: input.subject,
+        message: input.message,
+        status: 'open',
+      },
+    });
+    // Start the two-way history with the customer's opening message.
+    await tx.supportMessage.create({
+      data: {
+        ticketId: created.id,
+        authorType: 'customer',
+        authorId: input.customerId,
+        authorName: input.name,
+        body: input.message,
+        readByCustomerAt: created.createdAt,
+        // Not read by the admin team yet.
+        dedupeKey: `initial:${created.id}`,
+      },
+    });
+    return created;
   });
   return { ticket };
 }
@@ -86,6 +110,8 @@ export interface AdminTicketListItem {
   customerName: string | null;
   createdAt: string;
   answeredAt: string | null;
+  /** Customer messages nobody on the team has opened yet (shared inbox). */
+  unreadCount: number;
 }
 
 export async function adminListTickets(params: {
@@ -93,7 +119,12 @@ export async function adminListTickets(params: {
   q?: string;
   page: number;
   pageSize: number;
-}): Promise<{ items: AdminTicketListItem[]; total: number; openCount: number }> {
+}): Promise<{
+  items: AdminTicketListItem[];
+  total: number;
+  openCount: number;
+  unreadCount: number;
+}> {
   const where = {
     ...(params.status ? { status: params.status } : {}),
     ...(params.q
@@ -107,15 +138,17 @@ export async function adminListTickets(params: {
       : {}),
   };
 
-  const [rows, total, openCount] = await Promise.all([
+  const [rows, total, openCount, unreadCount] = await Promise.all([
     prisma.supportTicket.findMany({
       where,
       orderBy: { createdAt: 'desc' },
       skip: (params.page - 1) * params.pageSize,
       take: params.pageSize,
+      include: { _count: { select: { messages: { where: { readByAdminAt: null } } } } },
     }),
     prisma.supportTicket.count({ where }),
     prisma.supportTicket.count({ where: { status: 'open' } }),
+    adminUnreadTicketCount(),
   ]);
 
   return {
@@ -128,9 +161,11 @@ export async function adminListTickets(params: {
       customerName: t.customerName,
       createdAt: t.createdAt.toISOString(),
       answeredAt: t.answeredAt?.toISOString() ?? null,
+      unreadCount: t._count.messages,
     })),
     total,
     openCount,
+    unreadCount,
   };
 }
 
@@ -139,6 +174,7 @@ export interface AdminTicketDetail extends AdminTicketListItem {
   adminReply: string | null;
   answeredByName: string | null;
   closedAt: string | null;
+  messages: SupportMessageView[];
 }
 
 export async function adminGetTicket(
@@ -146,9 +182,20 @@ export async function adminGetTicket(
 ): Promise<{ ticket: AdminTicketDetail; answeredBy?: AdminUser } | null> {
   const t = await prisma.supportTicket.findUnique({
     where: { id },
-    include: { answeredBy: { select: { fullName: true } } },
+    include: {
+      answeredBy: { select: { fullName: true } },
+      _count: { select: { messages: { where: { readByAdminAt: null } } } },
+    },
   });
   if (!t) return null;
+  const thread = await loadThread(id, 'admin');
+  // Mark only the messages present in this snapshot; a concurrently arriving
+  // customer message stays unread.
+  await markThreadRead(
+    id,
+    'admin',
+    thread.messages.map((m) => m.id),
+  ).catch(() => {});
   return {
     ticket: {
       id: t.id,
@@ -163,6 +210,8 @@ export async function adminGetTicket(
       adminReply: t.adminReply,
       answeredByName: t.answeredBy?.fullName ?? null,
       closedAt: t.closedAt?.toISOString() ?? null,
+      unreadCount: t._count.messages,
+      messages: thread.messages,
     },
   };
 }
@@ -180,14 +229,18 @@ export async function adminUpdateTicket(
 
   if (action === 'reply') {
     if (!reply?.trim()) return { error: 'REPLY_REQUIRED' };
-    await prisma.supportTicket.update({
-      where: { id },
-      data: {
-        adminReply: reply.trim(),
-        answeredById: adminId,
-        answeredAt: new Date(),
-        status: 'answered',
-      },
+    const admin = await prisma.adminUser.findUnique({
+      where: { id: adminId },
+      select: { fullName: true },
+    });
+    await appendAdminMessage({
+      ticketId: id,
+      ticketNumber: ticket.ticketNumber,
+      customerId: ticket.customerId,
+      adminId,
+      adminName: admin?.fullName ?? null,
+      subject: ticket.subject,
+      body: reply.trim(),
     });
     return { ok: true };
   }

@@ -7,6 +7,9 @@ import { LOW_STOCK_THRESHOLD } from '@/lib/lowStock';
 import { computeAvailability, sumAvailability } from '@/lib/availability';
 import { readPendingUnpaidDemand } from '@/lib/holds';
 import { bangkokDayStart, bangkokMonthStart } from '@/lib/bangkokTime';
+import { resolveRange } from '@/lib/reports/dateRange';
+import { summarizeRange, REVENUE_STATUSES } from '@/lib/reports/financials';
+import { revenueSeries } from '@/lib/reports/revenueSeries';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,6 +27,10 @@ function bearer(req: NextRequest): string | null {
  * catalogue/order/support managers were shown no menu entry and then 403'd.
  * Keeping the two permissions separate stops the dashboard from becoming a
  * back door into Analytics & Reports.
+ *
+ * Query: ?range=today|7d|30d|90d|month|prev_month|year|all|custom&from=&to=
+ * All money metrics follow the resolved Bangkok-time window. The fixed
+ * "revenueThisMonth" comparison panel intentionally does not.
  */
 export async function GET(req: NextRequest): Promise<NextResponse> {
   const token = bearer(req);
@@ -33,44 +40,44 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: check.error ?? 'FORBIDDEN' }, { status: 403 });
   }
 
-  const today = bangkokDayStart(0);
-  const weekAgo = bangkokDayStart(6);
-  const month = bangkokMonthStart();
+  const url = new URL(req.url);
+  const range = resolveRange(
+    url.searchParams.get('range') ?? 'all',
+    url.searchParams.get('from'),
+    url.searchParams.get('to'),
+  );
 
-  // Review: revenue figures must exclude pending/failed/expired orders.
-  // Same canonical set the customer-sales report uses.
-  const REVENUE_STATUSES = ['payment_confirmed', 'code_delivered', 'completed'];
+  const today = bangkokDayStart(0);
+  const month = bangkokMonthStart();
+  const rangeFilter = range.from || range.to
+    ? {
+        ...(range.from ? { gte: range.from } : {}),
+        ...(range.to ? { lt: range.to } : {}),
+      }
+    : null;
+
+  // Awaited first: if the summary query fails, the remaining aggregate
+  // promises must not be created and left unhandled.
+  const summary = await summarizeRange(range);
 
   const [
     todayAgg,
-    weekAgg,
     monthAgg,
-    allAgg,
     statusCounts,
     monthVatAgg,
     refundsAgg,
     monthRefundsAgg,
+    paymentGroups,
+    series,
+    topItemGroups,
   ] = await Promise.all([
     prisma.order.aggregate({
-      where: { createdAt: { gte: today }, status: { in: REVENUE_STATUSES } },
-      _count: { _all: true },
-      _sum: { totalAmountThb: true, discountThb: true },
-    }),
-    prisma.order.aggregate({
-      where: { createdAt: { gte: weekAgo }, status: { in: REVENUE_STATUSES } },
+      where: { createdAt: { gte: today }, status: { in: [...REVENUE_STATUSES] } },
       _count: { _all: true },
       _sum: { totalAmountThb: true },
     }),
     prisma.order.aggregate({
-      where: { createdAt: { gte: month }, status: { in: REVENUE_STATUSES } },
-      _count: { _all: true },
-      // discountThb rides along so the month panel's discount needs no extra
-      // aggregate (the old monthDiscountAgg was a separate completed-only
-      // query whose scope disagreed with the month revenue it sat beside).
-      _sum: { totalAmountThb: true, discountThb: true },
-    }),
-    prisma.order.aggregate({
-      where: { status: 'completed' },
+      where: { createdAt: { gte: month }, status: { in: [...REVENUE_STATUSES] } },
       _count: { _all: true },
       _sum: { totalAmountThb: true, discountThb: true },
     }),
@@ -84,12 +91,25 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       where: { createdAt: { gte: month } },
       _sum: { amountThb: true },
     }),
+    prisma.order.groupBy({
+      by: ['paymentMethod'],
+      where: { status: { in: [...REVENUE_STATUSES] }, ...(rangeFilter ? { createdAt: rangeFilter } : {}) },
+      _count: { _all: true },
+      _sum: { totalAmountThb: true },
+    }),
+    revenueSeries(range),
+    prisma.orderItem.groupBy({
+      by: ['variantId', 'productNameTh'],
+      where: { order: { status: { in: [...REVENUE_STATUSES] }, ...(rangeFilter ? { createdAt: rangeFilter } : {}) } },
+      _sum: { quantity: true, lineTotalThb: true },
+      orderBy: { _sum: { quantity: 'desc' } },
+      take: 8,
+    }),
   ]);
 
   const statusCount = (s: string) => statusCounts.find((x) => x.status === s)?._count._all ?? 0;
 
-  // Status cards are TIME-SCOPED (review): the groupBy above is all-time, so
-  // today counts re-aggregate within the window instead of reusing it.
+  // Status cards are TIME-SCOPED: today counts re-aggregate within the window.
   const todayStatusGroups = await prisma.order.groupBy({
     by: ['status'],
     where: { createdAt: { gte: today } },
@@ -98,35 +118,15 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   const todayStatusCount = (s: string) =>
     todayStatusGroups.find((x) => x.status === s)?._count._all ?? 0;
 
-  // Revenue by day (last 7 days, completed only). Keys are LOCAL date parts:
-  // toISOString() renders the local-midnight Date in UTC, which in ICT (UTC+7)
-  // shifted every key back a day — bars labelled one day early and the client
-  // clock could never match "today" (review 2026-10-24). `isToday` is decided
-  // here so the client no longer needs its own clock at all.
   const localDayKey = (d: Date) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const revenueByDay: { date: string; revenue: number; isToday: boolean }[] = [];
-  for (let i = 6; i >= 0; i--) {
-    const start = bangkokDayStart(i);
-    const end = bangkokDayStart(i - 1);
-    const agg = await prisma.order.aggregate({
-      where: { status: 'completed', completedAt: { gte: start, lt: end } },
-      _sum: { totalAmountThb: true },
-    });
-    revenueByDay.push({
-      date: localDayKey(start),
-      revenue: Number(agg._sum.totalAmountThb ?? 0),
-      isToday: i === 0,
-    });
-  }
+  const todayKey = localDayKey(today);
+  const revenueByDay = series.map((b) => ({
+    date: b.key,
+    revenue: b.revenue,
+    isToday: b.key === todayKey,
+  }));
 
-  // Payment methods (completed, all time)
-  const paymentGroups = await prisma.order.groupBy({
-    by: ['paymentMethod'],
-    where: { status: 'completed' },
-    _count: { _all: true },
-    _sum: { totalAmountThb: true },
-  });
   const revenueByPaymentMethod = paymentGroups
     .filter((p) => p.paymentMethod !== null)
     .map((p) => ({
@@ -135,36 +135,22 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       total: Number(p._sum.totalAmountThb ?? 0),
     }));
 
-  // Top products (completed orders)
-  const topItemGroups = await prisma.orderItem.groupBy({
-    by: ['variantId', 'productNameTh'],
-    where: { order: { status: 'completed' } },
-    _sum: { quantity: true, lineTotalThb: true },
-    orderBy: { _sum: { quantity: 'desc' } },
-    take: 8,
-  });
+  const [totalCustomers, activeCustomers, newCustomers, newCustomersInRange, repeatBase] =
+    await Promise.all([
+      prisma.customer.count(),
+      prisma.customer.count({ where: { orders: { some: { status: 'completed' } } } }),
+      prisma.customer.count({ where: { createdAt: { gte: month } } }),
+      prisma.customer.count({
+        where: { createdAt: rangeFilter ? rangeFilter : { gte: new Date(0) } },
+      }),
+      prisma.customer.findMany({
+        select: { _count: { select: { orders: { where: { status: 'completed' } } } } },
+        orderBy: { createdAt: 'asc' },
+        take: 500,
+      }),
+    ]);
 
-  // Customer analytics
-  const [totalCustomers, activeCustomers, newCustomers, repeatBase] = await Promise.all([
-    prisma.customer.count(),
-    prisma.customer.count({ where: { orders: { some: { status: 'completed' } } } }),
-    prisma.customer.count({ where: { createdAt: { gte: month } } }),
-    // Repeat-buyer numerator for returningCustomerRate: the same 500-customer
-    // analytical set as before, selecting only the completed-order count. The
-    // old query also pulled full email PII plus every order row to build a
-    // top-customers list nothing ever rendered (deleted review 2026-10-24).
-    prisma.customer.findMany({
-      select: { _count: { select: { orders: { where: { status: 'completed' } } } } },
-      orderBy: { createdAt: 'asc' },
-      take: 500,
-    }),
-  ]);
-
-  // Stock — three numbers, not one (PIX-I01). `stock` is a hand-edited integer;
-  // delivery reads GiftCode rows; unpaid demand is derived. The tile used to
-  // alert on the first number alone, which reads as "almost sold out" on a
-  // package that can deliver nothing — and hides a package with codes but a
-  // low typed stock. Read-only: this block writes nothing.
+  // Stock — three numbers, not one (PIX-I01). Read-only: writes nothing.
   const stockRows = await prisma.productVariant.findMany({
     select: {
       id: true,
@@ -185,19 +171,13 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     }),
   }));
   const stockTotals = sumAvailability(stockAvailability.map((r) => r.availability));
-  // Alert on what can actually be handed over now (the estimate), not on the
-  // edited number. Active variants only, matching the previous scope.
   const lowStock = stockAvailability
     .filter((r) => r.row.isActive && r.availability.estimatedAvailable <= LOW_STOCK_THRESHOLD)
     .sort((a, b) => a.availability.estimatedAvailable - b.availability.estimatedAvailable)
     .slice(0, 8);
 
-  // Review [High]: full customer PII (email) is only for holders of
-  // customers:read:full. Everyone else with dashboard:read gets masked emails
-  // (maskEmail from lib/rbac — the same helper the order/topup routes use).
   const canSeeFullPii = check.payload?.perms.includes('customers:read:full') ?? false;
 
-  // Recent orders (live)
   const recentOrders = await prisma.order.findMany({
     orderBy: { createdAt: 'desc' },
     take: 5,
@@ -213,31 +193,23 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     },
   });
 
-  const grossRevenue = Number(allAgg._sum.totalAmountThb ?? 0);
-  const discounts = Number(allAgg._sum.discountThb ?? 0);
-  const refundAmount = Number(refundsAgg._sum.amountThb ?? 0);
-  const completedOrders = allAgg._count._all;
-  const averageOrderValue = completedOrders > 0 ? grossRevenue / completedOrders : 0;
+  const grossRevenue = summary.grossRevenueThb;
+  const discounts = summary.discountThb + summary.promotionDiscountThb;
+  const refundAmount = summary.refundedThb;
+  const completedOrders = summary.ordersCount;
+  const averageOrderValue = summary.averageOrderValueThb;
 
-  // PromptPay share (review 2026-10-24): the page read
-  // revenueByPaymentMethod[0] — groupBy returns groups in arbitrary order, so
-  // a wallet-first store showed the WALLET figure labelled "PromptPay" (28%
-  // when the truth was 66%) and an empty store rendered NaN%. Look the method
-  // up by name and guard the division.
   const promptpayRevenue =
     revenueByPaymentMethod.find((p) => p.method === 'promptpay')?.total ?? 0;
   const promptpaySharePct =
     grossRevenue > 0 ? Math.round((promptpayRevenue / grossRevenue) * 100) : 0;
 
-  // Month panel figures — scoped to THIS month (the panel previously showed
-  // the all-time block under a hardcoded "กรกฎาคม 2026" header: ฿972 lifetime
-  // presented as October's ฿312).
   const monthGross = Number(monthAgg._sum.totalAmountThb ?? 0);
   const monthDiscount = Number(monthAgg._sum.discountThb ?? 0);
   const monthVat = Math.round(Number(monthVatAgg._sum.vatAmountThb ?? 0) * 100) / 100;
   const monthRefund = Number(monthRefundsAgg._sum.amountThb ?? 0);
-  // VAT is historical order data: use each order's saved VAT amount instead
-  // of applying today's rate to revenue from orders placed under old settings.
+
+  // All-time VAT collected — historical saved amounts, never today's rate.
   const vatGroups = await prisma.order.groupBy({
     by: ['vatEnabled'],
     where: { status: 'completed', vatEnabled: true },
@@ -247,8 +219,6 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     vatGroups.reduce((sum, group) => sum + Number(group._sum.vatAmountThb ?? 0), 0) * 100,
   ) / 100;
 
-  // Returning-customer rate (review): numerator is every repeat customer in the
-  // 500-customer analytical set, denominator is the active base.
   const repeatCustomers = repeatBase.filter((c) => (c._count?.orders ?? 0) >= 2).length;
   const activeBase = Math.max(activeCustomers, 1);
   const averageOrdersPerCustomer = Math.round((completedOrders / activeBase) * 10) / 10;
@@ -260,26 +230,44 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       todayOrders: todayAgg._count._all,
       todayRevenue: Number(todayAgg._sum.totalAmountThb ?? 0),
       todayCompleted: todayStatusCount('completed'),
-      // No writer ever sets Order.status='failed' (the failed writers are
-      // emailOutbox/paymentAttempt) — 'expired' is the real dead-order term.
       todayFailed: todayStatusCount('expired'),
       pendingManualFulfilment: statusCount('pending_manual_fulfilment'),
       lowStockAlerts: lowStock.length,
-      weekOrders: weekAgg._count._all,
-      weekRevenue: Number(weekAgg._sum.totalAmountThb ?? 0),
+      weekOrders: summary.ordersCount,
+      weekRevenue: summary.grossRevenueThb,
       monthOrders: monthAgg._count._all,
       monthRevenue: monthGross,
+      rangeOrders: summary.ordersCount,
+      rangeRevenue: summary.grossRevenueThb,
+    },
+    period: {
+      preset: range.preset,
+      labelTh: range.labelTh,
+      fromDay: range.fromDay,
+      toDay: range.toDay,
+      bucket: range.bucket,
     },
     revenue: {
       grossRevenue,
+      // Legacy field kept for the existing panel: gross minus recorded discounts.
       netRevenue: grossRevenue - discounts,
-      vatCollected,
+      // The profit basis: recorded ex-VAT net revenue.
+      netRevenueExVat: summary.netRevenueExVatThb,
+      vatCollected: summary.vatThb,
       refundAmount,
-      discountAmount: discounts,
+      discountAmount: summary.discountThb,
+      promotionDiscountAmount: summary.promotionDiscountThb,
       averageOrderValue,
       revenueByDay,
       revenueByPaymentMethod,
       promptpaySharePct,
+      // Gross profit (never "net profit"): payment fees are not in this schema.
+      grossProfit: summary.grossProfitThb,
+      knownCostRevenue: summary.knownCostRevenueThb,
+      unknownCostRevenue: summary.unknownCostRevenueThb,
+      profitCoveragePct: summary.profitCoveragePct,
+      refundCostRecovery: summary.refundCostRecovery,
+      paymentFees: summary.paymentFees,
       revenueThisMonth: {
         grossRevenue: monthGross,
         netRevenue: monthGross - monthDiscount,
@@ -287,6 +275,8 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
         discountAmount: monthDiscount,
         refundAmount: monthRefund,
       },
+      allTimeVatCollected: vatCollected,
+      allTimeRefundAmount: Number(refundsAgg._sum.amountThb ?? 0),
     },
     products: {
       topProducts: topItemGroups.map((t) => ({
@@ -300,13 +290,12 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       totalCustomers,
       activeCustomers,
       newCustomersThisMonth: newCustomers,
+      newCustomersInRange,
       averageOrdersPerCustomer,
       averageCustomerLifetimeValue,
       returningCustomerRate,
     },
     stock: {
-      // `totalUnits` kept as the nominal alias so existing consumers keep
-      // reading the same number under the same key (additive change only).
       totalUnits: stockTotals.nominalStock,
       nominalUnits: stockTotals.nominalStock,
       readyUnits: stockTotals.readyInventory,
@@ -326,8 +315,6 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     },
     recentOrders: recentOrders.map((o) => ({
       id: o.orderNumber,
-      // PII: a dashboard:read role without customers:read:full gets the
-      // masked email (regression-asserted in admin-pii-masking).
       customer: canSeeFullPii ? o.customerEmail : maskEmail(o.customerEmail),
       product: o.items[0]?.productNameTh ?? '—',
       amount: Number(o.totalAmountThb),

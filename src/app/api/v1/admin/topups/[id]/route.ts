@@ -60,11 +60,21 @@ export async function POST(
       });
       if (!log) throw new Error('TOPUP_NOT_FOUND');
       if (log.status !== 'pending') throw new Error('ALREADY_REVIEWED');
+      // Manual approval is an exception path for slips the verifier did not
+      // settle — it must NOT launder a bank reference the global claim already
+      // refused. The automatic path records that fact on the row.
+      if (
+        action === 'approve' &&
+        (log.failureReason?.startsWith('DUPLICATE_REF') ?? false)
+      ) {
+        throw new Error('DUPLICATE_REF');
+      }
 
       const moved = await tx.topUpLog.updateMany({
         where: { id, status: 'pending' },
         data: {
           status: action === 'approve' ? 'completed' : 'failed',
+          reviewedById: adminId,
           // `reference` already holds the transfer slip path
           // (/api/v1/payments/slip-download/…); writing `note` over it erased
           // the only evidence of the transfer the admin just checked. The
@@ -121,7 +131,7 @@ export async function POST(
     if (code === 'TOPUP_NOT_FOUND') {
       return NextResponse.json({ error: code }, { status: 404 });
     }
-    if (code === 'ALREADY_REVIEWED') {
+    if (code === 'ALREADY_REVIEWED' || code === 'DUPLICATE_REF') {
       return NextResponse.json({ error: code }, { status: 409 });
     }
     return NextResponse.json({ error: 'TOPUP_REVIEW_FAILED' }, { status: 500 });

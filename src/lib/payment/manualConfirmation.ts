@@ -15,6 +15,8 @@
  */
 import type { Prisma } from '@prisma/client';
 
+import { claimVerifiedSlip } from '@/lib/payment/verifiedSlipClaim';
+
 /** Short enough not to be a real bank reference — refuse rather than record noise. */
 export const MANUAL_BANK_REF_MIN_LENGTH = 6;
 
@@ -85,6 +87,16 @@ export async function settleManualPayment(
     slipVerifiedBy: args.verifiedBy,
     webhookReceivedAt: new Date(),
   };
+
+  // Cross-workflow guard: a reference already claimed by a wallet top-up (or
+  // another order) must not settle this one by hand either.
+  const claim = await claimVerifiedSlip(tx, {
+    ref,
+    workflow: 'order',
+    refId: args.orderId,
+    amountThb: args.amountThb,
+  });
+  if (!claim.ok) return { ok: false, reason: 'BANK_REF_ALREADY_USED' };
 
   const pending = await tx.paymentAttempt.findFirst({
     where: { orderId: args.orderId, status: 'pending' },

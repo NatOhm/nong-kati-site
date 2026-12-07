@@ -38,6 +38,10 @@ import { confirmVerifiedSlip } from '@/lib/payment/slipConfirmation';
 type Tx = {
   paymentAttempt: { update: (args: Record<string, unknown>) => Promise<Record<string, unknown>> };
   order: { update: (args: Record<string, unknown>) => Promise<Record<string, unknown>> };
+  verifiedSlipClaim: {
+    findUnique: (args: Record<string, unknown>) => Promise<Record<string, unknown> | null>;
+    create: (args: Record<string, unknown>) => Promise<Record<string, unknown>>;
+  };
 };
 
 function makeTx(): Tx {
@@ -49,6 +53,10 @@ function makeTx(): Tx {
       },
     },
     order: { update: async () => ({}) },
+    verifiedSlipClaim: {
+      findUnique: async () => null,
+      create: async () => ({}),
+    },
   };
 }
 
@@ -87,6 +95,7 @@ async function confirm(): Promise<Outcome> {
     receiverAccount: 'xxx-x-x3578-x',
     verifiedBy: 'slip2go:auto',
     raw: {},
+    amountThb: 100,
   })) as unknown as Outcome;
 }
 

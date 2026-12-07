@@ -19,6 +19,9 @@ interface NotificationItem {
   body: string;
   expiresAt: string | null;
   read: boolean;
+  type?: 'coupon' | 'promotion' | 'support';
+  /** Where a durable event (support reply) opens. */
+  href?: string;
   links?: Array<{ label: string; href: string }>;
 }
 
@@ -136,17 +139,31 @@ export function NotificationsDropdown(): React.JSX.Element {
                       <Tag size={16} />
                     </div>
                     <div className="min-w-0">
-                      {n.code ? (
+                      {n.href && (
+                        <Link
+                          href={n.href}
+                          onClick={() => setOpen(false)}
+                          className="block rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-brand"
+                        >
+                          <p className="truncate text-sm font-medium text-fg hover:text-fg-brand">
+                            {n.title}
+                          </p>
+                          <p className="text-xs text-fg-placeholder">{n.body}</p>
+                        </Link>
+                      )}
+                      {!n.href && n.code ? (
                         <p className="truncate text-sm font-medium text-fg">
                           <span className="inline-block rounded-md bg-peach-100 px-1.5 py-0.5 text-[11px] font-mono font-semibold text-peach-800 mr-1">
                             {n.code}
                           </span>
                           {n.title}
                         </p>
-                      ) : (
+                      ) : !n.href ? (
                         <p className="truncate text-sm font-medium text-fg">{n.title}</p>
+                      ) : null}
+                      {!n.href && (
+                        <p className="text-xs text-fg-placeholder">{n.body}</p>
                       )}
-                      <p className="text-xs text-fg-placeholder">{n.body}</p>
                       {n.links && n.links.length > 0 && (
                         <div className="mt-1 flex flex-wrap gap-x-2 gap-y-1">
                           {n.links.map((link) => (

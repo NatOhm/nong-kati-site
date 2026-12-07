@@ -31,6 +31,12 @@ export interface CustomerSalesRawRow {
   orders: number;
   units: number;
   spendThb: number;
+  /** Ex-VAT net revenue for this customer's revenue-recognized items. */
+  netRevenueExVatThb: number;
+  /** Ex-VAT revenue on items that HAVE a recorded cost. */
+  knownCostRevenueThb: number;
+  /** Ex-VAT revenue on items whose cost is UNKNOWN (never counted as zero). */
+  unknownCostRevenueThb: number;
   profitThb: number;
   profitCoveragePct: number;
 }
@@ -45,15 +51,22 @@ export interface CustomerSalesRow {
   orders: number;
   units: number;
   spendThb: number;
+  netRevenueExVatThb: number;
+  knownCostRevenueThb: number;
+  unknownCostRevenueThb: number;
   profitThb: number;
   profitCoveragePct: number;
 }
 
 /**
  * Per-customer purchase statistics over revenue-recognized orders.
- * Profit per customer = Σ(lineTotal − unitCost × qty) using the variant's
- * costThb; items without a cost are excluded from profit, not zeroed (a
- * null cost is "unknown", not "free"). Sorted by spend, descending.
+ *
+ * Gross profit = Σ(finalLineExVat − unitCostThb × qty). The cost is the
+ * IMMUTABLE OrderItem.unitCostThb snapshot, never the variant's current
+ * costThb — editing a cost today must not rewrite last month's profit.
+ * Pre-release rows have unitCostThb NULL and are therefore UNKNOWN, not free:
+ * their revenue is reported separately and excluded from profit and coverage.
+ * Sorted by spend, descending.
  */
 export async function aggregateCustomerSales(
   period: 'all' | 'month',
@@ -72,7 +85,8 @@ export async function aggregateCustomerSales(
         select: {
           quantity: true,
           lineTotalThb: true,
-          variant: { select: { costThb: true } },
+          finalLineExVat: true,
+          unitCostThb: true,
         },
       },
       customer: {
@@ -81,10 +95,7 @@ export async function aggregateCustomerSales(
     },
   });
 
-  const byCustomer = new Map<
-    string,
-    Omit<CustomerSalesRawRow, 'profitCoveragePct'> & { profitKnownThb: number }
-  >();
+  const byCustomer = new Map<string, CustomerSalesRawRow>();
   for (const o of orders) {
     const c = o.customer;
     if (!c) continue;
@@ -99,8 +110,11 @@ export async function aggregateCustomerSales(
         orders: 0,
         units: 0,
         spendThb: 0,
+        netRevenueExVatThb: 0,
+        knownCostRevenueThb: 0,
+        unknownCostRevenueThb: 0,
         profitThb: 0,
-        profitKnownThb: 0,
+        profitCoveragePct: 0,
       };
       byCustomer.set(c.id, row);
     }
@@ -108,12 +122,15 @@ export async function aggregateCustomerSales(
     for (const item of o.items) {
       const qty = item.quantity;
       const line = Number(item.lineTotalThb);
+      const exVat = Number(item.finalLineExVat ?? item.lineTotalThb);
       row.units += qty;
       row.spendThb += line;
-      const cost = item.variant?.costThb;
-      if (cost != null) {
-        row.profitThb += line - Number(cost) * qty;
-        row.profitKnownThb += line;
+      row.netRevenueExVatThb += exVat;
+      if (item.unitCostThb != null) {
+        row.knownCostRevenueThb += exVat;
+        row.profitThb += exVat - Number(item.unitCostThb) * qty;
+      } else {
+        row.unknownCostRevenueThb += exVat;
       }
     }
   }
@@ -121,17 +138,13 @@ export async function aggregateCustomerSales(
   return [...byCustomer.values()]
     .sort((a, b) => b.spendThb - a.spendThb)
     .map((r) => ({
-      customerId: r.customerId,
-      email: r.email,
-      fullName: r.fullName,
-      tier: r.tier,
-      walletBalanceThb: r.walletBalanceThb,
-      orders: r.orders,
-      units: r.units,
-      spendThb: r.spendThb,
-      profitThb: r.profitThb,
-      // Profit covers only costed items; pct relative to those items' revenue.
-      profitCoveragePct: r.spendThb > 0 ? Math.round((r.profitKnownThb / r.spendThb) * 100) : 0,
+      ...r,
+      // Profit covers only costed items; pct relative to those items' ex-VAT
+      // revenue. Items without a cost are excluded, never treated as free.
+      profitCoveragePct:
+        r.netRevenueExVatThb > 0
+          ? Math.round((r.knownCostRevenueThb / r.netRevenueExVatThb) * 100)
+          : 0,
     }));
 }
 
@@ -154,6 +167,9 @@ export function maskCustomerSalesRows(
     orders: r.orders,
     units: r.units,
     spendThb: r.spendThb,
+    netRevenueExVatThb: r.netRevenueExVatThb,
+    knownCostRevenueThb: r.knownCostRevenueThb,
+    unknownCostRevenueThb: r.unknownCostRevenueThb,
     profitThb: r.profitThb,
     profitCoveragePct: r.profitCoveragePct,
   }));
@@ -187,7 +203,10 @@ export function toCustomerSalesCsv(rows: CustomerSalesRow[]): string {
     'ออเดอร์',
     'ชิ้น',
     'ยอดซื้อ (บาท)',
-    'กำไร (บาท)',
+    'รายได้สุทธิก่อน VAT (บาท)',
+    'รายได้ที่ทราบต้นทุน (บาท)',
+    'รายได้ที่ยังไม่ทราบต้นทุน (บาท)',
+    'กำไรขั้นต้น (บาท)',
     'กำไรครอบคลุมข้อมูลต้นทุน (%)',
     'วอลเล็ต (บาท)',
   ];
@@ -199,6 +218,9 @@ export function toCustomerSalesCsv(rows: CustomerSalesRow[]): string {
       r.orders,
       r.units,
       r.spendThb.toFixed(2),
+      r.netRevenueExVatThb.toFixed(2),
+      r.knownCostRevenueThb.toFixed(2),
+      r.unknownCostRevenueThb.toFixed(2),
       r.profitThb.toFixed(2),
       r.profitCoveragePct,
       (r.walletBalanceThb ?? 0).toFixed(2),

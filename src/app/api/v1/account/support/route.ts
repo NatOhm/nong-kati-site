@@ -4,6 +4,7 @@ import { createSupportTicket } from '@/api/supportTickets';
 import { getCustomerFromToken } from '@/api/customerAuth';
 import { prisma } from '@/lib/db';
 import { getClientIp, checkRateLimit } from '@/lib/rateLimit';
+import { appendCustomerMessage, loadThread, markThreadRead } from '@/lib/supportMessages';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,6 +22,26 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ tickets: [] });
   }
 
+  // A specific ticket: full conversation + mark the customer's side read.
+  const ticketId = req.nextUrl.searchParams.get('ticket');
+  if (ticketId) {
+    const ticket = await prisma.supportTicket.findFirst({
+      where: { id: ticketId, customerId: session.id },
+      select: { id: true, ticketNumber: true, subject: true, status: true, createdAt: true },
+    });
+    if (!ticket) return NextResponse.json({ error: 'NOT_FOUND' }, { status: 404 });
+    const thread = await loadThread(ticket.id, 'customer');
+    await markThreadRead(
+      ticket.id,
+      'customer',
+      thread.messages.map((m) => m.id),
+    ).catch(() => {});
+    return NextResponse.json({
+      ticket: { ...ticket, createdAt: ticket.createdAt.toISOString() },
+      messages: thread.messages,
+    });
+  }
+
   const tickets = await prisma.supportTicket.findMany({
     where: { customerId: session.id },
     orderBy: { createdAt: 'desc' },
@@ -32,12 +53,14 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       status: true,
       createdAt: true,
       adminReply: true,
+      _count: { select: { messages: { where: { readByCustomerAt: null } } } },
     },
   });
 
   return NextResponse.json({
-    tickets: tickets.map((t) => ({
+    tickets: tickets.map(({ _count, ...t }) => ({
       ...t,
+      unreadCount: _count.messages,
       createdAt: t.createdAt.toISOString(),
     })),
   });
@@ -61,11 +84,43 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: 'RATE_LIMITED' }, { status: 429 });
   }
 
-  let body: { subject?: unknown; message?: unknown; email?: unknown; name?: unknown };
+  let body: {
+    ticketId?: unknown;
+    subject?: unknown;
+    message?: unknown;
+    email?: unknown;
+    name?: unknown;
+  };
   try {
     body = (await req.json()) as typeof body;
   } catch {
     return NextResponse.json({ error: 'INVALID_BODY' }, { status: 400 });
+  }
+
+  // Follow-up message on an existing conversation (signed-in owner only).
+  if (typeof body.ticketId === 'string' && body.ticketId) {
+    const token = req.cookies.get(COOKIE)?.value;
+    const session = token ? await getCustomerFromToken(token) : null;
+    if (!session) return NextResponse.json({ error: 'UNAUTHENTICATED' }, { status: 401 });
+    const message = typeof body.message === 'string' ? body.message.trim() : '';
+    if (!message || message.length > 5000) {
+      return NextResponse.json({ error: 'MESSAGE_REQUIRED' }, { status: 400 });
+    }
+    const ticket = await prisma.supportTicket.findFirst({
+      where: { id: body.ticketId, customerId: session.id },
+      select: { id: true, customerName: true, status: true },
+    });
+    if (!ticket) return NextResponse.json({ error: 'NOT_FOUND' }, { status: 404 });
+    if (ticket.status === 'closed') {
+      return NextResponse.json({ error: 'TICKET_CLOSED' }, { status: 409 });
+    }
+    await appendCustomerMessage({
+      ticketId: ticket.id,
+      customerId: session.id,
+      customerName: ticket.customerName,
+      body: message,
+    });
+    return NextResponse.json({ success: true });
   }
 
   const subject = typeof body.subject === 'string' ? body.subject.trim() : '';

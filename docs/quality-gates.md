@@ -10,6 +10,7 @@
 
 | #     | Gate                                                  | ไฟล์ test                          | ตัวรัน               | CI job                 |
 | ----- | ----------------------------------------------------- | ---------------------------------- | -------------------- | ---------------------- |
+| BIZ-OPS-01 | Business Operations Update 01 — Bangkok-time ranges, immutable cost snapshot / gross profit, unknown cost never zero, one verified bank reference across order + top-up | `tests/business-operations-01.test.ts` | `npm test` (vitest) | Unit Tests |
 | R1–R6 | Design-token / duplicate-ID (static source scan)      | `tests/design-token-gates.test.ts` | `npm test` (vitest)  | Unit Tests             |
 | CU    | Colour utilities resolve — ทุกคลาสสี (`bg-*` / `text-*` / `border-*` …) ใน `src/` ต้อง compile ออกมาเป็น CSS จริง ผ่่าน Tailwind config ของโปรเจกต์; คลาสที่ตาย (`bg-jade-600`, `bg-overlay`, `bg-surface-raised`) ทำให้ suite แดงทันที | `tests/colour-utilities-resolve.test.ts` | `npm test` (vitest) | Unit Tests |
 | SHELL-G | Admin shell geometry — 232 / 64 / 256 / 60 / 24 / 16 ต้องมีเจ้าของเดียวใน `[data-admin]` (tokens.css); `w-64` / `w-16` / `h-14` ใน AdminShell·AdminSidebar·AdminTopBar ทำให้ suite แดงทันที · accent ramp และ motion duration ถูก pin ใน scope เดียวกัน เพื่อไม่ให้ Appearance ของหน้าร้านเปลี่ยนหน้าตาแอดมิน | `tests/admin-shell-geometry.test.ts` | `npm test` (vitest) | Unit Tests |

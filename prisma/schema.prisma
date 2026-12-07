@@ -216,6 +216,7 @@ model Customer {
   supportTickets        SupportTicket[]
   couponRedemptions     CouponRedemption[]
   notificationReads     NotificationRead[]
+  notifications         Notification[]
   passwordResetTokens   PasswordResetToken[]
   // Customer JWTs issued before this instant stop resolving (password reset
   // revokes stolen/unknown sessions). Login flows always mint fresh tokens
@@ -254,11 +255,42 @@ model TopUpLog {
   method     String   @default("promptpay") @db.LongText // promptpay | credit_card | admin_credit
   reference  String?  @db.LongText // payment provider reference / slip id
   status     String   @default("pending") @db.LongText // pending | completed | failed
+  // Automatic slip verification evidence. slipVerifiedRef is the bank's
+  // transaction reference and is UNIQUE here too: one real transfer can back
+  // at most one top-up, and (together with VerifiedSlipClaim) at most one
+  // money movement across top-ups and order payments.
+  slipVerifiedRef     String?   @unique @db.VarChar(191)
+  slipVerifiedAt      DateTime?
+  slipReceiverAccount String?   @db.LongText
+  slipVerifiedBy      String?   @db.LongText
+  // Why automatic verification did not credit (RECEIVER_MISMATCH,
+  // AMOUNT_MISMATCH, SLIP_DELAYED, DUPLICATE…). Never shown to the customer.
+  failureReason       String?   @db.LongText
+  reviewedById        String?   @db.LongText
   createdAt  DateTime @default(now())
 
   customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
 
   @@index([customerId])
+  @@index([createdAt])
+}
+
+// ─── Global verified-slip claims ─────────────────────────
+// One real bank transfer must never settle two money movements. Separate
+// unique indexes on PaymentAttempt.slipVerifiedRef and TopUpLog.slipVerifiedRef
+// each guard their own table only; this table is the shared claim written in
+// the same transaction as the credit/confirmation, so a ref redeemed by an
+// order payment cannot then be redeemed by a top-up (or vice versa), even
+// under concurrency.
+model VerifiedSlipClaim {
+  id         String   @id @default(cuid()) @db.VarChar(191)
+  ref        String   @unique @db.VarChar(191)
+  workflow   String   @db.VarChar(191) // order | topup
+  refId      String   @db.VarChar(191) // Order id or TopUpLog id
+  amountThb  Decimal  @db.Decimal(10, 2)
+  createdAt  DateTime @default(now())
+
+  @@index([workflow])
   @@index([createdAt])
 }
 
@@ -404,6 +436,8 @@ model Order {
   @@index([customerId])
   @@index([customerEmail])
   @@index([status])
+  // Range queries filter revenue orders by createdAt; this covers both.
+  @@index([status, createdAt])
   @@index([confirmationUuid])
   @@index([orderNumber])
   // Order_couponId_idx exists in the migrated database but was not declared
@@ -451,6 +485,11 @@ model OrderItem {
   finalLineTotalThb    Decimal   @default(0) @db.Decimal(10, 2)
   finalLineExVat       Decimal   @default(0) @db.Decimal(10, 2)
   finalLineVatAmount   Decimal   @default(0) @db.Decimal(10, 2)
+  // Immutable sellable-unit cost snapshot taken at order creation. NULL means
+  // UNKNOWN cost (pre-release rows and variants with no configured cost) — it
+  // is never treated as zero. Reporting reads this column only, so editing a
+  // variant's cost later cannot rewrite historical profit.
+  unitCostThb          Decimal?  @db.Decimal(10, 2)
 
   order     Order           @relation(fields: [orderId], references: [id], onDelete: Restrict)
   variant   ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Restrict)
@@ -847,15 +886,49 @@ model SupportTicket {
   answeredById  String?   @db.VarChar(191)
   answeredAt    DateTime?
   closedAt      DateTime?
+  // Shared-inbox read markers: the last time ANY admin / the customer looked
+  // at the conversation. `adminReadAt` is per ticket, not per admin, so the
+  // queue's unread badge means "nobody on the team has read this yet" — a
+  // reply from one admin clears it for everyone (documented shared-inbox
+  // semantics; per-admin cursors would need another table).
+  adminReadAt    DateTime?
+  customerReadAt DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
   customer   Customer?  @relation(fields: [customerId], references: [id])
   answeredBy AdminUser? @relation(fields: [answeredById], references: [id])
+  messages   SupportMessage[]
 
   @@index([customerId])
   @@index([status])
   @@index([createdAt(sort: Desc)])
+}
+
+// ─── Support messages (two-way conversation) ──────────────
+// Additive history beside the legacy SupportTicket.message / adminReply
+// columns, which stay the production-compatible reader/writer during rollout
+// and rollback. `dedupeKey` makes the legacy backfill idempotent.
+model SupportMessage {
+  id          String   @id @default(cuid()) @db.VarChar(191)
+  ticketId    String   @db.VarChar(191)
+  authorType  String   @db.VarChar(191) // customer | admin | system
+  authorId    String?  @db.VarChar(191)
+  authorName  String?  @db.LongText
+  body        String   @db.LongText
+  // Read markers are per side: a customer message starts unread by admin and
+  // vice versa. Customer messages have readByCustomerAt set at creation.
+  readByAdminAt    DateTime?
+  readByCustomerAt DateTime?
+  // 'legacy:initial' / 'legacy:reply' for backfill; 'reply:<id>' for new rows.
+  dedupeKey   String?  @unique @db.VarChar(191)
+  createdAt   DateTime @default(now())
+
+  ticket SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
+  @@index([ticketId, readByAdminAt])
+  @@index([ticketId, readByCustomerAt])
 }
 
 // ─── Notifications (storefront bell) ───────────────────────
@@ -875,6 +948,28 @@ model NotificationRead {
 
   @@unique([customerId, couponId])
   @@index([customerId])
+}
+
+// ─── Event notifications (customer bell) ──────────────────
+// Coupons/promotions stay live-derived; durable events (an admin replied to a
+// support ticket) need a row so they survive and can be marked read. The
+// dedupeKey unique index makes "one notification per message per recipient"
+// enforceable at the database, so retries cannot duplicate a bell item.
+model Notification {
+  id         String    @id @default(cuid()) @db.VarChar(191)
+  customerId String    @db.VarChar(191)
+  type       String    @db.VarChar(191) // support_reply
+  title      String    @db.LongText
+  body       String    @db.LongText
+  href       String?   @db.LongText
+  dedupeKey  String    @unique @db.VarChar(191)
+  readAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId, readAt, createdAt])
+  @@index([createdAt])
 }
 
 // ─── Magic Link sign-in ────────────────────────────────

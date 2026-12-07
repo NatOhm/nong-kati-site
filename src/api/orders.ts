@@ -557,7 +557,9 @@ async function createOrderInner(
       taxInvoiceName: input.taxInvoiceName ?? null, taxInvoiceTaxId: input.taxInvoiceTaxId ?? null,
       confirmationUuid: crypto.randomUUID(),
       items: {
-        create: pricing.items.map((s) => ({
+        create: pricing.items.map((s) => {
+          const variant = resolved.byId.get(s.variantId);
+          return {
           variantId: s.variantId,
           productNameTh: s.productNameTh,
           productNameEn: s.productNameEn,
@@ -577,9 +579,13 @@ async function createOrderInner(
           couponDiscountThb: s.couponDiscountThb,
           finalLineTotalThb: s.finalLineTotalThb,
           finalLineExVat: s.finalLineExVat,
+          // Immutable snapshot: later cost edits must not rewrite history.
+          // NULL when the variant had no configured cost (unknown, not zero).
+          unitCostThb: variant?.costThb != null ? Number(variant.costThb) : null,
           finalLineVatAmount: s.finalLineVatAmount,
           deliveryStatus: 'pending',
-        })),
+          };
+        }),
       },
     },
     include: orderInclude,
