@@ -1,0 +1,2119 @@
+{
+  "label": "final",
+  "base": "http://127.0.0.1:3100",
+  "pages": {
+    "light-1280": {
+      "innerWidth": 1280,
+      "scrollWidth": 1280,
+      "overflow": 0,
+      "pageHeight": 2404,
+      "hero": {
+        "x": 0,
+        "y": 59,
+        "width": 1280,
+        "height": 499.0625,
+        "top": 59,
+        "right": 1280,
+        "bottom": 558.0625,
+        "left": 0
+      },
+      "trust": {
+        "x": 64,
+        "y": 566.0625,
+        "width": 1152,
+        "height": 60.78125,
+        "top": 566.0625,
+        "right": 1216,
+        "bottom": 626.84375,
+        "left": 64
+      },
+      "featuredTop": 626.84375,
+      "catTop": 1073.21875,
+      "stepsTop": 1229.21875,
+      "farewell": {
+        "x": 0,
+        "y": 1660.71875,
+        "width": 1280,
+        "height": 365,
+        "top": 1660.71875,
+        "right": 1280,
+        "bottom": 2025.71875,
+        "left": 0
+      },
+      "thanks": {
+        "x": 678.390625,
+        "y": 1834.4375,
+        "width": 256,
+        "height": 103.6875,
+        "top": 1834.4375,
+        "right": 934.390625,
+        "bottom": 1938.125,
+        "left": 678.390625
+      },
+      "scene": {
+        "x": 0,
+        "y": 1705.71875,
+        "width": 1280,
+        "height": 320,
+        "top": 1705.71875,
+        "right": 1280,
+        "bottom": 2025.71875,
+        "left": 0
+      },
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": false,
+      "navHref": "stage",
+      "textSample": "สอบถามเกี่ยวกับสินค้า หรือเช็กสถานะคำสั่งซื้อ",
+      "net": {
+        "count": 92,
+        "bytes": 1285917,
+        "byType": {
+          "image": 593767,
+          "stylesheet": 32874,
+          "script": 182287,
+          "font": 437276,
+          "document": 38552,
+          "fetch": 1161
+        }
+      }
+    },
+    "light-1440": {
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflow": 0,
+      "pageHeight": 2410,
+      "hero": {
+        "x": 0,
+        "y": 59,
+        "width": 1440,
+        "height": 499.0625,
+        "top": 59,
+        "right": 1440,
+        "bottom": 558.0625,
+        "left": 0
+      },
+      "trust": {
+        "x": 72,
+        "y": 566.0625,
+        "width": 1296,
+        "height": 60.78125,
+        "top": 566.0625,
+        "right": 1368,
+        "bottom": 626.84375,
+        "left": 72
+      },
+      "featuredTop": 626.84375,
+      "catTop": 1073.21875,
+      "stepsTop": 1229.21875,
+      "farewell": {
+        "x": 0,
+        "y": 1666.8125,
+        "width": 1440,
+        "height": 365,
+        "top": 1666.8125,
+        "right": 1440,
+        "bottom": 2031.8125,
+        "left": 0
+      },
+      "thanks": {
+        "x": 763.1875,
+        "y": 1827.5625,
+        "width": 288,
+        "height": 116.65625,
+        "top": 1827.5625,
+        "right": 1051.1875,
+        "bottom": 1944.21875,
+        "left": 763.1875
+      },
+      "scene": {
+        "x": 0,
+        "y": 1671.8125,
+        "width": 1440,
+        "height": 360,
+        "top": 1671.8125,
+        "right": 1440,
+        "bottom": 2031.8125,
+        "left": 0
+      },
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": false,
+      "navHref": "stage",
+      "textSample": "สอบถามเกี่ยวกับสินค้า หรือเช็กสถานะคำสั่งซื้อ",
+      "net": {
+        "count": 92,
+        "bytes": 1285178,
+        "byType": {
+          "stylesheet": 32874,
+          "image": 593767,
+          "script": 182287,
+          "font": 437276,
+          "document": 38331,
+          "fetch": 643
+        }
+      }
+    },
+    "light-1920": {
+      "innerWidth": 1920,
+      "scrollWidth": 1920,
+      "overflow": 0,
+      "pageHeight": 2410,
+      "hero": {
+        "x": 0,
+        "y": 59,
+        "width": 1920,
+        "height": 499.0625,
+        "top": 59,
+        "right": 1920,
+        "bottom": 558.0625,
+        "left": 0
+      },
+      "trust": {
+        "x": 180,
+        "y": 566.0625,
+        "width": 1560,
+        "height": 60.78125,
+        "top": 566.0625,
+        "right": 1740,
+        "bottom": 626.84375,
+        "left": 180
+      },
+      "featuredTop": 626.84375,
+      "catTop": 1073.21875,
+      "stepsTop": 1229.21875,
+      "farewell": {
+        "x": 0,
+        "y": 1666.8125,
+        "width": 1920,
+        "height": 365,
+        "top": 1666.8125,
+        "right": 1920,
+        "bottom": 2031.8125,
+        "left": 0
+      },
+      "thanks": {
+        "x": 1003.1875,
+        "y": 1827.5625,
+        "width": 288,
+        "height": 116.65625,
+        "top": 1827.5625,
+        "right": 1291.1875,
+        "bottom": 1944.21875,
+        "left": 1003.1875
+      },
+      "scene": {
+        "x": 240,
+        "y": 1671.8125,
+        "width": 1440,
+        "height": 360,
+        "top": 1671.8125,
+        "right": 1680,
+        "bottom": 2031.8125,
+        "left": 240
+      },
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": false,
+      "navHref": "stage",
+      "textSample": "สอบถามเกี่ยวกับสินค้า หรือเช็กสถานะคำสั่งซื้อ",
+      "net": {
+        "count": 92,
+        "bytes": 1285901,
+        "byType": {
+          "stylesheet": 32874,
+          "image": 593767,
+          "script": 182287,
+          "font": 437276,
+          "document": 38550,
+          "fetch": 1147
+        }
+      }
+    },
+    "light-2560": {
+      "innerWidth": 2560,
+      "scrollWidth": 2560,
+      "overflow": 0,
+      "pageHeight": 2410,
+      "hero": {
+        "x": 0,
+        "y": 59,
+        "width": 2560,
+        "height": 499.0625,
+        "top": 59,
+        "right": 2560,
+        "bottom": 558.0625,
+        "left": 0
+      },
+      "trust": {
+        "x": 500,
+        "y": 566.0625,
+        "width": 1560,
+        "height": 60.78125,
+        "top": 566.0625,
+        "right": 2060,
+        "bottom": 626.84375,
+        "left": 500
+      },
+      "featuredTop": 626.84375,
+      "catTop": 1073.21875,
+      "stepsTop": 1229.21875,
+      "farewell": {
+        "x": 0,
+        "y": 1666.8125,
+        "width": 2560,
+        "height": 365,
+        "top": 1666.8125,
+        "right": 2560,
+        "bottom": 2031.8125,
+        "left": 0
+      },
+      "thanks": {
+        "x": 1323.1875,
+        "y": 1827.5625,
+        "width": 288,
+        "height": 116.65625,
+        "top": 1827.5625,
+        "right": 1611.1875,
+        "bottom": 1944.21875,
+        "left": 1323.1875
+      },
+      "scene": {
+        "x": 560,
+        "y": 1671.8125,
+        "width": 1440,
+        "height": 360,
+        "top": 1671.8125,
+        "right": 2000,
+        "bottom": 2031.8125,
+        "left": 560
+      },
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": false,
+      "navHref": "stage",
+      "textSample": "สอบถามเกี่ยวกับสินค้า หรือเช็กสถานะคำสั่งซื้อ",
+      "net": {
+        "count": 92,
+        "bytes": 1286778,
+        "byType": {
+          "stylesheet": 32874,
+          "document": 38589,
+          "image": 593767,
+          "script": 182287,
+          "font": 437276,
+          "fetch": 1985
+        }
+      }
+    },
+    "light-320": {
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "overflow": 0,
+      "pageHeight": 3076,
+      "hero": {
+        "x": 0,
+        "y": 181.1875,
+        "width": 320,
+        "height": 306.53125,
+        "top": 181.1875,
+        "right": 320,
+        "bottom": 487.71875,
+        "left": 0
+      },
+      "trust": {
+        "x": 12,
+        "y": 487.71875,
+        "width": 296,
+        "height": 124.234375,
+        "top": 487.71875,
+        "right": 308,
+        "bottom": 611.953125,
+        "left": 12
+      },
+      "featuredTop": 1185.328125,
+      "catTop": 939.328125,
+      "stepsTop": 619.953125,
+      "farewell": {
+        "x": 0,
+        "y": 1879.171875,
+        "width": 320,
+        "height": 387,
+        "top": 1879.171875,
+        "right": 320,
+        "bottom": 2266.171875,
+        "left": 0
+      },
+      "thanks": {
+        "x": 19.234375,
+        "y": 2173.40625,
+        "width": 125.0625,
+        "height": 50.65625,
+        "top": 2173.40625,
+        "right": 144.296875,
+        "bottom": 2224.0625,
+        "left": 19.234375
+      },
+      "scene": {
+        "x": 0,
+        "y": 2104.171875,
+        "width": 320.703125,
+        "height": 162,
+        "top": 2104.171875,
+        "right": 320.703125,
+        "bottom": 2266.171875,
+        "left": 0
+      },
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": false,
+      "navHref": "stage",
+      "textSample": "สอบถามเกี่ยวกับสินค้า หรือเช็กสถานะคำสั่งซื้อ",
+      "net": {
+        "count": 88,
+        "bytes": 1135060,
+        "byType": {
+          "document": 38363,
+          "stylesheet": 32874,
+          "image": 443271,
+          "script": 182287,
+          "font": 437276,
+          "fetch": 989
+        }
+      }
+    },
+    "light-360": {
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflow": 0,
+      "pageHeight": 2989,
+      "hero": {
+        "x": 0,
+        "y": 181.1875,
+        "width": 360,
+        "height": 294.234375,
+        "top": 181.1875,
+        "right": 360,
+        "bottom": 475.421875,
+        "left": 0
+      },
+      "trust": {
+        "x": 12,
+        "y": 475.421875,
+        "width": 336,
+        "height": 124.234375,
+        "top": 475.421875,
+        "right": 348,
+        "bottom": 599.65625,
+        "left": 12
+      },
+      "featuredTop": 1173.03125,
+      "catTop": 927.03125,
+      "stepsTop": 607.65625,
+      "farewell": {
+        "x": 0,
+        "y": 1866.875,
+        "width": 360,
+        "height": 406.84375,
+        "top": 1866.875,
+        "right": 360,
+        "bottom": 2273.71875,
+        "left": 0
+      },
+      "thanks": {
+        "x": 21.59375,
+        "y": 2169.59375,
+        "width": 140.390625,
+        "height": 56.859375,
+        "top": 2169.59375,
+        "right": 161.984375,
+        "bottom": 2226.453125,
+        "left": 21.59375
+      },
+      "scene": {
+        "x": 0,
+        "y": 2091.875,
+        "width": 360,
+        "height": 181.84375,
+        "top": 2091.875,
+        "right": 360,
+        "bottom": 2273.71875,
+        "left": 0
+      },
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": false,
+      "navHref": "stage",
+      "textSample": "สอบถามเกี่ยวกับสินค้า หรือเช็กสถานะคำสั่งซื้อ",
+      "net": {
+        "count": 88,
+        "bytes": 1135387,
+        "byType": {
+          "stylesheet": 32874,
+          "image": 443271,
+          "document": 38543,
+          "script": 182287,
+          "font": 437276,
+          "fetch": 1136
+        }
+      }
+    },
+    "light-390": {
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "overflow": 0,
+      "pageHeight": 2971,
+      "hero": {
+        "x": 0,
+        "y": 181.1875,
+        "width": 390,
+        "height": 304.1875,
+        "top": 181.1875,
+        "right": 390,
+        "bottom": 485.375,
+        "left": 0
+      },
+      "trust": {
+        "x": 12,
+        "y": 485.375,
+        "width": 366,
+        "height": 124.234375,
+        "top": 485.375,
+        "right": 378,
+        "bottom": 609.609375,
+        "left": 12
+      },
+      "featuredTop": 1161.390625,
+      "catTop": 915.390625,
+      "stepsTop": 617.609375,
+      "farewell": {
+        "x": 0,
+        "y": 1832.734375,
+        "width": 390,
+        "height": 422,
+        "top": 1832.734375,
+        "right": 390,
+        "bottom": 2254.734375,
+        "left": 0
+      },
+      "thanks": {
+        "x": 23.390625,
+        "y": 2141.90625,
+        "width": 152.09375,
+        "height": 61.609375,
+        "top": 2141.90625,
+        "right": 175.484375,
+        "bottom": 2203.515625,
+        "left": 23.390625
+      },
+      "scene": {
+        "x": 0,
+        "y": 2057.734375,
+        "width": 390,
+        "height": 197,
+        "top": 2057.734375,
+        "right": 390,
+        "bottom": 2254.734375,
+        "left": 0
+      },
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": false,
+      "navHref": "stage",
+      "textSample": "สอบถามเกี่ยวกับสินค้า หรือเช็กสถานะคำสั่งซื้อ",
+      "net": {
+        "count": 88,
+        "bytes": 1135054,
+        "byType": {
+          "stylesheet": 32874,
+          "image": 443271,
+          "font": 437276,
+          "script": 182287,
+          "document": 38538,
+          "fetch": 808
+        }
+      }
+    },
+    "light-430": {
+      "innerWidth": 430,
+      "scrollWidth": 430,
+      "overflow": 0,
+      "pageHeight": 3022,
+      "hero": {
+        "x": 0,
+        "y": 181.1875,
+        "width": 430,
+        "height": 335.390625,
+        "top": 181.1875,
+        "right": 430,
+        "bottom": 516.578125,
+        "left": 0
+      },
+      "trust": {
+        "x": 12,
+        "y": 516.578125,
+        "width": 406,
+        "height": 124.234375,
+        "top": 516.578125,
+        "right": 418,
+        "bottom": 640.8125,
+        "left": 12
+      },
+      "featuredTop": 1192.59375,
+      "catTop": 946.59375,
+      "stepsTop": 648.8125,
+      "farewell": {
+        "x": 0,
+        "y": 1863.9375,
+        "width": 430,
+        "height": 442.203125,
+        "top": 1863.9375,
+        "right": 430,
+        "bottom": 2306.140625,
+        "left": 0
+      },
+      "thanks": {
+        "x": 25.796875,
+        "y": 2181.75,
+        "width": 167.6875,
+        "height": 67.921875,
+        "top": 2181.75,
+        "right": 193.484375,
+        "bottom": 2249.671875,
+        "left": 25.796875
+      },
+      "scene": {
+        "x": 0,
+        "y": 2088.9375,
+        "width": 430,
+        "height": 217.203125,
+        "top": 2088.9375,
+        "right": 430,
+        "bottom": 2306.140625,
+        "left": 0
+      },
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": false,
+      "navHref": "stage",
+      "textSample": "สอบถามเกี่ยวกับสินค้า หรือเช็กสถานะคำสั่งซื้อ",
+      "net": {
+        "count": 88,
+        "bytes": 1135415,
+        "byType": {
+          "stylesheet": 32874,
+          "image": 443271,
+          "font": 437276,
+          "script": 182287,
+          "document": 38570,
+          "fetch": 1137
+        }
+      }
+    },
+    "light-768": {
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "overflow": 0,
+      "pageHeight": 2396,
+      "hero": {
+        "x": 0,
+        "y": 59,
+        "width": 768,
+        "height": 398.546875,
+        "top": 59,
+        "right": 768,
+        "bottom": 457.546875,
+        "left": 0
+      },
+      "trust": {
+        "x": 16,
+        "y": 467.546875,
+        "width": 736,
+        "height": 50.234375,
+        "top": 467.546875,
+        "right": 752,
+        "bottom": 517.78125,
+        "left": 16
+      },
+      "featuredTop": 1166.34375,
+      "catTop": 862.34375,
+      "stepsTop": 517.78125,
+      "farewell": {
+        "x": 0,
+        "y": 1651.3125,
+        "width": 768,
+        "height": 303,
+        "top": 1651.3125,
+        "right": 768,
+        "bottom": 1954.3125,
+        "left": 0
+      },
+      "thanks": {
+        "x": 407.03125,
+        "y": 1819.390625,
+        "width": 153.59375,
+        "height": 62.203125,
+        "top": 1819.390625,
+        "right": 560.625,
+        "bottom": 1881.59375,
+        "left": 407.03125
+      },
+      "scene": {
+        "x": 0,
+        "y": 1651.3125,
+        "width": 768,
+        "height": 303,
+        "top": 1651.3125,
+        "right": 768,
+        "bottom": 1954.3125,
+        "left": 0
+      },
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": true,
+      "navHref": "stage",
+      "textSample": "สอบถามเกี่ยวกับสินค้า หรือเช็กสถานะคำสั่งซื้อ",
+      "net": {
+        "count": 94,
+        "bytes": 1290785,
+        "byType": {
+          "stylesheet": 32874,
+          "image": 599149,
+          "document": 38558,
+          "script": 182287,
+          "font": 437276,
+          "fetch": 641
+        }
+      }
+    },
+    "light-1024": {
+      "innerWidth": 1024,
+      "scrollWidth": 1024,
+      "overflow": 0,
+      "pageHeight": 2251,
+      "hero": {
+        "x": 0,
+        "y": 59,
+        "width": 1024,
+        "height": 412.046875,
+        "top": 59,
+        "right": 1024,
+        "bottom": 471.046875,
+        "left": 0
+      },
+      "trust": {
+        "x": 51.203125,
+        "y": 479.046875,
+        "width": 921.59375,
+        "height": 60.78125,
+        "top": 479.046875,
+        "right": 972.796875,
+        "bottom": 539.828125,
+        "left": 51.203125
+      },
+      "featuredTop": 539.828125,
+      "catTop": 986.203125,
+      "stepsTop": 1142.203125,
+      "farewell": {
+        "x": 0,
+        "y": 1556.96875,
+        "width": 1024,
+        "height": 316,
+        "top": 1556.96875,
+        "right": 1024,
+        "bottom": 1872.96875,
+        "left": 0
+      },
+      "thanks": {
+        "x": 542.71875,
+        "y": 1714.1875,
+        "width": 204.796875,
+        "height": 82.953125,
+        "top": 1714.1875,
+        "right": 747.515625,
+        "bottom": 1797.140625,
+        "left": 542.71875
+      },
+      "scene": {
+        "x": 0,
+        "y": 1616.96875,
+        "width": 1024,
+        "height": 256,
+        "top": 1616.96875,
+        "right": 1024,
+        "bottom": 1872.96875,
+        "left": 0
+      },
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": true,
+      "navHref": "stage",
+      "textSample": "สอบถามเกี่ยวกับสินค้า หรือเช็กสถานะคำสั่งซื้อ",
+      "net": {
+        "count": 92,
+        "bytes": 1285436,
+        "byType": {
+          "stylesheet": 32874,
+          "document": 38580,
+          "image": 593767,
+          "script": 182287,
+          "font": 437276,
+          "fetch": 652
+        }
+      }
+    },
+    "dark-1280": {
+      "innerWidth": 1280,
+      "scrollWidth": 1280,
+      "overflow": 0,
+      "pageHeight": 2404,
+      "hero": {
+        "x": 0,
+        "y": 59,
+        "width": 1280,
+        "height": 499.0625,
+        "top": 59,
+        "right": 1280,
+        "bottom": 558.0625,
+        "left": 0
+      },
+      "trust": {
+        "x": 64,
+        "y": 566.0625,
+        "width": 1152,
+        "height": 60.78125,
+        "top": 566.0625,
+        "right": 1216,
+        "bottom": 626.84375,
+        "left": 64
+      },
+      "featuredTop": 626.84375,
+      "catTop": 1073.21875,
+      "stepsTop": 1229.21875,
+      "farewell": {
+        "x": 0,
+        "y": 1660.71875,
+        "width": 1280,
+        "height": 365,
+        "top": 1660.71875,
+        "right": 1280,
+        "bottom": 2025.71875,
+        "left": 0
+      },
+      "thanks": {
+        "x": 678.390625,
+        "y": 1834.4375,
+        "width": 256,
+        "height": 103.6875,
+        "top": 1834.4375,
+        "right": 934.390625,
+        "bottom": 1938.125,
+        "left": 678.390625
+      },
+      "scene": {
+        "x": 0,
+        "y": 1701.28125,
+        "width": 1280,
+        "height": 324.4375,
+        "top": 1701.28125,
+        "right": 1280,
+        "bottom": 2025.71875,
+        "left": 0
+      },
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": false,
+      "navHref": "stage",
+      "textSample": "สอบถามเกี่ยวกับสินค้า หรือเช็กสถานะคำสั่งซื้อ",
+      "net": {
+        "count": 92,
+        "bytes": 1329730,
+        "byType": {
+          "stylesheet": 32874,
+          "document": 38376,
+          "image": 638436,
+          "script": 182287,
+          "font": 437276,
+          "fetch": 481
+        }
+      }
+    },
+    "dark-1440": {
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflow": 0,
+      "pageHeight": 2410,
+      "hero": {
+        "x": 0,
+        "y": 59,
+        "width": 1440,
+        "height": 499.0625,
+        "top": 59,
+        "right": 1440,
+        "bottom": 558.0625,
+        "left": 0
+      },
+      "trust": {
+        "x": 72,
+        "y": 566.0625,
+        "width": 1296,
+        "height": 60.78125,
+        "top": 566.0625,
+        "right": 1368,
+        "bottom": 626.84375,
+        "left": 72
+      },
+      "featuredTop": 626.84375,
+      "catTop": 1073.21875,
+      "stepsTop": 1229.21875,
+      "farewell": {
+        "x": 0,
+        "y": 1666.8125,
+        "width": 1440,
+        "height": 365,
+        "top": 1666.8125,
+        "right": 1440,
+        "bottom": 2031.8125,
+        "left": 0
+      },
+      "thanks": {
+        "x": 763.1875,
+        "y": 1827.5625,
+        "width": 288,
+        "height": 116.65625,
+        "top": 1827.5625,
+        "right": 1051.1875,
+        "bottom": 1944.21875,
+        "left": 763.1875
+      },
+      "scene": {
+        "x": 0,
+        "y": 1666.8125,
+        "width": 1440,
+        "height": 365,
+        "top": 1666.8125,
+        "right": 1440,
+        "bottom": 2031.8125,
+        "left": 0
+      },
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": false,
+      "navHref": "stage",
+      "textSample": "สอบถามเกี่ยวกับสินค้า หรือเช็กสถานะคำสั่งซื้อ",
+      "net": {
+        "count": 92,
+        "bytes": 1330551,
+        "byType": {
+          "document": 38353,
+          "stylesheet": 32874,
+          "image": 638436,
+          "script": 182287,
+          "font": 437276,
+          "fetch": 1325
+        }
+      }
+    },
+    "dark-1920": {
+      "innerWidth": 1920,
+      "scrollWidth": 1920,
+      "overflow": 0,
+      "pageHeight": 2410,
+      "hero": {
+        "x": 0,
+        "y": 59,
+        "width": 1920,
+        "height": 499.0625,
+        "top": 59,
+        "right": 1920,
+        "bottom": 558.0625,
+        "left": 0
+      },
+      "trust": {
+        "x": 180,
+        "y": 566.0625,
+        "width": 1560,
+        "height": 60.78125,
+        "top": 566.0625,
+        "right": 1740,
+        "bottom": 626.84375,
+        "left": 180
+      },
+      "featuredTop": 626.84375,
+      "catTop": 1073.21875,
+      "stepsTop": 1229.21875,
+      "farewell": {
+        "x": 0,
+        "y": 1666.8125,
+        "width": 1920,
+        "height": 365,
+        "top": 1666.8125,
+        "right": 1920,
+        "bottom": 2031.8125,
+        "left": 0
+      },
+      "thanks": {
+        "x": 1003.1875,
+        "y": 1827.5625,
+        "width": 288,
+        "height": 116.65625,
+        "top": 1827.5625,
+        "right": 1291.1875,
+        "bottom": 1944.21875,
+        "left": 1003.1875
+      },
+      "scene": {
+        "x": 240,
+        "y": 1666.8125,
+        "width": 1440,
+        "height": 365,
+        "top": 1666.8125,
+        "right": 1680,
+        "bottom": 2031.8125,
+        "left": 240
+      },
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": false,
+      "navHref": "stage",
+      "textSample": "สอบถามเกี่ยวกับสินค้า หรือเช็กสถานะคำสั่งซื้อ",
+      "net": {
+        "count": 92,
+        "bytes": 1330909,
+        "byType": {
+          "stylesheet": 32874,
+          "image": 638436,
+          "script": 182287,
+          "font": 437276,
+          "document": 38371,
+          "fetch": 1665
+        }
+      }
+    },
+    "dark-2560": {
+      "innerWidth": 2560,
+      "scrollWidth": 2560,
+      "overflow": 0,
+      "pageHeight": 2410,
+      "hero": {
+        "x": 0,
+        "y": 59,
+        "width": 2560,
+        "height": 499.0625,
+        "top": 59,
+        "right": 2560,
+        "bottom": 558.0625,
+        "left": 0
+      },
+      "trust": {
+        "x": 500,
+        "y": 566.0625,
+        "width": 1560,
+        "height": 60.78125,
+        "top": 566.0625,
+        "right": 2060,
+        "bottom": 626.84375,
+        "left": 500
+      },
+      "featuredTop": 626.84375,
+      "catTop": 1073.21875,
+      "stepsTop": 1229.21875,
+      "farewell": {
+        "x": 0,
+        "y": 1666.8125,
+        "width": 2560,
+        "height": 365,
+        "top": 1666.8125,
+        "right": 2560,
+        "bottom": 2031.8125,
+        "left": 0
+      },
+      "thanks": {
+        "x": 1323.1875,
+        "y": 1827.5625,
+        "width": 288,
+        "height": 116.65625,
+        "top": 1827.5625,
+        "right": 1611.1875,
+        "bottom": 1944.21875,
+        "left": 1323.1875
+      },
+      "scene": {
+        "x": 560,
+        "y": 1666.8125,
+        "width": 1440,
+        "height": 365,
+        "top": 1666.8125,
+        "right": 2000,
+        "bottom": 2031.8125,
+        "left": 560
+      },
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": false,
+      "navHref": "stage",
+      "textSample": "สอบถามเกี่ยวกับสินค้า หรือเช็กสถานะคำสั่งซื้อ",
+      "net": {
+        "count": 92,
+        "bytes": 1330587,
+        "byType": {
+          "stylesheet": 32874,
+          "image": 638436,
+          "document": 38376,
+          "font": 437276,
+          "script": 182287,
+          "fetch": 1338
+        }
+      }
+    },
+    "dark-320": {
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "overflow": 0,
+      "pageHeight": 3076,
+      "hero": {
+        "x": 0,
+        "y": 181.1875,
+        "width": 320,
+        "height": 306.53125,
+        "top": 181.1875,
+        "right": 320,
+        "bottom": 487.71875,
+        "left": 0
+      },
+      "trust": {
+        "x": 12,
+        "y": 487.71875,
+        "width": 296,
+        "height": 124.234375,
+        "top": 487.71875,
+        "right": 308,
+        "bottom": 611.953125,
+        "left": 12
+      },
+      "featuredTop": 1185.328125,
+      "catTop": 939.328125,
+      "stepsTop": 619.953125,
+      "farewell": {
+        "x": 0,
+        "y": 1879.171875,
+        "width": 320,
+        "height": 387,
+        "top": 1879.171875,
+        "right": 320,
+        "bottom": 2266.171875,
+        "left": 0
+      },
+      "thanks": {
+        "x": 19.234375,
+        "y": 2173.40625,
+        "width": 125.0625,
+        "height": 50.65625,
+        "top": 2173.40625,
+        "right": 144.296875,
+        "bottom": 2224.0625,
+        "left": 19.234375
+      },
+      "scene": {
+        "x": 0,
+        "y": 2104.171875,
+        "width": 320.703125,
+        "height": 162,
+        "top": 2104.171875,
+        "right": 320.703125,
+        "bottom": 2266.171875,
+        "left": 0
+      },
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": false,
+      "navHref": "stage",
+      "textSample": "สอบถามเกี่ยวกับสินค้า หรือเช็กสถานะคำสั่งซื้อ",
+      "net": {
+        "count": 88,
+        "bytes": 1148156,
+        "byType": {
+          "image": 456032,
+          "stylesheet": 32874,
+          "script": 182287,
+          "document": 38367,
+          "font": 437276,
+          "fetch": 1320
+        }
+      }
+    },
+    "dark-360": {
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflow": 0,
+      "pageHeight": 2989,
+      "hero": {
+        "x": 0,
+        "y": 181.1875,
+        "width": 360,
+        "height": 294.234375,
+        "top": 181.1875,
+        "right": 360,
+        "bottom": 475.421875,
+        "left": 0
+      },
+      "trust": {
+        "x": 12,
+        "y": 475.421875,
+        "width": 336,
+        "height": 124.234375,
+        "top": 475.421875,
+        "right": 348,
+        "bottom": 599.65625,
+        "left": 12
+      },
+      "featuredTop": 1173.03125,
+      "catTop": 927.03125,
+      "stepsTop": 607.65625,
+      "farewell": {
+        "x": 0,
+        "y": 1866.875,
+        "width": 360,
+        "height": 406.84375,
+        "top": 1866.875,
+        "right": 360,
+        "bottom": 2273.71875,
+        "left": 0
+      },
+      "thanks": {
+        "x": 21.59375,
+        "y": 2169.59375,
+        "width": 140.390625,
+        "height": 56.859375,
+        "top": 2169.59375,
+        "right": 161.984375,
+        "bottom": 2226.453125,
+        "left": 21.59375
+      },
+      "scene": {
+        "x": 0,
+        "y": 2091.875,
+        "width": 360,
+        "height": 181.84375,
+        "top": 2091.875,
+        "right": 360,
+        "bottom": 2273.71875,
+        "left": 0
+      },
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": false,
+      "navHref": "stage",
+      "textSample": "สอบถามเกี่ยวกับสินค้า หรือเช็กสถานะคำสั่งซื้อ",
+      "net": {
+        "count": 88,
+        "bytes": 1147992,
+        "byType": {
+          "stylesheet": 32874,
+          "image": 456032,
+          "font": 437276,
+          "script": 182287,
+          "document": 38551,
+          "fetch": 972
+        }
+      }
+    },
+    "dark-390": {
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "overflow": 0,
+      "pageHeight": 2983,
+      "hero": {
+        "x": 0,
+        "y": 181.1875,
+        "width": 390,
+        "height": 316.875,
+        "top": 181.1875,
+        "right": 390,
+        "bottom": 498.0625,
+        "left": 0
+      },
+      "trust": {
+        "x": 12,
+        "y": 498.0625,
+        "width": 366,
+        "height": 124.234375,
+        "top": 498.0625,
+        "right": 378,
+        "bottom": 622.296875,
+        "left": 12
+      },
+      "featuredTop": 1174.078125,
+      "catTop": 928.078125,
+      "stepsTop": 630.296875,
+      "farewell": {
+        "x": 0,
+        "y": 1845.421875,
+        "width": 390,
+        "height": 422,
+        "top": 1845.421875,
+        "right": 390,
+        "bottom": 2267.421875,
+        "left": 0
+      },
+      "thanks": {
+        "x": 23.390625,
+        "y": 2154.59375,
+        "width": 152.09375,
+        "height": 61.609375,
+        "top": 2154.59375,
+        "right": 175.484375,
+        "bottom": 2216.203125,
+        "left": 23.390625
+      },
+      "scene": {
+        "x": 0,
+        "y": 2070.421875,
+        "width": 390,
+        "height": 197,
+        "top": 2070.421875,
+        "right": 390,
+        "bottom": 2267.421875,
+        "left": 0
+      },
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": false,
+      "navHref": "stage",
+      "textSample": "สอบถามเกี่ยวกับสินค้า หรือเช็กสถานะคำสั่งซื้อ",
+      "net": {
+        "count": 88,
+        "bytes": 1148373,
+        "byType": {
+          "stylesheet": 32874,
+          "image": 456032,
+          "document": 38424,
+          "font": 437276,
+          "script": 182287,
+          "fetch": 1480
+        }
+      }
+    },
+    "dark-430": {
+      "innerWidth": 430,
+      "scrollWidth": 430,
+      "overflow": 0,
+      "pageHeight": 3036,
+      "hero": {
+        "x": 0,
+        "y": 181.1875,
+        "width": 430,
+        "height": 349.375,
+        "top": 181.1875,
+        "right": 430,
+        "bottom": 530.5625,
+        "left": 0
+      },
+      "trust": {
+        "x": 12,
+        "y": 530.5625,
+        "width": 406,
+        "height": 124.234375,
+        "top": 530.5625,
+        "right": 418,
+        "bottom": 654.796875,
+        "left": 12
+      },
+      "featuredTop": 1206.578125,
+      "catTop": 960.578125,
+      "stepsTop": 662.796875,
+      "farewell": {
+        "x": 0,
+        "y": 1877.921875,
+        "width": 430,
+        "height": 442.203125,
+        "top": 1877.921875,
+        "right": 430,
+        "bottom": 2320.125,
+        "left": 0
+      },
+      "thanks": {
+        "x": 25.796875,
+        "y": 2195.734375,
+        "width": 167.6875,
+        "height": 67.921875,
+        "top": 2195.734375,
+        "right": 193.484375,
+        "bottom": 2263.65625,
+        "left": 25.796875
+      },
+      "scene": {
+        "x": 0,
+        "y": 2102.921875,
+        "width": 430,
+        "height": 217.203125,
+        "top": 2102.921875,
+        "right": 430,
+        "bottom": 2320.125,
+        "left": 0
+      },
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": false,
+      "navHref": "stage",
+      "textSample": "สอบถามเกี่ยวกับสินค้า หรือเช็กสถานะคำสั่งซื้อ",
+      "net": {
+        "count": 88,
+        "bytes": 1147976,
+        "byType": {
+          "document": 38360,
+          "stylesheet": 32874,
+          "image": 456032,
+          "script": 182287,
+          "font": 437276,
+          "fetch": 1147
+        }
+      }
+    },
+    "dark-768": {
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "overflow": 0,
+      "pageHeight": 2396,
+      "hero": {
+        "x": 0,
+        "y": 59,
+        "width": 768,
+        "height": 398.546875,
+        "top": 59,
+        "right": 768,
+        "bottom": 457.546875,
+        "left": 0
+      },
+      "trust": {
+        "x": 16,
+        "y": 467.546875,
+        "width": 736,
+        "height": 50.234375,
+        "top": 467.546875,
+        "right": 752,
+        "bottom": 517.78125,
+        "left": 16
+      },
+      "featuredTop": 1166.34375,
+      "catTop": 862.34375,
+      "stepsTop": 517.78125,
+      "farewell": {
+        "x": 0,
+        "y": 1651.3125,
+        "width": 768,
+        "height": 303,
+        "top": 1651.3125,
+        "right": 768,
+        "bottom": 1954.3125,
+        "left": 0
+      },
+      "thanks": {
+        "x": 407.03125,
+        "y": 1819.390625,
+        "width": 153.59375,
+        "height": 62.203125,
+        "top": 1819.390625,
+        "right": 560.625,
+        "bottom": 1881.59375,
+        "left": 407.03125
+      },
+      "scene": {
+        "x": 0,
+        "y": 1651.3125,
+        "width": 768,
+        "height": 303,
+        "top": 1651.3125,
+        "right": 768,
+        "bottom": 1954.3125,
+        "left": 0
+      },
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": true,
+      "navHref": "stage",
+      "textSample": "สอบถามเกี่ยวกับสินค้า หรือเช็กสถานะคำสั่งซื้อ",
+      "net": {
+        "count": 94,
+        "bytes": 1297461,
+        "byType": {
+          "stylesheet": 32874,
+          "image": 605392,
+          "document": 38499,
+          "script": 182287,
+          "font": 437276,
+          "fetch": 1133
+        }
+      }
+    },
+    "dark-1024": {
+      "innerWidth": 1024,
+      "scrollWidth": 1024,
+      "overflow": 0,
+      "pageHeight": 2251,
+      "hero": {
+        "x": 0,
+        "y": 59,
+        "width": 1024,
+        "height": 412.046875,
+        "top": 59,
+        "right": 1024,
+        "bottom": 471.046875,
+        "left": 0
+      },
+      "trust": {
+        "x": 51.203125,
+        "y": 479.046875,
+        "width": 921.59375,
+        "height": 60.78125,
+        "top": 479.046875,
+        "right": 972.796875,
+        "bottom": 539.828125,
+        "left": 51.203125
+      },
+      "featuredTop": 539.828125,
+      "catTop": 986.203125,
+      "stepsTop": 1142.203125,
+      "farewell": {
+        "x": 0,
+        "y": 1556.96875,
+        "width": 1024,
+        "height": 316,
+        "top": 1556.96875,
+        "right": 1024,
+        "bottom": 1872.96875,
+        "left": 0
+      },
+      "thanks": {
+        "x": 542.71875,
+        "y": 1714.1875,
+        "width": 204.796875,
+        "height": 82.953125,
+        "top": 1714.1875,
+        "right": 747.515625,
+        "bottom": 1797.140625,
+        "left": 542.71875
+      },
+      "scene": {
+        "x": 0,
+        "y": 1613.421875,
+        "width": 1024,
+        "height": 259.546875,
+        "top": 1613.421875,
+        "right": 1024,
+        "bottom": 1872.96875,
+        "left": 0
+      },
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": true,
+      "navHref": "stage",
+      "textSample": "สอบถามเกี่ยวกับสินค้า หรือเช็กสถานะคำสั่งซื้อ",
+      "net": {
+        "count": 92,
+        "bytes": 1330893,
+        "byType": {
+          "document": 38558,
+          "stylesheet": 32874,
+          "image": 638436,
+          "script": 182287,
+          "font": 437276,
+          "fetch": 1462
+        }
+      }
+    },
+    "light-zoom80-2560": {
+      "innerWidth": 2048,
+      "scrollWidth": 2048,
+      "overflow": 0,
+      "pageHeight": 2410,
+      "hero": {
+        "x": 0,
+        "y": 59,
+        "width": 2048,
+        "height": 499.0625,
+        "top": 59,
+        "right": 2048,
+        "bottom": 558.0625,
+        "left": 0
+      },
+      "trust": {
+        "x": 244,
+        "y": 566.0625,
+        "width": 1560,
+        "height": 60.78125,
+        "top": 566.0625,
+        "right": 1804,
+        "bottom": 626.84375,
+        "left": 244
+      },
+      "featuredTop": 626.84375,
+      "catTop": 1073.21875,
+      "stepsTop": 1229.21875,
+      "farewell": {
+        "x": 0,
+        "y": 1666.8125,
+        "width": 2048,
+        "height": 365,
+        "top": 1666.8125,
+        "right": 2048,
+        "bottom": 2031.8125,
+        "left": 0
+      },
+      "thanks": {
+        "x": 1067.1875,
+        "y": 1827.5625,
+        "width": 288,
+        "height": 116.65625,
+        "top": 1827.5625,
+        "right": 1355.1875,
+        "bottom": 1944.21875,
+        "left": 1067.1875
+      },
+      "scene": {
+        "x": 304,
+        "y": 1671.8125,
+        "width": 1440,
+        "height": 360,
+        "top": 1671.8125,
+        "right": 1744,
+        "bottom": 2031.8125,
+        "left": 304
+      },
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": false,
+      "navHref": "stage",
+      "textSample": "สอบถามเกี่ยวกับสินค้า หรือเช็กสถานะคำสั่งซื้อ",
+      "cssWidth": 2048
+    },
+    "light-zoom80-1440": {
+      "innerWidth": 1152,
+      "scrollWidth": 1152,
+      "overflow": 0,
+      "pageHeight": 2324,
+      "hero": {
+        "x": 0,
+        "y": 59,
+        "width": 1152,
+        "height": 464.578125,
+        "top": 59,
+        "right": 1152,
+        "bottom": 523.578125,
+        "left": 0
+      },
+      "trust": {
+        "x": 57.59375,
+        "y": 531.578125,
+        "width": 1036.796875,
+        "height": 60.78125,
+        "top": 531.578125,
+        "right": 1094.390625,
+        "bottom": 592.359375,
+        "left": 57.59375
+      },
+      "featuredTop": 592.359375,
+      "catTop": 1038.734375,
+      "stepsTop": 1194.734375,
+      "farewell": {
+        "x": 0,
+        "y": 1611.640625,
+        "width": 1152,
+        "height": 334.078125,
+        "top": 1611.640625,
+        "right": 1152,
+        "bottom": 1945.71875,
+        "left": 0
+      },
+      "thanks": {
+        "x": 610.546875,
+        "y": 1772.234375,
+        "width": 230.390625,
+        "height": 93.3125,
+        "top": 1772.234375,
+        "right": 840.9375,
+        "bottom": 1865.546875,
+        "left": 610.546875
+      },
+      "scene": {
+        "x": 0,
+        "y": 1657.71875,
+        "width": 1152,
+        "height": 288,
+        "top": 1657.71875,
+        "right": 1152,
+        "bottom": 1945.71875,
+        "left": 0
+      },
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": true,
+      "navHref": "stage",
+      "textSample": "สอบถามเกี่ยวกับสินค้า หรือเช็กสถานะคำสั่งซื้อ",
+      "cssWidth": 1152
+    },
+    "light-zoom125-1280": {
+      "innerWidth": 1600,
+      "scrollWidth": 1600,
+      "overflow": 0,
+      "pageHeight": 2410,
+      "hero": {
+        "x": 0,
+        "y": 59,
+        "width": 1600,
+        "height": 499.0625,
+        "top": 59,
+        "right": 1600,
+        "bottom": 558.0625,
+        "left": 0
+      },
+      "trust": {
+        "x": 80,
+        "y": 566.0625,
+        "width": 1440,
+        "height": 60.78125,
+        "top": 566.0625,
+        "right": 1520,
+        "bottom": 626.84375,
+        "left": 80
+      },
+      "featuredTop": 626.84375,
+      "catTop": 1073.21875,
+      "stepsTop": 1229.21875,
+      "farewell": {
+        "x": 0,
+        "y": 1666.8125,
+        "width": 1600,
+        "height": 365,
+        "top": 1666.8125,
+        "right": 1600,
+        "bottom": 2031.8125,
+        "left": 0
+      },
+      "thanks": {
+        "x": 843.1875,
+        "y": 1827.5625,
+        "width": 288,
+        "height": 116.65625,
+        "top": 1827.5625,
+        "right": 1131.1875,
+        "bottom": 1944.21875,
+        "left": 843.1875
+      },
+      "scene": {
+        "x": 80,
+        "y": 1671.8125,
+        "width": 1440,
+        "height": 360,
+        "top": 1671.8125,
+        "right": 1520,
+        "bottom": 2031.8125,
+        "left": 80
+      },
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": false,
+      "navHref": "stage",
+      "textSample": "สอบถามเกี่ยวกับสินค้า หรือเช็กสถานะคำสั่งซื้อ",
+      "cssWidth": 1600
+    },
+    "dark-zoom80-2560": {
+      "innerWidth": 2048,
+      "scrollWidth": 2048,
+      "overflow": 0,
+      "pageHeight": 2410,
+      "hero": {
+        "x": 0,
+        "y": 59,
+        "width": 2048,
+        "height": 499.0625,
+        "top": 59,
+        "right": 2048,
+        "bottom": 558.0625,
+        "left": 0
+      },
+      "trust": {
+        "x": 244,
+        "y": 566.0625,
+        "width": 1560,
+        "height": 60.78125,
+        "top": 566.0625,
+        "right": 1804,
+        "bottom": 626.84375,
+        "left": 244
+      },
+      "featuredTop": 626.84375,
+      "catTop": 1073.21875,
+      "stepsTop": 1229.21875,
+      "farewell": {
+        "x": 0,
+        "y": 1666.8125,
+        "width": 2048,
+        "height": 365,
+        "top": 1666.8125,
+        "right": 2048,
+        "bottom": 2031.8125,
+        "left": 0
+      },
+      "thanks": {
+        "x": 1067.1875,
+        "y": 1827.5625,
+        "width": 288,
+        "height": 116.65625,
+        "top": 1827.5625,
+        "right": 1355.1875,
+        "bottom": 1944.21875,
+        "left": 1067.1875
+      },
+      "scene": {
+        "x": 304,
+        "y": 1666.8125,
+        "width": 1440,
+        "height": 365,
+        "top": 1666.8125,
+        "right": 1744,
+        "bottom": 2031.8125,
+        "left": 304
+      },
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": false,
+      "navHref": "stage",
+      "textSample": "สอบถามเกี่ยวกับสินค้า หรือเช็กสถานะคำสั่งซื้อ",
+      "cssWidth": 2048
+    },
+    "dark-zoom80-1440": {
+      "innerWidth": 1152,
+      "scrollWidth": 1152,
+      "overflow": 0,
+      "pageHeight": 2324,
+      "hero": {
+        "x": 0,
+        "y": 59,
+        "width": 1152,
+        "height": 464.578125,
+        "top": 59,
+        "right": 1152,
+        "bottom": 523.578125,
+        "left": 0
+      },
+      "trust": {
+        "x": 57.59375,
+        "y": 531.578125,
+        "width": 1036.796875,
+        "height": 60.78125,
+        "top": 531.578125,
+        "right": 1094.390625,
+        "bottom": 592.359375,
+        "left": 57.59375
+      },
+      "featuredTop": 592.359375,
+      "catTop": 1038.734375,
+      "stepsTop": 1194.734375,
+      "farewell": {
+        "x": 0,
+        "y": 1611.640625,
+        "width": 1152,
+        "height": 334.078125,
+        "top": 1611.640625,
+        "right": 1152,
+        "bottom": 1945.71875,
+        "left": 0
+      },
+      "thanks": {
+        "x": 610.546875,
+        "y": 1772.234375,
+        "width": 230.390625,
+        "height": 93.3125,
+        "top": 1772.234375,
+        "right": 840.9375,
+        "bottom": 1865.546875,
+        "left": 610.546875
+      },
+      "scene": {
+        "x": 0,
+        "y": 1653.71875,
+        "width": 1152,
+        "height": 292,
+        "top": 1653.71875,
+        "right": 1152,
+        "bottom": 1945.71875,
+        "left": 0
+      },
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": true,
+      "navHref": "stage",
+      "textSample": "สอบถามเกี่ยวกับสินค้า หรือเช็กสถานะคำสั่งซื้อ",
+      "cssWidth": 1152
+    },
+    "dark-zoom125-1280": {
+      "innerWidth": 1600,
+      "scrollWidth": 1600,
+      "overflow": 0,
+      "pageHeight": 2410,
+      "hero": {
+        "x": 0,
+        "y": 59,
+        "width": 1600,
+        "height": 499.0625,
+        "top": 59,
+        "right": 1600,
+        "bottom": 558.0625,
+        "left": 0
+      },
+      "trust": {
+        "x": 80,
+        "y": 566.0625,
+        "width": 1440,
+        "height": 60.78125,
+        "top": 566.0625,
+        "right": 1520,
+        "bottom": 626.84375,
+        "left": 80
+      },
+      "featuredTop": 626.84375,
+      "catTop": 1073.21875,
+      "stepsTop": 1229.21875,
+      "farewell": {
+        "x": 0,
+        "y": 1666.8125,
+        "width": 1600,
+        "height": 365,
+        "top": 1666.8125,
+        "right": 1600,
+        "bottom": 2031.8125,
+        "left": 0
+      },
+      "thanks": {
+        "x": 843.1875,
+        "y": 1827.5625,
+        "width": 288,
+        "height": 116.65625,
+        "top": 1827.5625,
+        "right": 1131.1875,
+        "bottom": 1944.21875,
+        "left": 843.1875
+      },
+      "scene": {
+        "x": 80,
+        "y": 1666.8125,
+        "width": 1440,
+        "height": 365,
+        "top": 1666.8125,
+        "right": 1520,
+        "bottom": 2031.8125,
+        "left": 80
+      },
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": false,
+      "navHref": "stage",
+      "textSample": "สอบถามเกี่ยวกับสินค้า หรือเช็กสถานะคำสั่งซื้อ",
+      "cssWidth": 1600
+    },
+    "route-search": {
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflow": 0,
+      "pageHeight": 2728,
+      "hero": null,
+      "trust": null,
+      "featuredTop": null,
+      "catTop": null,
+      "stepsTop": null,
+      "farewell": null,
+      "thanks": null,
+      "scene": null,
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": false,
+      "navHref": null,
+      "textSample": ""
+    },
+    "route-category": {
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflow": 0,
+      "pageHeight": 2197,
+      "hero": null,
+      "trust": null,
+      "featuredTop": 218.296875,
+      "catTop": null,
+      "stepsTop": null,
+      "farewell": null,
+      "thanks": null,
+      "scene": null,
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": false,
+      "navHref": null,
+      "textSample": ""
+    },
+    "route-product": {
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflow": 0,
+      "pageHeight": 952,
+      "hero": null,
+      "trust": null,
+      "featuredTop": null,
+      "catTop": null,
+      "stepsTop": null,
+      "farewell": null,
+      "thanks": null,
+      "scene": null,
+      "navLinks": [
+        "หน้าหลัก",
+        "สินค้าทั้งหมด",
+        "วิธีการสั่งซื้อ",
+        "ช่วยเหลือ",
+        "ติดต่อเรา"
+      ],
+      "navSearchVisible": false,
+      "navHref": null,
+      "textSample": ""
+    }
+  },
+  "console": []
+}

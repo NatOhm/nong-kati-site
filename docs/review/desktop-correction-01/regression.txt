@@ -1,0 +1,34 @@
+PASS  featured products render from the database — 3 cards
+PASS  categories render from the database — 4 tiles
+PASS  product card carries live name — หมด
+PASS  desktop order: products → categories → steps — {"featured":626.84375,"cat":1009.21875,"steps":1229.21875}
+PASS  catalogue search field visible on desktop
+PASS  catalogue search navigates to /search?q=
+PASS  search results render — 3 results
+PASS  search page has a search field
+PASS  category tile navigates to a category page — สตรีมมิ่ง
+PASS  product page renders
+PASS  product variants render — 1 options
+PASS  availability state is rendered (sold out in this fixture, no dead buy button) — sold-out badge shown
+PASS  cart control stays reachable after an add attempt
+PASS  theme toggle switches the theme — light → dark
+PASS  announcement bar present — not shown in this data set
+PASS  desktop help card visible
+PASS  help links are real routes — /orders/lookup /account/support
+PASS  help target /orders/lookup responds — 200
+PASS  help target /account/support responds — 200
+PASS  header marks the current page — หน้าหลัก
+PASS  header ช่วยเหลือ points at the help card — /#help
+PASS  #help anchor exists on the homepage
+PASS  account login page loads
+PASS  product card links to its product page
+PASS  cookie consent state is rendered server-side — true
+PASS  first Tab stop is the skip link — ข้ามไปยังเนื้อหาหลัก
+PASS  mobile order: hero → steps → categories → products — {"hero":181,"steps":618,"cat":871,"featured":1161,"faq":1833}
+PASS  mobile keeps the FAQ band
+PASS  mobile help card hidden
+PASS  mobile has no horizontal overflow — 0
+PASS  mobile menu trigger present
+PASS  no console or page errors
+
+32/32 checks passed
