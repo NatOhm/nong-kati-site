@@ -6,8 +6,9 @@ Candidate for independent visual acceptance. Not deployed.
 | ---------------- | -------------------------------------------------------------------------- |
 | Branch           | `fix/2.0-desktop-correction-01`                                            |
 | Base commit      | `3752bb7f340266ce010fd29fbf93a5dfbb055c31` (Build 744, production)         |
-| Candidate commit | `cfe96ec0240f24dd32737ddebf40e7d571833c71`                                 |
+| Candidate commit | `cfe96ec0240f24dd32737ddebf40e7d571833c71` (accepted); closure `47892ea`    |
 | Production build | Build 745, build id `krEsutjRJByDoEj7iT7Xy`                                |
+| Closure build    | Build 749, build id `5-vEmhUh3o69JceEGwxFt`, gitSha `6629264c15a03cbc898428c45c113f25988af0b3` |
 | Verified with    | `npm run build` + `next start`, local test database `nk_itest_giftcode`    |
 | Design reference | `C:\Users\OHM\Documents\Codex\2026-12-10\nong-kati-desktop-correction-01\` |
 
@@ -169,7 +170,10 @@ composition, the 1560 px wide-screen rail, the mobile appearance and the
 navigation were not reopened.
 
 Candidate commit `47892ea` (above `ddad28b` → `0210d26` → `cfe96ec` → `3752bb7`).
-Evidence folder: `closure/` (JPEG proofs, `closure.json`, `seam-ab.json`).
+Recorded on **Build 749**, build id `5-vEmhUh3o69JceEGwxFt`, gitSha
+`6629264c15a03cbc898428c45c113f25988af0b3`, from a clean tree. Evidence folder:
+`closure/` (JPEG proofs, `closure.json`, `seam-ab.json`). Nothing pushed,
+nothing deployed.
 
 ### 10.1 Task 1 — footer transition
 
@@ -243,6 +247,11 @@ those rows again.
 | Cart | Drawer opens with `ตะกร้าสินค้า (1)`, the product, `30 วัน เมลร้าน × 1` and `฿45.00`. `cart-drawer.jpg`. |
 | Checkout reachable | `ดำเนินการชำระเงิน` opens `/checkout` (heading `ชำระเงิน`, stepper 1 ข้อมูล / 2 ชำระเงิน / 3 ยืนยัน) with the item and `รวมทั้งสิ้น ฿45.00`. `checkout.jpg`. |
 | Stopped before payment | No contact form submitted, no slip uploaded, no order created, no provider call. |
+
+The fixture stays in the local test database so the proofs can be re-checked:
+`node docs/review/desktop-correction-01/tools/fixture.cjs --clean` removes those
+two codes, the stock it added and turns the banner off. No production database,
+gift code, order or payment record was read or written.
 
 ### 10.4 Task 4 — targeted regression on the corrected areas
 
