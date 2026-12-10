@@ -221,7 +221,52 @@ Downtime: 1–3 minutes for the swap and restart. Do not restore the database, d
 not import a dump and do not recreate the schema for an application-only
 rollback.
 
-## 9. Not done
+## 9. Execution status — 2026-12-10 (owner-authorized release)
+
+### 9.1 Artifact published
+
+The accepted bytes are on the deployment branch. The first pack re-gzipped the
+tar and produced a different SHA-256, so it was replaced with the accepted file
+before publishing:
+
+| Item | Value |
+| --- | --- |
+| `deploy-artifact` commit | `bdb4e473af7233ddc8982e493720a7f486780df4` |
+| Bundle at that commit | `deploy-bundle.tar.gz`, 18,881,081 B |
+| SHA-256, downloaded again from the raw URL | `45bbfaa60c846b8ea52d3b3715d9bf8349f3fd1b9620358af4861706955e834d` — **equal to the accepted artifact** |
+| Source branch | `fix/2.0-desktop-correction-01` pushed (`82eb63b`), so the built SHA `6629264` now exists on the remote |
+
+The branch push was needed because the post-switch gate checks out the built
+SHA; before the push its run failed with `upload-pack: not our ref 6629264…`.
+
+### 9.2 The swap is not executed
+
+No Plesk or HostAtom session is available on this workstation: the clientarea
+answers `https://support.hostatom.com/login`, SSH is disabled for the account,
+and no credential is stored here. The panel step stays with the owner. The
+live identity is still Build 744 (`qaXHsSH4qe63V066-a_dt` / `3752bb7…`).
+
+### 9.3 Exact swap (Plesk → Scheduled Tasks → Run a command → Run Now, do not save)
+
+Copy `.next` to `.next.rollback-744-20261210` in File Manager **before** the run,
+then paste this single line:
+
+```
+cd httpdocs && rm -rf .next-stage && curl -fsSLk --max-time 180 -o b.tgz https://raw.githubusercontent.com/NatOhm/nong-kati-site/bdb4e473af7233ddc8982e493720a7f486780df4/deploy-bundle.tar.gz?cb=$$ && mkdir -p .next-stage && tar -xzf b.tgz -C .next-stage && grep -Fxq 5-vEmhUh3o69JceEGwxFt .next-stage/.next/BUILD_ID && grep -Fxq 6629264c15a03cbc898428c45c113f25988af0b3 .next-stage/.next/GIT_SHA && rm -rf .next.old && if test -d .next; then mv .next .next.old; fi && mv .next-stage/.next .next && cp -a .next-stage/. . && rm -rf .next-stage b.tgz && { cat .next/BUILD_ID; echo; cat .next/GIT_SHA; echo; } > extract-check.txt && touch tmp/restart.txt
+```
+
+Then: delete `extract-check.txt` after reading it, deactivate task 250, and run
+the smoke curls in §7.4.
+
+### 9.4 Incident
+
+The 2026-12-08 Import Dump incident is recorded in
+[`../../incident-2026-12-08-import-dump.md`](../../incident-2026-12-08-import-dump.md).
+Its write window is **not reconciled**: the order-number check and the provider
+and email logs for 01:56–02:33 ICT were not reachable from this workstation.
+No discrepancy was observed, and no claim of zero loss is made.
+
+## 10. Not done
 
 - No push of the artifact, no deploy, no Plesk change, no database read beyond
   what is in §3–4, no production record written.
