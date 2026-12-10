@@ -16,6 +16,7 @@ import { CategoryShowcase } from '@/components/home/CategoryShowcase';
 import { PromoBanner } from '@/components/home/PromoBanner';
 import { FarewellSection } from '@/components/home/FarewellSection';
 import { FAQAccordion } from '@/components/home/FAQAccordion';
+import { HomeFlow } from '@/components/home/HomeFlow';
 import { HomeHelp } from '@/components/home/HomeHelp';
 import { StatsCounter } from '@/components/home/StatsCounter';
 import { LINEChatButton } from '@/components/home/LINEChatButton';
@@ -180,6 +181,140 @@ export default async function HomePage(): Promise<React.JSX.Element> {
   const heroPrices = featuredProducts.flatMap((p) => p.variants.map((v) => v.effectivePrice));
   const heroPrice = heroPrices.length > 0 ? Math.min(...heroPrices) : null;
 
+  /* The homepage body, in the approved desktop order. `HomeFlow` moves the
+     first three into the published phone order below 1024 px, so the visible
+     sequence and the keyboard sequence agree at every width. */
+  const sections = {
+    /* Data-outage alert (audit round 2 #4): during a DB outage the catalogue
+       region must not silently render as an empty shop — an explicit
+       recoverable alert replaces it. Server-rendered anchors only (no client
+       handlers in this tree). */
+    alert: dbDown ? (
+      <section role="alert" className="px-4 pb-4 md:px-8">
+        <div className="mx-auto flex max-w-2xl flex-col items-center gap-3 rounded-2xl border border-error bg-error px-6 py-6 text-center">
+          <p className="text-lg font-bold text-fg">โหลดสินค้าไม่สำเร็จ</p>
+          <p className="text-base text-fg-muted">
+            ช่วงนี้ระบบขัดข้องชั่วคราว (ไม่ใช่เพราะสินค้าหมด) — ลองรีเฟรชอีกครั้ง
+            หรือแวะร้านใหม่ภายหลัง
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/"
+              className="transition-smart inline-flex min-h-[44px] items-center justify-center rounded-full bg-peach-500 px-6 text-sm font-semibold text-white shadow-clay-sm hover:bg-peach-400"
+            >
+              ลองอีกครั้ง
+            </Link>
+            <Link
+              href="/orders/lookup"
+              className="transition-smart inline-flex min-h-[44px] items-center justify-center rounded-full border border-line bg-surface px-6 text-sm font-semibold text-fg hover:border-clay-400"
+            >
+              ค้นหาคำสั่งซื้อเดิม
+            </Link>
+          </div>
+        </div>
+      </section>
+    ) : null,
+
+    /* สินค้าขายดีแนะนำ — five across at the widths the reference draws. */
+    featured:
+      featuredProducts.length > 0 ? (
+        <section className="nk-home-featured px-3 pb-6 pt-2 md:px-8 md:pb-8 md:pt-4">
+          <div className="mx-auto max-w-[1200px]">
+            <FeaturedHeading />
+            <ProductGrid columns={5}>
+              {featuredProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  id={product.id}
+                  name={product.name}
+                  slug={product.slug}
+                  shortDescription={product.shortDescription}
+                  imageUrl={product.imageUrl}
+                  categoryName={product.category.name}
+                  categorySlug={product.category.slug}
+                  price={product.variants[0]?.effectivePrice ?? 0}
+                  promotion={product.variants[0]?.promotion}
+                  stock={product.variants.reduce((sum, v) => sum + v.stock, 0)}
+                  variantId={product.variants[0]?.id}
+                  variantCount={product.variants.length}
+                  variants={product.variants.map((v) => ({
+                    id: v.id,
+                    label: v.label,
+                    price: v.effectivePrice,
+                    effectivePrice: v.effectivePrice,
+                    stock: v.stock,
+                    promotion: v.promotion,
+                  }))}
+                />
+              ))}
+            </ProductGrid>
+          </div>
+        </section>
+      ) : null,
+
+    /* หมวดหมู่สินค้า — CAT-01…CAT-03 compositions with live names/counts. */
+    categories: (
+      <div className="nk-home-categories">
+        <CategoryShowcase
+          items={categoryTiles.map((group) => ({
+            id: group.id,
+            slug: group.slug,
+            name: group.name,
+            icon: group.icon,
+            productCount: group.productCount,
+          }))}
+        />
+      </div>
+    ),
+
+    /* วิธีการสั่งซื้อ — GT-05 heading, GT-06 markers, three mascots. `#steps` is
+       the desktop navigation's วิธีการสั่งซื้อ destination; the scroll margin
+       clears the sticky bar, not the section. */
+    steps: (
+      <div id="steps" className="nk-home-steps scroll-mt-24">
+        <StepsSection />
+      </div>
+    ),
+
+    /* Promotion (D16) — off by default and a no-op when off: it renders no
+       band, no gap and no placeholder. The reference composition only exists
+       while the shop actually runs a campaign. */
+    promo: (
+      <div className="nk-home-promo">
+        <PromoBanner settings={promoBanner} />
+      </div>
+    ),
+
+    /* Stats — real counts, plain numbers, horizontal, at the bottom. Hidden
+       entirely during an outage: zero rows read as “no business” — they return
+       with the data. */
+    stats: stats ? (
+      <div className="nk-home-stats">
+        <StatsCounter
+          stats={[
+            { value: stats.products, label: 'สินค้า' },
+            { value: stats.stock, label: 'สต๊อก' },
+          ]}
+        />
+      </div>
+    ) : null,
+
+    farewell: (
+      <div className="nk-home-farewell">
+        <FarewellSection help={<HomeHelp lineUrl={store.lineUrl} anchorId={HELP_ANCHOR_ID} />}>
+          {/* `#faq` is the phone's คำถามที่พบบ่อย destination and the desktop
+              FAQ record. The desktop composition shows the compact help card
+              instead (storefront-desktop.css), as approved. */}
+          {faqSettings.enabled && (
+            <div id="faq" className="scroll-mt-24">
+              <FAQAccordion items={faqSettings.items} />
+            </div>
+          )}
+        </FarewellSection>
+      </div>
+    ),
+  };
+
   return (
     <>
       <StructuredData
@@ -205,130 +340,11 @@ export default async function HomePage(): Promise<React.JSX.Element> {
 
         {/* Approved desktop order (Desktop Correction 01) is the DOM order:
             recommended products directly after the hero and trust strip, then
-            categories, then the purchasing steps. Phones and tablets keep the
-            published order through visual ordering only (storefront-desktop.css)
-            — one instance of every section, one fetch. */}
-        <div className="nk-home-flow">
-          {/* Data-outage alert (audit round 2 #4): during a DB outage the
-            catalogue region must not silently render as an empty shop — an
-            explicit recoverable alert replaces it. Server-rendered anchors
-            only (no client handlers in this tree). */}
-          {dbDown && (
-            <section role="alert" className="px-4 pb-4 md:px-8">
-              <div className="mx-auto flex max-w-2xl flex-col items-center gap-3 rounded-2xl border border-error bg-error px-6 py-6 text-center">
-                <p className="text-lg font-bold text-fg">โหลดสินค้าไม่สำเร็จ</p>
-                <p className="text-base text-fg-muted">
-                  ช่วงนี้ระบบขัดข้องชั่วคราว (ไม่ใช่เพราะสินค้าหมด) — ลองรีเฟรชอีกครั้ง
-                  หรือแวะร้านใหม่ภายหลัง
-                </p>
-                <div className="flex flex-wrap items-center justify-center gap-3">
-                  <Link
-                    href="/"
-                    className="transition-smart inline-flex min-h-[44px] items-center justify-center rounded-full bg-peach-500 px-6 text-sm font-semibold text-white shadow-clay-sm hover:bg-peach-400"
-                  >
-                    ลองอีกครั้ง
-                  </Link>
-                  <Link
-                    href="/orders/lookup"
-                    className="transition-smart inline-flex min-h-[44px] items-center justify-center rounded-full border border-line bg-surface px-6 text-sm font-semibold text-fg hover:border-clay-400"
-                  >
-                    ค้นหาคำสั่งซื้อเดิม
-                  </Link>
-                </div>
-              </div>
-            </section>
-          )}
-
-          {/* สินค้าขายดีแนะนำ — five across at the widths the reference draws. */}
-          {featuredProducts.length > 0 && (
-            <section className="nk-home-featured px-3 pb-6 pt-2 md:px-8 md:pb-8 md:pt-4">
-              <div className="mx-auto max-w-[1200px]">
-                <FeaturedHeading />
-                <ProductGrid columns={5}>
-                  {featuredProducts.map((product) => (
-                    <ProductCard
-                      key={product.id}
-                      id={product.id}
-                      name={product.name}
-                      slug={product.slug}
-                      shortDescription={product.shortDescription}
-                      imageUrl={product.imageUrl}
-                      categoryName={product.category.name}
-                      categorySlug={product.category.slug}
-                      price={product.variants[0]?.effectivePrice ?? 0}
-                      promotion={product.variants[0]?.promotion}
-                      stock={product.variants.reduce((sum, v) => sum + v.stock, 0)}
-                      variantId={product.variants[0]?.id}
-                      variantCount={product.variants.length}
-                      variants={product.variants.map((v) => ({
-                        id: v.id,
-                        label: v.label,
-                        price: v.effectivePrice,
-                        effectivePrice: v.effectivePrice,
-                        stock: v.stock,
-                        promotion: v.promotion,
-                      }))}
-                    />
-                  ))}
-                </ProductGrid>
-              </div>
-            </section>
-          )}
-
-          {/* หมวดหมู่สินค้า — CAT-01…CAT-03 compositions with live names/counts. */}
-          <div className="nk-home-categories">
-            <CategoryShowcase
-              items={categoryTiles.map((group) => ({
-                id: group.id,
-                slug: group.slug,
-                name: group.name,
-                icon: group.icon,
-                productCount: group.productCount,
-              }))}
-            />
-          </div>
-
-          {/* วิธีการสั่งซื้อ — GT-05 heading, GT-06 markers, three mascots.
-            `#steps` is the desktop navigation's วิธีการสั่งซื้อ destination; the
-            scroll margin clears the sticky bar, not the section. */}
-          <div id="steps" className="nk-home-steps scroll-mt-24">
-            <StepsSection />
-          </div>
-
-          {/* Promotion (D16) — off by default and a no-op when off: it renders no
-            band, no gap and no placeholder. The reference composition only
-            exists while the shop actually runs a campaign. */}
-          <div className="nk-home-promo">
-            <PromoBanner settings={promoBanner} />
-          </div>
-
-          {/* Stats — real counts, plain numbers, horizontal, at the bottom.
-            Hidden entirely during an outage: zero rows read as “no business”
-            — they return with the data. */}
-          {stats && (
-            <div className="nk-home-stats">
-              <StatsCounter
-                stats={[
-                  { value: stats.products, label: 'สินค้า' },
-                  { value: stats.stock, label: 'สต๊อก' },
-                ]}
-              />
-            </div>
-          )}
-
-          <div className="nk-home-farewell">
-            <FarewellSection help={<HomeHelp lineUrl={store.lineUrl} anchorId={HELP_ANCHOR_ID} />}>
-              {/* `#faq` is the phone's คำถามที่พบบ่อย destination and the desktop
-                FAQ record. The desktop composition shows the compact help card
-                instead (storefront-desktop.css), as approved. */}
-              {faqSettings.enabled && (
-                <div id="faq" className="scroll-mt-24">
-                  <FAQAccordion items={faqSettings.items} />
-                </div>
-              )}
-            </FarewellSection>
-          </div>
-        </div>
+            categories, then the purchasing steps. `HomeFlow` swaps the same
+            server-rendered sections into the published phone order below
+            1024 px, so the visible sequence and the keyboard sequence agree at
+            every width — one instance of every section, one fetch. */}
+        <HomeFlow {...sections} />
       </FacebookLayout>
 
       <Footer homeTransition />

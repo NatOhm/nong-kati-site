@@ -29,6 +29,18 @@
     --dc-max: 1440px;
     --dc-pad: clamp(36px, 5vw, 72px);
     --dc-shell: min(calc(100% - 2 * var(--dc-pad)), var(--dc-max));
+    /* Sampled from the approved farewell painting: its wave face runs from
+       these two cocoa values down to its own last row, which is the footer
+       colour exactly. Nothing here is new artwork — it is the painting's own
+       palette, used to carry the wave out to the window edges. */
+    --dc-wave-top: #83513c;
+    --dc-wave-mid: #5c3527;
+    --dc-footer: #4b2a20;
+  }
+  html[data-theme='dark'] {
+    --dc-wave-top: #5a3224;
+    --dc-wave-mid: #3b2118;
+    --dc-footer: #2b1813;
   }
 
   /* The cocoa surface continues past the footer: a zoomed-out window shows the
@@ -228,6 +240,28 @@
     min-height: clamp(316px, 29vw, 365px);
     isolation: isolate;
   }
+  /* The bounded painting fades out at its own left and right edges, so whatever
+     sits under the band shows through there. On cream that read as pale steps
+     beside the wave, then a hard line at the footer (Build 745 acceptance).
+     This full-bleed strip continues the wave at the painting's own colours, at
+     roughly the height its wave occupies (90 of 360 artwork px), and fades in
+     from the top so no edge is visible. It sits behind the painting and the
+     help card, and ends in exactly the footer colour. */
+  .nk-home-farewell .nk-farewell::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 0;
+    height: clamp(48px, 6.2vw, 92px);
+    background: linear-gradient(
+      180deg,
+      var(--dc-wave-top) 0%,
+      var(--dc-wave-mid) 45%,
+      var(--dc-footer) 88%
+    );
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgb(0 0 0 / 0.55) 38%, #000 72%);
+    mask-image: linear-gradient(180deg, transparent 0%, rgb(0 0 0 / 0.55) 38%, #000 72%);
+  }
   .nk-home-farewell .nk-v2-farewell-inner,
   .nk-home-farewell .nk-v2-farewell-stage {
     display: contents;
@@ -272,7 +306,9 @@
     position: absolute;
     z-index: 2;
     left: max(var(--dc-pad), calc((100% - var(--dc-max)) / 2));
-    bottom: 15%;
+    /* Clear of the wave: the card used to sit on the painted surface at 1440 px
+       (Build 745 acceptance). The lowest 92 px of the band is wave now. */
+    bottom: clamp(96px, 30%, 132px);
     width: min(44%, 540px);
     padding: 22px 24px;
     border: 1px solid var(--border-subtle);
@@ -342,30 +378,36 @@
 
 /* ── Section order ──────────────────────────────────────────────────────────
    The approved desktop order is the DOM order: hero, trust, recommended
-   products, categories, purchasing steps, promotion, stats, farewell. Phone and
-   tablet restore the published order with visual ordering only — one instance of
-   every section, one fetch, no duplicated controls. */
+   products, categories, purchasing steps, promotion, stats, farewell. Below
+   1024 px the published order (steps, categories, products) is a different
+   sequence, and CSS `order` only moves paint — Tab and screen readers kept the
+   desktop sequence while the page looked reordered (Build 745 acceptance).
+   `HomeFlow` therefore reorders the real DOM nodes at that breakpoint, from the
+   same server-rendered children: one instance of every section, one fetch, no
+   duplicated controls and no tabindex. The rules below are only the
+   pre-hydration fallback (and the no-JavaScript layout), so the phone never
+   paints the desktop sequence while React is still hydrating. */
 @media (max-width: 1023px) {
-  .nk-home-flow {
+  html:not([data-nk-flow]) .nk-home-flow {
     display: flex;
     flex-direction: column;
   }
-  .nk-home-steps {
+  html:not([data-nk-flow]) .nk-home-steps {
     order: 2;
   }
-  .nk-home-categories {
+  html:not([data-nk-flow]) .nk-home-categories {
     order: 3;
   }
-  .nk-home-featured {
+  html:not([data-nk-flow]) .nk-home-featured {
     order: 4;
   }
-  .nk-home-promo {
+  html:not([data-nk-flow]) .nk-home-promo {
     order: 5;
   }
-  .nk-home-stats {
+  html:not([data-nk-flow]) .nk-home-stats {
     order: 6;
   }
-  .nk-home-farewell {
+  html:not([data-nk-flow]) .nk-home-farewell {
     order: 7;
   }
 }
