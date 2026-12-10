@@ -138,7 +138,7 @@ export function Admin3FilterBar({
             value={search.value}
             onChange={(event) => search.onChange(event.target.value)}
             placeholder={search.placeholder ?? 'พิมพ์เพื่อค้นหา'}
-            className="h-9 w-full rounded-md border border-line-default bg-surface-elevated px-3 text-sm text-fg placeholder:text-fg-placeholder focus:border-line-brand focus:outline-none"
+            className="h-9 w-full rounded-md border border-line bg-surface-elevated px-3 text-sm text-fg placeholder:text-fg-placeholder focus:border-line-brand focus:outline-none"
           />
         </div>
       )}
@@ -182,7 +182,7 @@ export function Admin3DateRange({
           type="date"
           value={from}
           onChange={(event) => onChange({ from: event.target.value, to })}
-          className="h-9 rounded-md border border-line-default bg-surface-elevated px-2 text-sm text-fg"
+          className="h-9 rounded-md border border-line bg-surface-elevated px-2 text-sm text-fg"
         />
         <span aria-hidden="true" className="text-fg-placeholder">
           –
@@ -195,7 +195,7 @@ export function Admin3DateRange({
           type="date"
           value={to}
           onChange={(event) => onChange({ from, to: event.target.value })}
-          className="h-9 rounded-md border border-line-default bg-surface-elevated px-2 text-sm text-fg"
+          className="h-9 rounded-md border border-line bg-surface-elevated px-2 text-sm text-fg"
         />
       </div>
       {hint && <p className="mt-1 text-xs text-fg-placeholder">{hint}</p>}
@@ -328,7 +328,7 @@ export function Admin3EmptyState({
       ? 'ข้อมูลอาจมีอยู่ แต่ถูกตัวกรองหรือคำค้นซ่อนไว้ ลองล้างตัวกรองแล้วดูใหม่'
       : 'เมื่อมีข้อมูล ระบบจะแสดงที่นี่');
   return (
-    <div className="rounded-lg border border-dashed border-line-default bg-surface p-8 text-center">
+    <div className="rounded-lg border border-dashed border-line bg-surface p-8 text-center">
       <Inbox className="mx-auto mb-3 text-fg-placeholder" size={28} strokeWidth={1.5} aria-hidden="true" />
       <p className="font-medium text-fg">{heading}</p>
       <p className="mx-auto mt-1 max-w-md text-sm text-fg-muted">{body}</p>

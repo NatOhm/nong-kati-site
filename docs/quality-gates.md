@@ -1953,3 +1953,11 @@ A Bangkok Bank / GSB transfer is published to the provider 2–3 minutes after i
 - **รันยังไง:** `npx vitest run tests/admin-3-workspaces.test.ts`
 - **แก้อย่างไรเมื่อแดง:** ถ้าแดงเพราะมีหน้าใหม่ที่ยังไม่อยู่ในโมเดล ให้เพิ่ม destination ไม่ใช่แก้เทสต์; ถ้าแดงเพราะ permission ไม่ตรง ให้แก้ `ROLE_PERMISSIONS` หรือ map ของ route ไม่ใช่ผ่อน assertion. การซ่อนเมนูไม่ใช่ authorization boundary — `ROUTE_PERMISSIONS` + `rbac.ts` ยังเป็นด่านจริง.
 - **negative control:** ลบ destination `/management/inventory` ออกจากโมเดล → "covers every admin page" แดง; ใส่ permission ที่ไม่มีใน registry → "only declares permissions that exist" แดง.
+
+### Admin 3.0 — authenticated run (Phase 01.1, 2026-12-10)
+
+- **enforce อะไร:** ตัวเชลล์จริงต้องทำงานกับบัญชีจริง ไม่ใช่แค่ HTTP 200 แบบไม่ล็อกอิน — ล็อกอินอีเมล+รหัสผ่าน+TOTP, เชลล์ขึ้นครบ 8 workspace, หน้าจอเดิมเข้าได้, deep link เปิดตรงได้, บทบาทที่จำกัดเห็นเมนูน้อยลงจริงและโดน 403 จากเซิร์ฟเวอร์, ออกจากระบบแล้ว deep link เด้งกลับหน้า login, และหน้าร้านไม่ติดเชลล์แอดมิน
+- **อยู่ไฟล์ไหน:** `docs/admin-3/tools/verify-auth.mjs`; ผลรันและภาพอยู่ที่ `docs/admin-3/evidence/auth/` (`results.json`)
+- **รันยังไง:** ต้องมีฐานข้อมูล local + บัญชีสังเคราะห์ (`scripts/create-admin.ts`) + `next dev -p 3103` แล้ว `node docs/admin-3/tools/verify-auth.mjs`
+- **ผลล่าสุด:** 21/21 ผ่าน, 0 page error — `super_admin` 8 workspace, `finance_viewer` 3 workspace, `/api/v1/admin/staff` 200 vs 403
+- **ข้อจำกัด:** ไม่ได้ทดสอบหมดอายุเซสชัน/refresh, การ enroll 2FA ของบัญชีใหม่, และการที่ข้อความสนับสนุน "เข้ามาใหม่" (ทดสอบแค่อ่าน endpoint + ตัวเลขบนกระดิ่ง)

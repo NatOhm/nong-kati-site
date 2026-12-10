@@ -82,6 +82,9 @@ const HARDCODED_ID_FILES = [
   'src/components/layout/FacebookLayout.tsx',
   // AdminShell is the admin layout's landmark shell (one per /management page).
   'src/components/layout/AdminShell.tsx',
+  // The Admin 3.0 shell renders that same landmark (#main-content + the skip
+  // link target); pages mount exactly one chrome component.
+  'src/components/admin3/Admin3Shell.tsx',
 ];
 
 function* walk(dir: string): Generator<string> {

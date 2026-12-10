@@ -48,6 +48,11 @@ export function Admin3Shell({
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [profile, setProfile] = useState<{ fullName: string; role: AdminRole } | null>(null);
+  // Pages pass a placeholder role (most of them pass super_admin). The rail
+  // must not paint from that guess: a finance viewer would see all eight
+  // workspaces for a moment before /me pruned them. Resolve the live role
+  // first, and fall back to the page prop only when /me cannot answer.
+  const [roleResolved, setRoleResolved] = useState(false);
 
   useEffect(() => {
     try {
@@ -66,7 +71,10 @@ export function Admin3Shell({
           setProfile({ fullName: data.fullName ?? data.email, role: data.role as AdminRole });
         }
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => {
+        if (!cancelled) setRoleResolved(true);
+      });
     return () => {
       cancelled = true;
     };
@@ -116,13 +124,20 @@ export function Admin3Shell({
 
   return (
     <div className="admin-shell flex h-screen overflow-hidden bg-surface-base">
-      <Admin3Sidebar
-        role={staffRole}
-        collapsed={sidebarCollapsed}
-        onToggle={toggleSidebar}
-        mobileOpen={mobileNavOpen}
-        onCloseMobile={() => setMobileNavOpen(false)}
-      />
+      {roleResolved ? (
+        <Admin3Sidebar
+          role={staffRole}
+          collapsed={sidebarCollapsed}
+          onToggle={toggleSidebar}
+          mobileOpen={mobileNavOpen}
+          onCloseMobile={() => setMobileNavOpen(false)}
+        />
+      ) : (
+        <aside
+          aria-hidden="true"
+          className="hidden w-[var(--admin-rail-w)] shrink-0 border-r border-line-subtle bg-surface-nav md:block"
+        />
+      )}
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Admin3TopBar

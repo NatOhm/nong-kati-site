@@ -1,0 +1,114 @@
+{
+  "base": "http://127.0.0.1:3103",
+  "checkedAt": "2026-12-10T21:21:57.574Z",
+  "passed": 21,
+  "failed": 0,
+  "results": [
+    {
+      "id": "auth-super-admin",
+      "ok": true,
+      "detail": "landed on /management/dashboard"
+    },
+    {
+      "id": "shell-admin-scope",
+      "ok": true,
+      "detail": "one [data-admin] scope wraps the page"
+    },
+    {
+      "id": "shell-eight-workspaces",
+      "ok": true,
+      "detail": "rail shows 8: ภาพรวม | คำสั่งซื้อ | สินค้าและคลัง | การเงิน | ลูกค้า | การตลาด | จัดการหน้าร้าน | ตั้งค่า"
+    },
+    {
+      "id": "breadcrumb-dashboard",
+      "ok": true,
+      "detail": "trail \"แดชบอร์ด\" — workspace crumb absent"
+    },
+    {
+      "id": "support-notification",
+      "ok": true,
+      "detail": "/tickets/unread → 200; bell \"ข้อความลูกค้า (37)\""
+    },
+    {
+      "id": "page-orders",
+      "ok": true,
+      "detail": "/management/orders → shell true, first text \"ข้ามไปยังเนื้อหาหลัก Nong-Kati กำลังดู คำสั่งซื้อ คำสั่งซื้อ ภาพรวม คำ\""
+    },
+    {
+      "id": "page-products",
+      "ok": true,
+      "detail": "/management/products → shell true, first text \"ข้ามไปยังเนื้อหาหลัก Nong-Kati กำลังดู สินค้า สินค้าและคลัง ภาพรวม คำส\""
+    },
+    {
+      "id": "page-finance-reports",
+      "ok": true,
+      "detail": "/management/reports → shell true, first text \"ข้ามไปยังเนื้อหาหลัก Nong-Kati กำลังดู รายงาน การเงิน ภาพรวม คำสั่งซื้\""
+    },
+    {
+      "id": "page-customers",
+      "ok": true,
+      "detail": "/management/customers → shell true, first text \"ข้ามไปยังเนื้อหาหลัก Nong-Kati กำลังดู ลูกค้า ลูกค้า ภาพรวม คำสั่งซื้อ\""
+    },
+    {
+      "id": "page-settings",
+      "ok": true,
+      "detail": "/management/settings → shell true, first text \"ข้ามไปยังเนื้อหาหลัก Nong-Kati กำลังดู ตั้งค่า ตั้งค่า ภาพรวม คำสั่งซื\""
+    },
+    {
+      "id": "click-navigation",
+      "ok": true,
+      "detail": "rail link opened /management/orders"
+    },
+    {
+      "id": "deep-link",
+      "ok": true,
+      "detail": "/management/reports/slow-stock, trail \"รายงาน / สินค้าค้างสต๊อก\""
+    },
+    {
+      "id": "server-allow-super-admin",
+      "ok": true,
+      "detail": "/api/v1/admin/staff → 200"
+    },
+    {
+      "id": "phone-drawer",
+      "ok": true,
+      "detail": "menu button opens the drawer at 390 px"
+    },
+    {
+      "id": "auth-restricted-role",
+      "ok": true,
+      "detail": "finance_viewer landed on /management/dashboard"
+    },
+    {
+      "id": "permission-aware-nav",
+      "ok": true,
+      "detail": "rail shows 3: ภาพรวม | คำสั่งซื้อ | การเงิน"
+    },
+    {
+      "id": "server-deny-restricted",
+      "ok": true,
+      "detail": "/staff → 403, /products → 403"
+    },
+    {
+      "id": "restricted-deep-link",
+      "ok": true,
+      "detail": "no product rows rendered; page text \"ข้ามไปยังเนื้อหาหลัก Nong-Kati ภาพรวม คำสั่งซื้อ การเงิน สินค้า ค้นหาเมนู Viewer Local Finance Viewer ข้ามไปยังเนื้อหา ส\""
+    },
+    {
+      "id": "logout",
+      "ok": true,
+      "detail": "logout button returned to /management/login"
+    },
+    {
+      "id": "logout-blocks-deep-link",
+      "ok": true,
+      "detail": "after logout, /management/dashboard → /management/login"
+    },
+    {
+      "id": "storefront-isolation",
+      "ok": true,
+      "detail": "GET / → 200, admin rail 0, [data-admin] 0"
+    }
+  ],
+  "pageErrors": []
+}
