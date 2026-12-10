@@ -169,9 +169,9 @@ cd .worktrees/desktop-correction-01
 cp ../biz-ops-01/.env.local .env.local      # local test database only
 npm run build
 npx next start -p 3100
-node dc01-capture.mjs final http://127.0.0.1:3100   # screenshots + matrix
-node dc01-regression.mjs http://127.0.0.1:3100      # functional checks
+node docs/review/desktop-correction-01/tools/capture.mjs final http://127.0.0.1:3100   # screenshots + matrix
+node docs/review/desktop-correction-01/tools/regression.mjs http://127.0.0.1:3100      # functional checks
 ```
 
-`dc01-capture.mjs` and `dc01-regression.mjs` are the two verification harnesses;
+`tools/capture.mjs` and `tools/regression.mjs` are the two verification harnesses;
 they are not part of the shipped commit.
