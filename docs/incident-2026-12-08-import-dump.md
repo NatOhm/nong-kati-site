@@ -32,6 +32,7 @@ Any such write is lost unless separate evidence exists outside the database.
 | Source | Result |
 | --- | --- |
 | Workspace search for the dump (`prod-dump-20261208`, `20261208`, `Import Dump`, `recreateDatabase`) | **No file, no log, no note.** The export is not on this workstation. |
+| Plesk File Manager, subscription home | The export **does exist on the host**: `httpdocs/nongka_nongkati_nongkatistore_prebuild744_20261208.sql.zip`, 7.1 MB, modified 2026-12-08 01:56. It was not opened, read or downloaded. |
 | Repository records, both the app repo and the workspace | No incident report predates this file. |
 | Production HTTP, read-only | Build 744 serves; `/api/v1/health` is `healthy` with `database: ok`; `/` and `/api/v1/products` answer 200. |
 | GitHub Actions history | The health monitor runs every few hours; there is no run inside the 01:56–02:33 window, so it shows nothing about writes. |
@@ -41,7 +42,7 @@ Any such write is lost unless separate evidence exists outside the database.
 
 | Source | Why it is unavailable | What it would prove |
 | --- | --- | --- |
-| The 01:56 export itself | Not present locally; only a row-count summary survives. | The exact baseline, and whether the restore was complete. |
+| The 01:56 export itself | Present on the host at `httpdocs/nongka_nongkati_nongkatistore_prebuild744_20261208.sql.zip`, not on this workstation. | The exact baseline, and whether the restore was complete. It cannot show writes after 01:56. |
 | Production `AuditLog`, `Order`, `PaymentAttempt`, `TopUpLog`, `Customer`, `EmailOutbox`, `SupportTicket` rows | The shop user is `@localhost` and SSH is disabled; this workstation cannot open the database. Restored rows also stop at 01:56. | Nothing about the gap: rows created in the window are gone. |
 | Order-number sequence / auto-increment values | Same database access. **Weak evidence:** the restore resets every counter to the 01:56 state, so a lost order leaves no gap. Only a counter that was not reset (for example an external numbering service) could show one. | Little on its own; useful only next to an external log. |
 | Plesk access and error logs | Outside the docroot; the panel needs a session this workstation does not have. | POSTs to order, slip, top-up and registration routes during the window. |

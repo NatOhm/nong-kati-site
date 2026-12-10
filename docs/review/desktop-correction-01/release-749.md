@@ -239,17 +239,46 @@ before publishing:
 The branch push was needed because the post-switch gate checks out the built
 SHA; before the push its run failed with `upload-pack: not our ref 6629264…`.
 
-### 9.2 The swap is not executed
+### 9.2 The swap — executed 2026-12-10 17:08 UTC
 
-No Plesk or HostAtom session is available on this workstation: the clientarea
-answers `https://support.hostatom.com/login`, SSH is disabled for the account,
-and no credential is stored here. The panel step stays with the owner. The
-live identity is still Build 744 (`qaXHsSH4qe63V066-a_dt` / `3752bb7…`).
+The owner opened the HostAtom session in the Local browser. Through the
+documented SSO hop (`clientarea.php?…&dosinglesignon=1`) the panel and its
+scheduled tasks were reachable without SSH and without storing any credential.
 
-### 9.3 Exact swap (Plesk → Scheduled Tasks → Run a command → Run Now, do not save)
+| Step | Result |
+| --- | --- |
+| Rollback copy | `.next.rollback-744-20261210` created; its `BUILD_ID` read back as `qaXHsSH4qe63V066-a_dt` (Build 744) |
+| Artifact download and stamp guard | both literals matched inside `.next-stage` before the swap |
+| Swap | `.next` replaced; `extract-check.txt` written; `tmp/restart.txt` touched |
+| Task 250 | Run Now used with an unsaved command; the task stays **inactive**, and its stored command still names the old build, so a stray run would be refused by the guard |
+| Cleanup | `extract-check.txt`, `.next-stage` and `b.tgz` removed |
+| Live identity | `5-vEmhUh3o69JceEGwxFt` / `6629264c…` / **749** on every read after the restart |
 
-Copy `.next` to `.next.rollback-744-20261210` in File Manager **before** the run,
-then paste this single line:
+### 9.2a Post-deployment smoke
+
+| Check | Result |
+| --- | --- |
+| Runtime identity | 749 / `5-vEmhUh3o69JceEGwxFt` / `6629264c…`, stable over repeated reads |
+| Health | `healthy`, `database: ok`, uptime 32 s after the restart |
+| Homepage, products, categories, search | 200 / 200 / 200 / 200 |
+| `/.next/BUILD_ID` | 403 |
+| Desktop 1440, light | recommended 668 → categories 1050 → steps 1270; no horizontal overflow |
+| Desktop 1440, dark | same geometry; farewell band 365 px, help card 110 px above the wave base; footer `rgb(75, 42, 32)` |
+| Mobile 390, dark | flow `mobile`; DOM and paint steps 535 → categories 810 → featured 1109; focus order categories → featured; no overflow; menu button present |
+| Product availability | `/product/kati-test-booc`: เหลือ 3, 8 variants, buy control enabled |
+| Cart | drawer opens with a quantified total and a `/checkout` link |
+| Checkout | `/checkout` renders `ชำระเงิน`, stepper 1 ข้อมูล / 2 ชำระเงิน / 3 ยืนยัน, total `฿2.00`; **nothing submitted** |
+| Admin routes | `/management/login`, `/dashboard`, `/orders`, `/products`, `/inventory`, `/reconciliation` all 200; `/api/v1/admin/orders` 401 |
+
+One limit: the Local browser panel changed the viewport width without delivering
+a media-query change event (`events: []`), so the mobile layout was checked
+after a reload. Live resizing on this same build was verified by
+`tools/flow-stability.mjs` (17/17).
+
+### 9.3 The exact swap line used (kept for the next release)
+
+Copy `.next` to `.next.rollback-<build>-<stamp>` in File Manager **before** the
+run, then paste this single line:
 
 ```
 cd httpdocs && rm -rf .next-stage && curl -fsSLk --max-time 180 -o b.tgz https://raw.githubusercontent.com/NatOhm/nong-kati-site/bdb4e473af7233ddc8982e493720a7f486780df4/deploy-bundle.tar.gz?cb=$$ && mkdir -p .next-stage && tar -xzf b.tgz -C .next-stage && grep -Fxq 5-vEmhUh3o69JceEGwxFt .next-stage/.next/BUILD_ID && grep -Fxq 6629264c15a03cbc898428c45c113f25988af0b3 .next-stage/.next/GIT_SHA && rm -rf .next.old && if test -d .next; then mv .next .next.old; fi && mv .next-stage/.next .next && cp -a .next-stage/. . && rm -rf .next-stage b.tgz && { cat .next/BUILD_ID; echo; cat .next/GIT_SHA; echo; } > extract-check.txt && touch tmp/restart.txt
@@ -259,6 +288,10 @@ Then: delete `extract-check.txt` after reading it, deactivate task 250, and run
 the smoke curls in §7.4.
 
 ### 9.4 Incident
+
+While preparing the release the 01:56 export was found on the host at
+`httpdocs/nongka_nongkati_nongkatistore_prebuild744_20261208.sql.zip`
+(7.1 MB, 2026-12-08 01:56). It was not read or downloaded.
 
 The 2026-12-08 Import Dump incident is recorded in
 [`../../incident-2026-12-08-import-dump.md`](../../incident-2026-12-08-import-dump.md).
