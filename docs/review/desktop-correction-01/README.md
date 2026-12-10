@@ -281,3 +281,26 @@ node docs/review/desktop-correction-01/tools/regression.mjs http://127.0.0.1:310
 
 `tools/capture.mjs` and `tools/regression.mjs` are the two verification harnesses;
 they are not part of the shipped commit.
+
+## 12. Release preparation — Build 749
+
+The frozen artifact, the HomeFlow stability run (17/17) and the application-only
+deployment and rollback procedure are recorded in
+[`release-749.md`](release-749.md). Run it with:
+
+```bash
+node docs/review/desktop-correction-01/tools/flow-stability.mjs http://127.0.0.1:3100
+```
+
+`tools/flow-stability.mjs` resizes desktop → phone → desktop, switches the theme
+in both layouts, and leaves the homepage for a product page and returns by
+history. It proves the same section nodes survive each transition (a data mark
+that a remount would lose), that no section is duplicated, and that Tab still
+follows the visible order. Evidence: `closure/flow-stability.json`.
+
+The release artifact is the existing Build 749 output packed with
+`SKIP_BUILD=1 DRY_RUN=1 bash scripts/deploy-artifact.sh`:
+`deploy-bundle.tar.gz`, 18,881,081 B, SHA-256
+`45bbfaa60c846b8ea52d3b3715d9bf8349f3fd1b9620358af4861706955e834d`, stamps
+`5-vEmhUh3o69JceEGwxFt` / `6629264c…` / `749`. It is **not published**.
+The commits after the built SHA are documentation only.

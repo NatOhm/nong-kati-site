@@ -1,0 +1,2258 @@
+{
+  "base": "http://127.0.0.1:3100",
+  "version": {
+    "buildId": "5-vEmhUh3o69JceEGwxFt",
+    "version": "1.2.6",
+    "buildNumber": 749,
+    "gitSha": "6629264c15a03cbc898428c45c113f25988af0b3",
+    "gitRef": "unknown"
+  },
+  "states": [
+    {
+      "flow": "desktop",
+      "theme": "light",
+      "domOrder": [
+        "featured",
+        "categories",
+        "steps"
+      ],
+      "domOrderFromBody": [
+        "featured",
+        "categories",
+        "steps"
+      ],
+      "marks": [
+        "featured",
+        "categories",
+        "steps"
+      ],
+      "counts": {
+        "featured": 1,
+        "categories": 1,
+        "steps": 1
+      },
+      "tops": {
+        "featured": 627,
+        "categories": 1009,
+        "steps": 1229
+      },
+      "focusables": 17,
+      "width": 1440,
+      "label": "desktop initial",
+      "expectedFlow": "desktop",
+      "expectedOrder": [
+        "featured",
+        "categories",
+        "steps"
+      ],
+      "orderOk": true,
+      "keyboard": {
+        "order": [
+          "featured"
+        ],
+        "ascending": true,
+        "sectionFirstY": [
+          658
+        ],
+        "stops": [
+          {
+            "role": null,
+            "sig": "A:ข้ามไปยังเนื้อหาหลัก:-96",
+            "y": -96
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ตั้งค่า:840",
+            "y": 840
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ปฏิเสธ:840",
+            "y": 840
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ยอมรับ:840",
+            "y": 840
+          },
+          {
+            "role": null,
+            "sig": "A:Nong-Kati หน้าหลัก:7",
+            "y": 7
+          },
+          {
+            "role": null,
+            "sig": "A:หน้าหลัก:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "A:สินค้าทั้งหมด:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "A:วิธีการสั่งซื้อ:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "A:ช่วยเหลือ:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "A:ติดต่อเรา:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ตะกร้าสินค้า:7",
+            "y": 7
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:การแจ้งเตือน (0 ยังไม่ได้อ่าน):7",
+            "y": 7
+          },
+          {
+            "role": null,
+            "sig": "A:ฝ่ายสนับสนุน:7",
+            "y": 7
+          },
+          {
+            "role": null,
+            "sig": "A:เข้าสู่ระบบ:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:สลับเป็นโหมดมืด:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ปิดอนิเมชัน:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:เมนูเพิ่มเติม:7",
+            "y": 7
+          },
+          {
+            "role": null,
+            "sig": "A:ช้อปเลย:416",
+            "y": 416
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ลูบหัวน้องกะทิ:117",
+            "y": 117
+          },
+          {
+            "role": "featured",
+            "sig": "INPUT::658",
+            "y": 658
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:ค้นหา:658",
+            "y": 658
+          },
+          {
+            "role": "featured",
+            "sig": "A:ดูทั้งหมด:657",
+            "y": 657
+          },
+          {
+            "role": "featured",
+            "sig": "A:Spotify Premium ร้าน — ฿45.00:718",
+            "y": 718
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:เพิ่มในรายการโปรด:722",
+            "y": 722
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:ซื้อเลย:937",
+            "y": 937
+          },
+          {
+            "role": "featured",
+            "sig": "A:Netflix 30 วัน — ฿120.00:718",
+            "y": 718
+          }
+        ]
+      }
+    },
+    {
+      "flow": "mobile",
+      "theme": "light",
+      "domOrder": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "domOrderFromBody": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "marks": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "counts": {
+        "steps": 1,
+        "categories": 1,
+        "featured": 1
+      },
+      "tops": {
+        "steps": 618,
+        "categories": 871,
+        "featured": 1161
+      },
+      "focusables": 17,
+      "width": 390,
+      "label": "resized to 390",
+      "expectedFlow": "mobile",
+      "expectedOrder": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "orderOk": true,
+      "keyboard": {
+        "order": [
+          "categories",
+          "featured"
+        ],
+        "ascending": true,
+        "sectionFirstY": [
+          873,
+          1159
+        ],
+        "stops": [
+          {
+            "role": null,
+            "sig": "A:ข้ามไปยังเนื้อหาหลัก:16",
+            "y": 16
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ตั้งค่า:67",
+            "y": 67
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ปฏิเสธ:67",
+            "y": 67
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ยอมรับ:67",
+            "y": 67
+          },
+          {
+            "role": null,
+            "sig": "A:Nong-Kati หน้าหลัก:130",
+            "y": 130
+          },
+          {
+            "role": null,
+            "sig": "A:ค้นหาสินค้า:130",
+            "y": 130
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ตะกร้าสินค้า:130",
+            "y": 130
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:เปิดเมนู:130",
+            "y": 130
+          },
+          {
+            "role": null,
+            "sig": "A:ช้อปเลย:433",
+            "y": 433
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ลูบหัวน้องกะทิ:252",
+            "y": 252
+          },
+          {
+            "role": "categories",
+            "sig": "A:ดูทั้งหมด:873",
+            "y": 873
+          },
+          {
+            "role": "categories",
+            "sig": "A:สตรีมมิ่งมากกว่า 29 รายการ:915",
+            "y": 915
+          },
+          {
+            "role": "categories",
+            "sig": "A:เพลงมากกว่า 4 รายการ:915",
+            "y": 915
+          },
+          {
+            "role": "categories",
+            "sig": "A:เครื่องมือมากกว่า 2 รายการ:1037",
+            "y": 1037
+          },
+          {
+            "role": "categories",
+            "sig": "A:ตัดต่อมากกว่า 2 รายการ:1037",
+            "y": 1037
+          },
+          {
+            "role": "featured",
+            "sig": "A:ดูทั้งหมด:1159",
+            "y": 1159
+          },
+          {
+            "role": "featured",
+            "sig": "A:Spotify Premium ร้าน — ฿45.00:1201",
+            "y": 1201
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:เพิ่มในรายการโปรด:1205",
+            "y": 1205
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:ซื้อเลย:1396",
+            "y": 1396
+          },
+          {
+            "role": "featured",
+            "sig": "A:Netflix 30 วัน — ฿120.00:1201",
+            "y": 1201
+          }
+        ]
+      }
+    },
+    {
+      "flow": "mobile",
+      "theme": "light",
+      "domOrder": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "domOrderFromBody": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "marks": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "counts": {
+        "steps": 1,
+        "categories": 1,
+        "featured": 1
+      },
+      "tops": {
+        "steps": 518,
+        "categories": 794,
+        "featured": 1166
+      },
+      "focusables": 17,
+      "width": 768,
+      "label": "resized to 768",
+      "expectedFlow": "mobile",
+      "expectedOrder": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "orderOk": true,
+      "keyboard": {
+        "order": [
+          "categories",
+          "featured"
+        ],
+        "ascending": true,
+        "sectionFirstY": [
+          812,
+          1176
+        ],
+        "stops": [
+          {
+            "role": null,
+            "sig": "A:ข้ามไปยังเนื้อหาหลัก:-96",
+            "y": -96
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ตั้งค่า:1080",
+            "y": 1080
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ปฏิเสธ:1080",
+            "y": 1080
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ยอมรับ:1080",
+            "y": 1080
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:เปิดเมนู:102",
+            "y": 102
+          },
+          {
+            "role": null,
+            "sig": "A:Nong-Kati หน้าหลัก:102",
+            "y": 102
+          },
+          {
+            "role": null,
+            "sig": "INPUT:ค้นหาสินค้า:96",
+            "y": 96
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ตะกร้าสินค้า:69",
+            "y": 69
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:การแจ้งเตือน (0 ยังไม่ได้อ่าน):69",
+            "y": 69
+          },
+          {
+            "role": null,
+            "sig": "A:ฝ่ายสนับสนุน:69",
+            "y": 69
+          },
+          {
+            "role": null,
+            "sig": "A:เข้าสู่ระบบ:71",
+            "y": 71
+          },
+          {
+            "role": null,
+            "sig": "A:ช้อปเลย:376",
+            "y": 376
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ลูบหัวน้องกะทิ:70",
+            "y": 70
+          },
+          {
+            "role": "categories",
+            "sig": "A:ดูทั้งหมด:812",
+            "y": 812
+          },
+          {
+            "role": "categories",
+            "sig": "A:สตรีมมิ่งมากกว่า 29 รายการ:862",
+            "y": 862
+          },
+          {
+            "role": "categories",
+            "sig": "A:เพลงมากกว่า 4 รายการ:862",
+            "y": 862
+          },
+          {
+            "role": "categories",
+            "sig": "A:เครื่องมือมากกว่า 2 รายการ:1010",
+            "y": 1010
+          },
+          {
+            "role": "categories",
+            "sig": "A:ตัดต่อมากกว่า 2 รายการ:1010",
+            "y": 1010
+          },
+          {
+            "role": "featured",
+            "sig": "A:ดูทั้งหมด:1176",
+            "y": 1176
+          },
+          {
+            "role": "featured",
+            "sig": "A:Spotify Premium ร้าน — ฿45.00:1230",
+            "y": 1230
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:เพิ่มในรายการโปรด:1234",
+            "y": 1234
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:ซื้อเลย:1450",
+            "y": 1450
+          },
+          {
+            "role": "featured",
+            "sig": "A:Netflix 30 วัน — ฿120.00:1230",
+            "y": 1230
+          }
+        ]
+      }
+    },
+    {
+      "flow": "desktop",
+      "theme": "light",
+      "domOrder": [
+        "featured",
+        "categories",
+        "steps"
+      ],
+      "domOrderFromBody": [
+        "featured",
+        "categories",
+        "steps"
+      ],
+      "marks": [
+        "featured",
+        "categories",
+        "steps"
+      ],
+      "counts": {
+        "featured": 1,
+        "categories": 1,
+        "steps": 1
+      },
+      "tops": {
+        "featured": 627,
+        "categories": 1009,
+        "steps": 1229
+      },
+      "focusables": 17,
+      "width": 1440,
+      "label": "resized back to 1440",
+      "expectedFlow": "desktop",
+      "expectedOrder": [
+        "featured",
+        "categories",
+        "steps"
+      ],
+      "orderOk": true,
+      "keyboard": {
+        "order": [
+          "featured"
+        ],
+        "ascending": true,
+        "sectionFirstY": [
+          658
+        ],
+        "stops": [
+          {
+            "role": null,
+            "sig": "A:ข้ามไปยังเนื้อหาหลัก:16",
+            "y": 16
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ตั้งค่า:918",
+            "y": 918
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ปฏิเสธ:856",
+            "y": 856
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ยอมรับ:840",
+            "y": 840
+          },
+          {
+            "role": null,
+            "sig": "A:Nong-Kati หน้าหลัก:7",
+            "y": 7
+          },
+          {
+            "role": null,
+            "sig": "A:หน้าหลัก:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "A:สินค้าทั้งหมด:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "A:วิธีการสั่งซื้อ:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "A:ช่วยเหลือ:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "A:ติดต่อเรา:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ตะกร้าสินค้า:7",
+            "y": 7
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:การแจ้งเตือน (0 ยังไม่ได้อ่าน):7",
+            "y": 7
+          },
+          {
+            "role": null,
+            "sig": "A:ฝ่ายสนับสนุน:7",
+            "y": 7
+          },
+          {
+            "role": null,
+            "sig": "A:เข้าสู่ระบบ:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:สลับเป็นโหมดมืด:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ปิดอนิเมชัน:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:เมนูเพิ่มเติม:7",
+            "y": 7
+          },
+          {
+            "role": null,
+            "sig": "A:ช้อปเลย:416",
+            "y": 416
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ลูบหัวน้องกะทิ:117",
+            "y": 117
+          },
+          {
+            "role": "featured",
+            "sig": "INPUT::658",
+            "y": 658
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:ค้นหา:658",
+            "y": 658
+          },
+          {
+            "role": "featured",
+            "sig": "A:ดูทั้งหมด:657",
+            "y": 657
+          },
+          {
+            "role": "featured",
+            "sig": "A:Spotify Premium ร้าน — ฿45.00:718",
+            "y": 718
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:เพิ่มในรายการโปรด:722",
+            "y": 722
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:ซื้อเลย:937",
+            "y": 937
+          },
+          {
+            "role": "featured",
+            "sig": "A:Netflix 30 วัน — ฿120.00:718",
+            "y": 718
+          }
+        ]
+      }
+    },
+    {
+      "flow": "mobile",
+      "theme": "light",
+      "domOrder": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "domOrderFromBody": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "marks": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "counts": {
+        "steps": 1,
+        "categories": 1,
+        "featured": 1
+      },
+      "tops": {
+        "steps": 618,
+        "categories": 871,
+        "featured": 1161
+      },
+      "focusables": 17,
+      "width": 390,
+      "label": "resized to 390 again",
+      "expectedFlow": "mobile",
+      "expectedOrder": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "orderOk": true,
+      "keyboard": {
+        "order": [
+          "categories",
+          "featured"
+        ],
+        "ascending": true,
+        "sectionFirstY": [
+          873,
+          1159
+        ],
+        "stops": [
+          {
+            "role": null,
+            "sig": "A:ข้ามไปยังเนื้อหาหลัก:-96",
+            "y": -96
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ตั้งค่า:67",
+            "y": 67
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ปฏิเสธ:67",
+            "y": 67
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ยอมรับ:67",
+            "y": 67
+          },
+          {
+            "role": null,
+            "sig": "A:Nong-Kati หน้าหลัก:130",
+            "y": 130
+          },
+          {
+            "role": null,
+            "sig": "A:ค้นหาสินค้า:130",
+            "y": 130
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ตะกร้าสินค้า:130",
+            "y": 130
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:เปิดเมนู:130",
+            "y": 130
+          },
+          {
+            "role": null,
+            "sig": "A:ช้อปเลย:433",
+            "y": 433
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ลูบหัวน้องกะทิ:252",
+            "y": 252
+          },
+          {
+            "role": "categories",
+            "sig": "A:ดูทั้งหมด:873",
+            "y": 873
+          },
+          {
+            "role": "categories",
+            "sig": "A:สตรีมมิ่งมากกว่า 29 รายการ:915",
+            "y": 915
+          },
+          {
+            "role": "categories",
+            "sig": "A:เพลงมากกว่า 4 รายการ:915",
+            "y": 915
+          },
+          {
+            "role": "categories",
+            "sig": "A:เครื่องมือมากกว่า 2 รายการ:1037",
+            "y": 1037
+          },
+          {
+            "role": "categories",
+            "sig": "A:ตัดต่อมากกว่า 2 รายการ:1037",
+            "y": 1037
+          },
+          {
+            "role": "featured",
+            "sig": "A:ดูทั้งหมด:1159",
+            "y": 1159
+          },
+          {
+            "role": "featured",
+            "sig": "A:Spotify Premium ร้าน — ฿45.00:1201",
+            "y": 1201
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:เพิ่มในรายการโปรด:1205",
+            "y": 1205
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:ซื้อเลย:1396",
+            "y": 1396
+          },
+          {
+            "role": "featured",
+            "sig": "A:Netflix 30 วัน — ฿120.00:1201",
+            "y": 1201
+          }
+        ]
+      }
+    },
+    {
+      "flow": "mobile",
+      "theme": "dark",
+      "domOrder": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "domOrderFromBody": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "marks": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "counts": {
+        "steps": 1,
+        "categories": 1,
+        "featured": 1
+      },
+      "tops": {
+        "steps": 630,
+        "categories": 884,
+        "featured": 1174
+      },
+      "focusables": 17,
+      "width": 390,
+      "label": "390 after theme switch",
+      "expectedFlow": "mobile",
+      "expectedOrder": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "orderOk": true,
+      "keyboard": {
+        "order": [
+          "categories",
+          "featured"
+        ],
+        "ascending": true,
+        "sectionFirstY": [
+          886,
+          1172
+        ],
+        "stops": [
+          {
+            "role": null,
+            "sig": "A:ข้ามไปยังเนื้อหาหลัก:-96",
+            "y": -96
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ตั้งค่า:67",
+            "y": 67
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ปฏิเสธ:67",
+            "y": 67
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ยอมรับ:67",
+            "y": 67
+          },
+          {
+            "role": null,
+            "sig": "A:Nong-Kati หน้าหลัก:130",
+            "y": 130
+          },
+          {
+            "role": null,
+            "sig": "A:ค้นหาสินค้า:130",
+            "y": 130
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ตะกร้าสินค้า:130",
+            "y": 130
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:เปิดเมนู:130",
+            "y": 130
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ปิดเมนู:20",
+            "y": 20
+          },
+          {
+            "role": null,
+            "sig": "A:หน้าหลัก:93",
+            "y": 93
+          },
+          {
+            "role": null,
+            "sig": "A:สินค้าทั้งหมด:149",
+            "y": 149
+          },
+          {
+            "role": null,
+            "sig": "A:สินค้าแนะนำ:209",
+            "y": 209
+          },
+          {
+            "role": null,
+            "sig": "A:รายการโปรด:267",
+            "y": 267
+          },
+          {
+            "role": null,
+            "sig": "A:สตรีมมิ่ง:327",
+            "y": 327
+          },
+          {
+            "role": null,
+            "sig": "A:เพลง:387",
+            "y": 387
+          },
+          {
+            "role": null,
+            "sig": "A:เครื่องมือ:446",
+            "y": 446
+          },
+          {
+            "role": null,
+            "sig": "BODY:ข้ามไปยังเนื้อหาหลัก:root{--du:0",
+            "y": 0
+          },
+          {
+            "role": null,
+            "sig": "A:ช้อปเลย:433",
+            "y": 433
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ลูบหัวน้องกะทิ:237",
+            "y": 237
+          },
+          {
+            "role": "categories",
+            "sig": "A:ดูทั้งหมด:886",
+            "y": 886
+          },
+          {
+            "role": "categories",
+            "sig": "A:สตรีมมิ่งมากกว่า 29 รายการ:928",
+            "y": 928
+          },
+          {
+            "role": "categories",
+            "sig": "A:เพลงมากกว่า 4 รายการ:928",
+            "y": 928
+          },
+          {
+            "role": "categories",
+            "sig": "A:เครื่องมือมากกว่า 2 รายการ:1050",
+            "y": 1050
+          },
+          {
+            "role": "categories",
+            "sig": "A:ตัดต่อมากกว่า 2 รายการ:1050",
+            "y": 1050
+          },
+          {
+            "role": "featured",
+            "sig": "A:ดูทั้งหมด:1172",
+            "y": 1172
+          },
+          {
+            "role": "featured",
+            "sig": "A:Spotify Premium ร้าน — ฿45.00:1214",
+            "y": 1214
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:เพิ่มในรายการโปรด:1218",
+            "y": 1218
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:ซื้อเลย:1408",
+            "y": 1408
+          },
+          {
+            "role": "featured",
+            "sig": "A:Netflix 30 วัน — ฿120.00:1214",
+            "y": 1214
+          }
+        ]
+      }
+    },
+    {
+      "flow": "mobile",
+      "theme": "light",
+      "domOrder": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "domOrderFromBody": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "marks": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "counts": {
+        "steps": 1,
+        "categories": 1,
+        "featured": 1
+      },
+      "tops": {
+        "steps": 618,
+        "categories": 871,
+        "featured": 1161
+      },
+      "focusables": 17,
+      "width": 390,
+      "label": "390 after theme switch back",
+      "expectedFlow": "mobile",
+      "expectedOrder": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "orderOk": true,
+      "keyboard": {
+        "order": [
+          "categories",
+          "featured"
+        ],
+        "ascending": true,
+        "sectionFirstY": [
+          873,
+          1159
+        ],
+        "stops": [
+          {
+            "role": null,
+            "sig": "A:ข้ามไปยังเนื้อหาหลัก:-96",
+            "y": -96
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ตั้งค่า:67",
+            "y": 67
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ปฏิเสธ:67",
+            "y": 67
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ยอมรับ:67",
+            "y": 67
+          },
+          {
+            "role": null,
+            "sig": "A:Nong-Kati หน้าหลัก:130",
+            "y": 130
+          },
+          {
+            "role": null,
+            "sig": "A:ค้นหาสินค้า:130",
+            "y": 130
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ตะกร้าสินค้า:130",
+            "y": 130
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:เปิดเมนู:130",
+            "y": 130
+          },
+          {
+            "role": null,
+            "sig": "A:ช้อปเลย:433",
+            "y": 433
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ลูบหัวน้องกะทิ:252",
+            "y": 252
+          },
+          {
+            "role": "categories",
+            "sig": "A:ดูทั้งหมด:873",
+            "y": 873
+          },
+          {
+            "role": "categories",
+            "sig": "A:สตรีมมิ่งมากกว่า 29 รายการ:915",
+            "y": 915
+          },
+          {
+            "role": "categories",
+            "sig": "A:เพลงมากกว่า 4 รายการ:915",
+            "y": 915
+          },
+          {
+            "role": "categories",
+            "sig": "A:เครื่องมือมากกว่า 2 รายการ:1037",
+            "y": 1037
+          },
+          {
+            "role": "categories",
+            "sig": "A:ตัดต่อมากกว่า 2 รายการ:1037",
+            "y": 1037
+          },
+          {
+            "role": "featured",
+            "sig": "A:ดูทั้งหมด:1159",
+            "y": 1159
+          },
+          {
+            "role": "featured",
+            "sig": "A:Spotify Premium ร้าน — ฿45.00:1201",
+            "y": 1201
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:เพิ่มในรายการโปรด:1205",
+            "y": 1205
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:ซื้อเลย:1396",
+            "y": 1396
+          },
+          {
+            "role": "featured",
+            "sig": "A:Netflix 30 วัน — ฿120.00:1201",
+            "y": 1201
+          }
+        ]
+      }
+    },
+    {
+      "flow": "desktop",
+      "theme": "dark",
+      "domOrder": [
+        "featured",
+        "categories",
+        "steps"
+      ],
+      "domOrderFromBody": [
+        "featured",
+        "categories",
+        "steps"
+      ],
+      "marks": [
+        "featured",
+        "categories",
+        "steps"
+      ],
+      "counts": {
+        "featured": 1,
+        "categories": 1,
+        "steps": 1
+      },
+      "tops": {
+        "featured": 627,
+        "categories": 1009,
+        "steps": 1229
+      },
+      "focusables": 17,
+      "width": 1440,
+      "label": "1440 after theme switch",
+      "expectedFlow": "desktop",
+      "expectedOrder": [
+        "featured",
+        "categories",
+        "steps"
+      ],
+      "orderOk": true,
+      "keyboard": {
+        "order": [
+          "featured"
+        ],
+        "ascending": true,
+        "sectionFirstY": [
+          658
+        ],
+        "stops": [
+          {
+            "role": null,
+            "sig": "A:ข้ามไปยังเนื้อหาหลัก:16",
+            "y": 16
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ตั้งค่า:840",
+            "y": 840
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ปฏิเสธ:840",
+            "y": 840
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ยอมรับ:840",
+            "y": 840
+          },
+          {
+            "role": null,
+            "sig": "A:Nong-Kati หน้าหลัก:7",
+            "y": 7
+          },
+          {
+            "role": null,
+            "sig": "A:หน้าหลัก:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "A:สินค้าทั้งหมด:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "A:วิธีการสั่งซื้อ:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "A:ช่วยเหลือ:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "A:ติดต่อเรา:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ตะกร้าสินค้า:7",
+            "y": 7
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:การแจ้งเตือน (0 ยังไม่ได้อ่าน):7",
+            "y": 7
+          },
+          {
+            "role": null,
+            "sig": "A:ฝ่ายสนับสนุน:7",
+            "y": 7
+          },
+          {
+            "role": null,
+            "sig": "A:เข้าสู่ระบบ:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:สลับเป็นโหมดสว่าง:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ปิดอนิเมชัน:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:เมนูเพิ่มเติม:7",
+            "y": 7
+          },
+          {
+            "role": null,
+            "sig": "A:ช้อปเลย:416",
+            "y": 416
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ลูบหัวน้องกะทิ:117",
+            "y": 117
+          },
+          {
+            "role": "featured",
+            "sig": "INPUT::658",
+            "y": 658
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:ค้นหา:658",
+            "y": 658
+          },
+          {
+            "role": "featured",
+            "sig": "A:ดูทั้งหมด:657",
+            "y": 657
+          },
+          {
+            "role": "featured",
+            "sig": "A:Spotify Premium ร้าน — ฿45.00:718",
+            "y": 718
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:เพิ่มในรายการโปรด:722",
+            "y": 722
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:ซื้อเลย:937",
+            "y": 937
+          },
+          {
+            "role": "featured",
+            "sig": "A:Netflix 30 วัน — ฿120.00:718",
+            "y": 718
+          }
+        ]
+      }
+    },
+    {
+      "flow": "mobile",
+      "theme": "dark",
+      "domOrder": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "domOrderFromBody": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "marks": [
+        null,
+        null,
+        null
+      ],
+      "counts": {
+        "steps": 1,
+        "categories": 1,
+        "featured": 1
+      },
+      "tops": {
+        "steps": 630,
+        "categories": 884,
+        "featured": 1174
+      },
+      "focusables": 17,
+      "width": 390,
+      "label": "mobile after back navigation",
+      "expectedFlow": "mobile",
+      "expectedOrder": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "orderOk": true,
+      "keyboard": {
+        "order": [
+          "categories",
+          "featured"
+        ],
+        "ascending": true,
+        "sectionFirstY": [
+          886,
+          1172
+        ],
+        "stops": [
+          {
+            "role": null,
+            "sig": "A:ข้ามไปยังเนื้อหาหลัก:-96",
+            "y": -96
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ตั้งค่า:67",
+            "y": 67
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ปฏิเสธ:67",
+            "y": 67
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ยอมรับ:67",
+            "y": 67
+          },
+          {
+            "role": null,
+            "sig": "A:Nong-Kati หน้าหลัก:247",
+            "y": 247
+          },
+          {
+            "role": null,
+            "sig": "A:ค้นหาสินค้า:206",
+            "y": 206
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ตะกร้าสินค้า:206",
+            "y": 206
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:เปิดเมนู:173",
+            "y": 173
+          },
+          {
+            "role": null,
+            "sig": "A:ช้อปเลย:433",
+            "y": 433
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ลูบหัวน้องกะทิ:237",
+            "y": 237
+          },
+          {
+            "role": "categories",
+            "sig": "A:ดูทั้งหมด:886",
+            "y": 886
+          },
+          {
+            "role": "categories",
+            "sig": "A:สตรีมมิ่งมากกว่า 29 รายการ:928",
+            "y": 928
+          },
+          {
+            "role": "categories",
+            "sig": "A:เพลงมากกว่า 4 รายการ:928",
+            "y": 928
+          },
+          {
+            "role": "categories",
+            "sig": "A:เครื่องมือมากกว่า 2 รายการ:1050",
+            "y": 1050
+          },
+          {
+            "role": "categories",
+            "sig": "A:ตัดต่อมากกว่า 2 รายการ:1050",
+            "y": 1050
+          },
+          {
+            "role": "featured",
+            "sig": "A:ดูทั้งหมด:1172",
+            "y": 1172
+          },
+          {
+            "role": "featured",
+            "sig": "A:Spotify Premium ร้าน — ฿45.00:1214",
+            "y": 1214
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:เพิ่มในรายการโปรด:1218",
+            "y": 1218
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:ซื้อเลย:1408",
+            "y": 1408
+          },
+          {
+            "role": "featured",
+            "sig": "A:Netflix 30 วัน — ฿120.00:1214",
+            "y": 1214
+          }
+        ]
+      }
+    },
+    {
+      "flow": "mobile",
+      "theme": "dark",
+      "domOrder": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "domOrderFromBody": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "marks": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "counts": {
+        "steps": 1,
+        "categories": 1,
+        "featured": 1
+      },
+      "tops": {
+        "steps": 630,
+        "categories": 884,
+        "featured": 1174
+      },
+      "focusables": 17,
+      "width": 390,
+      "label": "mobile initial (dark)",
+      "expectedFlow": "mobile",
+      "expectedOrder": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "orderOk": true,
+      "keyboard": {
+        "order": [
+          "categories",
+          "featured"
+        ],
+        "ascending": true,
+        "sectionFirstY": [
+          886,
+          1172
+        ],
+        "stops": [
+          {
+            "role": null,
+            "sig": "A:ข้ามไปยังเนื้อหาหลัก:-96",
+            "y": -96
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ตั้งค่า:67",
+            "y": 67
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ปฏิเสธ:67",
+            "y": 67
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ยอมรับ:67",
+            "y": 67
+          },
+          {
+            "role": null,
+            "sig": "A:Nong-Kati หน้าหลัก:130",
+            "y": 130
+          },
+          {
+            "role": null,
+            "sig": "A:ค้นหาสินค้า:130",
+            "y": 130
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ตะกร้าสินค้า:130",
+            "y": 130
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:เปิดเมนู:130",
+            "y": 130
+          },
+          {
+            "role": null,
+            "sig": "A:ช้อปเลย:433",
+            "y": 433
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ลูบหัวน้องกะทิ:237",
+            "y": 237
+          },
+          {
+            "role": "categories",
+            "sig": "A:ดูทั้งหมด:886",
+            "y": 886
+          },
+          {
+            "role": "categories",
+            "sig": "A:สตรีมมิ่งมากกว่า 29 รายการ:928",
+            "y": 928
+          },
+          {
+            "role": "categories",
+            "sig": "A:เพลงมากกว่า 4 รายการ:928",
+            "y": 928
+          },
+          {
+            "role": "categories",
+            "sig": "A:เครื่องมือมากกว่า 2 รายการ:1050",
+            "y": 1050
+          },
+          {
+            "role": "categories",
+            "sig": "A:ตัดต่อมากกว่า 2 รายการ:1050",
+            "y": 1050
+          },
+          {
+            "role": "featured",
+            "sig": "A:ดูทั้งหมด:1172",
+            "y": 1172
+          },
+          {
+            "role": "featured",
+            "sig": "A:Spotify Premium ร้าน — ฿45.00:1214",
+            "y": 1214
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:เพิ่มในรายการโปรด:1218",
+            "y": 1218
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:ซื้อเลย:1408",
+            "y": 1408
+          },
+          {
+            "role": "featured",
+            "sig": "A:Netflix 30 วัน — ฿120.00:1214",
+            "y": 1214
+          }
+        ]
+      }
+    },
+    {
+      "flow": "desktop",
+      "theme": "dark",
+      "domOrder": [
+        "featured",
+        "categories",
+        "steps"
+      ],
+      "domOrderFromBody": [
+        "featured",
+        "categories",
+        "steps"
+      ],
+      "marks": [
+        "featured",
+        "categories",
+        "steps"
+      ],
+      "counts": {
+        "featured": 1,
+        "categories": 1,
+        "steps": 1
+      },
+      "tops": {
+        "featured": 627,
+        "categories": 1009,
+        "steps": 1229
+      },
+      "focusables": 17,
+      "width": 1440,
+      "label": "mobile → 1440",
+      "expectedFlow": "desktop",
+      "expectedOrder": [
+        "featured",
+        "categories",
+        "steps"
+      ],
+      "orderOk": true,
+      "keyboard": {
+        "order": [
+          "featured"
+        ],
+        "ascending": true,
+        "sectionFirstY": [
+          658
+        ],
+        "stops": [
+          {
+            "role": null,
+            "sig": "A:ข้ามไปยังเนื้อหาหลัก:-96",
+            "y": -96
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ตั้งค่า:1016",
+            "y": 1016
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ปฏิเสธ:905",
+            "y": 905
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ยอมรับ:872",
+            "y": 872
+          },
+          {
+            "role": null,
+            "sig": "A:Nong-Kati หน้าหลัก:19",
+            "y": 19
+          },
+          {
+            "role": null,
+            "sig": "A:หน้าหลัก:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "A:สินค้าทั้งหมด:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "A:วิธีการสั่งซื้อ:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "A:ช่วยเหลือ:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "A:ติดต่อเรา:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ตะกร้าสินค้า:7",
+            "y": 7
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:การแจ้งเตือน (0 ยังไม่ได้อ่าน):7",
+            "y": 7
+          },
+          {
+            "role": null,
+            "sig": "A:ฝ่ายสนับสนุน:7",
+            "y": 7
+          },
+          {
+            "role": null,
+            "sig": "A:เข้าสู่ระบบ:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:สลับเป็นโหมดสว่าง:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ปิดอนิเมชัน:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:เมนูเพิ่มเติม:7",
+            "y": 7
+          },
+          {
+            "role": null,
+            "sig": "A:ช้อปเลย:416",
+            "y": 416
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ลูบหัวน้องกะทิ:117",
+            "y": 117
+          },
+          {
+            "role": "featured",
+            "sig": "INPUT::658",
+            "y": 658
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:ค้นหา:658",
+            "y": 658
+          },
+          {
+            "role": "featured",
+            "sig": "A:ดูทั้งหมด:657",
+            "y": 657
+          },
+          {
+            "role": "featured",
+            "sig": "A:Spotify Premium ร้าน — ฿45.00:718",
+            "y": 718
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:เพิ่มในรายการโปรด:722",
+            "y": 722
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:ซื้อเลย:937",
+            "y": 937
+          },
+          {
+            "role": "featured",
+            "sig": "A:Netflix 30 วัน — ฿120.00:718",
+            "y": 718
+          }
+        ]
+      }
+    },
+    {
+      "flow": "desktop",
+      "theme": "dark",
+      "domOrder": [
+        "featured",
+        "categories",
+        "steps"
+      ],
+      "domOrderFromBody": [
+        "featured",
+        "categories",
+        "steps"
+      ],
+      "marks": [
+        "featured",
+        "categories",
+        "steps"
+      ],
+      "counts": {
+        "featured": 1,
+        "categories": 1,
+        "steps": 1
+      },
+      "tops": {
+        "featured": 540,
+        "categories": 922,
+        "steps": 1142
+      },
+      "focusables": 17,
+      "width": 1024,
+      "label": "mobile → 1024",
+      "expectedFlow": "desktop",
+      "expectedOrder": [
+        "featured",
+        "categories",
+        "steps"
+      ],
+      "orderOk": true,
+      "keyboard": {
+        "order": [
+          "featured"
+        ],
+        "ascending": true,
+        "sectionFirstY": [
+          571
+        ],
+        "stops": [
+          {
+            "role": null,
+            "sig": "A:ข้ามไปยังเนื้อหาหลัก:16",
+            "y": 16
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ตั้งค่า:841",
+            "y": 841
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ปฏิเสธ:840",
+            "y": 840
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ยอมรับ:840",
+            "y": 840
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:เปิดเมนู:7",
+            "y": 7
+          },
+          {
+            "role": null,
+            "sig": "A:Nong-Kati หน้าหลัก:7",
+            "y": 7
+          },
+          {
+            "role": null,
+            "sig": "INPUT:ค้นหาสินค้า:19",
+            "y": 19
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ตะกร้าสินค้า:7",
+            "y": 7
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:การแจ้งเตือน (0 ยังไม่ได้อ่าน):7",
+            "y": 7
+          },
+          {
+            "role": null,
+            "sig": "A:ฝ่ายสนับสนุน:7",
+            "y": 7
+          },
+          {
+            "role": null,
+            "sig": "A:เข้าสู่ระบบ:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:สลับเป็นโหมดสว่าง:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ปิดอนิเมชัน:9",
+            "y": 9
+          },
+          {
+            "role": null,
+            "sig": "A:ช้อปเลย:381",
+            "y": 381
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ลูบหัวน้องกะทิ:107",
+            "y": 107
+          },
+          {
+            "role": "featured",
+            "sig": "INPUT::571",
+            "y": 571
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:ค้นหา:571",
+            "y": 571
+          },
+          {
+            "role": "featured",
+            "sig": "A:ดูทั้งหมด:570",
+            "y": 570
+          },
+          {
+            "role": "featured",
+            "sig": "A:Spotify Premium ร้าน — ฿45.00:631",
+            "y": 631
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:เพิ่มในรายการโปรด:635",
+            "y": 635
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:ซื้อเลย:850",
+            "y": 850
+          },
+          {
+            "role": "featured",
+            "sig": "A:Netflix 30 วัน — ฿120.00:631",
+            "y": 631
+          }
+        ]
+      }
+    },
+    {
+      "flow": "mobile",
+      "theme": "dark",
+      "domOrder": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "domOrderFromBody": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "marks": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "counts": {
+        "steps": 1,
+        "categories": 1,
+        "featured": 1
+      },
+      "tops": {
+        "steps": 630,
+        "categories": 884,
+        "featured": 1174
+      },
+      "focusables": 17,
+      "width": 390,
+      "label": "back to 390",
+      "expectedFlow": "mobile",
+      "expectedOrder": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "orderOk": true,
+      "keyboard": {
+        "order": [
+          "categories",
+          "featured"
+        ],
+        "ascending": true,
+        "sectionFirstY": [
+          886,
+          1172
+        ],
+        "stops": [
+          {
+            "role": null,
+            "sig": "A:ข้ามไปยังเนื้อหาหลัก:16",
+            "y": 16
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ตั้งค่า:67",
+            "y": 67
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ปฏิเสธ:67",
+            "y": 67
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ยอมรับ:67",
+            "y": 67
+          },
+          {
+            "role": null,
+            "sig": "A:Nong-Kati หน้าหลัก:130",
+            "y": 130
+          },
+          {
+            "role": null,
+            "sig": "A:ค้นหาสินค้า:130",
+            "y": 130
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ตะกร้าสินค้า:130",
+            "y": 130
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:เปิดเมนู:130",
+            "y": 130
+          },
+          {
+            "role": null,
+            "sig": "A:ช้อปเลย:433",
+            "y": 433
+          },
+          {
+            "role": null,
+            "sig": "BUTTON:ลูบหัวน้องกะทิ:237",
+            "y": 237
+          },
+          {
+            "role": "categories",
+            "sig": "A:ดูทั้งหมด:886",
+            "y": 886
+          },
+          {
+            "role": "categories",
+            "sig": "A:สตรีมมิ่งมากกว่า 29 รายการ:928",
+            "y": 928
+          },
+          {
+            "role": "categories",
+            "sig": "A:เพลงมากกว่า 4 รายการ:928",
+            "y": 928
+          },
+          {
+            "role": "categories",
+            "sig": "A:เครื่องมือมากกว่า 2 รายการ:1050",
+            "y": 1050
+          },
+          {
+            "role": "categories",
+            "sig": "A:ตัดต่อมากกว่า 2 รายการ:1050",
+            "y": 1050
+          },
+          {
+            "role": "featured",
+            "sig": "A:ดูทั้งหมด:1172",
+            "y": 1172
+          },
+          {
+            "role": "featured",
+            "sig": "A:Spotify Premium ร้าน — ฿45.00:1214",
+            "y": 1214
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:เพิ่มในรายการโปรด:1218",
+            "y": 1218
+          },
+          {
+            "role": "featured",
+            "sig": "BUTTON:ซื้อเลย:1408",
+            "y": 1408
+          },
+          {
+            "role": "featured",
+            "sig": "A:Netflix 30 วัน — ฿120.00:1214",
+            "y": 1214
+          }
+        ]
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "desktop initial (1440×900)",
+      "pass": true,
+      "detail": "flow=desktop DOM=featured→categories→steps marks=featured,categories,steps Tab=featured ascending=true"
+    },
+    {
+      "name": "resized to 390 (390×844)",
+      "pass": true,
+      "detail": "flow=mobile DOM=steps→categories→featured marks=steps,categories,featured Tab=categories→featured ascending=true"
+    },
+    {
+      "name": "resized to 768 (768×1024)",
+      "pass": true,
+      "detail": "flow=mobile DOM=steps→categories→featured marks=steps,categories,featured Tab=categories→featured ascending=true"
+    },
+    {
+      "name": "resized back to 1440 (1440×900)",
+      "pass": true,
+      "detail": "flow=desktop DOM=featured→categories→steps marks=featured,categories,steps Tab=featured ascending=true"
+    },
+    {
+      "name": "resized to 390 again (390×844)",
+      "pass": true,
+      "detail": "flow=mobile DOM=steps→categories→featured marks=steps,categories,featured Tab=categories→featured ascending=true"
+    },
+    {
+      "name": "390 after theme switch (390×844)",
+      "pass": true,
+      "detail": "flow=mobile DOM=steps→categories→featured marks=steps,categories,featured Tab=categories→featured ascending=true"
+    },
+    {
+      "name": "390 after theme switch back (390×844)",
+      "pass": true,
+      "detail": "flow=mobile DOM=steps→categories→featured marks=steps,categories,featured Tab=categories→featured ascending=true"
+    },
+    {
+      "name": "theme switch keeps the mobile DOM order",
+      "pass": true,
+      "detail": "light → dark → light, DOM steps→categories→featured / steps→categories→featured"
+    },
+    {
+      "name": "1440 after theme switch (1440×900)",
+      "pass": true,
+      "detail": "flow=desktop DOM=featured→categories→steps marks=featured,categories,steps Tab=featured ascending=true"
+    },
+    {
+      "name": "theme switch keeps the desktop DOM order",
+      "pass": true,
+      "detail": "theme=dark DOM=featured→categories→steps"
+    },
+    {
+      "name": "mobile after back navigation (390×844)",
+      "pass": true,
+      "detail": "flow=mobile DOM=steps→categories→featured marks=n/a Tab=categories→featured ascending=true"
+    },
+    {
+      "name": "history back returns to the homepage",
+      "pass": true,
+      "detail": "away /product/spotify-store → /"
+    },
+    {
+      "name": "back navigation re-applies the mobile order",
+      "pass": true,
+      "detail": "flow=mobile DOM=steps→categories→featured"
+    },
+    {
+      "name": "mobile initial (dark) (390×844)",
+      "pass": true,
+      "detail": "flow=mobile DOM=steps→categories→featured marks=steps,categories,featured Tab=categories→featured ascending=true"
+    },
+    {
+      "name": "mobile → 1440 (1440×900)",
+      "pass": true,
+      "detail": "flow=desktop DOM=featured→categories→steps marks=featured,categories,steps Tab=featured ascending=true"
+    },
+    {
+      "name": "mobile → 1024 (1024×900)",
+      "pass": true,
+      "detail": "flow=desktop DOM=featured→categories→steps marks=featured,categories,steps Tab=featured ascending=true"
+    },
+    {
+      "name": "back to 390 (390×844)",
+      "pass": true,
+      "detail": "flow=mobile DOM=steps→categories→featured marks=steps,categories,featured Tab=categories→featured ascending=true"
+    }
+  ],
+  "console": [],
+  "pass": true,
+  "consoleErrors": 0
+}
