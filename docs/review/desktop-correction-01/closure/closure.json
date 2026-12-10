@@ -1,0 +1,2085 @@
+{
+  "base": "http://127.0.0.1:3100",
+  "version": null,
+  "footer": [
+    {
+      "tag": "light-zoom80-2560",
+      "zoom": 0.8,
+      "cssWidth": 3200,
+      "footerTop": 2327.703125,
+      "footerBg": "rgb(75, 42, 32)",
+      "band": {
+        "x": 0,
+        "y": 1962.703125,
+        "width": 3200,
+        "height": 365,
+        "top": 1962.703125,
+        "right": 3200,
+        "bottom": 2327.703125,
+        "left": 0
+      },
+      "card": {
+        "x": 820,
+        "y": 2046.765625,
+        "width": 540,
+        "height": 171.4375,
+        "top": 2046.765625,
+        "right": 1360,
+        "bottom": 2218.203125,
+        "left": 820
+      },
+      "cardWaveGap": 110,
+      "scene": {
+        "x": 880,
+        "y": 1967.703125,
+        "width": 1440,
+        "height": 360,
+        "top": 1967.703125,
+        "right": 2320,
+        "bottom": 2327.703125,
+        "left": 880
+      },
+      "overflow": 0,
+      "seam": [
+        {
+          "x": 12,
+          "above": [
+            75,
+            42,
+            32
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 0
+        },
+        {
+          "x": 64,
+          "above": [
+            75,
+            42,
+            32
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 0
+        },
+        {
+          "x": 1600,
+          "above": [
+            75,
+            43,
+            31
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 1
+        },
+        {
+          "x": 3136,
+          "above": [
+            75,
+            42,
+            32
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 0
+        },
+        {
+          "x": 3188,
+          "above": [
+            75,
+            42,
+            32
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 0
+        }
+      ],
+      "worstDelta": 1
+    },
+    {
+      "tag": "light-zoom80-1920",
+      "zoom": 0.8,
+      "cssWidth": 2400,
+      "footerTop": 2327.703125,
+      "footerBg": "rgb(75, 42, 32)",
+      "band": {
+        "x": 0,
+        "y": 1962.703125,
+        "width": 2400,
+        "height": 365,
+        "top": 1962.703125,
+        "right": 2400,
+        "bottom": 2327.703125,
+        "left": 0
+      },
+      "card": {
+        "x": 420,
+        "y": 2046.765625,
+        "width": 540,
+        "height": 171.4375,
+        "top": 2046.765625,
+        "right": 960,
+        "bottom": 2218.203125,
+        "left": 420
+      },
+      "cardWaveGap": 110,
+      "scene": {
+        "x": 480,
+        "y": 1967.703125,
+        "width": 1440,
+        "height": 360,
+        "top": 1967.703125,
+        "right": 1920,
+        "bottom": 2327.703125,
+        "left": 480
+      },
+      "overflow": 0,
+      "seam": [
+        {
+          "x": 12,
+          "above": [
+            75,
+            42,
+            32
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 0
+        },
+        {
+          "x": 48,
+          "above": [
+            75,
+            42,
+            32
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 0
+        },
+        {
+          "x": 1200,
+          "above": [
+            75,
+            43,
+            31
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 1
+        },
+        {
+          "x": 2352,
+          "above": [
+            75,
+            42,
+            32
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 0
+        },
+        {
+          "x": 2388,
+          "above": [
+            75,
+            42,
+            32
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 0
+        }
+      ],
+      "worstDelta": 1
+    },
+    {
+      "tag": "light-zoom100-1440",
+      "zoom": 1,
+      "cssWidth": 1440,
+      "footerTop": 2280.640625,
+      "footerBg": "rgb(75, 42, 32)",
+      "band": {
+        "x": 0,
+        "y": 1915.640625,
+        "width": 1440,
+        "height": 365,
+        "top": 1915.640625,
+        "right": 1440,
+        "bottom": 2280.640625,
+        "left": 0
+      },
+      "card": {
+        "x": 72,
+        "y": 1999.703125,
+        "width": 540,
+        "height": 171.4375,
+        "top": 1999.703125,
+        "right": 612,
+        "bottom": 2171.140625,
+        "left": 72
+      },
+      "cardWaveGap": 110,
+      "scene": {
+        "x": 0,
+        "y": 1920.640625,
+        "width": 1440,
+        "height": 360,
+        "top": 1920.640625,
+        "right": 1440,
+        "bottom": 2280.640625,
+        "left": 0
+      },
+      "overflow": 0,
+      "seam": [
+        {
+          "x": 12,
+          "above": [
+            75,
+            41,
+            31
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 1
+        },
+        {
+          "x": 29,
+          "above": [
+            75,
+            42,
+            31
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 1
+        },
+        {
+          "x": 720,
+          "above": [
+            75,
+            43,
+            31
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 1
+        },
+        {
+          "x": 1411,
+          "above": [
+            74,
+            42,
+            31
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 1
+        },
+        {
+          "x": 1428,
+          "above": [
+            75,
+            41,
+            31
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 1
+        }
+      ],
+      "worstDelta": 1
+    },
+    {
+      "tag": "light-zoom100-1920",
+      "zoom": 1,
+      "cssWidth": 1920,
+      "footerTop": 2327.703125,
+      "footerBg": "rgb(75, 42, 32)",
+      "band": {
+        "x": 0,
+        "y": 1962.703125,
+        "width": 1920,
+        "height": 365,
+        "top": 1962.703125,
+        "right": 1920,
+        "bottom": 2327.703125,
+        "left": 0
+      },
+      "card": {
+        "x": 180,
+        "y": 2046.765625,
+        "width": 540,
+        "height": 171.4375,
+        "top": 2046.765625,
+        "right": 720,
+        "bottom": 2218.203125,
+        "left": 180
+      },
+      "cardWaveGap": 110,
+      "scene": {
+        "x": 240,
+        "y": 1967.703125,
+        "width": 1440,
+        "height": 360,
+        "top": 1967.703125,
+        "right": 1680,
+        "bottom": 2327.703125,
+        "left": 240
+      },
+      "overflow": 0,
+      "seam": [
+        {
+          "x": 12,
+          "above": [
+            75,
+            42,
+            32
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 0
+        },
+        {
+          "x": 38,
+          "above": [
+            75,
+            42,
+            32
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 0
+        },
+        {
+          "x": 960,
+          "above": [
+            75,
+            43,
+            31
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 1
+        },
+        {
+          "x": 1882,
+          "above": [
+            75,
+            42,
+            32
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 0
+        },
+        {
+          "x": 1908,
+          "above": [
+            75,
+            42,
+            32
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 0
+        }
+      ],
+      "worstDelta": 1
+    },
+    {
+      "tag": "light-zoom100-2560",
+      "zoom": 1,
+      "cssWidth": 2560,
+      "footerTop": 2327.703125,
+      "footerBg": "rgb(75, 42, 32)",
+      "band": {
+        "x": 0,
+        "y": 1962.703125,
+        "width": 2560,
+        "height": 365,
+        "top": 1962.703125,
+        "right": 2560,
+        "bottom": 2327.703125,
+        "left": 0
+      },
+      "card": {
+        "x": 500,
+        "y": 2046.765625,
+        "width": 540,
+        "height": 171.4375,
+        "top": 2046.765625,
+        "right": 1040,
+        "bottom": 2218.203125,
+        "left": 500
+      },
+      "cardWaveGap": 110,
+      "scene": {
+        "x": 560,
+        "y": 1967.703125,
+        "width": 1440,
+        "height": 360,
+        "top": 1967.703125,
+        "right": 2000,
+        "bottom": 2327.703125,
+        "left": 560
+      },
+      "overflow": 0,
+      "seam": [
+        {
+          "x": 12,
+          "above": [
+            75,
+            42,
+            32
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 0
+        },
+        {
+          "x": 51,
+          "above": [
+            75,
+            42,
+            32
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 0
+        },
+        {
+          "x": 1280,
+          "above": [
+            75,
+            43,
+            31
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 1
+        },
+        {
+          "x": 2509,
+          "above": [
+            75,
+            42,
+            32
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 0
+        },
+        {
+          "x": 2548,
+          "above": [
+            75,
+            42,
+            32
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 0
+        }
+      ],
+      "worstDelta": 1
+    },
+    {
+      "tag": "light-zoom125-1280",
+      "zoom": 1.25,
+      "cssWidth": 1024,
+      "footerTop": 2097.1875,
+      "footerBg": "rgb(75, 42, 32)",
+      "band": {
+        "x": 0,
+        "y": 1781.1875,
+        "width": 1024,
+        "height": 316,
+        "top": 1781.1875,
+        "right": 1024,
+        "bottom": 2097.1875,
+        "left": 0
+      },
+      "card": {
+        "x": 51.1875,
+        "y": 1837.84375,
+        "width": 450.546875,
+        "height": 163.34375,
+        "top": 1837.84375,
+        "right": 501.734375,
+        "bottom": 2001.1875,
+        "left": 51.1875
+      },
+      "cardWaveGap": 96,
+      "scene": {
+        "x": 0,
+        "y": 1841.1875,
+        "width": 1024,
+        "height": 256,
+        "top": 1841.1875,
+        "right": 1024,
+        "bottom": 2097.1875,
+        "left": 0
+      },
+      "overflow": 0,
+      "seam": [
+        {
+          "x": 12,
+          "above": [
+            74,
+            42,
+            32
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 1
+        },
+        {
+          "x": 20,
+          "above": [
+            75,
+            42,
+            31
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 1
+        },
+        {
+          "x": 512,
+          "above": [
+            75,
+            43,
+            31
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 1
+        },
+        {
+          "x": 1004,
+          "above": [
+            75,
+            42,
+            31
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 1
+        },
+        {
+          "x": 1012,
+          "above": [
+            74,
+            42,
+            32
+          ],
+          "below": [
+            75,
+            42,
+            32
+          ],
+          "delta": 1
+        }
+      ],
+      "worstDelta": 1
+    },
+    {
+      "tag": "dark-zoom80-2560",
+      "zoom": 0.8,
+      "cssWidth": 3200,
+      "footerTop": 2445.8125,
+      "footerBg": "rgb(43, 24, 19)",
+      "band": {
+        "x": 0,
+        "y": 2080.8125,
+        "width": 3200,
+        "height": 365,
+        "top": 2080.8125,
+        "right": 3200,
+        "bottom": 2445.8125,
+        "left": 0
+      },
+      "card": {
+        "x": 820,
+        "y": 2164.875,
+        "width": 540,
+        "height": 171.4375,
+        "top": 2164.875,
+        "right": 1360,
+        "bottom": 2336.3125,
+        "left": 820
+      },
+      "cardWaveGap": 110,
+      "scene": {
+        "x": 880,
+        "y": 2080.8125,
+        "width": 1440,
+        "height": 365,
+        "top": 2080.8125,
+        "right": 2320,
+        "bottom": 2445.8125,
+        "left": 880
+      },
+      "overflow": 0,
+      "seam": [
+        {
+          "x": 12,
+          "above": [
+            43,
+            24,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 0
+        },
+        {
+          "x": 64,
+          "above": [
+            43,
+            24,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 0
+        },
+        {
+          "x": 1600,
+          "above": [
+            43,
+            24,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 0
+        },
+        {
+          "x": 3136,
+          "above": [
+            43,
+            24,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 0
+        },
+        {
+          "x": 3188,
+          "above": [
+            43,
+            24,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 0
+        }
+      ],
+      "worstDelta": 0
+    },
+    {
+      "tag": "dark-zoom80-1920",
+      "zoom": 0.8,
+      "cssWidth": 2400,
+      "footerTop": 2445.8125,
+      "footerBg": "rgb(43, 24, 19)",
+      "band": {
+        "x": 0,
+        "y": 2080.8125,
+        "width": 2400,
+        "height": 365,
+        "top": 2080.8125,
+        "right": 2400,
+        "bottom": 2445.8125,
+        "left": 0
+      },
+      "card": {
+        "x": 420,
+        "y": 2164.875,
+        "width": 540,
+        "height": 171.4375,
+        "top": 2164.875,
+        "right": 960,
+        "bottom": 2336.3125,
+        "left": 420
+      },
+      "cardWaveGap": 110,
+      "scene": {
+        "x": 480,
+        "y": 2080.8125,
+        "width": 1440,
+        "height": 365,
+        "top": 2080.8125,
+        "right": 1920,
+        "bottom": 2445.8125,
+        "left": 480
+      },
+      "overflow": 0,
+      "seam": [
+        {
+          "x": 12,
+          "above": [
+            43,
+            24,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 0
+        },
+        {
+          "x": 48,
+          "above": [
+            43,
+            24,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 0
+        },
+        {
+          "x": 1200,
+          "above": [
+            43,
+            24,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 0
+        },
+        {
+          "x": 2352,
+          "above": [
+            43,
+            24,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 0
+        },
+        {
+          "x": 2388,
+          "above": [
+            43,
+            24,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 0
+        }
+      ],
+      "worstDelta": 0
+    },
+    {
+      "tag": "dark-zoom100-1440",
+      "zoom": 1,
+      "cssWidth": 1440,
+      "footerTop": 2375.75,
+      "footerBg": "rgb(43, 24, 19)",
+      "band": {
+        "x": 0,
+        "y": 2010.75,
+        "width": 1440,
+        "height": 365,
+        "top": 2010.75,
+        "right": 1440,
+        "bottom": 2375.75,
+        "left": 0
+      },
+      "card": {
+        "x": 72,
+        "y": 2094.8125,
+        "width": 540,
+        "height": 171.4375,
+        "top": 2094.8125,
+        "right": 612,
+        "bottom": 2266.25,
+        "left": 72
+      },
+      "cardWaveGap": 110,
+      "scene": {
+        "x": 0,
+        "y": 2010.75,
+        "width": 1440,
+        "height": 365,
+        "top": 2010.75,
+        "right": 1440,
+        "bottom": 2375.75,
+        "left": 0
+      },
+      "overflow": 0,
+      "seam": [
+        {
+          "x": 12,
+          "above": [
+            42,
+            24,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 1
+        },
+        {
+          "x": 29,
+          "above": [
+            42,
+            23,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 1
+        },
+        {
+          "x": 720,
+          "above": [
+            43,
+            24,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 0
+        },
+        {
+          "x": 1411,
+          "above": [
+            42,
+            24,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 1
+        },
+        {
+          "x": 1428,
+          "above": [
+            42,
+            23,
+            18
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 1
+        }
+      ],
+      "worstDelta": 1
+    },
+    {
+      "tag": "dark-zoom100-1920",
+      "zoom": 1,
+      "cssWidth": 1920,
+      "footerTop": 2445.8125,
+      "footerBg": "rgb(43, 24, 19)",
+      "band": {
+        "x": 0,
+        "y": 2080.8125,
+        "width": 1920,
+        "height": 365,
+        "top": 2080.8125,
+        "right": 1920,
+        "bottom": 2445.8125,
+        "left": 0
+      },
+      "card": {
+        "x": 180,
+        "y": 2164.875,
+        "width": 540,
+        "height": 171.4375,
+        "top": 2164.875,
+        "right": 720,
+        "bottom": 2336.3125,
+        "left": 180
+      },
+      "cardWaveGap": 110,
+      "scene": {
+        "x": 240,
+        "y": 2080.8125,
+        "width": 1440,
+        "height": 365,
+        "top": 2080.8125,
+        "right": 1680,
+        "bottom": 2445.8125,
+        "left": 240
+      },
+      "overflow": 0,
+      "seam": [
+        {
+          "x": 12,
+          "above": [
+            43,
+            24,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 0
+        },
+        {
+          "x": 38,
+          "above": [
+            43,
+            24,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 0
+        },
+        {
+          "x": 960,
+          "above": [
+            43,
+            24,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 0
+        },
+        {
+          "x": 1882,
+          "above": [
+            43,
+            24,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 0
+        },
+        {
+          "x": 1908,
+          "above": [
+            43,
+            24,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 0
+        }
+      ],
+      "worstDelta": 0
+    },
+    {
+      "tag": "dark-zoom100-2560",
+      "zoom": 1,
+      "cssWidth": 2560,
+      "footerTop": 2445.8125,
+      "footerBg": "rgb(43, 24, 19)",
+      "band": {
+        "x": 0,
+        "y": 2080.8125,
+        "width": 2560,
+        "height": 365,
+        "top": 2080.8125,
+        "right": 2560,
+        "bottom": 2445.8125,
+        "left": 0
+      },
+      "card": {
+        "x": 500,
+        "y": 2164.875,
+        "width": 540,
+        "height": 171.4375,
+        "top": 2164.875,
+        "right": 1040,
+        "bottom": 2336.3125,
+        "left": 500
+      },
+      "cardWaveGap": 110,
+      "scene": {
+        "x": 560,
+        "y": 2080.8125,
+        "width": 1440,
+        "height": 365,
+        "top": 2080.8125,
+        "right": 2000,
+        "bottom": 2445.8125,
+        "left": 560
+      },
+      "overflow": 0,
+      "seam": [
+        {
+          "x": 12,
+          "above": [
+            43,
+            24,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 0
+        },
+        {
+          "x": 51,
+          "above": [
+            43,
+            24,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 0
+        },
+        {
+          "x": 1280,
+          "above": [
+            43,
+            24,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 0
+        },
+        {
+          "x": 2509,
+          "above": [
+            43,
+            24,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 0
+        },
+        {
+          "x": 2548,
+          "above": [
+            43,
+            24,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 0
+        }
+      ],
+      "worstDelta": 0
+    },
+    {
+      "tag": "dark-zoom125-1280",
+      "zoom": 1.25,
+      "cssWidth": 1024,
+      "footerTop": 2117.53125,
+      "footerBg": "rgb(43, 24, 19)",
+      "band": {
+        "x": 0,
+        "y": 1801.53125,
+        "width": 1024,
+        "height": 316,
+        "top": 1801.53125,
+        "right": 1024,
+        "bottom": 2117.53125,
+        "left": 0
+      },
+      "card": {
+        "x": 51.1875,
+        "y": 1858.1875,
+        "width": 450.546875,
+        "height": 163.34375,
+        "top": 1858.1875,
+        "right": 501.734375,
+        "bottom": 2021.53125,
+        "left": 51.1875
+      },
+      "cardWaveGap": 96,
+      "scene": {
+        "x": 0,
+        "y": 1857.984375,
+        "width": 1024,
+        "height": 259.546875,
+        "top": 1857.984375,
+        "right": 1024,
+        "bottom": 2117.53125,
+        "left": 0
+      },
+      "overflow": 0,
+      "seam": [
+        {
+          "x": 12,
+          "above": [
+            42,
+            24,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 1
+        },
+        {
+          "x": 20,
+          "above": [
+            42,
+            24,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 1
+        },
+        {
+          "x": 512,
+          "above": [
+            43,
+            24,
+            19
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 0
+        },
+        {
+          "x": 1004,
+          "above": [
+            42,
+            23,
+            18
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 1
+        },
+        {
+          "x": 1012,
+          "above": [
+            42,
+            24,
+            18
+          ],
+          "below": [
+            43,
+            24,
+            19
+          ],
+          "delta": 1
+        }
+      ],
+      "worstDelta": 1
+    }
+  ],
+  "keyboard": [
+    {
+      "width": 390,
+      "flow": {
+        "flow": "mobile",
+        "steps": 618,
+        "categories": 871,
+        "featured": 1161
+      },
+      "visualOrder": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "sectionOrder": [
+        "categories",
+        "featured"
+      ],
+      "expected": [
+        "categories",
+        "featured"
+      ],
+      "ordered": true,
+      "keyboardMatchesVisual": true,
+      "trace": [
+        {
+          "tag": "A",
+          "label": "ข้ามไปยังเนื้อหาหลัก",
+          "role": null,
+          "y": 16
+        },
+        {
+          "tag": "BUTTON",
+          "label": "ตั้งค่า",
+          "role": null,
+          "y": 67
+        },
+        {
+          "tag": "BUTTON",
+          "label": "ปฏิเสธ",
+          "role": null,
+          "y": 67
+        },
+        {
+          "tag": "BUTTON",
+          "label": "ยอมรับ",
+          "role": null,
+          "y": 67
+        },
+        {
+          "tag": "A",
+          "label": "Nong-Kati หน้าหลัก",
+          "role": null,
+          "y": 130
+        },
+        {
+          "tag": "A",
+          "label": "ค้นหาสินค้า",
+          "role": null,
+          "y": 130
+        },
+        {
+          "tag": "BUTTON",
+          "label": "ตะกร้าสินค้า",
+          "role": null,
+          "y": 130
+        },
+        {
+          "tag": "BUTTON",
+          "label": "เปิดเมนู",
+          "role": null,
+          "y": 130
+        },
+        {
+          "tag": "A",
+          "label": "ช้อปเลย",
+          "role": null,
+          "y": 433
+        },
+        {
+          "tag": "BUTTON",
+          "label": "ลูบหัวน้องกะทิ",
+          "role": null,
+          "y": 252
+        },
+        {
+          "tag": "A",
+          "label": "ดูทั้งหมด",
+          "role": "categories",
+          "y": 873
+        },
+        {
+          "tag": "A",
+          "label": "สตรีมมิ่งมากกว่า 29 รายการ",
+          "role": "categories",
+          "y": 915
+        },
+        {
+          "tag": "A",
+          "label": "เพลงมากกว่า 4 รายการ",
+          "role": "categories",
+          "y": 915
+        },
+        {
+          "tag": "A",
+          "label": "เครื่องมือมากกว่า 2 รายการ",
+          "role": "categories",
+          "y": 1037
+        },
+        {
+          "tag": "A",
+          "label": "ตัดต่อมากกว่า 2 รายการ",
+          "role": "categories",
+          "y": 1037
+        },
+        {
+          "tag": "A",
+          "label": "ดูทั้งหมด",
+          "role": "featured",
+          "y": 1159
+        },
+        {
+          "tag": "A",
+          "label": "Spotify Premium ร้าน — ฿45.00",
+          "role": "featured",
+          "y": 1201
+        },
+        {
+          "tag": "BUTTON",
+          "label": "เพิ่มในรายการโปรด",
+          "role": "featured",
+          "y": 1205
+        },
+        {
+          "tag": "BUTTON",
+          "label": "ซื้อเลย",
+          "role": "featured",
+          "y": 1396
+        },
+        {
+          "tag": "A",
+          "label": "Netflix 30 วัน — ฿120.00",
+          "role": "featured",
+          "y": 1201
+        },
+        {
+          "tag": "BUTTON",
+          "label": "เพิ่มในรายการโปรด",
+          "role": "featured",
+          "y": 1205
+        },
+        {
+          "tag": "A",
+          "label": "ดูสินค้า",
+          "role": "featured",
+          "y": 1396
+        },
+        {
+          "tag": "A",
+          "label": "HBO Max 7 วัน 4K — ฿25.00",
+          "role": "featured",
+          "y": 1456
+        },
+        {
+          "tag": "BUTTON",
+          "label": "เพิ่มในรายการโปรด",
+          "role": "featured",
+          "y": 1460
+        },
+        {
+          "tag": "A",
+          "label": "ดูสินค้า",
+          "role": "featured",
+          "y": 1650
+        },
+        {
+          "tag": "A",
+          "label": "ดูสินค้า",
+          "role": null,
+          "y": 1940
+        },
+        {
+          "tag": "A",
+          "label": "Nong-Kati หน้าหลัก",
+          "role": null,
+          "y": 2549
+        },
+        {
+          "tag": "A",
+          "label": "สินค้าทั้งหมด",
+          "role": null,
+          "y": 2685
+        },
+        {
+          "tag": "A",
+          "label": "สินค้าแนะนำ",
+          "role": null,
+          "y": 2729
+        },
+        {
+          "tag": "A",
+          "label": "รายการโปรด",
+          "role": null,
+          "y": 2773
+        },
+        {
+          "tag": "A",
+          "label": "Netflix",
+          "role": null,
+          "y": 2817
+        },
+        {
+          "tag": "A",
+          "label": "Spotify",
+          "role": null,
+          "y": 2861
+        },
+        {
+          "tag": "A",
+          "label": "เข้าสู่ระบบ",
+          "role": null,
+          "y": 2685
+        },
+        {
+          "tag": "A",
+          "label": "สมัครสมาชิก",
+          "role": null,
+          "y": 2729
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "flow": {
+        "flow": "mobile",
+        "steps": 518,
+        "categories": 794,
+        "featured": 1166
+      },
+      "visualOrder": [
+        "steps",
+        "categories",
+        "featured"
+      ],
+      "sectionOrder": [
+        "categories",
+        "featured"
+      ],
+      "expected": [
+        "categories",
+        "featured"
+      ],
+      "ordered": true,
+      "keyboardMatchesVisual": true,
+      "trace": [
+        {
+          "tag": "A",
+          "label": "ข้ามไปยังเนื้อหาหลัก",
+          "role": null,
+          "y": 16
+        },
+        {
+          "tag": "BUTTON",
+          "label": "ตั้งค่า",
+          "role": null,
+          "y": 964
+        },
+        {
+          "tag": "BUTTON",
+          "label": "ปฏิเสธ",
+          "role": null,
+          "y": 964
+        },
+        {
+          "tag": "BUTTON",
+          "label": "ยอมรับ",
+          "role": null,
+          "y": 964
+        },
+        {
+          "tag": "BUTTON",
+          "label": "เปิดเมนู",
+          "role": null,
+          "y": 7
+        },
+        {
+          "tag": "A",
+          "label": "Nong-Kati หน้าหลัก",
+          "role": null,
+          "y": 7
+        },
+        {
+          "tag": "INPUT",
+          "label": "ค้นหาสินค้า",
+          "role": null,
+          "y": 19
+        },
+        {
+          "tag": "BUTTON",
+          "label": "ตะกร้าสินค้า",
+          "role": null,
+          "y": 7
+        },
+        {
+          "tag": "BUTTON",
+          "label": "การแจ้งเตือน (0 ยังไม่ได้อ่าน)",
+          "role": null,
+          "y": 7
+        },
+        {
+          "tag": "A",
+          "label": "ฝ่ายสนับสนุน",
+          "role": null,
+          "y": 7
+        },
+        {
+          "tag": "A",
+          "label": "เข้าสู่ระบบ",
+          "role": null,
+          "y": 9
+        },
+        {
+          "tag": "A",
+          "label": "ช้อปเลย",
+          "role": null,
+          "y": 376
+        },
+        {
+          "tag": "BUTTON",
+          "label": "ลูบหัวน้องกะทิ",
+          "role": null,
+          "y": 70
+        },
+        {
+          "tag": "A",
+          "label": "ดูทั้งหมด",
+          "role": "categories",
+          "y": 812
+        },
+        {
+          "tag": "A",
+          "label": "สตรีมมิ่งมากกว่า 29 รายการ",
+          "role": "categories",
+          "y": 862
+        },
+        {
+          "tag": "A",
+          "label": "เพลงมากกว่า 4 รายการ",
+          "role": "categories",
+          "y": 862
+        },
+        {
+          "tag": "A",
+          "label": "เครื่องมือมากกว่า 2 รายการ",
+          "role": "categories",
+          "y": 1010
+        },
+        {
+          "tag": "A",
+          "label": "ตัดต่อมากกว่า 2 รายการ",
+          "role": "categories",
+          "y": 1010
+        },
+        {
+          "tag": "A",
+          "label": "ดูทั้งหมด",
+          "role": "featured",
+          "y": 1176
+        },
+        {
+          "tag": "A",
+          "label": "Spotify Premium ร้าน — ฿45.00",
+          "role": "featured",
+          "y": 1230
+        },
+        {
+          "tag": "BUTTON",
+          "label": "เพิ่มในรายการโปรด",
+          "role": "featured",
+          "y": 1234
+        },
+        {
+          "tag": "BUTTON",
+          "label": "ซื้อเลย",
+          "role": "featured",
+          "y": 1450
+        },
+        {
+          "tag": "A",
+          "label": "Netflix 30 วัน — ฿120.00",
+          "role": "featured",
+          "y": 1230
+        },
+        {
+          "tag": "BUTTON",
+          "label": "เพิ่มในรายการโปรด",
+          "role": "featured",
+          "y": 1234
+        },
+        {
+          "tag": "A",
+          "label": "ดูสินค้า",
+          "role": "featured",
+          "y": 1450
+        },
+        {
+          "tag": "A",
+          "label": "HBO Max 7 วัน 4K — ฿25.00",
+          "role": "featured",
+          "y": 1230
+        },
+        {
+          "tag": "BUTTON",
+          "label": "เพิ่มในรายการโปรด",
+          "role": "featured",
+          "y": 1234
+        },
+        {
+          "tag": "A",
+          "label": "ดูสินค้า",
+          "role": "featured",
+          "y": 1450
+        },
+        {
+          "tag": "A",
+          "label": "ดูสินค้า",
+          "role": null,
+          "y": 1712
+        },
+        {
+          "tag": "A",
+          "label": "Nong-Kati หน้าหลัก",
+          "role": null,
+          "y": 2223
+        },
+        {
+          "tag": "A",
+          "label": "สินค้าทั้งหมด",
+          "role": null,
+          "y": 2248
+        },
+        {
+          "tag": "A",
+          "label": "สินค้าแนะนำ",
+          "role": null,
+          "y": 2292
+        },
+        {
+          "tag": "A",
+          "label": "รายการโปรด",
+          "role": null,
+          "y": 2336
+        },
+        {
+          "tag": "A",
+          "label": "Netflix",
+          "role": null,
+          "y": 2380
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "flow": {
+        "flow": "desktop",
+        "steps": 1229,
+        "categories": 1009,
+        "featured": 627
+      },
+      "visualOrder": [
+        "featured",
+        "categories",
+        "steps"
+      ],
+      "sectionOrder": [
+        "featured",
+        "categories"
+      ],
+      "expected": [
+        "featured",
+        "categories"
+      ],
+      "ordered": true,
+      "keyboardMatchesVisual": true,
+      "trace": [
+        {
+          "tag": "A",
+          "label": "ข้ามไปยังเนื้อหาหลัก",
+          "role": null,
+          "y": -96
+        },
+        {
+          "tag": "BUTTON",
+          "label": "ตั้งค่า",
+          "role": null,
+          "y": 964
+        },
+        {
+          "tag": "BUTTON",
+          "label": "ปฏิเสธ",
+          "role": null,
+          "y": 964
+        },
+        {
+          "tag": "BUTTON",
+          "label": "ยอมรับ",
+          "role": null,
+          "y": 964
+        },
+        {
+          "tag": "A",
+          "label": "Nong-Kati หน้าหลัก",
+          "role": null,
+          "y": 7
+        },
+        {
+          "tag": "A",
+          "label": "หน้าหลัก",
+          "role": null,
+          "y": 9
+        },
+        {
+          "tag": "A",
+          "label": "สินค้าทั้งหมด",
+          "role": null,
+          "y": 9
+        },
+        {
+          "tag": "A",
+          "label": "วิธีการสั่งซื้อ",
+          "role": null,
+          "y": 9
+        },
+        {
+          "tag": "A",
+          "label": "ช่วยเหลือ",
+          "role": null,
+          "y": 9
+        },
+        {
+          "tag": "A",
+          "label": "ติดต่อเรา",
+          "role": null,
+          "y": 9
+        },
+        {
+          "tag": "BUTTON",
+          "label": "ตะกร้าสินค้า",
+          "role": null,
+          "y": 7
+        },
+        {
+          "tag": "BUTTON",
+          "label": "การแจ้งเตือน (0 ยังไม่ได้อ่าน)",
+          "role": null,
+          "y": 7
+        },
+        {
+          "tag": "A",
+          "label": "ฝ่ายสนับสนุน",
+          "role": null,
+          "y": 7
+        },
+        {
+          "tag": "A",
+          "label": "เข้าสู่ระบบ",
+          "role": null,
+          "y": 9
+        },
+        {
+          "tag": "BUTTON",
+          "label": "สลับเป็นโหมดมืด",
+          "role": null,
+          "y": 9
+        },
+        {
+          "tag": "BUTTON",
+          "label": "ปิดอนิเมชัน",
+          "role": null,
+          "y": 9
+        },
+        {
+          "tag": "BUTTON",
+          "label": "เมนูเพิ่มเติม",
+          "role": null,
+          "y": 7
+        },
+        {
+          "tag": "A",
+          "label": "ช้อปเลย",
+          "role": null,
+          "y": 416
+        },
+        {
+          "tag": "BUTTON",
+          "label": "ลูบหัวน้องกะทิ",
+          "role": null,
+          "y": 117
+        },
+        {
+          "tag": "INPUT",
+          "label": "",
+          "role": "featured",
+          "y": 658
+        },
+        {
+          "tag": "BUTTON",
+          "label": "ค้นหา",
+          "role": "featured",
+          "y": 658
+        },
+        {
+          "tag": "A",
+          "label": "ดูทั้งหมด",
+          "role": "featured",
+          "y": 657
+        },
+        {
+          "tag": "A",
+          "label": "Spotify Premium ร้าน — ฿45.00",
+          "role": "featured",
+          "y": 718
+        },
+        {
+          "tag": "BUTTON",
+          "label": "เพิ่มในรายการโปรด",
+          "role": "featured",
+          "y": 722
+        },
+        {
+          "tag": "BUTTON",
+          "label": "ซื้อเลย",
+          "role": "featured",
+          "y": 937
+        },
+        {
+          "tag": "A",
+          "label": "Netflix 30 วัน — ฿120.00",
+          "role": "featured",
+          "y": 718
+        },
+        {
+          "tag": "BUTTON",
+          "label": "เพิ่มในรายการโปรด",
+          "role": "featured",
+          "y": 722
+        },
+        {
+          "tag": "A",
+          "label": "ดูสินค้า",
+          "role": "featured",
+          "y": 937
+        },
+        {
+          "tag": "A",
+          "label": "HBO Max 7 วัน 4K — ฿25.00",
+          "role": "featured",
+          "y": 718
+        },
+        {
+          "tag": "BUTTON",
+          "label": "เพิ่มในรายการโปรด",
+          "role": "featured",
+          "y": 722
+        },
+        {
+          "tag": "A",
+          "label": "ดูสินค้า",
+          "role": "featured",
+          "y": 937
+        },
+        {
+          "tag": "A",
+          "label": "ดูทั้งหมด",
+          "role": "categories",
+          "y": 1023
+        },
+        {
+          "tag": "A",
+          "label": "สตรีมมิ่งมากกว่า 29 รายการ",
+          "role": "categories",
+          "y": 1073
+        },
+        {
+          "tag": "A",
+          "label": "เพลงมากกว่า 4 รายการ",
+          "role": "categories",
+          "y": 1073
+        }
+      ]
+    }
+  ],
+  "promo": [
+    {
+      "theme": "light",
+      "visible": true,
+      "top": 1551,
+      "height": 249,
+      "afterSteps": true,
+      "beforeStats": true,
+      "headline": "ดูหนัง ดูซีรีส์ ได้แบบจุใจ",
+      "cta": "/search",
+      "background": "url(\"http://127.0.0.1:3100/brand/homepage-v2/light-promo-des"
+    },
+    {
+      "theme": "dark",
+      "visible": true,
+      "top": 1551,
+      "height": 344,
+      "afterSteps": true,
+      "beforeStats": true,
+      "headline": "ดูหนัง ดูซีรีส์ ได้แบบจุใจ",
+      "cta": "/search",
+      "background": "url(\"http://127.0.0.1:3100/brand/homepage-v2/dark-promo-desk"
+    }
+  ],
+  "checkout": {
+    "availabilitySoldOutBefore": true,
+    "buyEnabled": true,
+    "cartLabel": "ตะกร้าสินค้า (1 รายการ)",
+    "drawerText": "ตะกร้าสินค้า (1) Spotify Premium ร้าน 30 วัน เมลร้าน ฿45.00 1 ฿45.00 ยอดรวม ฿45.00 รวมทั้งสิ้น ฿45.00 ดำเนินการชำระเงิน ช้อปปิ้งต่อ",
+    "url": "/checkout",
+    "heading": "ชำระเงิน",
+    "hasProduct": true,
+    "hasPrice": true,
+    "stepper": [
+      "1ข้อมูล",
+      "2ชำระเงิน",
+      "3ยืนยัน"
+    ],
+    "summary": "สรุปคำสั่งซื้อ Spotify Premium ร้าน 30 วัน เมลร้าน × 1 ฿45.00 ยอดรวม ฿45.00 รวมทั้งสิ้น ฿45.00 SSL Secured ได้โค้ดหลังยืนยันการชำระเงิน คืนเงินหากโค้ดไม่ถูกต้อง ซื้อง่าย จ่าย",
+    "contactFormPresent": true,
+    "submitted": false
+  },
+  "console": []
+}

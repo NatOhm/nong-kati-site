@@ -150,11 +150,10 @@ project.
    show two help buttons. On a shop with a configured LINE account the third,
    primary button appears; the component renders it from the same source as the
    floating LINE button and never invents a channel.
-3. **Cart and checkout.** Every variant in the local fixture has zero gift codes,
-   so `sellableStock = 0` and the storefront correctly shows หมด everywhere. The
-   cart control, drawer mount and checkout entry were checked, but a full add →
-   checkout run needs a fixture with codes. Payment code is untouched by this
-   change.
+3. **Cart and checkout.** Verified to the checkout screen with synthetic
+   inventory (`tools/fixture.cjs`, section 10.3). Payment submission was not
+   performed: no real slip, no provider call, no order. Payment code is
+   untouched by this change.
 4. **Tablet 768–1023 badge strip** was re-laid out (three columns across the
    gutters). It is a visual change on tablet, recorded above.
 5. **Screenshots contain a floating campaign bar.** The local fixture shows an
@@ -162,7 +161,105 @@ project.
    captures. It is not part of this change and appears in the Build 744
    screenshots too.
 
-## 10. How to reproduce
+## 10. Closure — Build 745 acceptance corrections
+
+Codex accepted Build 745 with two minor corrections and two open functional
+cases. This section is the record for those four items; the frozen desktop
+composition, the 1560 px wide-screen rail, the mobile appearance and the
+navigation were not reopened.
+
+Candidate commit `47892ea` (above `ddad28b` → `0210d26` → `cfe96ec` → `3752bb7`).
+Evidence folder: `closure/` (JPEG proofs, `closure.json`, `seam-ab.json`).
+
+### 10.1 Task 1 — footer transition
+
+The bounded painting fades out at its own left and right edges, so the page
+cream showed as pale steps beside the wave, then a hard horizontal line where
+the footer began. The farewell band now paints a full-bleed cocoa continuation
+behind the painting (`storefront-desktop.css`, `.nk-farewell::before`): the
+painting's own sampled wave colours, about the height of its wave (90 of 360
+artwork px), faded in at the top so no edge is visible, ending in exactly the
+footer colour. No illustration was regenerated and the footer itself is
+unchanged. The compact help card moved from `bottom: 15%` to
+`bottom: clamp(96px, 30%, 132px)`, so it sits 96–110 px above the wave base
+instead of on the painted surface.
+
+Measured seam (largest per-channel difference between the pixel just above and
+just below the footer's top edge, at 2 %, 4 %, 8 %, 96 % and 98 % of the width):
+
+| Condition            | Continuation off (Build 745) | Continuation on |
+| -------------------- | ---------------------------: | --------------: |
+| Cozy Day, 2560 @ 80 % | 205                         | 0               |
+| Cozy Day, 1920 @ 80 % | 205                         | 0               |
+| Cozy Day, 1440        | 89                          | 1               |
+| Movie Night, 2560 @ 80 % | 17                       | 0               |
+| Movie Night, 1920 @ 80 % | 17                       | 0               |
+| Movie Night, 1440    | 7                           | 1               |
+
+`seam-<theme>-<width>-<zoom>-before.jpg` / `-after.jpg` are the same page with
+the continuation removed and restored. `footer-<theme>-zoom<z>-<w>.jpg` covers
+twelve conditions (2560 @ 80 %, 1920 @ 80 %, 1440, 1920, 2560, 1280 @ 125 %,
+both themes): zero horizontal overflow, mascot and lettering unchanged, no
+clipping at 1920 or 2560 at actual 80 % zoom.
+
+### 10.2 Task 2 — keyboard order
+
+Below 1024 px the page is drawn in the published order (hero → steps →
+categories → products) but the DOM kept the desktop order, so CSS `order`
+moved paint only and Tab walked the desktop sequence. `HomeFlow`
+(`src/components/home/HomeFlow.tsx`) now reorders the real DOM nodes at that
+breakpoint with `matchMedia` in a layout effect (before paint). The sections
+arrive as the same server-rendered children of `page.tsx`: one instance each,
+one fetch, no duplicated controls, no tabindex. The CSS `order` rules remain as
+the pre-hydration and no-JavaScript layout, keyed on `data-nk-flow`.
+
+Tab trace (34 presses from the top of the page, keyed to the section each stop
+belongs to):
+
+| Width | Visible order                     | Focus order          | Result |
+| ----- | --------------------------------- | -------------------- | ------ |
+| 390   | steps → categories → featured     | categories → featured | match  |
+| 768   | steps → categories → featured     | categories → featured | match  |
+| 1440  | featured → categories → steps     | featured → categories | match  |
+
+The purchasing-steps band has no focusable content, so it cannot appear in a
+Tab trace at any width. Every stop in each trace has a larger document `y` than
+the one before it, which is the property that was broken (`closure.json`, key
+`keyboard`). Mobile section tops are unchanged: 390 px — steps 618, categories
+871, featured 1161; 768 px — 518 / 794 / 1166.
+
+### 10.3 Task 3 — the two open functional cases
+
+`tools/fixture.cjs` seeds the isolated database (`nk_itest_giftcode`, local
+only, refuses any other host) with an enabled `promoBanner` SiteSetting and two
+available gift codes plus matching stock on the first featured variant. Codes
+are encrypted with the app's own AES-256-GCM scheme. `--clean` removes exactly
+those rows again.
+
+| Case | Result |
+| ---- | ------ |
+| Active promotion, placement | Visible in both themes, after the purchasing steps and before the stats band. Approved headline renders the GT-07 lettering, the body reads as text and the CTA links to `/search`. `promo-light.jpg`, `promo-dark.jpg`. |
+| Product selection | `spotify-store` variant is selectable and the buy control is enabled (it was disabled at zero sellable stock before the fixture). |
+| Cart | Drawer opens with `ตะกร้าสินค้า (1)`, the product, `30 วัน เมลร้าน × 1` and `฿45.00`. `cart-drawer.jpg`. |
+| Checkout reachable | `ดำเนินการชำระเงิน` opens `/checkout` (heading `ชำระเงิน`, stepper 1 ข้อมูล / 2 ชำระเงิน / 3 ยืนยัน) with the item and `รวมทั้งสิ้น ฿45.00`. `checkout.jpg`. |
+| Stopped before payment | No contact form submitted, no slip uploaded, no order created, no provider call. |
+
+### 10.4 Task 4 — targeted regression on the corrected areas
+
+| Check | Result |
+| ----- | ------ |
+| `tools/closure.mjs` | 12 footer conditions, 3 keyboard traces, 2 promotions, cart → checkout: all pass, 0 console errors |
+| `tools/seam-ab.mjs` | 6 A/B pairs, above |
+| `tools/regression.mjs` | 32/32 pass on this build |
+| vitest `storefront-stage`, `navbar-layout-gates`, `design-token-gates`, `nav-brand-mark`, `mobile-bottom-nav-menu` | 42/42 pass |
+| `eslint` on the changed files | clean |
+
+Mobile page heights rise only by the newly active promotion band (390 px:
+2971 → 3261 with a 290 px banner); every section top is unchanged.
+
+The full visual acceptance was not repeated.
+
+## 11. How to reproduce
 
 ```bash
 cd .worktrees/desktop-correction-01
