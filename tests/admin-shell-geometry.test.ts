@@ -32,10 +32,19 @@ const GEOMETRY: Record<string, string> = {
   '--admin-gutter-mobile': '16px',
 };
 
+/**
+ * Every file that paints admin chrome. Admin 3.0 Phase 01 moved the rendered
+ * shell to components/admin3/*; the classic modules stay in the tree (and in
+ * this scan) because they are the rollback path and must not grow literals
+ * either.
+ */
 const SHELL_FILES = [
   'src/components/layout/AdminShell.tsx',
   'src/components/layout/AdminSidebar.tsx',
   'src/components/layout/AdminTopBar.tsx',
+  'src/components/admin3/Admin3Shell.tsx',
+  'src/components/admin3/Admin3Sidebar.tsx',
+  'src/components/admin3/Admin3TopBar.tsx',
 ];
 
 /** Literals that used to carry the geometry, now forbidden in the shell. */
@@ -108,9 +117,9 @@ describe('admin shell geometry', () => {
   });
 
   it('reads every shell number through its token', () => {
-    const shell = read('src/components/layout/AdminShell.tsx');
-    const sidebar = read('src/components/layout/AdminSidebar.tsx');
-    const topbar = read('src/components/layout/AdminTopBar.tsx');
+    const shell = read('src/components/admin3/Admin3Shell.tsx');
+    const sidebar = read('src/components/admin3/Admin3Sidebar.tsx');
+    const topbar = read('src/components/admin3/Admin3TopBar.tsx');
 
     expect(shell).toContain('var(--admin-gutter-mobile)');
     expect(shell).toContain('var(--admin-gutter)');

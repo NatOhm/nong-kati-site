@@ -58,6 +58,7 @@
 | NB    | Navbar layout — nav keeps natural width, search yields (no one-glyph-per-line Thai) · G5/G6 popovers portaled + measured · G7 notification/coupon bell must not be hidden on phones (client feedback 2026-11-01: coupon codes were desktop-only) | `tests/navbar-layout-gates.test.ts` | `npm test` (vitest) | Unit Tests             |
 | CK    | Combobox keyboard — arrow nav, aria-activedescendant, Enter fallthrough (WCAG 2.1.1) | `tests/combobox-keyboard.test.ts` | `npm test` (vitest) + `e2e/smoke.spec.ts` | Unit Tests + Browser Smoke |
 | NV    | Admin sidebar IA — 17 items → 7 sections, narrow `dashboard:read`, route preservation | `tests/admin-nav-sections.test.ts` | `npm test` (vitest) | Unit Tests |
+| A3    | Admin 3.0 workspace model — 8 workspaces in the accepted order, every `/management` page reachable, role pruning follows `ROLE_PERMISSIONS`, active state + menu search never offer a forbidden page | `tests/admin-3-workspaces.test.ts` | `npm test` (vitest) | Unit Tests |
 | ST    | Stock ledger ⇄ counter — a clamp accounts for its overshoot, not one unit; real drift still fails | `tests/stock-reconcile.test.ts` | `npm test` (vitest) | Unit Tests |
 | GV    | Database guard — an `available` GiftCode must belong to a variant; proven by applying the migration to a probe table | `tests/giftcode-available-invariant.test.ts` | **`Concurrency (MariaDB)` CI job** — the suite skips without a loopback `DATABASE_URL`, and the `test` job has none, so until 2026-11-19 it skipped everywhere | Concurrency (MariaDB) |
 | IO    | Inventory `orphans` block — both counts, masked rows, 200-row cap, `(อ่านไม่ได้)` fallback | `tests/inventory-orphans.test.ts` | `npm test` (vitest) | Unit Tests |
@@ -1942,3 +1943,13 @@ A Bangkok Bank / GSB transfer is published to the provider 2–3 minutes after i
 - **อยู่ไฟล์ไหน:** `src/lib/jwt.ts`
 - **รันยังไง:** `npx vitest run tests/admin-live-permissions.test.ts`
 - **แก้อย่างไรเมื่อแดง:** ห้ามแก้ด้วยการเชื่อ `payload.perms` อีก — ต้องอ่าน role จาก DB แล้ว map ผ่าน `ROLE_PERMISSIONS` ทุกครั้ง
+
+---
+
+## Admin 3.0 workspace model — `tests/admin-3-workspaces.test.ts` (2026-12-11)
+
+- **enforce อะไร:** เมนู Admin 3.0 เปลี่ยนจาก 7 หมวดเป็น 8 workspace แต่ต้องไม่ทำให้ความสามารถเดิมหายไป. เทสต์นี้เดินดูกว่า `page.tsx` ทุกไฟล์ใต้ `src/app/management` ปรากฏเป็น destination (ยกเว้น `/management` ประตูทางเข้า, `login` และ `dev-seed` ที่ 404 ในโปรดักชันโดยตั้งใจ), ตรวจว่า permission ที่ประกาศมีจริงใน registry และ super_admin ถือครบ, ตรวจว่า pruning ตามบทบาทใช้ `ROLE_PERMISSIONS` ไม่ใช่ permission ของ workspace, และตรวจ active state / breadcrumb / menu search ว่าค้นไม่เจอหน้าที่บทบาทนั้นเปิดไม่ได้
+- **อยู่ไฟล์ไหน:** `tests/admin-3-workspaces.test.ts`; โมเดลจริงอยู่ที่ `src/lib/adminWorkspaces.ts`; ตัวเรนเดอร์คือ `src/components/admin3/*`
+- **รันยังไง:** `npx vitest run tests/admin-3-workspaces.test.ts`
+- **แก้อย่างไรเมื่อแดง:** ถ้าแดงเพราะมีหน้าใหม่ที่ยังไม่อยู่ในโมเดล ให้เพิ่ม destination ไม่ใช่แก้เทสต์; ถ้าแดงเพราะ permission ไม่ตรง ให้แก้ `ROLE_PERMISSIONS` หรือ map ของ route ไม่ใช่ผ่อน assertion. การซ่อนเมนูไม่ใช่ authorization boundary — `ROUTE_PERMISSIONS` + `rbac.ts` ยังเป็นด่านจริง.
+- **negative control:** ลบ destination `/management/inventory` ออกจากโมเดล → "covers every admin page" แดง; ใส่ permission ที่ไม่มีใน registry → "only declares permissions that exist" แดง.

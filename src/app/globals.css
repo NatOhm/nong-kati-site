@@ -854,6 +854,13 @@ body {
 [data-theme='light'] .admin-shell .text-sapphire-200 {
   color: var(--sapphire-700);
 }
+/* The rescue above is for sapphire TEXT on the canvas. An `info` Badge paints
+   its own dark sapphire-900 fill, so the same rule turned its label
+   dark-on-dark (Admin 3.0 Phase 01, seen in the harness screenshots). Inside
+   that badge the light text is correct — keep it. */
+[data-theme='light'] .admin-shell .bg-sapphire-900.text-sapphire-200 {
+  color: var(--sapphire-200);
+}
 [data-theme='light'] .admin-shell .bg-peach-500\/20.text-fg-brand {
   color: var(--peach-800);
 }
@@ -963,6 +970,15 @@ html .hover\:bg-peach-600:hover {
  * #5). The banner sets `data-consent-open` on <html>; this keeps the rule in
  * CSS so no component has to thread the state through layout.tsx.
  */
+/* Admin 3.0 (2026-12-11): the storefront phone taskbar is `lg:hidden`, so on a
+   tablet (768–1023px) it painted itself over the admin layout's bottom edge and
+   intercepted clicks — the Admin 3.0 capture could not even press a button.
+   Admin pages never want the customer taskbar; the admin shell owns its own
+   bottom edge. Attribute selector, no JS, works before hydration. */
+body:has([data-admin]) nav[data-mobile-taskbar] {
+  display: none;
+}
+
 html[data-consent-open='1'] nav[data-mobile-taskbar] {
   display: none;
 }

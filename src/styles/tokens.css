@@ -462,6 +462,12 @@
 
 Declared unlayered, like the other admin rules at the end of globals.css. */
 [data-admin] {
+  /* Admin 3.0 typography: the approved functional face is Anuphan, already
+     declared as 'NK Anuphan' in nk-typography.css. The storefront's .nk-type
+     scope never applies here, so the admin scope names it itself instead of
+     inheriting the storefront display face (Playpen Sans Thai). */
+  font-family: 'NK Anuphan', Tahoma, system-ui, sans-serif;
+
   /* Semantic roles — Professional Soft Clay, light. */
   --bg-base: #f7f1e9;
   --bg-surface: #fffdf9;
