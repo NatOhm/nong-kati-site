@@ -57,7 +57,10 @@ const NAV_ITEMS = [
   { href: '/', label: 'หน้าหลัก', jump: false },
   { href: '/search', label: 'สินค้าทั้งหมด', jump: false },
   { href: '/#steps', label: 'วิธีการสั่งซื้อ', jump: true },
-  { href: '/#faq', label: 'คำถามที่พบบ่อย', jump: true },
+  // Desktop Correction 01: the FAQ entry became ช่วยเหลือ, and it points at
+  // the compact help card in the farewell band. The FAQ itself is still
+  // rendered for phones and tablets at #faq.
+  { href: '/#help', label: 'ช่วยเหลือ', jump: true },
   { href: '/account/support', label: 'ติดต่อเรา', jump: false },
 ];
 
@@ -216,7 +219,7 @@ export function FacebookNavbar({
             >
               <div
                 className={cn(
-                  'shadow-inset-sm group/search transition-smart relative flex min-w-0 items-center gap-2 rounded-full border bg-surface-elevated px-3 py-2 duration-interactive ease-ease-out',
+                  'group/search transition-smart relative flex min-w-0 items-center gap-2 rounded-full border bg-surface-elevated px-3 py-2 shadow-inset-sm duration-interactive ease-ease-out',
                   searchFocused
                     ? 'border-peach-500 shadow-clay-sm'
                     : 'border-line hover:border-line-strong',
@@ -267,30 +270,28 @@ export function FacebookNavbar({
                 id={suggestListId}
                 className="clay-card suggest-drop w-80 overflow-hidden rounded-2xl p-1.5"
               >
-                  {suggestions.map((s, i) => (
-                    <button
-                      key={s.slug}
-                      id={searchOptionIds[i]}
-                      type="button"
-                      role="option"
-                      aria-selected={searchActiveIndex === i}
-                      onMouseDown={() => {
-                        window.location.href = `/product/${s.slug}`;
-                      }}
-                      className={cn(
-                        'flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors duration-fast',
-                        searchActiveIndex === i
-                          ? 'bg-surface-sunken'
-                          : 'hover:bg-surface-sunken',
-                      )}
-                    >
-                      <Search size={14} className="shrink-0 text-fg-placeholder" />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium text-fg">{s.name}</span>
-                        <span className="block text-xs text-fg-muted">{s.categoryName}</span>
-                      </span>
-                    </button>
-                  ))}
+                {suggestions.map((s, i) => (
+                  <button
+                    key={s.slug}
+                    id={searchOptionIds[i]}
+                    type="button"
+                    role="option"
+                    aria-selected={searchActiveIndex === i}
+                    onMouseDown={() => {
+                      window.location.href = `/product/${s.slug}`;
+                    }}
+                    className={cn(
+                      'flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors duration-fast',
+                      searchActiveIndex === i ? 'bg-surface-sunken' : 'hover:bg-surface-sunken',
+                    )}
+                  >
+                    <Search size={14} className="shrink-0 text-fg-placeholder" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium text-fg">{s.name}</span>
+                      <span className="block text-xs text-fg-muted">{s.categoryName}</span>
+                    </span>
+                  </button>
+                ))}
               </AnchoredPopover>
             </form>
           </div>
@@ -344,25 +345,19 @@ export function FacebookNavbar({
           <div data-nav-actions className="flex shrink-0 items-center gap-1">
             {/* Phone search — the reference's compact magnifier. It opens the
                 /search page (the same destination the desktop field submits
-                to); the drawer and the page keep their own search entry. */}
+                to); the drawer and the page keep their own search entry.
+
+                Desktop Correction 01: the homepage no longer draws its own
+                magnifier and divider at xl. The approved header is the same
+                surface สินค้าทั้งหมด uses, and the catalogue search beside the
+                featured shelf is the desktop search entry on this route. */}
             <Link
               href="/search"
               aria-label="ค้นหาสินค้า"
-              className={cn(
-                "transition-smart flex h-11 w-11 items-center justify-center rounded-lg text-fg-muted duration-interactive ease-ease-out active:scale-95 md:hidden",
-                pathname === '/' && 'xl:flex',
-              )}
+              className="transition-smart flex h-11 w-11 items-center justify-center rounded-lg text-fg-muted duration-interactive ease-ease-out active:scale-95 md:hidden"
             >
               <Search size={21} strokeWidth={1.8} />
             </Link>
-
-            {/* The draft's hairline between the magnifier and the cart. It only
-                appears where the magnifier does — the homepage at xl, where the
-                desktop search field steps aside. */}
-            <span
-              aria-hidden="true"
-              className={cn('nk-nav-divider mx-1.5 hidden', pathname === '/' && 'xl:block')}
-            />
 
             {/* Cart — opens cart drawer, badge = live quantity */}
             <CartIcon count={itemCount} onClick={() => setCartOpen(true)} />

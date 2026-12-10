@@ -1,0 +1,377 @@
+/* ── Desktop Correction 01 ─────────────────────────────────────────────────
+   The approved desktop composition (DESKTOP-CORRECTION-01.md). Everything here
+   is scoped to desktop widths; the published phone and tablet layouts above
+   1024 px keep their own rules in globals.css and are not touched.
+
+   One composition contract:
+   · `--dc-shell` is the reading rail. It grows its gutters from 36 to 72 px and
+     caps at 1440 px (1560 px from 1920 up — the modest adaptive expansion the
+     creative review asked to evaluate), so a 2560 px window no longer renders
+     a 1216 px painting inside a 1440 px page.
+   · The hero painting keeps its own stage cap (1216 px), so nothing is
+     stretched: only the rails that carry live content widen.
+   · Images, lettering and paintings stay bounded; text columns stay narrow
+     enough to read. */
+
+/* The catalogue search belongs to the desktop composition only; the phone and
+   tablet layouts keep the published header and product band unchanged. */
+.nk-dc-search {
+  display: none;
+}
+
+/* The help card belongs to the approved desktop farewell only. */
+.nk-help {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --dc-max: 1440px;
+    --dc-pad: clamp(36px, 5vw, 72px);
+    --dc-shell: min(calc(100% - 2 * var(--dc-pad)), var(--dc-max));
+  }
+
+  /* The cocoa surface continues past the footer: a zoomed-out window shows the
+     footer's own material below the band instead of the page cream. */
+  html.nk-store {
+    background-color: #4b2a20;
+  }
+  html.nk-store[data-theme='dark'] {
+    background-color: #2b1813;
+  }
+
+  /* ── Shared storefront header ────────────────────────────────────────── */
+  /* The homepage now draws the same header surface as สินค้าทั้งหมด: one row
+     aligned to the storefront rail, with no extra magnifier of its own. */
+  nav[data-nav-surface] > .nk-nav-row {
+    width: var(--dc-shell);
+    max-width: var(--dc-max);
+    margin-inline: auto;
+    padding-inline: 0;
+  }
+
+  /* ── Hero ────────────────────────────────────────────────────────────── */
+  .nk-home-hero .nk-hero {
+    --nk-hero-stage: min(calc(100cqw - 20px), 1216px);
+    min-height: max(400px, calc(var(--nk-hero-stage) * 788 / 1920));
+  }
+  .nk-home-hero .nk-hero-inner {
+    width: var(--dc-shell);
+    max-width: var(--dc-max);
+    margin-inline: auto;
+    padding: clamp(28px, 3vw, 52px) 0 20px;
+  }
+  .nk-home-hero .nk-hero-copy {
+    max-width: min(43%, 520px);
+    padding: 0;
+  }
+  .nk-home-hero .nk-hero-copy .nk-hero-headline--desktop {
+    width: min(100%, 448px);
+  }
+  .nk-home-hero .nk-hero-lead {
+    margin-top: 8px;
+  }
+  .nk-home-hero .nk-hero-price {
+    margin-top: 4px;
+  }
+  .nk-home-hero .nk-hero-cta {
+    margin-top: 16px;
+  }
+
+  /* ── Trust strip: the hero's own band, across the rail ────────────────── */
+  .nk-hero-trust-rail {
+    width: var(--dc-shell);
+    max-width: var(--dc-max);
+    margin: 8px auto 0;
+  }
+  .nk-hero-trust-rail .nk-hero-trust {
+    position: static;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 12px 20px;
+    gap: 18px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .nk-hero-trust-rail .nk-hero-trust li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding-inline: 0 10%;
+  }
+  .nk-hero-trust-rail .nk-hero-trust li + li {
+    border-left: 1px solid var(--border-subtle);
+    padding-left: 10%;
+  }
+  .nk-hero-trust-rail .nk-hero-trust-title {
+    color: var(--fg-primary);
+    font-size: 14px;
+  }
+  .nk-hero-trust-rail .nk-hero-trust-desc {
+    color: var(--fg-secondary);
+    font-size: 12px;
+  }
+  .nk-hero-trust-rail .nk-hero-trust-icon {
+    width: 30px;
+    height: 30px;
+    margin-top: 0;
+  }
+
+  /* ── Section rails ───────────────────────────────────────────────────── */
+  .nk-home-featured,
+  .nk-home-categories,
+  .nk-home-steps,
+  .nk-home-promo,
+  .nk-home-stats {
+    width: var(--dc-shell);
+    max-width: var(--dc-max);
+    margin-inline: auto;
+    padding-inline: 0;
+  }
+
+  .nk-home-featured {
+    padding-block: 30px 24px;
+  }
+  .nk-home-categories {
+    padding-block: 20px 24px;
+  }
+  .nk-home-steps {
+    padding-block: 8px 22px;
+  }
+  .nk-home-promo {
+    padding-block: 18px 20px;
+  }
+  .nk-home-stats {
+    padding-block: 4px 10px;
+  }
+
+  .nk-home-featured > section,
+  .nk-home-categories > section,
+  .nk-home-promo > section,
+  .nk-home-stats > section {
+    padding: 0;
+  }
+  .nk-home-featured > section > div,
+  .nk-home-categories > section > div,
+  .nk-home-steps > .nk-steps > div,
+  .nk-home-promo > section > div {
+    max-width: none;
+  }
+  .nk-home-steps > .nk-steps {
+    width: 100%;
+    padding: 20px 0 22px;
+  }
+  .nk-home-steps {
+    background: color-mix(in srgb, var(--bg-surface) 46%, transparent);
+  }
+  .nk-home-promo .nk-promo {
+    max-width: none;
+  }
+
+  /* Catalogue search — the destination the header magnifier used to open,
+     now a real field beside the recommended shelf. */
+  .nk-dc-search {
+    display: flex;
+    align-items: center;
+    width: clamp(208px, 24vw, 340px);
+    min-width: 0;
+    margin-left: auto;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    background: var(--bg-surface);
+    color: var(--fg-primary);
+  }
+  .nk-dc-search:focus-within {
+    outline: 2px solid var(--fg-brand);
+    outline-offset: 2px;
+  }
+  .nk-dc-search input {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 43px;
+    padding: 0 16px;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font-size: 14px;
+  }
+  .nk-dc-search input::placeholder {
+    color: var(--fg-secondary);
+  }
+  .nk-dc-search button {
+    display: grid;
+    place-items: center;
+    min-width: 43px;
+    min-height: 43px;
+    color: inherit;
+  }
+
+  /* ── Farewell ────────────────────────────────────────────────────────────
+     The painting is bounded to its own 1440 × 360 / 365 artwork box and centred,
+     so a 3200 CSS px viewport (2560 px at 80 % zoom) no longer stretches it over
+     the whole window. The character, the wave and the thank-you lettering keep
+     their intrinsic relationship at every width, and the cocoa surface carries
+     on to the window edges and below the band. */
+  /* The band itself stays on the page surface: the painting carries its own
+     cream-to-cocoa wave, and the footer below supplies the continuous cocoa.
+     Only the region past the footer is cocoa (html background, above). */
+  .nk-home-farewell .nk-farewell {
+    --nk-fstage: min(100%, 1440px);
+    min-height: clamp(316px, 29vw, 365px);
+    isolation: isolate;
+  }
+  .nk-home-farewell .nk-v2-farewell-inner,
+  .nk-home-farewell .nk-v2-farewell-stage {
+    display: contents;
+  }
+  /* Approved composition: the compact help block replaces the long FAQ in this
+     band. The FAQ stays available on phone and tablet layouts. */
+  .nk-home-farewell .nk-v2-faq {
+    display: none;
+  }
+
+  .nk-home-farewell .nk-v2-farewell-scene {
+    left: 50%;
+    right: auto;
+    top: auto;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: var(--nk-fstage);
+    height: auto;
+    aspect-ratio: 1440 / 360;
+    background-size: 100% 100%;
+    background-position: center bottom;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+  }
+  html[data-theme='dark'] .nk-home-farewell .nk-v2-farewell-scene {
+    aspect-ratio: 1440 / 365;
+  }
+  /* The lettering keeps its place inside the bounded painting, whatever the
+     window does: half the spare width at each side, then 53 % into the artwork.
+     `--nk-fstage` resolves its 100 % against the band, which is the painting's
+     own containing block. */
+  .nk-home-farewell .nk-v2-thanks {
+    left: calc((100% - var(--nk-fstage)) / 2 + var(--nk-fstage) * 0.53);
+    bottom: 24%;
+    width: calc(var(--nk-fstage) * 0.2);
+    max-width: 330px;
+  }
+
+  /* Compact help and contact block — the farewell band's live column. */
+  .nk-help {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    left: max(var(--dc-pad), calc((100% - var(--dc-max)) / 2));
+    bottom: 15%;
+    width: min(44%, 540px);
+    padding: 22px 24px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    background: var(--bg-surface);
+    color: var(--fg-primary);
+  }
+  .nk-help h2 {
+    font-family: 'NK Playpen Thai', 'NK Anuphan', sans-serif;
+    font-size: clamp(21px, 2vw, 27px);
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .nk-help p {
+    margin: 6px 0 16px;
+    color: var(--fg-secondary);
+    font-size: 15px;
+  }
+  .nk-help-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .nk-help-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 99px;
+    color: var(--fg-primary);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .nk-help-actions a:hover {
+    border-color: var(--border-strong);
+  }
+  .nk-help-actions .nk-help-primary {
+    border-color: #ffbc67;
+    background: #ffbc67;
+    color: #3c2416;
+  }
+}
+
+/* Tablet: the badge strip left the hero section on every width, so between 768
+   and 1023 px it takes the page gutters and three equal columns instead of the
+   old 43 % column inside the hero copy block. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .nk-hero-trust-rail {
+    margin: 10px 16px 0;
+  }
+  .nk-hero-trust-rail .nk-hero-trust {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    padding: 10px 14px;
+  }
+  .nk-hero-trust-rail .nk-hero-trust li {
+    align-items: center;
+    gap: 10px;
+  }
+}
+
+/* ── Section order ──────────────────────────────────────────────────────────
+   The approved desktop order is the DOM order: hero, trust, recommended
+   products, categories, purchasing steps, promotion, stats, farewell. Phone and
+   tablet restore the published order with visual ordering only — one instance of
+   every section, one fetch, no duplicated controls. */
+@media (max-width: 1023px) {
+  .nk-home-flow {
+    display: flex;
+    flex-direction: column;
+  }
+  .nk-home-steps {
+    order: 2;
+  }
+  .nk-home-categories {
+    order: 3;
+  }
+  .nk-home-featured {
+    order: 4;
+  }
+  .nk-home-promo {
+    order: 5;
+  }
+  .nk-home-stats {
+    order: 6;
+  }
+  .nk-home-farewell {
+    order: 7;
+  }
+}
+
+@media (min-width: 1920px) {
+  :root {
+    --dc-max: 1560px;
+  }
+}

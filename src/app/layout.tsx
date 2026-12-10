@@ -21,6 +21,10 @@ import { ToastMount } from './ToastMount';
 import './fonts.css';
 import './nk-typography.css';
 import './globals.css';
+/* Desktop Correction 01 — the approved desktop composition. Imported last: it
+   only overrides at 1024 px and up, and the phone/tablet layout keeps the rules
+   in globals.css. */
+import './storefront-desktop.css';
 
 /**
  * Audit (2026-09-28) — CRITICAL: routes that Next prerenders at build time
