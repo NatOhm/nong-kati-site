@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   RefreshCw,
@@ -241,7 +241,20 @@ export default function AdminInventoryPage(): React.JSX.Element {
 
   const [loadFailed, setLoadFailed] = useState(false);
 
+  /**
+   * Newest load() wins: its AbortController supersedes any in-flight one.
+   *
+   * Quick Add calls load() after every saved account, so a cold first paint
+   * and the post-save refreshes overlap. Without this, an older response (the
+   * pre-add list) could land last and put the old stock back on screen — the
+   * "พร้อมส่ง 0" banner after two added accounts.
+   */
+  const loadAbortRef = useRef<AbortController | null>(null);
+
   const load = useCallback(async () => {
+    loadAbortRef.current?.abort();
+    const controller = new AbortController();
+    loadAbortRef.current = controller;
     setLoading(true);
     setLoadFailed(false);
     try {
@@ -250,16 +263,18 @@ export default function AdminInventoryPage(): React.JSX.Element {
         moves: StockMoveRow[];
         orphans?: OrphanSummary;
         pendingDemand?: PendingDemandWindow;
-      }>('/api/v1/admin/inventory');
+      }>('/api/v1/admin/inventory', { signal: controller.signal });
+      if (controller.signal.aborted || loadAbortRef.current !== controller) return;
       setItems(data.items);
       setMoves(data.moves);
       setOrphans(data.orphans ?? null);
       setPendingDemand(data.pendingDemand ?? null);
     } catch {
+      if (controller.signal.aborted || loadAbortRef.current !== controller) return;
       setLoadFailed(true);
       setErr('โหลดสต๊อกไม่สำเร็จ');
     } finally {
-      setLoading(false);
+      if (loadAbortRef.current === controller) setLoading(false);
     }
   }, []);
 

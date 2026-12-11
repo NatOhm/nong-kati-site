@@ -186,7 +186,15 @@ try {
     await dialog.getByRole('button', { name: 'บันทึกและปิด' }).click();
     await page.getByText(/เพิ่ม 1 บัญชีเข้า/).first().waitFor({ timeout: 30_000 });
   }
-  await page.waitForTimeout(1200);
+  // Wait for the banner to reflect the saves instead of guessing a delay. The
+  // inventory page now drops out-of-order list responses, so this resolves as
+  // soon as the newest load lands (cold dev compile can take far more than 1 s).
+  await page
+    .getByTestId('inventory-order-handoff')
+    .getByText(/พร้อมส่ง 2/)
+    .first()
+    .waitFor({ timeout: 30_000 })
+    .catch(() => null);
   const bannerAfter = await page.getByTestId('inventory-order-handoff').innerText();
   check('after replenishing, the same page shows it is ready', bannerAfter.includes('พร้อมส่ง 2') && bannerAfter.includes('พอส่งแล้ว'), bannerAfter.split('\n').slice(0, 3).join(' | '));
   await page.screenshot({ path: path.join(SHOTS, 'inventory-handoff-1440.png'), fullPage: false });

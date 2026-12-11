@@ -63,7 +63,13 @@ function seedPhase03(args = '') {
 }
 
 async function signIn(page, account = SUPER) {
-  await page.goto(`${BASE}/management/login`, { waitUntil: 'domcontentloaded' });
+  // A cold dev-server compile after seeding can exceed the 30 s default; every
+  // other harness waits 90 s, and this timeout used to fail the run before
+  // login (no application state involved).
+  await page.goto(`${BASE}/management/login`, {
+    waitUntil: 'domcontentloaded',
+    timeout: 90_000,
+  });
   await page.waitForSelector('#admin-email', { timeout: 90_000 });
   await page.fill('#admin-email', account.email);
   await page.fill('#admin-password', account.password);

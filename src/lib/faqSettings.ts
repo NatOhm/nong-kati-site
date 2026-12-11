@@ -73,8 +73,12 @@ export function normalizeFaqBody(body: Record<string, unknown>, current: FaqSett
     }
   }
   if (items.length === 0) {
-    // No usable items in the payload → keep the stored questions, still apply
-    // the visibility flag (the old `return current` silently dropped it).
+    // An EXPLICIT empty array is the editor deleting every row — the page's
+    // empty state says the storefront hides the section until a question
+    // exists, so this must really clear. A non-empty payload whose rows were
+    // all unusable keeps the stored questions instead of wiping them by
+    // accident (the old `return current` silently dropped the flag too).
+    if (incoming && incoming.length === 0) return { enabled, items: [] };
     return { enabled, items: current.items };
   }
   items.sort((a, b) => a.order - b.order);

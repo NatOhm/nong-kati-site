@@ -27,21 +27,33 @@ describe('FAQ settings visibility flag', () => {
     expect(parseFaqSettings('[]')).toEqual({ enabled: true, items: [] });
   });
 
-  it('applies a toggle even when the payload carries no usable items', () => {
+  it('applies a toggle and treats an explicit empty list as a clear', () => {
     const current: FaqSettings = {
       enabled: true,
       items: [item('รับประกันอย่างไร?', '<p>7 วัน</p>')],
     };
 
-    // Switching the section off with an empty list must not wipe the rows —
-    // this is the exact case the old `return current` got wrong.
+    // Deleting the last row in the editor sends items: [] — that must clear,
+    // or the save reports success while the question comes back on reload.
     const off = normalizeFaqBody({ enabled: false, items: [] }, current);
     expect(off.enabled).toBe(false);
-    expect(off.items).toEqual(current.items);
+    expect(off.items).toEqual([]);
 
     // …and a payload without the flag leaves visibility untouched.
     const untouched = normalizeFaqBody({ items: [] }, { ...current, enabled: false });
     expect(untouched.enabled).toBe(false);
+  });
+
+  it('keeps stored questions when a non-empty payload has no usable rows', () => {
+    const current: FaqSettings = {
+      enabled: true,
+      items: [item('รับประกันอย่างไร?', '<p>7 วัน</p>')],
+    };
+    const kept = normalizeFaqBody(
+      { items: [{ question: '', answer: '' }] },
+      current,
+    );
+    expect(kept.items).toEqual(current.items);
   });
 
   it('round-trips enabled through save → parse', () => {
