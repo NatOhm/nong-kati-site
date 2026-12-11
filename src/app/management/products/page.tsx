@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import {
   Plus,
   Search,
@@ -110,6 +111,7 @@ interface DraftVariant {
   id?: string;
   label: string;
   price: string;
+  cost: string;
   memberPrice: string;
   dealerPrice: string;
   stock: string;
@@ -164,6 +166,7 @@ function newDraftVariant(): DraftVariant {
     key: draftKey,
     label: '',
     price: '',
+    cost: '',
     memberPrice: '',
     dealerPrice: '',
     stock: '0',
@@ -181,6 +184,8 @@ export default function AdminProductsPage(): React.JSX.Element {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [tagFilter, setTagFilter] = useState<string>('all');
+  const [stockFilter, setStockFilter] = useState<string>('all');
 
   const [editing, setEditing] = useState<AdminProduct | 'new' | null>(null);
   /** Quick Add — name + repeatable package rows, nothing else. */
@@ -374,9 +379,17 @@ export default function AdminProductsPage(): React.JSX.Element {
         (statusFilter === 'active' && p.isActive) ||
         (statusFilter === 'archived' && !p.isActive);
       const matchesCategory = categoryFilter === 'all' || p.categoryId === categoryFilter;
-      return matchesSearch && matchesStatus && matchesCategory;
+      const matchesTag =
+        tagFilter === 'all' || p.tags.some((t) => t.id === tagFilter);
+      const total = sumAvailability(p.variants);
+      const matchesStock =
+        stockFilter === 'all' ||
+        (stockFilter === 'low' && total.readyInventory < 5) ||
+        (stockFilter === 'out' && total.readyInventory === 0) ||
+        (stockFilter === 'unknown' && p.variants.some((v) => v.cost === null));
+      return matchesSearch && matchesStatus && matchesCategory && matchesTag && matchesStock;
     });
-  }, [products, searchQuery, statusFilter, categoryFilter]);
+  }, [products, searchQuery, statusFilter, categoryFilter, tagFilter, stockFilter]);
 
   function handleSaved(savedNotice?: string | null) {
     setEditing(null);
@@ -627,6 +640,20 @@ export default function AdminProductsPage(): React.JSX.Element {
             lines because the action toolbar took the width (PIX-I04). */}
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <h1 className="text-2xl font-bold text-fg">สินค้า</h1>
+          <nav aria-label="พื้นที่สินค้าและคลัง" className="flex flex-wrap gap-2 text-sm">
+            <Link href="/management/products" className="rounded-lg bg-peach-100 px-3 py-1.5 font-semibold text-peach-800">
+              สินค้า
+            </Link>
+            <Link href="/management/inventory" className="rounded-lg border border-line bg-surface px-3 py-1.5 text-fg-secondary hover:text-fg-brand">
+              คลังสินค้า
+            </Link>
+            <Link href="/management/categories" className="rounded-lg border border-line bg-surface px-3 py-1.5 text-fg-secondary hover:text-fg-brand">
+              หมวดหมู่
+            </Link>
+            <Link href="/management/tags" className="rounded-lg border border-line bg-surface px-3 py-1.5 text-fg-secondary hover:text-fg-brand">
+              แท็กสินค้า
+            </Link>
+          </nav>
           {/* Wraps below sm: five controls in one unwrapped row ran 23px past
               the right edge of a 320px viewport. */}
           <div className="flex flex-wrap items-center gap-2">
@@ -752,6 +779,30 @@ export default function AdminProductsPage(): React.JSX.Element {
             <option value="active">ใช้งาน</option>
             <option value="archived">ฉบับร่าง / ซ่อน</option>
           </select>
+          <select
+            value={tagFilter}
+            onChange={(e) => setTagFilter(e.target.value)}
+            className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg-secondary focus:ring-2 focus:ring-peach-500 sm:w-auto"
+            aria-label="กรองตามแท็ก"
+          >
+            <option value="all">ทุกแท็ก</option>
+            {allTags.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+          <select
+            value={stockFilter}
+            onChange={(e) => setStockFilter(e.target.value)}
+            className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg-secondary focus:ring-2 focus:ring-peach-500 sm:w-auto"
+            aria-label="กรองตามสต๊อก"
+          >
+            <option value="all">ทุกสต๊อก</option>
+            <option value="low">พร้อมส่งต่ำ</option>
+            <option value="out">พร้อมส่งหมด</option>
+            <option value="unknown">ยังไม่มีต้นทุน</option>
+          </select>
         </ListToolbar>
 
         {/* ── Product list — cards below lg, the full table from lg up ── */}
@@ -771,7 +822,7 @@ export default function AdminProductsPage(): React.JSX.Element {
                 kind="empty"
                 title="ไม่พบสินค้า"
                 detail={
-                  searchQuery || categoryFilter !== 'all' || statusFilter !== 'all'
+                  searchQuery || categoryFilter !== 'all' || statusFilter !== 'all' || tagFilter !== 'all' || stockFilter !== 'all'
                     ? 'ลองล้างตัวกรองหรือเปลี่ยนคำค้น'
                     : 'ยังไม่มีสินค้า — เริ่มจาก “เพิ่มสินค้า”'
                 }
@@ -948,7 +999,7 @@ export default function AdminProductsPage(): React.JSX.Element {
                 kind="empty"
                 title="ไม่พบสินค้า"
                 detail={
-                  searchQuery || categoryFilter !== 'all' || statusFilter !== 'all'
+                  searchQuery || categoryFilter !== 'all' || statusFilter !== 'all' || tagFilter !== 'all' || stockFilter !== 'all'
                     ? 'ลองล้างตัวกรองหรือเปลี่ยนคำค้น'
                     : 'ยังไม่มีสินค้า — เริ่มจาก “เพิ่มสินค้า”'
                 }
@@ -1269,6 +1320,7 @@ function ProductEditor({
           id: v.id,
           label: v.label,
           price: String(v.price),
+          cost: v.cost === null ? '' : String(v.cost),
           memberPrice: v.memberPrice === null ? '' : String(v.memberPrice),
           dealerPrice: v.dealerPrice === null ? '' : String(v.dealerPrice),
           stock: String(v.stock),
@@ -1363,6 +1415,7 @@ function ProductEditor({
           ...(v.id ? { id: v.id } : {}),
           label: v.label.trim(),
           price: Number(v.price),
+          cost: v.cost === '' ? null : Number(v.cost),
           memberPrice: v.memberPrice === '' ? null : Number(v.memberPrice),
           dealerPrice: v.dealerPrice === '' ? null : Number(v.dealerPrice),
           stock: Math.max(0, Math.round(Number(v.stock) || 0)),
@@ -1656,6 +1709,22 @@ function ProductEditor({
                     }
                     inputMode="decimal"
                     placeholder="ราคา ฿"
+                    className="w-20 rounded-lg border border-line bg-surface px-2 py-2 text-right text-sm text-fg focus:ring-2 focus:ring-peach-500"
+                  />
+                  <input
+                    value={v.cost}
+                    onChange={(e) =>
+                      setVariants((arr) =>
+                        arr.map((x) =>
+                          x.key === v.key
+                            ? { ...x, cost: e.target.value.replace(/[^0-9.]/g, '') }
+                            : x,
+                        ),
+                      )
+                    }
+                    inputMode="decimal"
+                    placeholder="ต้นทุน ฿"
+                    title="ต้นทุนต่อหน่วย (เว้นว่าง = ยังไม่ทราบ)"
                     className="w-20 rounded-lg border border-line bg-surface px-2 py-2 text-right text-sm text-fg focus:ring-2 focus:ring-peach-500"
                   />
                   <input

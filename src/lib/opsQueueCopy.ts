@@ -59,6 +59,6 @@ export const QUEUE_OLDEST_PREFIX: Record<OpsQueueId, string> = {
   slip: 'รอตรวจมา',
   blocked: 'เปิดรายการมา',
   ready: 'เปิดรายการมา',
-  messages: 'รอตอบมา',
+  messages: 'ยังไม่ได้อ่านมา',
   lowStock: 'ต่ำสุด',
 };

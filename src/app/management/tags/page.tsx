@@ -103,7 +103,7 @@ export default function TagsPage(): React.JSX.Element {
       <div className="mx-auto max-w-2xl">
         <h1 className="text-2xl font-bold text-fg">แท็กสินค้า</h1>
         <p className="mb-5 mt-1 text-sm text-fg-muted">
-          ป้ายกำกับอิสระนอกเหนือจากหมวดหมู่ — ผูกที่หน้าสินค้า (แก้ไขสินค้า)
+          ป้ายกำกับอิสระนอกเหนือจากหมวดหมู่ — ผูกที่หน้าสินค้า (แก้ไขสินค้า) ใช้สำหรับค้นหาและกรองสินค้าบนหน้าร้าน
         </p>
 
         {/* Create */}

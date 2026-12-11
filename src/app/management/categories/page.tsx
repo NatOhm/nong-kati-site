@@ -236,7 +236,7 @@ export default function AdminCategoriesPage(): React.JSX.Element {
           <div className="min-w-0">
             <h1 className="text-2xl font-bold text-fg">หมวดหมู่</h1>
             <p className="mt-1 text-sm text-fg-muted">
-              จัดกลุ่มหมวดหมู่แบบประเภท (เช่น แอปดูหนัง/ซีรีส์) และย้ายหมวดย่อยระหว่างกลุ่มได้
+              จัดกลุ่มหมวดหมู่แบบประเภท (เช่น แอปดูหนัง/ซีรีส์) และย้ายหมวดย่อยระหว่างกลุ่มได้ หมวดหมู่กำหนดโครงสร้างที่ลูกค้าเห็นบนหน้าร้าน
             </p>
           </div>
           <button
