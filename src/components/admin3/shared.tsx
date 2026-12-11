@@ -47,12 +47,11 @@ export function Admin3PageHeader({
   return (
     <header className={cn('flex flex-wrap items-start justify-between gap-4', className)}>
       <div className="min-w-0">
-        {eyebrow && (
-          <p className="mb-1 text-xs font-semibold uppercase tracking-[0.08em] text-fg-brand">
-            {eyebrow}
-          </p>
-        )}
-        <h1 className="font-semibold text-2xl text-fg">{title}</h1>
+        {eyebrow && <p className="mb-1 text-[13px] font-bold text-fg-brand">{eyebrow}</p>}
+        {/* Scale copied from the approved prototype h1: 34 px, -0.55 px track. */}
+        <h1 className="text-[34px] font-semibold leading-[1.25] tracking-[-0.55px] text-fg">
+          {title}
+        </h1>
         {description && <p className="mt-1 max-w-2xl text-sm text-fg-muted">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -525,8 +524,11 @@ export function Admin3Metric({
   const panelId = useId();
   return (
     <div className={cn('rounded-lg border border-line-subtle bg-surface p-4', className)}>
-      <p className="text-xs font-medium uppercase tracking-[0.04em] text-fg-muted">{label}</p>
-      <p className="mt-1 font-semibold text-2xl text-fg">{value}</p>
+      <p className="text-xs text-fg-muted">{label}</p>
+      {/* Prototype metric value: 29 px, tabular figures. */}
+      <p className="mt-[3px] text-[29px] font-bold leading-tight tracking-[-0.65px] tabular-nums text-fg">
+        {value}
+      </p>
       {provenance && provenance !== 'confirmed' && (
         <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-fg-warning">
           <Info size={12} aria-hidden="true" />

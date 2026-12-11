@@ -3,9 +3,10 @@
 import { Moon, Sun } from 'lucide-react';
 
 import { useTheme } from '@/providers/ThemeProvider';
+import { cn } from '@/utils/cn';
 
 /** Light/dark toggle — icon swaps with a spring pop so the change feels intentional. */
-export function ThemeToggle(): React.JSX.Element {
+export function ThemeToggle({ className }: { className?: string } = {}): React.JSX.Element {
   const { theme, toggle } = useTheme();
   const isDark = theme === 'dark';
 
@@ -15,7 +16,10 @@ export function ThemeToggle(): React.JSX.Element {
       onClick={toggle}
       aria-label={isDark ? 'สลับเป็นโหมดสว่าง' : 'สลับเป็นโหมดมืด'}
       title={isDark ? 'โหมดสว่าง' : 'โหมดมืด'}
-      className="clay-btn transition-smart flex h-10 w-10 items-center justify-center rounded-full bg-surface-elevated text-fg-secondary shadow-clay-xs duration-interactive ease-ease-out hover:-translate-y-0.5 hover:text-fg-brand hover:shadow-clay active:translate-y-0 active:scale-95 active:shadow-clay-press"
+      className={cn(
+        'clay-btn transition-smart flex h-10 w-10 items-center justify-center rounded-full bg-surface-elevated text-fg-secondary shadow-clay-xs duration-interactive ease-ease-out hover:-translate-y-0.5 hover:text-fg-brand hover:shadow-clay active:translate-y-0 active:scale-95 active:shadow-clay-press',
+        className,
+      )}
     >
       <span
         key={theme}

@@ -230,7 +230,6 @@ export function Admin3Shell({
         <Admin3Sidebar
           role={staffRole}
           collapsed={sidebarCollapsed}
-          onToggle={toggleSidebar}
           mobileOpen={mobileNavOpen}
           onCloseMobile={() => setMobileNavOpen(false)}
         />
@@ -248,6 +247,8 @@ export function Admin3Shell({
           notificationCount={notificationCount + supportUnread}
           {...(breadcrumbs ? { breadcrumbs } : {})}
           onSidebarToggle={() => setMobileNavOpen(true)}
+          sidebarCollapsed={sidebarCollapsed}
+          onToggleRail={toggleSidebar}
         />
 
         {/* Skip link: the first Tab stop of every admin page. */}
@@ -266,7 +267,7 @@ export function Admin3Shell({
             className,
           )}
         >
-          <div className="mx-auto w-full max-w-[1440px]">{children}</div>
+          <div className="mx-auto w-full max-w-[1510px]">{children}</div>
         </main>
       </div>
     </div>

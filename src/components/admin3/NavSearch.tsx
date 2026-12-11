@@ -109,7 +109,7 @@ export function NavSearch({ role, className }: NavSearchProps): React.JSX.Elemen
           onFocus={() => setOpen(query.trim().length > 0)}
           onKeyDown={onKeyDown}
           placeholder="ค้นหาเมนู…"
-          className="h-9 w-full rounded-full border border-line-subtle bg-surface pl-8 pr-3 text-sm text-fg placeholder:text-fg-placeholder focus:border-line-brand focus:outline-none md:w-56"
+          className="h-[35px] w-full rounded-lg border border-line-subtle bg-surface pl-8 pr-3 text-sm text-fg placeholder:text-fg-placeholder focus:border-line-brand focus:outline-none md:w-[170px] lg:w-[215px]"
         />
       </div>
 

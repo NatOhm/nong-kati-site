@@ -468,18 +468,21 @@ Declared unlayered, like the other admin rules at the end of globals.css. */
      inheriting the storefront display face (Playpen Sans Thai). */
   font-family: 'NK Anuphan', Tahoma, system-ui, sans-serif;
 
-  /* Semantic roles — Professional Soft Clay, light. */
-  --bg-base: #f7f1e9;
-  --bg-surface: #fffdf9;
-  --bg-nav: #f5e8d9;
+  /* Semantic roles — the approved V2 palette. Every value is copied from the
+     approval proposal (docs/admin-3/references/Admin-3-Design-and-Inventory.md,
+     "Administrator design system") and its prototype :root block. Contrast is
+     measured on the #f8f5ef canvas. */
+  --bg-base: #f8f5ef; /* warm cream canvas */
+  --bg-surface: #fffdfa; /* paper card / top bar */
+  --bg-nav: #f2ebe0; /* pale cream rail */
   --bg-elevated: #ffffff;
-  --bg-sunken: #f0e6d6;
-  --bg-overlay: rgba(58, 42, 24, 0.45);
+  --bg-sunken: #efe8dc;
+  --bg-overlay: rgba(48, 37, 31, 0.45);
 
-  --fg-primary: #3a2a18; /* 12.3:1 on canvas */
-  --fg-secondary: #5a4229; /* 8.3:1 */
-  --fg-muted: #7a5b36; /* 5.5:1 — clay-700 is only 4.26:1 on this canvas */
-  --fg-placeholder: #856440; /* 4.8:1 */
+  --fg-primary: #30251f; /* cocoa — 12.6:1 on canvas */
+  --fg-secondary: #57493f; /* 8.0:1 */
+  --fg-muted: #695d53; /* 6.0:1 — the prototype's secondary text */
+  --fg-placeholder: #7a6c60; /* 5.0:1 */
   --fg-inverse: #fafaf9;
   --fg-brand: #c2410c; /* 4.6:1 */
   --fg-brand-strong: #9a3412;
@@ -488,8 +491,8 @@ Declared unlayered, like the other admin rules at the end of globals.css. */
   --fg-warning: #8a5b12;
   --fg-info: #3b5b9e;
 
-  --border-subtle: #e8dac4;
-  --border-default: #d9c4a5;
+  --border-subtle: #e8dfd3;
+  --border-default: #ded2c4;
   --border-strong: #c2a57f;
   --border-brand: #fdba74;
   --border-success: #9fd4b0;
@@ -497,9 +500,9 @@ Declared unlayered, like the other admin rules at the end of globals.css. */
   --border-warning: #f0d48a;
 
   /* Alpha-capable channels — must track the roles above (see note 2). */
-  --bg-base-rgb: 247 241 233;
-  --bg-surface-rgb: 255 253 249;
-  --border-subtle-rgb: 232 218 196;
+  --bg-base-rgb: 248 245 239;
+  --bg-surface-rgb: 255 253 250;
+  --border-subtle-rgb: 232 223 211;
   --border-brand-rgb: 253 186 116;
   --fg-error-rgb: 184 64 75;
 
@@ -517,13 +520,23 @@ Declared unlayered, like the other admin rules at the end of globals.css. */
   --duration-interactive: 180ms;
   --animate-page-duration: 240ms;
 
-  /* Final shell geometry — one source of truth (B02). */
-  --admin-rail-w: 232px;
-  --admin-rail-w-collapsed: 64px;
+  /* Final shell geometry — one source of truth (B02). Values follow the
+     approved V2 prototype: 222 rail, 66 collapsed rail, 65 bar, 27 page
+     padding (Nong-Kati-Admin-3-V2.html .layout / aside / header / main). */
+  --admin-rail-w: 222px;
+  --admin-rail-w-collapsed: 66px;
   --admin-drawer-w: 256px;
-  --admin-bar-h: 60px;
-  --admin-gutter: 24px;
+  --admin-bar-h: 65px;
+  --admin-gutter: 27px;
   --admin-gutter-mobile: 16px;
+
+  /* Rail interaction states, from the same prototype block. Declared here so
+     the sidebar paints the approved colours and not a peach utility step. */
+  --admin-nav-active-bg: #ecd9c5;
+  --admin-nav-active-fg: #733511;
+  --admin-nav-hover-bg: #eae0d4;
+  --admin-avatar-bg: #efdccc;
+  --admin-avatar-fg: #723c22;
 }
 
 /* Semantic roles — Professional Soft Clay, dark.

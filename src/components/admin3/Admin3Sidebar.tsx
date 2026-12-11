@@ -15,7 +15,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight, Store, X } from 'lucide-react';
+import { ChevronDown, Store, X } from 'lucide-react';
 
 import { BrandImage } from '@/components/brand/BrandImage';
 import { ReleaseBadge } from '@/components/layout/ReleaseBadge';
@@ -24,7 +24,6 @@ import { type AdminRole } from '@/types/auth';
 import {
   type Admin3Workspace,
   type Admin3WorkspaceId,
-  activeDestination,
   routeMatches,
   visibleWorkspaces,
   workspaceAriaCurrent,
@@ -48,18 +47,31 @@ function drawerFocusables(panel: HTMLElement): HTMLElement[] {
   });
 }
 
+/**
+ * Brand block — 36 px mascot on its cream plate, name and shop subtitle.
+ * Copied from the approved prototype `.brand` rule: no divider under it, the
+ * rail's own 22 px top padding is the whole offset.
+ */
 function Brand({ collapsed = false }: { collapsed?: boolean }): React.JSX.Element {
   return (
-    <div className="flex h-[var(--admin-bar-h)] shrink-0 items-center border-b border-line-subtle px-4">
+    <div className={cn('flex shrink-0 items-center gap-2.5', collapsed && 'justify-center')}>
       <Link
         href="/management/dashboard"
         aria-label="Nong-Kati Admin"
-        className={cn('flex items-center gap-2 rounded-md', collapsed && 'mx-auto justify-center')}
+        className={cn(
+          'flex min-w-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg-brand',
+          collapsed && 'justify-center',
+        )}
       >
-        <BrandImage asset="mascot-base" sizes="32px" className="h-8 w-8 shrink-0" priority />
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-[#edddca]">
+          <BrandImage asset="mascot-base" sizes="36px" className="h-9 w-9" priority />
+        </span>
         {!collapsed && (
-          <span className="font-display text-[17px] font-semibold leading-none tracking-tight text-fg">
-            Nong-Kati
+          <span className="min-w-0 leading-tight">
+            <span className="block truncate font-display text-[18px] font-semibold tracking-tight text-fg">
+              Nong-Kati
+            </span>
+            <span className="block truncate text-[11px] text-fg-muted">จัดการร้านค้า</span>
           </span>
         )}
       </Link>
@@ -99,13 +111,13 @@ function WorkspaceNode({
           aria-label={workspace.label}
           title={workspace.label}
           className={cn(
-            'flex items-center justify-center rounded-md px-2 py-2.5 transition-colors',
+            'flex h-10 items-center justify-center rounded-lg transition-colors',
             active
-              ? 'bg-surface-brand-subtle text-fg-brand'
-              : 'text-fg-muted hover:bg-surface hover:text-fg',
+              ? 'bg-[var(--admin-nav-active-bg)] text-[var(--admin-nav-active-fg)]'
+              : 'text-fg-muted hover:bg-[var(--admin-nav-hover-bg)] hover:text-fg',
           )}
         >
-          <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
+          <Icon size={20} strokeWidth={1.65} aria-hidden="true" />
         </Link>
       </li>
     );
@@ -115,21 +127,23 @@ function WorkspaceNode({
     <li>
       <div
         className={cn(
-          'flex items-center rounded-md',
-          active ? 'bg-surface-brand-subtle text-fg-brand' : 'text-fg-muted hover:bg-surface',
+          'flex items-center rounded-lg transition-colors',
+          active
+            ? 'bg-[var(--admin-nav-active-bg)] text-[var(--admin-nav-active-fg)]'
+            : 'text-fg-muted hover:bg-[var(--admin-nav-hover-bg)] hover:text-fg',
         )}
       >
         <Link
           href={href}
           {...(onNavigate ? { onClick: onNavigate } : {})}
           aria-current={current}
-          className="flex min-w-0 flex-1 items-center gap-2.5 px-3 py-2 text-sm font-medium"
+          className="flex min-w-0 flex-1 items-center gap-[11px] px-[11px] py-[10px] text-[15px] font-semibold"
         >
           <Icon
-            size={18}
-            strokeWidth={1.5}
+            size={19}
+            strokeWidth={1.65}
             aria-hidden="true"
-            className={active ? 'text-fg-brand' : undefined}
+            className={active ? 'text-[var(--admin-nav-active-fg)]' : undefined}
           />
           <span className="truncate">{workspace.label}</span>
         </Link>
@@ -139,7 +153,7 @@ function WorkspaceNode({
           aria-expanded={open}
           aria-controls={`admin3-panel-${workspace.id}`}
           aria-label={`${open ? 'ย่อ' : 'ขยาย'}เมนู ${workspace.label}`}
-          className="shrink-0 rounded p-2 text-fg-placeholder hover:text-fg"
+          className="shrink-0 rounded-md p-1.5 pr-2.5 text-fg-placeholder hover:text-fg"
         >
           <ChevronDown
             size={14}
@@ -152,7 +166,7 @@ function WorkspaceNode({
       <ul
         id={`admin3-panel-${workspace.id}`}
         hidden={!open}
-        className="mt-0.5 space-y-0.5 pb-1 pl-4"
+        className="mt-1 space-y-0.5 pb-1 pl-2"
       >
         {workspace.destinations.map((destination) => {
           const isPage = pathname === destination.href;
@@ -164,9 +178,9 @@ function WorkspaceNode({
                 {...(onNavigate ? { onClick: onNavigate } : {})}
                 aria-current={isPage ? 'page' : isLocation ? 'location' : undefined}
                 className={cn(
-                  'flex items-center rounded-md border-l-2 py-1.5 pl-3 pr-2 text-[13px] transition-colors',
+                  'flex items-center rounded-md border-l-2 py-1.5 pl-[9px] pr-2 text-[13px] transition-colors',
                   isPage
-                    ? 'border-l-peach-500 bg-surface font-semibold text-fg'
+                    ? 'border-l-[var(--admin-nav-active-fg)] bg-surface font-semibold text-fg'
                     : 'border-l-transparent text-fg-muted hover:bg-surface hover:text-fg',
                 )}
               >
@@ -216,21 +230,9 @@ function SidebarNav({
 
   // Contextual navigation: the current destination's neighbours only. It sits
   // above the workspace list so a long menu never hides where you are.
-  const active = activeDestination(pathname);
-  const activeWorkspace = workspaces.find((workspace) => workspaceContains(workspace, pathname));
-
   return (
-    <nav aria-label="เมนูแอดมิน" className="flex-1 overflow-y-auto py-3">
-      {!collapsed && active && activeWorkspace && (
-        <div className="mb-3 px-3">
-          <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-fg-placeholder">
-            กำลังดู
-          </p>
-          <p className="truncate text-sm font-semibold text-fg">{active.label}</p>
-          <p className="truncate text-xs text-fg-muted">{activeWorkspace.label}</p>
-        </div>
-      )}
-      <ul className="space-y-0.5 px-2">
+    <nav aria-label="เมนูแอดมิน" className="flex-1 overflow-y-auto">
+      <ul className="space-y-[5px]">
         {workspaces.map((workspace) => (
           <WorkspaceNode
             key={workspace.id}
@@ -250,7 +252,6 @@ function SidebarNav({
 export interface Admin3SidebarProps {
   role: AdminRole;
   collapsed: boolean;
-  onToggle: () => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
   className?: string;
@@ -259,7 +260,6 @@ export interface Admin3SidebarProps {
 export function Admin3Sidebar({
   role,
   collapsed,
-  onToggle,
   mobileOpen,
   onCloseMobile,
   className,
@@ -334,31 +334,26 @@ export function Admin3Sidebar({
 
   return (
     <>
+      {/* Padding, gap and the missing divider follow the prototype `.layout`
+          and `aside` rules: 22 px top, 13 px sides, 24 px between blocks. */}
       <aside
         className={cn(
-          'hidden h-full flex-col border-r border-line-subtle bg-surface-nav transition-colors md:flex',
-          collapsed ? 'w-[var(--admin-rail-w-collapsed)]' : 'w-[var(--admin-rail-w)]',
+          'hidden h-full flex-col gap-6 border-r border-line-subtle bg-surface-nav pt-[22px] pb-[14px] transition-[width] md:flex',
+          collapsed
+            ? 'w-[var(--admin-rail-w-collapsed)] px-[10px]'
+            : 'w-[var(--admin-rail-w)] px-[13px]',
           className,
         )}
       >
         <Brand collapsed={collapsed} />
         <SidebarNav role={role} collapsed={collapsed} />
-        <div className="shrink-0 border-t border-line-subtle px-2 py-2">
+        <div className="mt-auto shrink-0">
           <ReleaseBadge
             variant="chip"
             commit={collapsed ? 'none' : 'always'}
             minimal={collapsed}
             className={cn('w-full', collapsed && 'justify-center px-0 text-center')}
           />
-        </div>
-        <div className="shrink-0 border-t border-line-subtle p-2">
-          <button
-            onClick={onToggle}
-            className="flex w-full items-center justify-center rounded-md p-2 text-fg-placeholder hover:bg-surface hover:text-fg"
-            aria-label={collapsed ? 'ขยาย sidebar' : 'ย่อ sidebar'}
-          >
-            {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
-          </button>
         </div>
       </aside>
 
