@@ -18,6 +18,7 @@ import { Bell, LogOut, Menu, Store } from 'lucide-react';
 import { ReleaseBadge } from '@/components/layout/ReleaseBadge';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { clearAdminSession } from '@/lib/adminSession';
+import { clearVerifiedIdentity } from '@/lib/admin3Identity';
 import { admin3Breadcrumbs } from '@/lib/adminWorkspaces';
 import { cn } from '@/utils/cn';
 import { type AdminRole } from '@/types/auth';
@@ -25,7 +26,8 @@ import { NavSearch } from './NavSearch';
 
 export interface Admin3TopBarProps {
   staffName: string;
-  staffRole: AdminRole;
+  /** null until `/me` verifies a role: no role label and no menu search then. */
+  staffRole: AdminRole | null;
   notificationCount?: number;
   /** Page-supplied trail. When omitted the workspace trail is derived. */
   breadcrumbs?: { label: string; href?: string }[];
@@ -62,6 +64,8 @@ export function Admin3TopBar({
     // rule the classic shell follows: a dropped request must not look like a
     // successful logout.
     await clearAdminSession();
+    // A signed-out tab must not keep the role /me verified for it.
+    clearVerifiedIdentity();
     localStorage.removeItem('nk_admin_email');
     router.push('/management/login');
   }, [router]);
@@ -107,7 +111,7 @@ export function Admin3TopBar({
       </div>
 
       <div className="flex shrink-0 items-center gap-2 md:gap-3">
-        <NavSearch role={staffRole} className="hidden sm:block" />
+        {staffRole && <NavSearch role={staffRole} className="hidden sm:block" />}
         <ReleaseBadge variant="chip" commit="responsive" />
 
         <Link
@@ -140,7 +144,9 @@ export function Admin3TopBar({
         <div className="hidden items-center gap-2 md:flex">
           <div className="max-w-[10rem] text-right">
             <p className="truncate text-sm font-medium text-fg">{staffName}</p>
-            <p className="truncate text-xs text-fg-placeholder">{ADMIN3_ROLE_LABELS[staffRole]}</p>
+            <p className="truncate text-xs text-fg-placeholder">
+              {staffRole ? ADMIN3_ROLE_LABELS[staffRole] : 'กำลังตรวจสอบสิทธิ์…'}
+            </p>
           </div>
         </div>
 

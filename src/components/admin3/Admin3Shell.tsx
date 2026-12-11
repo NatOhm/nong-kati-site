@@ -16,12 +16,28 @@
  * Permission boundary: the role decides what the MENU shows. It never decides
  * what the server allows — every route keeps `checkPermission` in
  * `src/lib/rbac.ts`.
+ *
+ * Identity: `staffRole` is a page placeholder (most pages pass super_admin),
+ * never a verified role. The rail and the menu search wait for
+ * `/api/v1/auth/admin/me`. If that call fails, the shell reuses the role it
+ * verified earlier in THIS tab session (sessionStorage) — never the page prop —
+ * and otherwise shows a recoverable error instead of a guessed menu.
  */
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { LogOut, RefreshCw, ShieldAlert } from 'lucide-react';
 import { Admin3Sidebar } from './Admin3Sidebar';
 import { Admin3TopBar } from './Admin3TopBar';
-import { adminFetch } from '@/lib/adminSession';
+import { BrandImage } from '@/components/brand/BrandImage';
+import { adminFetch, clearAdminSession } from '@/lib/adminSession';
+import {
+  cacheVerifiedIdentity,
+  clearVerifiedIdentity,
+  readVerifiedIdentity,
+  type VerifiedIdentity,
+} from '@/lib/admin3Identity';
 import { cn } from '@/utils/cn';
 import { type AdminRole } from '@/types/auth';
 
@@ -31,11 +47,17 @@ export interface Admin3ShellProps {
   children: React.ReactNode;
   /** Pre-/me placeholder only; the real name from /me wins. */
   staffName?: string;
+  /** Placeholder only. Never rendered as a role before /me verifies one. */
   staffRole: AdminRole;
   notificationCount?: number;
   breadcrumbs?: { label: string; href?: string }[];
   className?: string;
 }
+
+type IdentityState =
+  | { status: 'pending' }
+  | { status: 'ready'; identity: VerifiedIdentity }
+  | { status: 'error' };
 
 export function Admin3Shell({
   children,
@@ -45,14 +67,11 @@ export function Admin3Shell({
   breadcrumbs,
   className,
 }: Admin3ShellProps): React.JSX.Element {
+  const router = useRouter();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [profile, setProfile] = useState<{ fullName: string; role: AdminRole } | null>(null);
-  // Pages pass a placeholder role (most of them pass super_admin). The rail
-  // must not paint from that guess: a finance viewer would see all eight
-  // workspaces for a moment before /me pruned them. Resolve the live role
-  // first, and fall back to the page prop only when /me cannot answer.
-  const [roleResolved, setRoleResolved] = useState(false);
+  const [identityState, setIdentityState] = useState<IdentityState>({ status: 'pending' });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     try {
@@ -64,21 +83,50 @@ export function Admin3Shell({
 
   useEffect(() => {
     let cancelled = false;
+    setIdentityState({ status: 'pending' });
+
+    const keepVerifiedRoleOrFail = (): void => {
+      const cached = readVerifiedIdentity();
+      if (cached) setIdentityState({ status: 'ready', identity: cached });
+      else setIdentityState({ status: 'error' });
+    };
+
     adminFetch('/api/v1/auth/admin/me')
-      .then(async (response) => (response.ok ? response.json() : null))
-      .then((data) => {
-        if (!cancelled && data?.role) {
-          setProfile({ fullName: data.fullName ?? data.email, role: data.role as AdminRole });
+      .then(async (response) => {
+        if (cancelled) return;
+        if (response.ok) {
+          const data = (await response.json()) as {
+            fullName?: string | null;
+            email?: string | null;
+            role?: string | null;
+          };
+          if (typeof data.role === 'string' && data.role.length > 0) {
+            const next: VerifiedIdentity = {
+              fullName: data.fullName ?? data.email ?? 'แอดมิน',
+              role: data.role as AdminRole,
+            };
+            cacheVerifiedIdentity(next);
+            setIdentityState({ status: 'ready', identity: next });
+            return;
+          }
+          // A 200 without a role is not a verification.
+          keepVerifiedRoleOrFail();
+          return;
         }
+        // 401/403 mean the session is no longer valid: a cached role must not
+        // cover that. 5xx/429 are transient, so an already-verified role in
+        // this tab still holds.
+        if (response.status >= 500 || response.status === 429) keepVerifiedRoleOrFail();
+        else setIdentityState({ status: 'error' });
       })
-      .catch(() => undefined)
-      .finally(() => {
-        if (!cancelled) setRoleResolved(true);
+      .catch(() => {
+        if (!cancelled) keepVerifiedRoleOrFail();
       });
+
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [attempt]);
 
   // Global support badge: cheap poll, paused while the tab is hidden, and it
   // can never break the shell.
@@ -107,9 +155,6 @@ export function Admin3Shell({
     };
   }, []);
 
-  const staffName = profile?.fullName ?? staffNameProp ?? 'แอดมิน';
-  const staffRole = profile?.role ?? staffRoleProp;
-
   const toggleSidebar = useCallback(() => {
     setSidebarCollapsed((previous) => {
       const next = !previous;
@@ -122,9 +167,66 @@ export function Admin3Shell({
     });
   }, []);
 
+  const retryIdentity = useCallback(() => setAttempt((n) => n + 1), []);
+
+  const handleLogout = useCallback(async (): Promise<void> => {
+    await clearAdminSession();
+    clearVerifiedIdentity();
+    router.push('/management/login');
+  }, [router]);
+
+  if (identityState.status === 'error') {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-surface-base p-6">
+        <div className="w-full max-w-md rounded-xl border border-line-subtle bg-surface p-6 shadow-clay-lg">
+          <div className="mb-3 flex items-center gap-2">
+            <BrandImage asset="mascot-base" sizes="32px" className="h-8 w-8" />
+            <span className="font-display text-[17px] font-semibold text-fg">Nong-Kati</span>
+          </div>
+          <h1 className="flex items-center gap-2 text-base font-semibold text-fg">
+            <ShieldAlert size={18} strokeWidth={1.5} aria-hidden="true" />
+            ตรวจสอบสิทธิ์ไม่สำเร็จ
+          </h1>
+          <p className="mt-2 text-sm text-fg-muted" role="alert">
+            เราไม่สามารถยืนยันสิทธิ์ของเซสชันนี้ได้ ระบบจึงไม่แสดงเมนูที่ยังไม่ยืนยัน
+            ลองอีกครั้ง หรือออกจากระบบแล้วเข้าสู่ระบบใหม่
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={retryIdentity}
+              className="inline-flex items-center gap-1.5 rounded-md bg-surface-brand-subtle px-3 py-2 text-sm font-medium text-fg-brand"
+            >
+              <RefreshCw size={15} strokeWidth={1.5} aria-hidden="true" />
+              ลองอีกครั้ง
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleLogout()}
+              className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-fg-muted hover:bg-surface"
+            >
+              <LogOut size={15} strokeWidth={1.5} aria-hidden="true" />
+              ออกจากระบบ
+            </button>
+            <Link
+              href="/management/login"
+              className="inline-flex items-center rounded-md px-3 py-2 text-sm text-fg-placeholder hover:text-fg"
+            >
+              ไปหน้าเข้าสู่ระบบ
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const identity = identityState.status === 'ready' ? identityState.identity : null;
+  const staffRole: AdminRole | null = identity?.role ?? null;
+  const staffName = identity?.fullName ?? staffNameProp ?? 'แอดมิน';
+
   return (
     <div className="admin-shell flex h-screen overflow-hidden bg-surface-base">
-      {roleResolved ? (
+      {staffRole ? (
         <Admin3Sidebar
           role={staffRole}
           collapsed={sidebarCollapsed}

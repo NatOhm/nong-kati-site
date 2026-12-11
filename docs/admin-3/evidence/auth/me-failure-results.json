@@ -1,0 +1,41 @@
+{
+  "at": "2026-12-11T08:00:24.335Z",
+  "base": "http://127.0.0.1:3103",
+  "results": [
+    {
+      "id": "sign-in",
+      "ok": true,
+      "detail": "super_admin sees 8 workspaces"
+    },
+    {
+      "id": "fresh tab · error shown",
+      "ok": true,
+      "detail": "recoverable session error is visible"
+    },
+    {
+      "id": "fresh tab · no rail",
+      "ok": true,
+      "detail": "no sidebar / menu offered before verification"
+    },
+    {
+      "id": "fresh tab · no super_admin label",
+      "ok": true,
+      "detail": "placeholder role never printed"
+    },
+    {
+      "id": "fresh tab · no workspace links",
+      "ok": true,
+      "detail": "no unverified workspace names in the page"
+    },
+    {
+      "id": "retry · rail restored",
+      "ok": true,
+      "detail": "8 workspaces after retry"
+    },
+    {
+      "id": "verified tab · cached role kept",
+      "ok": true,
+      "detail": "8 workspaces, error not shown"
+    }
+  ]
+}

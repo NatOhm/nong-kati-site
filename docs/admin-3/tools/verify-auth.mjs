@@ -12,11 +12,11 @@
  * container; the TOTP secrets are passed in through the environment.
  */
 
-import { createHmac } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { chromium } from '@playwright/test';
+import { totp } from './totp.mjs';
 
 const BASE = process.env.NK_BASE ?? 'http://127.0.0.1:3103';
 const OUT = path.resolve('docs/admin-3/evidence/auth');
@@ -38,41 +38,6 @@ const results = [];
 function check(id, ok, detail) {
   results.push({ id, ok: Boolean(ok), detail });
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${id} — ${detail}`);
-}
-
-// ─── TOTP (RFC 6238, SHA-1, 6 digits, 30 s) ────────────────────────────
-const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-
-function base32Decode(input) {
-  let bits = 0;
-  let value = 0;
-  const out = [];
-  for (const ch of input.toUpperCase().replace(/[^A-Z2-7]/g, '')) {
-    const idx = ALPHABET.indexOf(ch);
-    if (idx === -1) continue;
-    value = (value << 5) | idx;
-    bits += 5;
-    if (bits >= 8) {
-      out.push((value >>> (bits - 8)) & 0xff);
-      bits -= 8;
-    }
-  }
-  return Buffer.from(out);
-}
-
-function totp(secret, at = Date.now()) {
-  const counter = Math.floor(at / 1000 / 30);
-  const msg = Buffer.alloc(8);
-  msg.writeUInt32BE(Math.floor(counter / 2 ** 32), 0);
-  msg.writeUInt32BE(counter >>> 0, 4);
-  const mac = createHmac('sha1', base32Decode(secret)).update(msg).digest();
-  const offset = mac[mac.length - 1] & 0x0f;
-  const bin =
-    ((mac[offset] & 0x7f) << 24) |
-    (mac[offset + 1] << 16) |
-    (mac[offset + 2] << 8) |
-    mac[offset + 3];
-  return String(bin % 1_000_000).padStart(6, '0');
 }
 
 // ─── Helpers ───────────────────────────────────────────────────────────
