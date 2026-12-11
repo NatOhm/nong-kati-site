@@ -166,6 +166,13 @@ export const ADMIN3_WORKSPACES: Admin3Workspace[] = [
     permission: 'orders:read',
     destinations: [
       {
+        label: 'การเงิน',
+        labelEn: 'Finance',
+        href: '/management/finance',
+        permission: 'reports:read',
+        hint: 'ยอดขาย เงินเข้า และกำไรที่ตรวจสอบได้',
+      },
+      {
         label: 'ประวัติเติมเงิน',
         labelEn: 'Top-ups',
         href: '/management/topups',

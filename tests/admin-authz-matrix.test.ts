@@ -153,6 +153,10 @@ const ROUTE_COVERAGE: MatrixRow[] = [
   },
   // reconciliation queue (roadmap §6 operator view)
   { method: 'GET', path: '/reconciliation', perm: 'orders:read' },
+  // finance ledger drill-down (Phase 05) — read-only evidence
+  { method: 'GET', path: '/finance/ledger', perm: 'reports:read' },
+  // dashboard operational queues (Phase 02) — no date range on purpose
+  { method: 'GET', path: '/ops/queues', perm: 'dashboard:read' },
   // re-run fulfilment — the queue's operator action (audit #4 follow-up)
   {
     method: 'POST',
@@ -187,6 +191,7 @@ const ROUTE_COVERAGE: MatrixRow[] = [
   { method: 'DELETE', path: '/hero-slides/h-1', perm: 'settings:write' },
   // customers
   { method: 'GET', path: '/customers', perm: 'customers:read' },
+  { method: 'GET', path: '/customers/cust-1/ledger', perm: 'customers:read' },
   { method: 'GET', path: '/customers/cust-1', perm: 'customers:read' },
   { method: 'GET', path: '/customers/cust-1/history', perm: 'customers:read' },
   { method: 'PATCH', path: '/customers/cust-1', perm: 'customers:write', body: {} },

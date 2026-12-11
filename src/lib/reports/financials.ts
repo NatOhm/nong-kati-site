@@ -94,6 +94,33 @@ export interface FinancialSummary {
   averageOrderValueThb: number;
 }
 
+/**
+ * How one revenue-status order's money arrived. ONE owner, used by the summary
+ * above and by the finance ledger drill-down, so a row and a total can never
+ * be classified by two different rules.
+ */
+export type OrderPaymentClass =
+  | 'external'
+  | 'wallet'
+  | 'manual_claim'
+  | 'unclassified'
+  | 'complimentary';
+
+export interface OrderPaymentSource {
+  totalAmountThb: unknown;
+  paymentMethod: string | null;
+  paymentAttempts: { gatewayName: string | null }[];
+}
+
+export function classifyOrderPayment(order: OrderPaymentSource): OrderPaymentClass {
+  if (Number(order.totalAmountThb) <= 0) return 'complimentary';
+  if (order.paymentMethod === 'wallet') return 'wallet';
+  // Only a provider-authorised attempt proves external money arrived.
+  if (order.paymentAttempts.some((a) => a.gatewayName !== 'manual')) return 'external';
+  if (order.paymentAttempts.some((a) => a.gatewayName === 'manual')) return 'manual_claim';
+  return 'unclassified';
+}
+
 function round2(v: number): number {
   return Math.round(v * 100) / 100;
 }
@@ -170,34 +197,29 @@ export async function summarizeRange(range: ResolvedRange): Promise<FinancialSum
   let complimentaryOrders = 0;
   for (const order of orders) {
     const amount = Number(order.totalAmountThb);
-    // Zero-charge delivery (admin-granted / complimentary): real fulfilment,
-    // no sales revenue, and no payment to classify.
-    if (amount <= 0) {
-      complimentaryOrders += 1;
-      continue;
+    // One classifier for summary and drill-down. A manual settlement is an
+    // operator's typed reference — a claim, never independent proof.
+    switch (classifyOrderPayment(order)) {
+      case 'complimentary':
+        complimentaryOrders += 1;
+        break;
+      case 'wallet':
+        walletOrders += 1;
+        walletFundedSalesThb += amount;
+        break;
+      case 'external':
+        externalOrders += 1;
+        externalReceivedThb += amount;
+        break;
+      case 'manual_claim':
+        manualClaimOrders += 1;
+        manualClaimThb += amount;
+        break;
+      case 'unclassified':
+        unclassifiedOrders += 1;
+        unclassifiedRevenueThb += amount;
+        break;
     }
-    if (order.paymentMethod === 'wallet') {
-      walletOrders += 1;
-      walletFundedSalesThb += amount;
-      continue;
-    }
-    // Only a provider-authorised attempt proves external money arrived. A
-    // manual settlement is an operator's typed reference — it stays a claim
-    // until an independent source confirms it, so it is never "received".
-    const providerSettled = order.paymentAttempts.some((a) => a.gatewayName !== 'manual');
-    if (providerSettled) {
-      externalOrders += 1;
-      externalReceivedThb += amount;
-      continue;
-    }
-    if (order.paymentAttempts.some((a) => a.gatewayName === 'manual')) {
-      manualClaimOrders += 1;
-      manualClaimThb += amount;
-      continue;
-    }
-    // Legacy completed row: no attempt at all.
-    unclassifiedOrders += 1;
-    unclassifiedRevenueThb += amount;
   }
 
   let walletDepositsThb = 0;

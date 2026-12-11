@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Search, Eye, XCircle, CheckCircle, RefreshCw, ShieldCheck } from 'lucide-react';
+import Link from 'next/link';
 
 import { AdminShell } from '@/components/layout/AdminShell';
 import {
@@ -112,6 +113,8 @@ export default function AdminOrdersPage(): React.JSX.Element {
    * and this list cannot disagree.
    */
   const [queueFilter, setQueueFilter] = useState<OrderQueueId | null>(null);
+  /** Arrived from a support conversation (`?from=ticket&ticket=<id>`). */
+  const [ticketOrigin, setTicketOrigin] = useState<string | null>(null);
   /** A `?status=` the route does not recognise — reported, never applied. */
   const [invalidStatus, setInvalidStatus] = useState<string | null>(null);
   /** The URL is read once before the first fetch, so a deep link loads filtered. */
@@ -216,6 +219,8 @@ export default function AdminOrdersPage(): React.JSX.Element {
     }
     const rawOrder = params.get('order');
     if (rawOrder) setOpenOrderId(rawOrder);
+    const ticketId = params.get('ticket');
+    if (params.get('from') === 'ticket' && ticketId) setTicketOrigin(ticketId);
     setUrlReady(true);
   }, []);
 
@@ -534,6 +539,20 @@ export default function AdminOrdersPage(): React.JSX.Element {
             )}
           </ListToolbarGroup>
         </ListToolbar>
+
+        {/* Arrived from a conversation: keep the way back, so the operator does
+            not lose the customer's context after reading the order. */}
+        {ticketOrigin && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-line bg-surface-sunken px-3 py-2 text-sm">
+            <p className="text-fg-secondary">เปิดจากบทสนทนาลูกค้า — คำสั่งซื้อนี้เป็นของลูกค้าในบทสนทนานั้น</p>
+            <Link
+              href={`/management/tickets?ticket=${encodeURIComponent(ticketOrigin)}`}
+              className="rounded-md border border-line-subtle bg-surface px-2.5 py-1 text-xs font-medium text-fg-brand hover:bg-surface-elevated"
+            >
+              ← กลับไปยังบทสนทนา
+            </Link>
+          </div>
+        )}
 
         {/* Queue banner — the dashboard sent us here with a rule, so say which
             one and offer a way back to the full list. */}

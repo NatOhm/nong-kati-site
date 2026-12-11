@@ -776,7 +776,9 @@ export function Admin3ConfirmDialog({
   // confirm button only, so a heavy red surface never becomes the background
   // of a mis-click.
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#30251f]/55 p-4">
+    // Above the shared Drawer (z-90): a confirmation opened from inside a
+    // drawer must be clickable, or the action silently cannot be completed.
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#30251f]/55 p-4">
       <div
         ref={panelRef}
         role="alertdialog"

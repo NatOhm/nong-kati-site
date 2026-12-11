@@ -166,12 +166,14 @@ export const ROUTE_PERMISSIONS: Record<string, Permission[]> = {
   'GET /api/v1/admin/customers': ['customers:read'],
   'GET /api/v1/admin/customers/:id': ['customers:read'],
   'GET /api/v1/admin/customers/:id/history': ['customers:read'],
+  'GET /api/v1/admin/customers/:id/ledger': ['customers:read'],
   'PATCH /api/v1/admin/customers/:id/block': ['customers:block'],
   // ratchet: KNOWN_UNBUILT (tier picker not built)
   'POST /api/v1/admin/orders/:id/gateway-verify': ['orders:write'],
   // ratchet: KNOWN_UNBUILT (tier picker not built) (see docs/payment-verification-plan.md)
   'PATCH /api/v1/admin/customers/:id/tier': ['customers:write'],
   'GET /api/v1/admin/dashboard': ['dashboard:read'],
+  'GET /api/v1/admin/finance/ledger': ['reports:read'],
   // ratchet: KNOWN_UNBUILT (stats endpoint superseded by GET /dashboard)
   'GET /api/v1/admin/dashboard/stats': ['dashboard:read'],
   'GET /api/v1/admin/inventory': ['inventory:read'],

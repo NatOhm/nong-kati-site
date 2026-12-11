@@ -1,24 +1,56 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Search, Eye, ShieldOff, ShieldCheck, XCircle, Tag, Wallet } from 'lucide-react';
+/**
+ * Admin 3.0 — ลูกค้า (Phase 05).
+ *
+ * One master–detail workspace over the existing endpoints:
+ *   GET  /api/v1/admin/customers                 list (search + status)
+ *   GET  /api/v1/admin/customers/:id             account detail
+ *   GET  /api/v1/admin/customers/:id/history     orders (server-masked PII)
+ *   GET  /api/v1/admin/customers/:id/ledger      wallet, top-ups, refunds, conversations
+ *   PATCH /api/v1/admin/customers/:id            credit (customers:write) / tier
+ *   PATCH /api/v1/admin/customers/:id/block       block (customers:block)
+ *
+ * The page adds explanation and confirmation, never a new financial operation.
+ * A credit adjustment shows the customer, the amount, the current and expected
+ * balance, the reason, and the real consequences before it runs. Server-side
+ * permissions stay the only boundary.
+ */
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import {
+  ArrowUpRight,
+  Ban,
+  MessageSquare,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+  UserCheck,
+  Wallet,
+} from 'lucide-react';
 
 import { AdminShell } from '@/components/layout/AdminShell';
 import { DataTable, TableRowState } from '@/components/admin/DataTable';
-import { adminFetch } from '@/lib/adminSession';
-import { TIER_LABELS, type PriceTier } from '@/lib/pricing';
-import { cn } from '@/utils/cn';
-import { formatThb } from '@/lib/pricing';
-import { orderLineOptionLabel } from '@/lib/orderLineLabel';
-import { withStatusColors } from '@/lib/orderStatus';
+import { Drawer } from '@/components/feedback/Drawer';
+import {
+  Admin3Button,
+  Admin3ConfirmDialog,
+  Admin3EmptyState,
+  Admin3ErrorState,
+  Admin3LoadingState,
+  Admin3PageHeader,
+  Admin3PermissionNote,
+} from '@/components/admin3/shared';
+import { adminFetch, adminJson } from '@/lib/adminSession';
 import { safeJson } from '@/lib/json';
-import { CopyButton } from '@/components/order/CopyButton';
-
-/**
- * Admin Customers — real DB-backed list + detail + price-tier management
- * (ราคาปลีก/สมาชิก/ตัวแทนจำหน่าย). Tiers change what the customer pays on
- * the storefront; changes are audited server-side.
- */
+import { formatThb, TIER_LABELS, type PriceTier } from '@/lib/pricing';
+import { orderLineOptionLabel } from '@/lib/orderLineLabel';
+import { orderStatusLabel } from '@/lib/orderStatus';
+import { useAdminIdentity } from '@/components/layout/useAdminIdentity';
+import { roleHasPermission } from '@/lib/rbac';
+import { cn } from '@/utils/cn';
+import { type AdminRole, type Permission } from '@/types/auth';
 
 type CustomerListItem = {
   id: string;
@@ -36,7 +68,6 @@ type CustomerListItem = {
 
 type CustomerDetail = Omit<CustomerListItem, 'createdAt' | 'lastLoginAt'> & {
   phoneNumber: string | null;
-  walletBalanceThb: number;
   marketingOptIn: boolean;
   failedLoginAttempts: number;
   recentOrders: {
@@ -47,35 +78,15 @@ type CustomerDetail = Omit<CustomerListItem, 'createdAt' | 'lastLoginAt'> & {
   }[];
 };
 
-const TIER_BADGE: Record<PriceTier, string> = {
-  retail: 'bg-clay-500/15 text-clay-700',
-  member: 'bg-peach-500/15 text-peach-700',
-  dealer: 'bg-jade-500/15 text-jade-700',
-};
-
-/**
- * Order history from GET /api/v1/admin/customers/:id/history.
- * The server masks PII unless the caller has customers:read:full and never
- * returns raw delivery codes from this endpoint.
- */
 type HistoryOrder = {
   id: string;
   orderNumber: string;
   status: string;
   paymentMethod: string | null;
-  subtotalThb: number;
-  vatAmountThb: number;
-  discountThb: number;
   totalAmountThb: number;
-  manualFulfilmentReason: string | null;
-  requiresTaxInvoice: boolean;
   createdAt: string;
   completedAt: string | null;
-  slip: {
-    ref: string;
-    verifiedAt: string | null;
-    receiverAccount: string | null;
-  } | null;
+  slip: { ref: string; verifiedAt: string | null } | null;
   items: {
     id: string;
     productNameTh: string;
@@ -88,646 +99,752 @@ type HistoryOrder = {
 
 type CustomerHistory = {
   id: string;
-  email: string;
-  phone: string | null;
-  createdAt: string;
   orderCount: number;
   orders: HistoryOrder[];
 };
 
-// Labels from the shared map (src/lib/orderStatus.ts); colors stay local.
-const HISTORY_STATUS = withStatusColors({
-  pending_payment: 'text-amber-600',
-  payment_confirmed: 'text-sapphire-700',
-  pending_manual_fulfilment: 'text-fg-brand',
-  completed: 'text-fg-success',
-  refunded: 'text-fg-error',
-  failed: 'text-fg-error',
-  expired: 'text-fg-muted',
-  abandoned: 'text-fg-muted',
-});
+type Ledger = {
+  walletBalanceThb: number;
+  topups: {
+    id: string;
+    amountThb: number;
+    method: string;
+    methodLabel: string;
+    status: string;
+    reference: string | null;
+    verified: boolean;
+    createdAt: string;
+  }[];
+  refunds: {
+    id: string;
+    amountThb: number;
+    reasonCategory: string;
+    reasonDetail: string | null;
+    reference: string;
+    toCredit: boolean;
+    codesVoidedCount: number;
+    createdAt: string;
+    orderId: string;
+    orderNumber: string;
+  }[];
+  tickets: {
+    id: string;
+    ticketNumber: string;
+    subject: string;
+    status: string;
+    unreadCount: number;
+    createdAt: string;
+  }[];
+};
 
 const TIER_OPTIONS: PriceTier[] = ['retail', 'member', 'dealer'];
+const PAGE_SIZE = 50;
+
+function dateOnly(iso: string): string {
+  return new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' });
+}
+
+function dateTime(iso: string): string {
+  return new Date(iso).toLocaleString('th-TH', {
+    timeZone: 'Asia/Bangkok',
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+const TICKET_STATUS: Record<string, string> = {
+  open: 'รอดำเนินการ',
+  answered: 'ตอบกลับแล้ว',
+  closed: 'ปิดแล้ว',
+};
 
 export default function AdminCustomersPage(): React.JSX.Element {
+  const { identity } = useAdminIdentity();
+  const role: AdminRole | null = identity?.role ?? null;
+  const can = (permission: Permission): boolean => (role ? roleHasPermission(role, permission) : false);
+
   const [customers, setCustomers] = useState<CustomerListItem[]>([]);
-  const [selectedCustomer, setSelectedCustomer] = useState<CustomerDetail | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  /** False until the mount read settles — “not loaded” is not “empty”. */
+  const [query, setQuery] = useState('');
+  const [status, setStatus] = useState('');
+  const [loading, setLoading] = useState(true);
   const [loaded, setLoaded] = useState(false);
-  const [actionMessage, setActionMessage] = useState<string | null>(null);
-  const customerSelectionRequest = useRef(0);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [detail, setDetail] = useState<CustomerDetail | null>(null);
   const [history, setHistory] = useState<CustomerHistory | null>(null);
-  const [historyLoading, setHistoryLoading] = useState(false);
-  const [historyError, setHistoryError] = useState<string | null>(null);
+  const [ledger, setLedger] = useState<Ledger | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState<string | null>(null);
 
-  const handleSearch = useCallback(async () => {
-    setLoading(true);
-    setLoadError(null);
-    setActionMessage(null);
-    try {
-      const params = new URLSearchParams();
-      if (searchQuery) params.set('q', searchQuery);
-      if (statusFilter) params.set('status', statusFilter);
-      const res = await adminFetch(`/api/v1/admin/customers?${params.toString()}`, {
-        cache: 'no-store',
-      });
-      if (!res.ok) {
-        const data = await safeJson<{ error?: string }>(res);
-        throw new Error(data.error ?? `HTTP ${res.status}`);
-      }
-      const result = (await res.json()) as { data: CustomerListItem[] };
-      setCustomers(result.data);
-      setLoaded(true);
-    } catch (e) {
-      setLoadError(e instanceof Error ? e.message : 'โหลดลูกค้าไม่สำเร็จ');
-    } finally {
-      setLoading(false);
-    }
-  }, [searchQuery, statusFilter]);
-
-  // Load the full list once on mount. A failed read is an error, never an
-  // empty customer base.
-  useEffect(() => {
-    setLoading(true);
-    adminFetch('/api/v1/admin/customers', { cache: 'no-store' })
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json() as Promise<{ data?: CustomerListItem[] }>;
-      })
-      .then((d) => {
-        setCustomers(d.data ?? []);
-        setLoadError(null);
-        setLoaded(true);
-      })
-      .catch(() => setLoadError('โหลดรายชื่อลูกค้าไม่สำเร็จ'))
-      .finally(() => setLoading(false));
-  }, []);
-
-  const handleViewCustomer = async (customerId: string) => {
-    const requestId = ++customerSelectionRequest.current;
-    setSelectedCustomer(null);
-    setHistory(null);
-    setHistoryError(null);
-    setHistoryLoading(false);
-    const res = await adminFetch(`/api/v1/admin/customers/${customerId}`, { cache: 'no-store' });
-    if (requestId !== customerSelectionRequest.current || !res.ok) return;
-    const customer = (await res.json()) as CustomerDetail;
-    if (requestId !== customerSelectionRequest.current) return;
-    setSelectedCustomer(customer);
-    // Order history lives on its own endpoint; load it alongside the detail.
-    void loadHistory(customerId, requestId);
-  };
-
-  const loadHistory = async (customerId: string, requestId: number) => {
-    setHistoryLoading(true);
-    setHistoryError(null);
-    setHistory(null);
-    try {
-      const res = await adminFetch(`/api/v1/admin/customers/${customerId}/history`, {
-        cache: 'no-store',
-      });
-      if (!res.ok) {
-        const data = await safeJson<{ error?: string }>(res);
-        throw new Error(data.error ?? `HTTP ${res.status}`);
-      }
-      const result = (await res.json()) as CustomerHistory;
-      if (requestId === customerSelectionRequest.current) setHistory(result);
-    } catch (e) {
-      if (requestId === customerSelectionRequest.current) {
-        setHistoryError(
-          e instanceof Error &&
-            (e.message === 'FORBIDDEN' || e.message === 'INSUFFICIENT_PERMISSIONS')
-            ? 'ไม่มีสิทธิ์ดูประวัติคำสั่งซื้อ'
-            : 'โหลดประวัติคำสั่งซื้อไม่สำเร็จ',
-        );
-      }
-    } finally {
-      if (requestId === customerSelectionRequest.current) setHistoryLoading(false);
-    }
-  };
-
-  const closeCustomerDetail = () => {
-    customerSelectionRequest.current += 1;
-    setSelectedCustomer(null);
-    setHistory(null);
-    setHistoryLoading(false);
-    setHistoryError(null);
-  };
-
-  const handleBlockToggle = async (customerId: string, currentStatus: string) => {
-    // Block toggling goes through the same PATCH endpoint family; the block
-    // action lives on its own route and needs customers:block permission.
-    const block = currentStatus !== 'blocked';
-    const res = await adminFetch(`/api/v1/admin/customers/${customerId}/block`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ blocked: block }),
-    });
-    if (res.ok) {
-      setActionMessage(block ? 'บล็อคลูกค้าสำเร็จ' : 'ปลดบล็อคสำเร็จ');
-      closeCustomerDetail();
-      void handleSearch();
-    }
-  };
-
-  /** Wallet credit — signed amount; positive = add, negative = deduct. */
   const [creditAmount, setCreditAmount] = useState('');
   const [creditNote, setCreditNote] = useState('');
-  const [creditBusy, setCreditBusy] = useState(false);
-  // Receipt shown right after an adjustment (client ask 2026-11-05: the result
-  // should pop up ready to copy — paste it into LINE — and the customer gets
-  // the same record by email).
-  const [creditReceipt, setCreditReceipt] = useState<{ text: string; emailed: boolean } | null>(
-    null,
+  const [confirmCredit, setConfirmCredit] = useState(false);
+  const [confirmBlock, setConfirmBlock] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(
+    async (params?: { q?: string; status?: string }) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const search = new URLSearchParams();
+        if (params?.q) search.set('q', params.q);
+        if (params?.status) search.set('status', params.status);
+        const res = await adminFetch(`/api/v1/admin/customers?${search.toString()}`, {
+          cache: 'no-store',
+        });
+        if (!res.ok) {
+          const data = await safeJson<{ error?: string }>(res);
+          throw new Error(data.error ?? `HTTP ${res.status}`);
+        }
+        const result = (await res.json()) as { data: CustomerListItem[] };
+        setCustomers(result.data);
+        setLoaded(true);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'โหลดรายชื่อลูกค้าไม่สำเร็จ');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [],
   );
 
-  const handleCredit = async (customerId: string) => {
-    const amount = Number(creditAmount);
-    if (!Number.isFinite(amount) || amount === 0) {
-      setActionMessage('ระบุจำนวนเงิน (ใส่เครื่องหมาย - หน้าตัวเลขเพื่อหักเครดิต)');
-      return;
-    }
-    if (amount < 0 && !window.confirm(`ยืนยันหักเครดิต ${formatThb(Math.abs(amount))}?`)) return;
-    setCreditBusy(true);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const openCustomer = useCallback(async (id: string) => {
+    setSelectedId(id);
+    setDetail(null);
+    setHistory(null);
+    setLedger(null);
+    setDetailError(null);
+    setDetailLoading(true);
+    setCreditAmount('');
+    setCreditNote('');
+    setNotice(null);
     try {
-      const res = await adminFetch(`/api/v1/admin/customers/${customerId}`, {
+      const [detailResult, historyResult, ledgerResult] = await Promise.all([
+        adminJson<CustomerDetail>(`/api/v1/admin/customers/${id}`),
+        adminJson<CustomerHistory>(`/api/v1/admin/customers/${id}/history`).catch(() => null),
+        adminJson<Ledger>(`/api/v1/admin/customers/${id}/ledger`).catch(() => null),
+      ]);
+      setDetail(detailResult);
+      setHistory(historyResult);
+      setLedger(ledgerResult);
+    } catch (e) {
+      setDetailError(e instanceof Error ? e.message : 'โหลดข้อมูลลูกค้าไม่สำเร็จ');
+    } finally {
+      setDetailLoading(false);
+    }
+  }, []);
+
+  // A conversation links here with `?customer=<id>`: open that account, so the
+  // operator keeps the customer context when moving between workspaces.
+  useEffect(() => {
+    const customerId = new URLSearchParams(window.location.search).get('customer');
+    if (customerId) void openCustomer(customerId);
+  }, [openCustomer]);
+
+  const closeDetail = (): void => {
+    setSelectedId(null);
+    setDetail(null);
+    setHistory(null);
+    setLedger(null);
+    setDetailError(null);
+    setConfirmCredit(false);
+    setConfirmBlock(false);
+  };
+
+  const amountValue = Number(creditAmount);
+  const amountValid = Number.isFinite(amountValue) && amountValue !== 0;
+  const balanceNow = ledger?.walletBalanceThb ?? detail?.walletBalanceThb ?? 0;
+  const balanceAfter = Math.round((balanceNow + (amountValid ? amountValue : 0)) * 100) / 100;
+
+  const submitCredit = async (): Promise<void> => {
+    if (!detail || !amountValid) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      const res = await adminFetch(`/api/v1/admin/customers/${detail.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'credit',
-          amountThb: amount,
-          note: creditNote || undefined,
+          amountThb: amountValue,
+          note: creditNote.trim() || undefined,
         }),
       });
       const data = await safeJson<{ error?: string; balanceThb?: number; emailed?: boolean }>(res);
       if (!res.ok) {
-        setActionMessage(
+        setNotice(
           data.error === 'INSUFFICIENT_BALANCE'
-            ? 'ยอดเครดิตไม่พอสำหรับหัก'
-            : (data.error ?? 'ทำรายการไม่สำเร็จ'),
+            ? 'ยอดเครดิตไม่พอสำหรับหัก — ไม่มีรายการใดถูกบันทึก'
+            : `ทำรายการไม่สำเร็จ: ${data.error ?? `HTTP ${res.status}`}`,
         );
         return;
       }
-      const balance = data.balanceThb ?? 0;
-      setActionMessage(`ปรับเครดิต ${formatThb(amount)} สำเร็จ — คงเหลือ ${formatThb(balance)}`);
-      const signed = `${amount > 0 ? '+' : '-'}${formatThb(Math.abs(amount))}`;
-      setCreditReceipt({
-        emailed: data.emailed === true,
-        text: [
-          'Nong-Kati — แจ้งปรับเครดิต',
-          `ลูกค้า: ${selectedCustomer?.email ?? ''}`,
-          `รายการ: ${amount > 0 ? 'เพิ่มเครดิต' : 'หักเครดิต'} ${signed}`,
-          `เครดิตคงเหลือ: ${formatThb(balance)}`,
-          ...(creditNote.trim() ? [`หมายเหตุ: ${creditNote.trim()}`] : []),
-          `วันที่: ${new Date().toLocaleString('th-TH')}`,
-        ].join('\n'),
-      });
+      setNotice(
+        `ปรับเครดิต ${formatThb(amountValue)} สำเร็จ — คงเหลือ ${formatThb(data.balanceThb ?? 0)}${
+          data.emailed ? ' · ส่งอีเมลแจ้งลูกค้าแล้ว' : ' · ยังส่งอีเมลไม่ได้'
+        }`,
+      );
+      setConfirmCredit(false);
       setCreditAmount('');
       setCreditNote('');
-      void handleSearch();
-      void handleViewCustomer(customerId);
+      void load({ q: query, status });
+      await openCustomer(detail.id);
     } finally {
-      setCreditBusy(false);
+      setBusy(false);
     }
   };
 
-  const handleTierChange = async (customerId: string, tier: PriceTier) => {
-    const res = await adminFetch(`/api/v1/admin/customers/${customerId}`, {
+  const toggleBlock = async (): Promise<void> => {
+    if (!detail) return;
+    const block = detail.status !== 'blocked';
+    setBusy(true);
+    try {
+      const res = await adminFetch(`/api/v1/admin/customers/${detail.id}/block`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ blocked: block }),
+      });
+      if (!res.ok) {
+        setNotice('เปลี่ยนสถานะบัญชีไม่สำเร็จ');
+        return;
+      }
+      setNotice(block ? 'บล็อคบัญชีลูกค้าแล้ว' : 'ปลดบล็อคบัญชีแล้ว');
+      setConfirmBlock(false);
+      void load({ q: query, status });
+      await openCustomer(detail.id);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const changeTier = async (tier: PriceTier): Promise<void> => {
+    if (!detail) return;
+    const res = await adminFetch(`/api/v1/admin/customers/${detail.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ tier }),
     });
     if (!res.ok) {
-      const data = await safeJson<{ error?: string }>(res);
-      setActionMessage(data.error ?? 'เปลี่ยนระดับราคาไม่สำเร็จ');
+      setNotice('เปลี่ยนระดับราคาไม่สำเร็จ');
       return;
     }
-    setActionMessage(`เปลี่ยนระดับราคาเป็น ${TIER_LABELS[tier]} สำเร็จ`);
-    // Refresh both the row and the open detail view.
-    void handleSearch();
-    void handleViewCustomer(customerId);
+    setNotice(`เปลี่ยนระดับราคาเป็น ${TIER_LABELS[tier]} แล้ว`);
+    void load({ q: query, status });
+    await openCustomer(detail.id);
   };
+
+  const visible = useMemo(() => customers.slice(0, PAGE_SIZE), [customers]);
 
   return (
     <AdminShell staffRole="super_admin" breadcrumbs={[{ label: 'ลูกค้า' }]}>
-      <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-fg">ลูกค้า</h1>
+      <div className="space-y-[15px]">
+        <Admin3PageHeader
+          eyebrow="ลูกค้า"
+          title="ลูกค้า"
+          description="ค้นหาบัญชี ดูประวัติการซื้อ กระเป๋าเครดิต และบทสนทนาที่เกี่ยวข้อง — ข้อมูลส่วนตัวถูกจำกัดตามสิทธิ์"
+          actions={
+            <Admin3Button size="sm" onClick={() => void load({ q: query, status })} loading={loading}>
+              <RefreshCw size={14} aria-hidden="true" /> รีเฟรช
+            </Admin3Button>
+          }
+        />
 
-        {actionMessage && (
-          <div className="rounded-md border border-jade-500/40 bg-jade-500/10 px-4 py-3 text-sm text-jade-700">
-            {actionMessage}
-          </div>
-        )}
-        {loadError && (
-          <div
-            role="alert"
-            className="rounded-md border border-error bg-error px-4 py-3 text-sm text-fg-error"
-          >
-            {loadError}
-            <button
-              type="button"
-              onClick={() => void handleSearch()}
-              className="ml-3 font-semibold underline"
-            >
-              ลองอีกครั้ง
-            </button>
-          </div>
-        )}
-
-        {/* Filters */}
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
-          <div className="relative w-full sm:flex-1 md:max-w-md">
-            <Search
-              size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-placeholder"
-            />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-              placeholder="ค้นหาอีเมล หรือชื่อ..."
-              className="w-full rounded-md border border-line-subtle bg-surface py-2 pl-9 pr-3 text-sm text-fg placeholder:text-clay-400 focus:border-line-brand"
-            />
-          </div>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-full rounded-md border border-line-subtle bg-surface px-3 py-2 text-sm text-fg-secondary focus:border-line-brand sm:w-auto"
-            aria-label="กรองตามสถานะลูกค้า"
-          >
-            <option value="">ทุกสถานะ</option>
-            <option value="active">ใช้งาน</option>
-            <option value="blocked">บล็อค</option>
-          </select>
-          <button
-            onClick={handleSearch}
-            disabled={loading}
-            className="rounded-md bg-peach-500 px-4 py-2 text-sm font-medium text-fg hover:bg-peach-400 disabled:opacity-50"
-          >
-            {loading ? 'กำลังค้นหา...' : 'ค้นหา'}
-          </button>
-        </div>
-
-        {/* Customer Detail Modal */}
-        {selectedCustomer && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg border border-line-subtle bg-surface-base p-6">
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-lg font-bold text-fg">
-                  {selectedCustomer.fullName || selectedCustomer.email}
-                </h2>
-                <button onClick={closeCustomerDetail} className="text-fg-placeholder hover:text-fg">
-                  <XCircle size={20} />
-                </button>
-              </div>
-
-              <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <p className="text-fg-placeholder">อีเมล</p>
-                    <p className="text-fg">{selectedCustomer.email}</p>
-                  </div>
-                  <div>
-                    <p className="text-fg-placeholder">โทรศัพท์</p>
-                    <p className="text-fg">{selectedCustomer.phoneNumber ?? '—'}</p>
-                  </div>
-                  <div>
-                    <p className="text-fg-placeholder">สถานะ</p>
-                    <p
-                      className={cn(
-                        'font-medium',
-                        selectedCustomer.status === 'blocked' ? 'text-fg-error' : 'text-fg-success',
-                      )}
-                    >
-                      {selectedCustomer.status === 'blocked' ? 'บล็อค' : 'ใช้งาน'}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-fg-placeholder">อีเมลยืนยัน</p>
-                    <p className="text-fg">
-                      {selectedCustomer.emailVerified ? '✓ ยืนยันแล้ว' : '✗ ยังไม่ยืนยัน'}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-fg-placeholder">คำสั่งซื้อทั้งหมด</p>
-                    <p className="text-fg">{selectedCustomer.totalOrders}</p>
-                  </div>
-                  <div>
-                    <p className="text-fg-placeholder">ยอดซื้อรวม (สะสม)</p>
-                    <p className="text-fg">{formatThb(selectedCustomer.totalSpendThb)}</p>
-                  </div>
-                </div>
-
-                {/* Wallet credit — admin adds/deducts store credit; logged to
-                    TopUpLog('admin_credit') so the customer's ประวัติการเติมเงิน
-                    always reflects the adjustment */}
-                <div className="rounded-md border border-line-subtle bg-surface p-3">
-                  <p className="mb-1 flex items-center gap-1.5 text-sm font-medium text-fg-muted">
-                    <Wallet size={14} /> เครดิต/เงินในกระเป๋า
-                  </p>
-                  <p className="mb-2 text-lg font-bold text-fg">
-                    {formatThb(selectedCustomer.walletBalanceThb)}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    <input
-                      type="number"
-                      step="0.01"
-                      value={creditAmount}
-                      onChange={(e) => setCreditAmount(e.target.value)}
-                      placeholder="+100 หรือ -50"
-                      className="w-28 rounded-md border border-line-subtle bg-surface px-2 py-1.5 text-sm text-fg placeholder:text-clay-400 focus:border-line-brand"
-                    />
-                    <input
-                      type="text"
-                      value={creditNote}
-                      onChange={(e) => setCreditNote(e.target.value)}
-                      placeholder="หมายเหตุ (ไม่บังคับ)"
-                      className="min-w-36 flex-1 rounded-md border border-line-subtle bg-surface px-2 py-1.5 text-sm text-fg placeholder:text-clay-400 focus:border-line-brand"
-                    />
-                    <button
-                      onClick={() => handleCredit(selectedCustomer.id)}
-                      disabled={creditBusy || creditAmount.trim() === ''}
-                      className="rounded-md bg-peach-500 px-3 py-1.5 text-sm font-medium text-fg hover:bg-peach-400 disabled:opacity-50"
-                    >
-                      {creditBusy ? 'กำลังบันทึก...' : 'ปรับเครดิต'}
-                    </button>
-                  </div>
-                  <p className="mt-1.5 text-xs text-fg-placeholder">
-                    บวก = เพิ่มเครดิต, ติดลบ = หักเครดิต — บันทึกในประวัติเติมเงินของลูกค้าอัตโนมัติ
-                  </p>
-                </div>
-
-                {/* Price tier — changes what this customer pays storewide */}
-                <div className="rounded-md border border-line-subtle bg-surface p-3">
-                  <p className="mb-2 flex items-center gap-1.5 text-sm font-medium text-fg-muted">
-                    <Tag size={14} /> ระดับราคา (สิทธิ์ราคาสมาชิก/ตัวแทน)
-                  </p>
-                  <div className="flex gap-2">
-                    {TIER_OPTIONS.map((t) => (
-                      <button
-                        key={t}
-                        onClick={() => handleTierChange(selectedCustomer.id, t)}
-                        className={cn(
-                          'rounded-full px-3 py-1.5 text-xs font-semibold transition-colors',
-                          selectedCustomer.tier === t
-                            ? 'bg-peach-500 text-fg'
-                            : 'border border-line-subtle bg-surface-base text-fg-muted hover:bg-clay-300',
-                        )}
-                      >
-                        {TIER_LABELS[t]}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Full order history — GET /customers/:id/history (masked server-side).
-                    Replaces the short recentOrders preview when loaded. */}
-                {history && history.orders.length > 0 ? (
-                  <div>
-                    <p className="mb-2 text-sm font-medium text-fg-muted">
-                      ประวัติคำสั่งซื้อ ({history.orderCount} รายการ)
-                    </p>
-                    <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
-                      {history.orders.map((order) => {
-                        const st = HISTORY_STATUS[order.status];
-                        return (
-                          <div
-                            key={order.id}
-                            className="rounded border border-line-subtle p-2.5 text-sm"
-                          >
-                            <div className="flex items-center justify-between">
-                              <p className="font-mono text-xs text-fg-secondary">
-                                {order.orderNumber}
-                              </p>
-                              <span
-                                className={cn('text-xs font-medium', st?.color ?? 'text-fg-muted')}
-                              >
-                                {st?.label ?? order.status}
-                              </span>
-                            </div>
-                            <div className="mt-1 flex items-center justify-between text-xs text-fg-placeholder">
-                              <span>
-                                {new Date(order.createdAt).toLocaleDateString('th-TH')}
-                                {order.completedAt
-                                  ? ` · สำเร็จ ${new Date(order.completedAt).toLocaleDateString('th-TH')}`
-                                  : ''}
-                              </span>
-                              <span className="font-medium text-fg-secondary">
-                                {formatThb(order.totalAmountThb)}
-                              </span>
-                            </div>
-                            {order.slip && (
-                              <p className="mt-0.5 text-[11px] text-fg-success">
-                                สลิป ref {order.slip.ref}
-                                {order.slip.verifiedAt
-                                  ? ` · ตรวจแล้ว ${new Date(order.slip.verifiedAt).toLocaleString('th-TH')}`
-                                  : ''}
-                              </p>
-                            )}
-                            {order.items.length > 0 && (
-                              <p className="mt-0.5 text-[11px] text-fg-placeholder">
-                                {order.items
-                                  .map(
-                                    (i) =>
-                                      `${i.productNameTh}${orderLineOptionLabel(i.skuCode) ? ` · แพ็กเกจ ${orderLineOptionLabel(i.skuCode)}` : ''} · จำนวน ${i.quantity} (${i.deliveryStatus ?? '—'})`,
-                                  )
-                                  .join(' · ')}
-                              </p>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ) : historyLoading ? (
-                  <p className="text-sm text-fg-placeholder">กำลังโหลดประวัติคำสั่งซื้อ...</p>
-                ) : historyError ? (
-                  <p className="text-sm text-fg-error">{historyError}</p>
-                ) : history ? (
-                  <p className="text-sm text-fg-placeholder">ลูกค้ายังไม่มีคำสั่งซื้อ</p>
-                ) : (
-                  /* Fallback preview from the detail payload while history loads. */
-                  selectedCustomer.recentOrders.length > 0 && (
-                    <div>
-                      <p className="mb-2 text-sm font-medium text-fg-muted">คำสั่งซื้อล่าสุด</p>
-                      {selectedCustomer.recentOrders.map((order, idx) => (
-                        <div
-                          key={idx}
-                          className="flex items-center justify-between rounded border border-line-subtle p-2 text-sm"
-                        >
-                          <div>
-                            <p className="text-fg-secondary">{order.orderNumber}</p>
-                            <p className="text-xs text-fg-placeholder">
-                              {new Date(order.createdAt).toLocaleDateString('th-TH')}
-                            </p>
-                          </div>
-                          <p className="text-fg-secondary">{formatThb(order.totalAmountThb)}</p>
-                        </div>
-                      ))}
-                    </div>
-                  )
-                )}
-
-                {/* Actions */}
-                <div className="flex gap-3 border-t border-line-subtle pt-4">
-                  <button
-                    onClick={() => handleBlockToggle(selectedCustomer.id, selectedCustomer.status)}
-                    className={cn(
-                      'inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm',
-                      selectedCustomer.status === 'blocked'
-                        ? 'border-jade-500/40 text-fg-success hover:bg-jade-900/20'
-                        : 'border-coral-300 text-fg-error hover:bg-error',
-                    )}
-                  >
-                    {selectedCustomer.status === 'blocked' ? (
-                      <>
-                        <ShieldCheck size={14} /> ปลดบล็อค
-                      </>
-                    ) : (
-                      <>
-                        <ShieldOff size={14} /> บล็อค
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
+        <div className="flex flex-wrap items-end gap-2 rounded-[12px] border border-line-subtle bg-surface p-3" role="search">
+          <div className="min-w-[14rem] flex-1">
+            <label htmlFor="customer-search" className="mb-1 block text-xs font-medium text-fg-muted">
+              ค้นหา
+            </label>
+            <div className="relative">
+              <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-fg-placeholder" aria-hidden="true" />
+              <input
+                id="customer-search"
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') void load({ q: query, status });
+                }}
+                placeholder="อีเมล หรือชื่อลูกค้า"
+                className="h-9 w-full rounded-[6px] border border-line bg-surface-elevated pl-8 pr-3 text-sm text-fg placeholder:text-fg-placeholder focus:border-line-brand focus:outline-none"
+              />
             </div>
           </div>
-        )}
+          <div>
+            <label htmlFor="customer-status" className="mb-1 block text-xs font-medium text-fg-muted">
+              สถานะบัญชี
+            </label>
+            <select
+              id="customer-status"
+              value={status}
+              onChange={(event) => setStatus(event.target.value)}
+              className="h-9 rounded-[6px] border border-line bg-surface-elevated px-2 text-sm text-fg"
+            >
+              <option value="">ทุกสถานะ</option>
+              <option value="active">ใช้งาน</option>
+              <option value="blocked">บล็อค</option>
+            </select>
+          </div>
+          <Admin3Button size="sm" variant="primary" onClick={() => void load({ q: query, status })}>
+            ค้นหา
+          </Admin3Button>
+          <Admin3Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              setQuery('');
+              setStatus('');
+              void load({ q: '', status: '' });
+            }}
+            disabled={!query && !status}
+          >
+            ล้างตัวกรอง
+          </Admin3Button>
+        </div>
 
-        {/* Customers Table */}
-        <DataTable
-          label="รายชื่อลูกค้า"
-          minWidth={1000}
-          columns={[
-            { key: 'email', label: 'อีเมล', width: 240 },
-            { key: 'name', label: 'ชื่อ', width: 180 },
-            { key: 'status', label: 'สถานะ', align: 'center', width: 110 },
-            { key: 'tier', label: 'ระดับราคา', align: 'center', width: 120 },
-            { key: 'orders', label: 'คำสั่งซื้อ', align: 'center', width: 110 },
-            { key: 'wallet', label: 'เครดิตคงเหลือ', align: 'right', width: 140 },
-            { key: 'actions', label: 'จัดการ', align: 'right', width: 130 },
-          ]}
-        >
-          <tbody>
-            {!loaded && loading ? (
-              <TableRowState colSpan={7} kind="loading" title="กำลังโหลดลูกค้า…" />
-            ) : !loaded ? (
-              <TableRowState
-                colSpan={7}
-                kind="error"
-                title={loadError ?? 'ยังไม่ได้โหลดรายชื่อลูกค้า'}
-                detail="กดค้นหาเพื่อลองอีกครั้ง"
-                onRetry={() => void handleSearch()}
-              />
-            ) : customers.length === 0 ? (
-              <TableRowState
-                colSpan={7}
-                kind="empty"
-                title="ไม่พบลูกค้า"
-                detail={
-                  searchQuery || statusFilter
-                    ? 'ลองล้างตัวกรองหรือเปลี่ยนคำค้น'
-                    : 'ยังไม่มีลูกค้าในระบบ'
-                }
-              />
-            ) : (
-              customers.map((customer) => (
-                <tr key={customer.id} className="border-b border-line-subtle hover:bg-surface">
-                  <td className="px-4 py-3 text-fg-secondary">{customer.email}</td>
-                  <td className="px-4 py-3 text-fg-secondary">{customer.fullName || '—'}</td>
-                  <td className="px-4 py-3 text-center">
+        {notice && (
+          <div className="rounded-[8px] border border-line bg-surface-sunken px-3 py-2 text-sm text-fg-secondary" role="status">
+            {notice}
+          </div>
+        )}
+        {error && <Admin3ErrorState title="โหลดรายชื่อลูกค้าไม่สำเร็จ" message={error} onRetry={() => void load({ q: query, status })} />}
+
+        {loading && !loaded ? (
+          <Admin3LoadingState label="กำลังโหลดลูกค้า" rows={5} />
+        ) : visible.length === 0 ? (
+          <Admin3EmptyState
+            subject="ลูกค้า"
+            filtered={Boolean(query || status)}
+            description={
+              query || status
+                ? 'ไม่มีลูกค้าที่ตรงกับคำค้นหรือสถานะที่เลือก — ข้อมูลอาจมีอยู่ แต่ถูกตัวกรองซ่อนไว้'
+                : 'ยังไม่มีลูกค้าในระบบ'
+            }
+          />
+        ) : (
+          <DataTable
+            label="รายชื่อลูกค้า"
+            minWidth={900}
+            columns={[
+              { key: 'customer', label: 'ลูกค้า' },
+              { key: 'account', label: 'บัญชี', width: 150 },
+              { key: 'tier', label: 'ระดับราคา', width: 130 },
+              { key: 'orders', label: 'คำสั่งซื้อ', align: 'right', width: 110 },
+              { key: 'wallet', label: 'เครดิตคงเหลือ', align: 'right', width: 140 },
+              { key: 'spend', label: 'ยอดซื้อสะสม', align: 'right', width: 140 },
+              { key: 'open', label: 'เปิด', align: 'right', width: 90 },
+            ]}
+          >
+            <tbody>
+              {visible.map((customer) => (
+                <tr
+                  key={customer.id}
+                  onClick={() => void openCustomer(customer.id)}
+                  className={cn(
+                    'cursor-pointer border-b border-line-subtle last:border-0 hover:bg-surface-elevated',
+                    selectedId === customer.id && 'bg-surface-elevated',
+                  )}
+                >
+                  <td className="px-4 py-3">
+                    <p className="font-medium text-fg">{customer.fullName || '—'}</p>
+                    <p className="text-xs text-fg-muted">{customer.email}</p>
+                  </td>
+                  <td className="px-4 py-3">
                     <span
                       className={cn(
-                        'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium',
+                        'inline-flex rounded-full px-2 py-0.5 text-xs font-medium',
                         customer.status === 'blocked'
-                          ? 'bg-coral-500/15 text-fg-error'
-                          : 'bg-jade-500/15 text-fg-success',
+                          ? 'bg-[#f7e2db] text-[#892f22]'
+                          : 'bg-[#e5efe8] text-[#265845]',
                       )}
                     >
                       {customer.status === 'blocked' ? 'บล็อค' : 'ใช้งาน'}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-center">
-                    <span
-                      className={cn(
-                        'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium',
-                        TIER_BADGE[customer.tier],
-                      )}
-                    >
-                      {TIER_LABELS[customer.tier]}
+                  <td className="px-4 py-3 text-xs text-fg-secondary">{TIER_LABELS[customer.tier]}</td>
+                  <td className="px-4 py-3 text-right tabular-nums text-fg-secondary">{customer.totalOrders}</td>
+                  <td className="px-4 py-3 text-right tabular-nums text-fg">{formatThb(customer.walletBalanceThb)}</td>
+                  <td className="px-4 py-3 text-right tabular-nums text-fg-secondary">{formatThb(customer.totalSpendThb)}</td>
+                  <td className="px-4 py-3 text-right">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-fg-brand">
+                      เปิด <ArrowUpRight size={12} aria-hidden="true" />
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-center text-fg-muted">{customer.totalOrders}</td>
-                  <td
-                    className={cn(
-                      'whitespace-nowrap px-4 py-3 text-right font-medium tabular-nums',
-                      customer.walletBalanceThb > 0 ? 'text-fg-success' : 'text-fg-muted',
-                    )}
-                  >
-                    {formatThb(customer.walletBalanceThb)}
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <button
-                      onClick={() => handleViewCustomer(customer.id)}
-                      className="inline-flex items-center gap-1 rounded bg-surface px-2 py-1 text-xs text-fg-muted hover:bg-clay-300 hover:text-fg"
-                    >
-                      <Eye size={12} /> ดู
-                    </button>
-                  </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </DataTable>
+              ))}
+            </tbody>
+          </DataTable>
+        )}
+        {customers.length > PAGE_SIZE && (
+          <p className="text-xs text-fg-muted">
+            แสดง {PAGE_SIZE} จาก {customers.length} รายการ — ใช้คำค้นเพื่อแคบลง
+          </p>
+        )}
       </div>
 
-      {/* Credit receipt — copyable summary, plus the truth about the email. */}
-      {creditReceipt && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="สรุปการปรับเครดิต"
-            className="w-full max-w-md rounded-lg border border-line-subtle bg-surface-base p-5"
-          >
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-base font-bold text-fg">สรุปการปรับเครดิต</h2>
-              <button
-                type="button"
-                onClick={() => setCreditReceipt(null)}
-                aria-label="ปิด"
-                className="text-fg-placeholder hover:text-fg"
-              >
-                <XCircle size={20} />
-              </button>
-            </div>
-            <pre className="max-h-64 overflow-y-auto whitespace-pre-wrap break-words rounded-lg bg-surface p-3 font-mono text-xs leading-relaxed text-fg-secondary">
-              {creditReceipt.text}
-            </pre>
-            <p className="mt-2 text-xs text-fg-muted">
-              {creditReceipt.emailed
-                ? 'ส่งอีเมลแจ้งลูกค้าแล้ว — ลูกค้ามีประวัติไว้ในกล่องจดหมาย'
-                : 'ยังส่งอีเมลไม่ได้ (ตรวจการตั้งค่าอีเมล) — คัดลอกสรุปนี้ส่งให้ลูกค้าแทน'}
-            </p>
-            <div className="mt-4 flex justify-end gap-2">
-              <CopyButton text={creditReceipt.text} />
-              <button
-                type="button"
-                onClick={() => setCreditReceipt(null)}
-                className="rounded-md border border-line px-3 py-1.5 text-sm text-fg-secondary hover:bg-surface"
-              >
-                ปิด
-              </button>
-            </div>
+      <Drawer
+        isOpen={Boolean(selectedId)}
+        onClose={closeDetail}
+        side="right"
+        title={detail ? detail.fullName || detail.email : 'ข้อมูลลูกค้า'}
+        width="min(680px, 100vw)"
+      >
+        {detailLoading ? (
+          <div className="p-4">
+            <Admin3LoadingState label="กำลังโหลดข้อมูลลูกค้า" rows={4} />
           </div>
-        </div>
-      )}
+        ) : detailError || !detail ? (
+          <div className="p-4">
+            <Admin3ErrorState
+              title="โหลดข้อมูลลูกค้าไม่สำเร็จ"
+              message={detailError ?? 'ไม่พบข้อมูล'}
+              onRetry={() => selectedId && void openCustomer(selectedId)}
+            />
+          </div>
+        ) : (
+          <div className="space-y-5 text-sm">
+            <section className="space-y-2">
+              <h3 className="text-sm font-semibold text-fg">ข้อมูลบัญชี</h3>
+              <dl className="grid grid-cols-2 gap-3 text-xs">
+                <Field label="อีเมล" value={detail.email} />
+                <Field label="โทรศัพท์" value={detail.phoneNumber ?? '—'} />
+                <Field label="สถานะ" value={detail.status === 'blocked' ? 'บล็อค' : 'ใช้งาน'} />
+                <Field label="ยืนยันอีเมล" value={detail.emailVerified ? 'ยืนยันแล้ว' : 'ยังไม่ยืนยัน'} />
+                <Field label="คำสั่งซื้อทั้งหมด" value={String(detail.totalOrders)} />
+                <Field label="ยอดซื้อสะสม" value={formatThb(detail.totalSpendThb)} />
+              </dl>
+              <div>
+                <p className="mb-1 text-xs text-fg-muted">ระดับราคา</p>
+                <div className="flex flex-wrap gap-2">
+                  {TIER_OPTIONS.map((tier) => (
+                    <button
+                      key={tier}
+                      type="button"
+                      disabled={!can('customers:write')}
+                      onClick={() => void changeTier(tier)}
+                      className={cn(
+                        'rounded-[6px] border px-2.5 py-1 text-xs font-medium',
+                        detail.tier === tier
+                          ? 'border-[#3b2a23] bg-[#3b2a23] text-white'
+                          : 'border-line-subtle bg-surface text-fg-secondary hover:bg-surface-elevated',
+                        !can('customers:write') && 'cursor-not-allowed opacity-60',
+                      )}
+                    >
+                      {TIER_LABELS[tier]}
+                    </button>
+                  ))}
+                </div>
+                {!can('customers:write') && <Admin3PermissionNote permission="customers:write" action="เปลี่ยนระดับราคา" />}
+              </div>
+            </section>
+
+            <section className="space-y-2 rounded-[12px] border border-line-subtle bg-surface p-3">
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="flex items-center gap-1.5 text-sm font-semibold text-fg">
+                  <Wallet size={14} aria-hidden="true" /> กระเป๋าเครดิต
+                </h3>
+                <p className="text-[19px] font-bold tabular-nums text-fg">
+                  {formatThb(ledger?.walletBalanceThb ?? detail.walletBalanceThb)}
+                </p>
+              </div>
+              <p className="text-xs text-fg-muted">
+                ปรับเครดิตจะบันทึกในประวัติการเดินเงินของลูกค้า (TopUpLog · admin_credit) และ audit log
+                — ไม่กระทบคำสั่งซื้อหรือสต๊อก และระบบยังไม่เปิดการให้เครดิตอัตโนมัติ
+              </p>
+              <div className="flex flex-wrap items-end gap-2">
+                <div>
+                  <label htmlFor="credit-amount" className="mb-1 block text-xs font-medium text-fg-muted">
+                    จำนวนเงิน (+ เพิ่ม / - หัก)
+                  </label>
+                  <input
+                    id="credit-amount"
+                    type="number"
+                    step="0.01"
+                    value={creditAmount}
+                    onChange={(event) => setCreditAmount(event.target.value)}
+                    placeholder="+100 หรือ -50"
+                    className="h-9 w-32 rounded-[6px] border border-line bg-surface-elevated px-2 text-sm text-fg"
+                  />
+                </div>
+                <div className="min-w-[10rem] flex-1">
+                  <label htmlFor="credit-note" className="mb-1 block text-xs font-medium text-fg-muted">
+                    เหตุผล (ไม่บังคับ)
+                  </label>
+                  <input
+                    id="credit-note"
+                    type="text"
+                    value={creditNote}
+                    onChange={(event) => setCreditNote(event.target.value)}
+                    placeholder="เช่น ชดเชยโค้ดใช้งานไม่ได้"
+                    className="h-9 w-full rounded-[6px] border border-line bg-surface-elevated px-2 text-sm text-fg"
+                  />
+                </div>
+                <Admin3Button
+                  size="sm"
+                  variant="primary"
+                  disabled={!amountValid || !can('customers:write')}
+                  onClick={() => setConfirmCredit(true)}
+                >
+                  ตรวจสอบก่อนบันทึก
+                </Admin3Button>
+              </div>
+              {!can('customers:write') && <Admin3PermissionNote permission="customers:write" action="ปรับเครดิต" />}
+            </section>
+
+            <section className="space-y-2">
+              <h3 className="text-sm font-semibold text-fg">ประวัติการเดินเงิน</h3>
+              {!ledger ? (
+                <p className="text-xs text-fg-muted">โหลดประวัติกระเป๋าไม่ได้ — ตัวเลขด้านบนยังมาจากข้อมูลลูกค้า</p>
+              ) : ledger.topups.length === 0 ? (
+                <p className="text-xs text-fg-muted">ยังไม่มีรายการเติมหรือใช้เครดิต</p>
+              ) : (
+                <ul className="divide-y divide-line-subtle rounded-[8px] border border-line-subtle">
+                  {ledger.topups.map((row) => (
+                    <li key={row.id} className="flex items-start justify-between gap-3 px-3 py-2">
+                      <div className="min-w-0">
+                        <p className="text-xs text-fg-secondary">
+                          {dateTime(row.createdAt)} · {row.methodLabel}
+                        </p>
+                        <p className="text-[11px] text-fg-placeholder">
+                          {row.status === 'completed'
+                            ? row.verified
+                              ? 'ยืนยันด้วยการตรวจสลิป'
+                              : row.method === 'admin_credit'
+                                ? 'เครดิตที่ร้านมอบให้'
+                                : row.method === 'refund_credit'
+                                  ? 'คืนเงินเป็นเครดิต'
+                                  : ['bank_transfer', 'manual', 'slip'].includes(row.method)
+                                    ? 'สำเร็จ แต่ยังไม่มีหลักฐานการโอน (รายการเก่า)'
+                                    : 'สำเร็จ'
+                            : row.status === 'pending'
+                              ? 'รอตรวจสอบ — ยังไม่เป็นเงินเข้า'
+                              : 'ไม่สำเร็จ'}
+                          {row.reference ? ` · ${row.reference}` : ''}
+                        </p>
+                      </div>
+                      <p
+                        className={cn(
+                          'shrink-0 tabular-nums',
+                          row.amountThb < 0 ? 'text-fg-muted' : 'text-fg',
+                        )}
+                      >
+                        {row.amountThb < 0 ? '−' : '+'}
+                        {formatThb(Math.abs(row.amountThb))}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="text-[11px] text-fg-placeholder">
+                รายการลบ (−) คือการใช้เครดิตซื้อสินค้า ไม่ใช่เงินเข้าใหม่ — เงินถูกนับตอนเติมแล้ว
+              </p>
+            </section>
+
+            <section className="space-y-2">
+              <h3 className="text-sm font-semibold text-fg">ประวัติการคืนเงิน</h3>
+              {!ledger || ledger.refunds.length === 0 ? (
+                <p className="text-xs text-fg-muted">ยังไม่มีรายการคืนเงิน</p>
+              ) : (
+                <ul className="space-y-2">
+                  {ledger.refunds.map((refund) => (
+                    <li key={refund.id} className="rounded-[8px] border border-line-subtle px-3 py-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <Link
+                          href={`/management/orders?order=${encodeURIComponent(refund.orderId)}`}
+                          className="font-mono text-xs text-fg-brand hover:underline"
+                        >
+                          {refund.orderNumber}
+                        </Link>
+                        <span className="tabular-nums text-xs font-semibold text-fg">
+                          {formatThb(refund.amountThb)}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[11px] text-fg-muted">
+                        {refund.toCredit ? 'คืนเป็นเครดิตกระเป๋า' : 'คืนผ่านช่องทางเดิม (บันทึกอ้างอิง)'} ·{' '}
+                        {dateTime(refund.createdAt)} · เหตุผล {refund.reasonCategory}
+                      </p>
+                      <p className="text-[11px] text-fg-placeholder">
+                        void โค้ด {refund.codesVoidedCount} รายการ — โค้ดที่ส่งถึงลูกค้าแล้วเรียกคืนไม่ได้
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section className="space-y-2">
+              <h3 className="text-sm font-semibold text-fg">ประวัติคำสั่งซื้อ</h3>
+              {!history ? (
+                <p className="text-xs text-fg-muted">ไม่มีสิทธิ์หรือโหลดประวัติคำสั่งซื้อไม่ได้</p>
+              ) : history.orders.length === 0 ? (
+                <p className="text-xs text-fg-muted">ลูกค้ายังไม่มีคำสั่งซื้อ</p>
+              ) : (
+                <ul className="max-h-64 space-y-2 overflow-y-auto pr-1">
+                  {history.orders.map((order) => (
+                    <li key={order.id} className="rounded-[8px] border border-line-subtle px-3 py-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <Link
+                          href={`/management/orders?order=${encodeURIComponent(order.id)}`}
+                          className="font-mono text-xs text-fg-brand hover:underline"
+                        >
+                          {order.orderNumber}
+                        </Link>
+                        <span className="text-xs text-fg-secondary">{orderStatusLabel(order.status)}</span>
+                      </div>
+                      <div className="mt-1 flex items-center justify-between text-[11px] text-fg-placeholder">
+                        <span>
+                          {dateOnly(order.createdAt)}
+                          {order.slip ? ` · สลิป ${order.slip.ref}` : ''}
+                        </span>
+                        <span className="tabular-nums text-fg-secondary">{formatThb(order.totalAmountThb)}</span>
+                      </div>
+                      {order.items.length > 0 && (
+                        <p className="mt-0.5 text-[11px] text-fg-placeholder">
+                          {order.items
+                            .map(
+                              (item) =>
+                                `${item.productNameTh}${
+                                  orderLineOptionLabel(item.skuCode) ? ` · ${orderLineOptionLabel(item.skuCode)}` : ''
+                                } × ${item.quantity} (${item.deliveryStatus ?? '—'})`,
+                            )
+                            .join(' · ')}
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section className="space-y-2">
+              <h3 className="flex items-center gap-1.5 text-sm font-semibold text-fg">
+                <MessageSquare size={14} aria-hidden="true" /> บทสนทนาที่เกี่ยวข้อง
+              </h3>
+              {!ledger ? (
+                <p className="text-xs text-fg-muted">โหลดบทสนทนาไม่ได้</p>
+              ) : ledger.tickets.length === 0 ? (
+                <p className="text-xs text-fg-muted">ยังไม่มีบทสนทนาของลูกค้ารายนี้</p>
+              ) : (
+                <ul className="space-y-1.5">
+                  {ledger.tickets.map((ticket) => (
+                    <li key={ticket.id}>
+                      <Link
+                        href={`/management/tickets?ticket=${encodeURIComponent(ticket.id)}`}
+                        className="flex items-center justify-between gap-2 rounded-[8px] border border-line-subtle px-3 py-2 hover:bg-surface-elevated"
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate text-xs font-medium text-fg">{ticket.subject}</span>
+                          <span className="text-[11px] text-fg-placeholder">
+                            {ticket.ticketNumber} · {TICKET_STATUS[ticket.status] ?? ticket.status} ·{' '}
+                            {dateOnly(ticket.createdAt)}
+                          </span>
+                        </span>
+                        {ticket.unreadCount > 0 && (
+                          <span className="shrink-0 rounded-full bg-[#892f22] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                            ยังไม่ได้อ่าน {ticket.unreadCount}
+                          </span>
+                        )}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {!can('tickets:read') && <Admin3PermissionNote permission="tickets:read" action="เปิดบทสนทนา" />}
+            </section>
+
+            <section className="flex flex-wrap items-center justify-between gap-2 border-t border-line-subtle pt-4">
+              <div>
+                <Admin3Button
+                  size="sm"
+                  variant={detail.status === 'blocked' ? 'secondary' : 'danger'}
+                  disabled={!can('customers:block')}
+                  onClick={() => setConfirmBlock(true)}
+                >
+                  {detail.status === 'blocked' ? (
+                    <>
+                      <UserCheck size={14} aria-hidden="true" /> ปลดบล็อคบัญชี
+                    </>
+                  ) : (
+                    <>
+                      <Ban size={14} aria-hidden="true" /> บล็อคบัญชี
+                    </>
+                  )}
+                </Admin3Button>
+                {!can('customers:block') && <Admin3PermissionNote permission="customers:block" action="บล็อคบัญชี" />}
+              </div>
+              <p className="flex items-center gap-1.5 text-[11px] text-fg-placeholder">
+                <ShieldCheck size={12} aria-hidden="true" /> สิทธิ์ถูกตรวจที่เซิร์ฟเวอร์ทุกครั้ง
+              </p>
+            </section>
+          </div>
+        )}
+      </Drawer>
+
+      <Admin3ConfirmDialog
+        open={confirmCredit && Boolean(detail)}
+        title="ยืนยันการปรับเครดิต"
+        tone={amountValue < 0 ? 'danger' : 'primary'}
+        confirmLabel={amountValue < 0 ? 'ยืนยันหักเครดิต' : 'ยืนยันเพิ่มเครดิต'}
+        busy={busy}
+        onCancel={() => setConfirmCredit(false)}
+        onConfirm={() => void submitCredit()}
+        target={[
+          { label: 'ลูกค้า', value: detail ? `${detail.fullName || '—'} · ${detail.email}` : '—' },
+          { label: 'รายการ', value: amountValue < 0 ? 'หักเครดิต' : 'เพิ่มเครดิต' },
+          { label: 'จำนวน', value: formatThb(Math.abs(amountValue || 0)) },
+          { label: 'เครดิตปัจจุบัน', value: formatThb(balanceNow) },
+          { label: 'เครดิตหลังทำรายการ', value: formatThb(balanceAfter) },
+          { label: 'เหตุผล', value: creditNote.trim() || 'ไม่ได้ระบุ' },
+        ]}
+        consequences={[
+          `กระเป๋าเครดิตของลูกค้าจะเปลี่ยนจาก ${formatThb(balanceNow)} เป็น ${formatThb(balanceAfter)}`,
+          'บันทึกหนึ่งรายการในประวัติการเดินเงินของลูกค้า (admin_credit) และ audit log',
+          'ระบบจะพยายามส่งอีเมลแจ้งลูกค้า — ถ้าอีเมลยังไม่ตั้งค่า รายการยังบันทึกสำเร็จ',
+          'ไม่มีผลกับสต๊อก คำสั่งซื้อ หรือสถานะการส่งมอบ',
+          ...(amountValue < 0 && balanceAfter < 0
+            ? ['เครดิตคงเหลือจะติดลบ — เซิร์ฟเวอร์จะปฏิเสธรายการนี้ (INSUFFICIENT_BALANCE)']
+            : []),
+        ]}
+      />
+
+      <Admin3ConfirmDialog
+        open={confirmBlock && Boolean(detail)}
+        title={detail?.status === 'blocked' ? 'ยืนยันปลดบล็อคบัญชี' : 'ยืนยันบล็อคบัญชี'}
+        tone={detail?.status === 'blocked' ? 'primary' : 'danger'}
+        confirmLabel={detail?.status === 'blocked' ? 'ปลดบล็อค' : 'บล็อคบัญชี'}
+        busy={busy}
+        onCancel={() => setConfirmBlock(false)}
+        onConfirm={() => void toggleBlock()}
+        target={[
+          { label: 'ลูกค้า', value: detail ? `${detail.fullName || '—'} · ${detail.email}` : '—' },
+          { label: 'สถานะปัจจุบัน', value: detail?.status === 'blocked' ? 'บล็อค' : 'ใช้งาน' },
+          { label: 'สถานะหลังทำรายการ', value: detail?.status === 'blocked' ? 'ใช้งาน' : 'บล็อค' },
+        ]}
+        consequences={[
+          detail?.status === 'blocked'
+            ? 'ลูกค้าจะเข้าสู่ระบบและสั่งซื้อได้ตามปกติอีกครั้ง'
+            : 'ลูกค้าจะลงชื่อเข้าใช้ไม่ได้ จนกว่าจะปลดบล็อค',
+          'คำสั่งซื้อและกระเป๋าเครดิตเดิมไม่ถูกแก้ไข',
+          'การเปลี่ยนสถานะถูกบันทึกใน audit log',
+        ]}
+      />
     </AdminShell>
+  );
+}
+
+function Field({ label, value }: { label: string; value: string }): React.JSX.Element {
+  return (
+    <div className="min-w-0">
+      <dt className="text-fg-muted">{label}</dt>
+      <dd className="break-words font-medium text-fg">{value}</dd>
+    </div>
   );
 }

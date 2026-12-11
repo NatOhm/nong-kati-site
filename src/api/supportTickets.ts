@@ -177,6 +177,8 @@ export async function adminListTickets(params: {
 }
 
 export interface AdminTicketDetail extends AdminTicketListItem {
+  /** The account that opened it, when the customer was signed in. */
+  customerId: string | null;
   message: string;
   adminReply: string | null;
   answeredByName: string | null;
@@ -211,6 +213,7 @@ export async function adminGetTicket(
       status: t.status,
       customerEmail: t.customerEmail,
       customerName: t.customerName,
+      customerId: t.customerId,
       createdAt: t.createdAt.toISOString(),
       answeredAt: t.answeredAt?.toISOString() ?? null,
       message: t.message,

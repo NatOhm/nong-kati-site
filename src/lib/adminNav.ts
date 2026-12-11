@@ -156,6 +156,12 @@ export const ADMIN_NAV: AdminNavNode[] = [
         permission: 'reports:read',
         icon: BarChart3,
       },
+      {
+        label: 'การเงิน',
+        href: '/management/finance',
+        permission: 'reports:read',
+        icon: Wallet,
+      },
       { label: 'รายงาน', href: '/management/reports', permission: 'reports:read', icon: FileText },
       {
         label: 'ยอดซื้อรายคน',

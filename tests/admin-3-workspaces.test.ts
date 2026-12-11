@@ -140,9 +140,10 @@ describe('admin 3.0 — permission-aware navigation', () => {
     }
   });
 
-  it('finance_viewer keeps the finance workspace through reports, not top-ups', () => {
+  it('finance_viewer keeps the finance workspace through finance and reports, not top-ups', () => {
     const finance = visibleWorkspaces(AdminRole.FINANCE_VIEWER).find((w) => w.id === 'finance');
     expect(finance?.destinations.map((destination) => destination.href)).toEqual([
+      '/management/finance',
       '/management/reports',
       '/management/reports/customer-sales',
       '/management/reports/slow-stock',
@@ -185,7 +186,8 @@ describe('admin 3.0 — active state and breadcrumbs', () => {
     expect(finance && workspaceAriaCurrent('/management/reports/slow-stock', finance)).toBe(
       'location',
     );
-    expect(finance && workspaceAriaCurrent('/management/topups', finance)).toBe('page');
+    expect(finance && workspaceAriaCurrent('/management/topups', finance)).toBe('location');
+    expect(finance && workspaceAriaCurrent('/management/finance', finance)).toBe('page');
   });
 
   it('builds a workspace trail that links back from a deep page', () => {

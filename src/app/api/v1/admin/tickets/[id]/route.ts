@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import { adminGetTicket, adminUpdateTicket, type TicketAction } from '@/api/supportTickets';
+import { prisma } from '@/lib/db';
 import { checkPermission } from '@/lib/rbac';
 import { getAdminToken } from '@/lib/adminRequest';
 
@@ -30,7 +31,35 @@ export async function GET(
   const { id } = await ctx.params;
   const found = await adminGetTicket(id);
   if (!found) return NextResponse.json({ error: 'NOT_FOUND' }, { status: 404 });
-  return NextResponse.json({ ticket: found.ticket });
+
+  // Related orders only where the relationship is reliable: the ticket carries
+  // the customer account (customerId), so these are that customer's orders —
+  // never guessed from an email string or a product name. Requires orders:read
+  // in its own right; a ticket reader without it gets no order data.
+  let relatedOrders: {
+    id: string;
+    orderNumber: string;
+    status: string;
+    totalAmountThb: number;
+    createdAt: string;
+  }[] = [];
+  if (found.ticket.customerId && check.payload?.perms.includes('orders:read')) {
+    const orders = await prisma.order.findMany({
+      where: { customerId: found.ticket.customerId },
+      orderBy: { createdAt: 'desc' },
+      take: 5,
+      select: { id: true, orderNumber: true, status: true, totalAmountThb: true, createdAt: true },
+    });
+    relatedOrders = orders.map((o) => ({
+      id: o.id,
+      orderNumber: o.orderNumber,
+      status: o.status,
+      totalAmountThb: Number(o.totalAmountThb),
+      createdAt: o.createdAt.toISOString(),
+    }));
+  }
+
+  return NextResponse.json({ ticket: found.ticket, relatedOrders });
 }
 
 /**

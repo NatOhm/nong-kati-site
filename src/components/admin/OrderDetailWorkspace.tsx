@@ -137,7 +137,7 @@ export function OrderDetailWorkspace({
   canDeliver = true,
 }: OrderDetailWorkspaceProps): React.JSX.Element {
   /** Which confirmation is open. The action runs only after a yes. */
-  const [confirm, setConfirm] = useState<'deliver' | 'resend' | null>(null);
+  const [confirm, setConfirm] = useState<'deliver' | 'resend' | 'refund' | null>(null);
   // useId keeps the four refund fields unique across twin mounts (R6).
   const formId = useId();
   const [bankRefInput, setBankRefInput] = useState('');
@@ -572,7 +572,7 @@ export function OrderDetailWorkspace({
 
               <button
                 type="button"
-                onClick={() => onRefund(order, draft)}
+                onClick={() => setConfirm('refund')}
                 disabled={refunding}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-coral-300 bg-coral-500/15 px-4 py-2.5 text-sm font-semibold text-fg-error disabled:opacity-60"
               >
@@ -644,6 +644,48 @@ export function OrderDetailWorkspace({
           'ส่งข้อความยืนยันเดิมอีกครั้ง ไม่สร้างข้อมูลส่งมอบใหม่',
           'ไม่ตัดสต็อกเพิ่ม — ใช้ข้อมูลส่งมอบที่บันทึกไว้',
           'ระบบไม่เก็บประวัติการส่งซ้ำ — ตรวจว่าลูกค้าได้รับอีเมลจริง',
+        ]}
+      />
+
+      {/* Phase 05: the refund asks before it records, and only states effects
+          the backend actually has. It never moves money. */}
+      <Admin3ConfirmDialog
+        open={confirm === 'refund'}
+        title={draft.toCredit ? 'ยืนยันคืนเงินเป็นเครดิต' : 'ยืนยันบันทึกการคืนเงิน'}
+        confirmLabel={draft.toCredit ? 'ยืนยันคืนเป็นเครดิต' : 'ยืนยันบันทึกการคืนเงิน'}
+        busy={refunding}
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => {
+          setConfirm(null);
+          onRefund(order, draft);
+        }}
+        target={[
+          { label: 'เลขคำสั่งซื้อ', value: order.orderNumber },
+          { label: 'ลูกค้า', value: order.customerEmail },
+          {
+            label: 'ยอดคืนเงิน',
+            value: formatThb(Number(draft.amount) > 0 ? Number(draft.amount) : order.totalAmountThb),
+          },
+          {
+            label: 'วิธีคืน',
+            value: draft.toCredit ? 'เพิ่มเครดิตเข้ากระเป๋าลูกค้า' : 'คืนผ่านช่องทางเดิม (บันทึกอ้างอิง)',
+          },
+          { label: 'เหตุผล', value: draft.detail.trim() || draft.category },
+          {
+            label: 'สถานะหลังทำรายการ',
+            value: 'คืนเงิน (ย้อนกลับไม่ได้)',
+          },
+        ]}
+        consequences={[
+          draft.toCredit
+            ? 'เพิ่มเครดิตเข้ากระเป๋าลูกค้าในธุรกรรมเดียวกับการคืนเงิน และบันทึกในประวัติการเดินเงิน'
+            : 'บันทึกการคืนเงินเท่านั้น — ระบบไม่เรียกเกตเวย์ ไม่มีการโอนเงินจริงจากหน้านี้',
+          draft.voidCodes
+            ? 'void โค้ดที่ยังผูกกับคำสั่งซื้อนี้ — โค้ดที่ส่งถึงลูกค้าแล้วเรียกคืนไม่ได้ ลูกค้าอาจยังใช้สำเนาที่ได้รับ'
+            : 'ไม่ void โค้ด — รายการยังใช้งานได้ตามเดิม',
+          'ไม่คืนสต็อกอัตโนมัติ — backend ไม่มีกฎการคืนสต็อกจากการคืนเงิน',
+          'ระบบกันการคืนเงินซ้ำด้วย Refund.orderId ที่ไม่ซ้ำ — คำขอที่สองจะถูกปฏิเสธ',
+          'ไม่สามารถคืนเงินได้อีกหลังรายการนี้สำเร็จ',
         ]}
       />
     </Drawer>

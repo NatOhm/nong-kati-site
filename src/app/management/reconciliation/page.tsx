@@ -84,6 +84,30 @@ const TRIGGER_LABELS: Record<string, string> = {
   unknown: 'ไม่ทราบสาเหตุ',
 };
 
+function ReconciliationCategory({
+  title,
+  body,
+  href,
+  action,
+}: {
+  title: string;
+  body: string;
+  href: string;
+  action: string;
+}): React.JSX.Element {
+  return (
+    <div className="rounded-[8px] border border-line-subtle bg-surface-base px-3 py-2">
+      <dt className="font-semibold text-fg">{title}</dt>
+      <dd className="mt-0.5 leading-relaxed text-fg-muted">{body}</dd>
+      <dd className="mt-1">
+        <a href={href} className="text-xs font-semibold text-fg-brand hover:underline">
+          {action} →
+        </a>
+      </dd>
+    </div>
+  );
+}
+
 export default function AdminReconciliationPage(): React.JSX.Element {
   const [data, setData] = useState<QueueResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -225,6 +249,62 @@ export default function AdminReconciliationPage(): React.JSX.Element {
           <SummaryTile label="เว็บฮุกค้าง (เงินเข้า-ออเดอร์ค้าง)" value={gaps.length} />
         </div>
 
+        {/* Phase 05: the same queue, with its categories explained. Every link
+            opens the capability that already owns that work; nothing here
+            performs a new financial operation. */}
+        <section
+          aria-labelledby="reconciliation-categories"
+          className="rounded-[12px] border border-line-subtle bg-surface p-4"
+        >
+          <h2 id="reconciliation-categories" className="text-lg font-semibold text-fg">
+            ประเภทรายการและความหมาย
+          </h2>
+          <p className="mt-1 text-sm text-fg-muted">
+            ระบบแยก “รอตรวจ” ออกจาก “ตรวจแล้ว” และ “เงินเข้าแต่ยังส่งมอบไม่ครบ” — สถานะหนึ่งไม่แทนอีกสถานะหนึ่ง
+          </p>
+          <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
+            <ReconciliationCategory
+              title="ชำระเงินแล้ว รอตรวจสอบ"
+              body="ลูกค้าส่งสลิปแล้ว ยังไม่มีผลยืนยัน — เงินยังไม่ถูกนับเป็นรายได้หรือเงินเข้า"
+              href="/management/orders?queue=slip"
+              action="เปิดคิวรอตรวจสลิป"
+            />
+            <ReconciliationCategory
+              title="ชำระเงินที่ตรวจสอบแล้ว"
+              body="ผู้ให้บริการหรือการตรวจสลิปยืนยันแล้ว — นับเป็นเงินเข้า แต่ยังต้องส่งมอบ"
+              href="/management/orders?queue=ready"
+              action="เปิดคิวพร้อมส่ง"
+            />
+            <ReconciliationCategory
+              title="รายการเก่าที่ยังไม่มีหลักฐาน"
+              body="รับรู้รายได้แต่ไม่มี PaymentAttempt หรือมีแต่อ้างอิงที่พนักงานพิมพ์เอง — ต้องตรวจหลักฐานภายนอก"
+              href="/management/finance"
+              action="ดูรายการและที่มาของค่า"
+            />
+            <ReconciliationCategory
+              title="เงินเข้าแล้วแต่การส่งมอบไม่สมบูรณ์"
+              body="ชำระแล้วแต่ของไม่พอหรือส่งโค้ดไม่สำเร็จ — เงินเข้าแล้ว งานยังค้าง"
+              href="/management/orders?queue=blocked"
+              action="เปิดคิวที่รอของ"
+            />
+            <ReconciliationCategory
+              title="คืนเงินเป็นเครดิต"
+              body="เงินไหลกลับเข้ากระเป๋าลูกค้า ไม่ใช่เงินเข้าใหม่ และไม่ใช่รายได้ของร้าน"
+              href="/management/topups?type=credit"
+              action="ดูประวัติการเดินเงิน"
+            />
+            <ReconciliationCategory
+              title="การส่งมอบล้มเหลว / อีเมลส่งไม่สำเร็จ"
+              body="รายการในตารางด้านล่าง — กดส่งมอบอีกครั้งหรือส่งอีเมลใหม่ได้เมื่อแก้สาเหตุแล้ว"
+              href="#reconciliation-dead-letters"
+              action="ไปที่ตารางอีเมล"
+            />
+          </dl>
+          <p className="mt-2 text-[11px] text-fg-placeholder">
+            หน้านี้ไม่มีการกระทบยอดธนาคารอัตโนมัติและไม่มีการปิดยอดรายวัน เพราะ backend ยังไม่มีความสามารถนั้น
+          </p>
+        </section>
+
         <section className="space-y-3">
           <h2 className="text-lg font-semibold text-fg">การชำระเงินที่ต้องดำเนินการ</h2>
           <DataTable
@@ -301,7 +381,7 @@ export default function AdminReconciliationPage(): React.JSX.Element {
           </DataTable>
         </section>
 
-        <section className="space-y-3">
+        <section id="reconciliation-dead-letters" className="space-y-3">
           <ListToolbar label="อีเมลส่งไม่สำเร็จถาวร">
             <ListToolbarGroup grow>
               <h2 className="flex items-center gap-2 text-lg font-semibold text-fg">

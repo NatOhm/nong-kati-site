@@ -13,6 +13,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
   RefreshCw,
   Search,
@@ -55,6 +56,7 @@ interface ThreadMessage {
 }
 
 interface TicketDetail extends TicketListItem {
+  customerId: string | null;
   message: string;
   adminReply: string | null;
   answeredByName: string | null;
@@ -62,8 +64,28 @@ interface TicketDetail extends TicketListItem {
   messages?: ThreadMessage[];
 }
 
+interface RelatedOrder {
+  id: string;
+  orderNumber: string;
+  status: string;
+  totalAmountThb: number;
+  createdAt: string;
+}
+
+const RELATED_STATUS: Record<string, string> = {
+  pending_payment: 'รอชำระ',
+  payment_confirmed: 'ชำระแล้ว',
+  pending_manual_fulfilment: 'รอส่งมอบ',
+  code_delivered: 'ส่งโค้ดแล้ว',
+  completed: 'สำเร็จ',
+  refunded: 'คืนเงิน',
+  failed: 'ล้มเหลว',
+  expired: 'หมดอายุ',
+  abandoned: 'ยกเลิก',
+};
+
 const STATUS_TH: Record<string, string> = {
-  open: 'รอดำเนินการ',
+  open: 'ยังไม่ได้ตอบ',
   answered: 'ตอบกลับแล้ว',
   closed: 'ปิดแล้ว',
 };
@@ -95,6 +117,7 @@ export default function AdminTicketsPage(): React.JSX.Element {
   const [error, setError] = useState<string | null>(null);
 
   const [selected, setSelected] = useState<TicketDetail | null>(null);
+  const [relatedOrders, setRelatedOrders] = useState<RelatedOrder[]>([]);
   const [detailLoading, setDetailLoading] = useState(false);
   const [reply, setReply] = useState('');
   const [actionBusy, setActionBusy] = useState(false);
@@ -138,15 +161,25 @@ export default function AdminTicketsPage(): React.JSX.Element {
     setActionMsg(null);
     setActionErr(null);
     setReply('');
+    setRelatedOrders([]);
     try {
-      const data = await adminJson<{ ticket: TicketDetail }>(`/api/v1/admin/tickets/${id}`);
+      const data = await adminJson<{ ticket: TicketDetail; relatedOrders?: RelatedOrder[] }>(
+        `/api/v1/admin/tickets/${id}`,
+      );
       setSelected(data.ticket);
+      setRelatedOrders(data.relatedOrders ?? []);
     } catch (e) {
       setActionErr(e instanceof Error ? e.message : 'โหลดตั๋วไม่สำเร็จ');
     } finally {
       setDetailLoading(false);
     }
   }, []);
+
+  // Coming back from an order: reopen the exact conversation it came from.
+  useEffect(() => {
+    const ticketId = new URLSearchParams(window.location.search).get('ticket');
+    if (ticketId) void openDetail(ticketId);
+  }, [openDetail]);
 
   const act = useCallback(
     async (action: 'reply' | 'close' | 'reopen') => {
@@ -184,6 +217,7 @@ export default function AdminTicketsPage(): React.JSX.Element {
 
   const closeDetail = useCallback(() => {
     setSelected(null);
+    setRelatedOrders([]);
     setActionErr(null);
     setActionMsg(null);
   }, []);
@@ -237,7 +271,7 @@ export default function AdminTicketsPage(): React.JSX.Element {
             <div className="flex flex-wrap gap-1">
               {[
                 { v: '', label: 'ทั้งหมด' },
-                { v: 'open', label: 'รอดำเนินการ' },
+                { v: 'open', label: 'ยังไม่ได้ตอบ' },
                 { v: 'answered', label: 'ตอบกลับแล้ว' },
                 { v: 'closed', label: 'ปิดแล้ว' },
               ].map((f) => (
@@ -415,6 +449,79 @@ export default function AdminTicketsPage(): React.JSX.Element {
                   {selected.customerEmail} · {new Date(selected.createdAt).toLocaleString('th-TH')}
                 </p>
               </div>
+
+              {/* Two different facts, never merged: an unread message is one
+                  nobody opened; an unanswered conversation is one with no
+                  staff reply yet. A conversation can be read and unanswered. */}
+              <div className="flex flex-wrap gap-2 text-xs">
+                <span
+                  className={cn(
+                    'rounded-full px-2 py-0.5 font-medium',
+                    (selected.unreadCount ?? 0) > 0
+                      ? 'bg-[#f7e2cb] text-[#784411]'
+                      : 'bg-surface-sunken text-fg-muted',
+                  )}
+                >
+                  {(selected.unreadCount ?? 0) > 0
+                    ? `มีข้อความลูกค้าที่ยังไม่ได้อ่าน ${selected.unreadCount}`
+                    : 'อ่านข้อความลูกค้าแล้ว'}
+                </span>
+                <span
+                  className={cn(
+                    'rounded-full px-2 py-0.5 font-medium',
+                    selected.status === 'open'
+                      ? 'bg-[#f7e2cb] text-[#784411]'
+                      : 'bg-surface-sunken text-fg-muted',
+                  )}
+                >
+                  {selected.status === 'open' ? 'ยังไม่ได้ตอบลูกค้า' : 'มีคำตอบจากทีมแล้ว'}
+                </span>
+              </div>
+
+              {(selected.customerId || relatedOrders.length > 0) && (
+                <section className="rounded-[8px] border border-line-subtle bg-surface p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-medium text-fg">ลูกค้าและคำสั่งซื้อที่เกี่ยวข้อง</h3>
+                    {selected.customerId && (
+                      <Link
+                        href={`/management/customers?customer=${encodeURIComponent(selected.customerId)}`}
+                        className="text-xs font-semibold text-fg-brand hover:underline"
+                      >
+                        เปิดบัญชีลูกค้า →
+                      </Link>
+                    )}
+                  </div>
+                  {!selected.customerId ? (
+                    <p className="mt-1 text-xs text-fg-muted">
+                      บทสนทนานี้ไม่ได้ผูกกับบัญชีลูกค้า (ผู้ส่งไม่ได้เข้าสู่ระบบ) — ระบบจึงไม่เดาคำสั่งซื้อที่เกี่ยวข้อง
+                    </p>
+                  ) : relatedOrders.length === 0 ? (
+                    <p className="mt-1 text-xs text-fg-muted">
+                      บัญชีลูกค้านี้ยังไม่มีคำสั่งซื้อ — ความสัมพันธ์มาจากบัญชีลูกค้า ไม่ได้เดาจากอีเมล
+                    </p>
+                  ) : (
+                    <ul className="mt-2 space-y-1">
+                      {relatedOrders.map((order) => (
+                        <li key={order.id}>
+                          <Link
+                            href={`/management/orders?order=${encodeURIComponent(order.id)}&from=ticket&ticket=${encodeURIComponent(selected.id)}`}
+                            className="flex items-center justify-between gap-2 rounded-[6px] px-2 py-1 text-xs hover:bg-surface-elevated"
+                          >
+                            <span className="font-mono text-fg-brand">{order.orderNumber}</span>
+                            <span className="text-fg-muted">
+                              {RELATED_STATUS[order.status] ?? order.status} ·{' '}
+                              {order.totalAmountThb.toLocaleString('th-TH')} ฿
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <p className="mt-1 text-[11px] text-fg-placeholder">
+                    ความสัมพันธ์อ้างอิงจาก customerId ของตั๋วเท่านั้น — ลิงก์จะพากลับมาที่บทสนทนานี้
+                  </p>
+                </section>
+              )}
 
               <div className="space-y-3">
                 {(selected.messages ?? []).length > 0 ? (
