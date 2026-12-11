@@ -639,7 +639,7 @@ export default function AdminProductsPage(): React.JSX.Element {
         {/* Stacked until lg: at 820px the row squeezed "สินค้า" onto two
             lines because the action toolbar took the width (PIX-I04). */}
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <h1 className="text-2xl font-bold text-fg">สินค้า</h1>
+          <h1 className="shrink-0 whitespace-nowrap text-2xl font-bold text-fg">สินค้า</h1>
           <nav aria-label="พื้นที่สินค้าและคลัง" className="flex flex-wrap gap-2 text-sm">
             <Link href="/management/products" className="rounded-lg bg-peach-100 px-3 py-1.5 font-semibold text-peach-800">
               สินค้า
