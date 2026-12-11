@@ -1,12 +1,20 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Save } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowUpRight, CheckCircle2, Save } from 'lucide-react';
 
 import { AdminShell } from '@/components/layout/AdminShell';
+import { Admin3ConfirmDialog, Admin3PageHeader } from '@/components/admin3/shared';
 import { cn } from '@/utils/cn';
 
-import { TABS, type RegisterSaver, type SettingsSaver, type SettingsTab } from './shared';
+import {
+  TAB_GROUPS,
+  TABS,
+  type RegisterSaver,
+  type SettingsSaver,
+  type SettingsTab,
+} from './shared';
 import { AnnouncementSettings } from './sections/AnnouncementSettings';
 import { AppearanceSettings } from './sections/AppearanceSettings';
 import { BannerSettings } from './sections/BannerSettings';
@@ -26,6 +34,8 @@ export default function AdminSettingsPage(): React.JSX.Element {
   const saversRef = useRef(new Set<SettingsSaver>());
   const [canSave, setCanSave] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  /** A save that changes money or security asks first (Phase 06). */
+  const [confirmSave, setConfirmSave] = useState<'payment' | 'security' | null>(null);
 
   /** The tab named by `?tab=` when it is one of the nine real sections. */
   const tabFromUrl = useCallback((): SettingsTab | null => {
@@ -65,9 +75,15 @@ export default function AdminSettingsPage(): React.JSX.Element {
     };
   }, []);
 
-  async function handleSave() {
+  async function handleSave(skipConfirm = false) {
     const savers = [...saversRef.current];
     if (savers.length === 0 || saveState === 'saving') return;
+    // Money and security settings name the section and its effect before the
+    // write. Every other section keeps its direct save.
+    if (!skipConfirm && (activeTab === 'payment' || activeTab === 'security')) {
+      setConfirmSave(activeTab);
+      return;
+    }
     setSaveState('saving');
     setSaveError(null);
     try {
@@ -83,17 +99,40 @@ export default function AdminSettingsPage(): React.JSX.Element {
   }
 
   const activeLabel = TABS.find((tab) => tab.id === activeTab)?.label ?? 'การตั้งค่า';
+  const confirmLabel = confirmSave === 'payment' ? 'การชำระเงิน' : 'ความปลอดภัย';
+  const confirmTarget =
+    confirmSave === 'payment'
+      ? [
+          { label: 'ส่วนที่บันทึก', value: 'การชำระเงิน' },
+          { label: 'มีผลกับ', value: 'หน้าชำระเงินและขั้นตอนตรวจสลิปของลูกค้า' },
+        ]
+      : [
+          { label: 'ส่วนที่บันทึก', value: 'ความปลอดภัย' },
+          { label: 'มีผลกับ', value: 'การเข้าสู่ระบบของผู้ดูแลทุกคน' },
+        ];
+  const confirmConsequences =
+    confirmSave === 'payment'
+      ? [
+          'บันทึกช่องทางรับเงินและบัญชีรับโอนที่มีอยู่ในส่วนนี้',
+          'ลูกค้าจะเห็นค่าที่บันทึกเมื่อเข้าชำระเงินครั้งถัดไป',
+          'การตั้งค่าที่บันทึกไว้ก่อนหน้าจะถูกเขียนทับ',
+          'ยังไม่มีอะไรถูกบันทึกจนกว่าจะกดยืนยัน',
+        ]
+      : [
+          'บันทึกการตั้งค่าความปลอดภัยของบัญชีผู้ดูแล',
+          'มีผลกับการเข้าสู่ระบบครั้งถัดไป — เซสชันที่เปิดอยู่ไม่ถูกตัดทันที',
+          'การตั้งค่าที่บันทึกไว้ก่อนหน้าจะถูกเขียนทับ',
+          'ยังไม่มีอะไรถูกบันทึกจนกว่าจะกดยืนยัน',
+        ];
 
   return (
     <AdminShell staffRole="super_admin" breadcrumbs={[{ label: 'ตั้งค่า' }]}>
-      <div className="space-y-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <h1 className="text-2xl font-bold text-fg">ตั้งค่า</h1>
-            <p className="mt-1 text-sm text-fg-muted">
-              จัดการการตั้งค่าร้านค้า ระบบชำระเงิน และความปลอดภัย
-            </p>
-          </div>
+      <div className="space-y-[15px]">
+        <Admin3PageHeader
+          eyebrow="ตั้งค่า"
+          title="ตั้งค่า"
+          description="ข้อมูลร้าน การขาย หน้าร้าน และความปลอดภัย — แยกงานประจำวันออกจากงานขั้นสูง และบันทึกทีละส่วนเท่านั้น"
+          actions={
           <div className="flex shrink-0 flex-col items-start gap-1 sm:items-end">
             <button
               onClick={() => void handleSave()}
@@ -121,7 +160,8 @@ export default function AdminSettingsPage(): React.JSX.Element {
                 mistaken for a save of every settings tab at once. */}
             <p className="text-xs text-fg-placeholder">บันทึกเฉพาะส่วน “{activeLabel}”</p>
           </div>
-        </div>
+          }
+        />
 
         <p role="status" aria-live="polite" className="sr-only">
           {saveState === 'saved' ? `บันทึกส่วน ${activeLabel} แล้ว` : ''}
@@ -145,26 +185,38 @@ export default function AdminSettingsPage(): React.JSX.Element {
               aria-label="หมวดการตั้งค่า"
               className="flex gap-1 overflow-x-auto border-b border-line-subtle pb-2 lg:flex-col lg:overflow-visible lg:border-0 lg:pb-0"
             >
-              {TABS.map((tab) => {
-                const Icon = tab.icon;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => selectTab(tab.id)}
-                    aria-current={activeTab === tab.id ? 'page' : undefined}
-                    className={cn(
-                      'transition-smart flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-medium lg:w-full lg:gap-3',
-                      activeTab === tab.id
-                        ? 'border border-line-brand/30 bg-peach-100 text-fg-brand'
-                        : 'border border-transparent text-fg-placeholder hover:bg-surface hover:text-fg',
-                    )}
-                  >
-                    <Icon size={16} aria-hidden="true" />
-                    {tab.label}
-                  </button>
-                );
-              })}
+              {TAB_GROUPS.map((group) => (
+                <div key={group.id} className="contents">
+                  <p className="hidden px-3 pb-1 pt-3 text-[11px] font-bold uppercase tracking-[0.05em] text-fg-placeholder lg:block">
+                    {group.label}
+                  </p>
+                  {group.tabs.map((tabId) => {
+                    const tab = TABS.find((item) => item.id === tabId);
+                    if (!tab) return null;
+                    const Icon = tab.icon;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => selectTab(tab.id)}
+                        aria-current={activeTab === tab.id ? 'page' : undefined}
+                        className={cn(
+                          'transition-smart flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-medium lg:w-full lg:gap-3',
+                          activeTab === tab.id
+                            ? 'border border-line-brand/30 bg-peach-100 text-fg-brand'
+                            : 'border border-transparent text-fg-placeholder hover:bg-surface hover:text-fg',
+                        )}
+                      >
+                        <Icon size={16} aria-hidden="true" />
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
+              <p className="hidden px-3 pt-2 text-[11px] text-fg-placeholder lg:block">
+                งานประจำวันก่อน งานเทคนิคทีหลัง — ทุกส่วนยังใช้หน้าจอเดิม
+              </p>
             </nav>
           </div>
 
@@ -193,6 +245,57 @@ export default function AdminSettingsPage(): React.JSX.Element {
             )}
           </div>
         </div>
+
+        {/* Related admin surfaces that are not settings tabs but belong to the
+            same back-office job. Links only; no capability is duplicated. */}
+        <section
+          aria-labelledby="settings-related"
+          className="rounded-[12px] border border-line-subtle bg-surface p-4"
+        >
+          <h2 id="settings-related" className="text-base font-semibold text-fg">
+            หน้าจอที่เกี่ยวข้อง
+          </h2>
+          <p className="mt-0.5 text-sm text-fg-muted">
+            ฟังก์ชันที่แยกหน้าจอของตัวเองอยู่แล้ว — ตั้งค่าไม่ทำซ้ำ แต่รวมทางเข้าไว้ที่นี่
+          </p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              { href: '/management/staff', label: 'พนักงานและสิทธิ์', note: 'บัญชีทีม บทบาท และ 2FA' },
+              { href: '/management/audit', label: 'Audit Log', note: 'ประวัติการกระทำในระบบ' },
+              { href: '/management/pdpa', label: 'คำขอ PDPA', note: 'สิทธิ์ความเป็นส่วนตัวของลูกค้า' },
+              { href: '/management/storefront', label: 'จัดการหน้าร้าน', note: 'แบนเนอร์ หน้าตา และเนื้อหา' },
+              { href: '/management/marketing', label: 'การตลาด', note: 'โปรโมชันและคูปอง' },
+              { href: '/management/settings?tab=banner', label: 'แบนเนอร์หน้าแรก', note: 'สไลด์ Carousel ของหน้าร้าน' },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="flex items-start justify-between gap-2 rounded-[10px] border border-line-subtle bg-surface-base px-3 py-2.5 hover:bg-surface"
+              >
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold text-fg">{item.label}</span>
+                  <span className="block text-xs text-fg-muted">{item.note}</span>
+                </span>
+                <ArrowUpRight size={14} className="mt-0.5 shrink-0 text-fg-placeholder" aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <Admin3ConfirmDialog
+          open={confirmSave !== null}
+          title={`ยืนยันบันทึกส่วน “${confirmLabel}”`}
+          target={confirmTarget}
+          consequences={confirmConsequences}
+          confirmLabel="ยืนยันบันทึก"
+          tone="primary"
+          busy={saveState === 'saving'}
+          onConfirm={() => {
+            setConfirmSave(null);
+            void handleSave(true);
+          }}
+          onCancel={() => setConfirmSave(null)}
+        />
       </div>
     </AdminShell>
   );

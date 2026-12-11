@@ -242,6 +242,13 @@ export const ADMIN3_WORKSPACES: Admin3Workspace[] = [
     permission: 'promotions:read',
     destinations: [
       {
+        label: 'ภาพรวมการตลาด',
+        labelEn: 'Marketing overview',
+        href: '/management/marketing',
+        permission: 'promotions:read',
+        hint: 'โปรโมชันและคูปองทั้งหมดในที่เดียว',
+      },
+      {
         label: 'คูปองส่วนลด',
         labelEn: 'Coupons',
         href: '/management/coupons',
@@ -272,6 +279,13 @@ export const ADMIN3_WORKSPACES: Admin3Workspace[] = [
     icon: Frame,
     permission: 'settings:read',
     destinations: [
+      {
+        label: 'ภาพรวมหน้าร้าน',
+        labelEn: 'Storefront overview',
+        href: '/management/storefront',
+        permission: 'settings:read',
+        hint: 'แบนเนอร์ หน้าตา และเนื้อหาที่ลูกค้าเห็น',
+      },
       {
         label: 'กรอบรูปสินค้า',
         labelEn: 'Product frames',

@@ -126,6 +126,12 @@ export const ADMIN_NAV: AdminNavNode[] = [
     children: [
       { label: 'ลูกค้า', href: '/management/customers', permission: 'customers:read' },
       {
+        label: 'การตลาด',
+        href: '/management/marketing',
+        permission: 'promotions:read',
+        icon: Megaphone,
+      },
+      {
         label: 'คูปองส่วนลด',
         href: '/management/coupons',
         permission: 'coupons:read',
@@ -214,6 +220,12 @@ export const ADMIN_NAV: AdminNavNode[] = [
         href: '/management/og-share',
         permission: 'settings:read',
         icon: ImageIcon,
+      },
+      {
+        label: 'จัดการหน้าร้าน',
+        href: '/management/storefront',
+        permission: 'settings:read',
+        icon: Frame,
       },
       {
         label: 'ตั้งค่า',

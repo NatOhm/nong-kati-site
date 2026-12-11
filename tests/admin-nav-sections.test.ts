@@ -176,6 +176,7 @@ describe('admin nav — every role still gets a usable menu', () => {
         '/management/categories',
         '/management/coupons',
         '/management/dashboard',
+        '/management/marketing',
         '/management/products',
         '/management/promotions',
         '/management/finance',

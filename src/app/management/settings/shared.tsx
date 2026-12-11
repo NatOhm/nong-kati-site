@@ -53,6 +53,31 @@ export type SettingsTab =
   | 'security'
   | 'notifications';
 
+/**
+ * The same nine sections, grouped the way staff work: routine shop settings
+ * first, technical and security settings second. Grouping is presentation only —
+ * every tab, saver and endpoint is unchanged.
+ */
+export const TAB_GROUPS: {
+  id: 'everyday' | 'advanced';
+  label: string;
+  hint: string;
+  tabs: SettingsTab[];
+}[] = [
+  {
+    id: 'everyday',
+    label: 'งานประจำวัน',
+    hint: 'ข้อมูลร้าน การขาย และหน้าร้าน',
+    tabs: ['store', 'vat', 'payment', 'announcement', 'banner', 'appearance'],
+  },
+  {
+    id: 'advanced',
+    label: 'ขั้นสูงและความปลอดภัย',
+    hint: 'อีเมล ความปลอดภัย และการแจ้งเตือน',
+    tabs: ['email', 'security', 'notifications'],
+  },
+];
+
 export const TABS: { id: SettingsTab; label: string; icon: typeof Store }[] = [
   { id: 'announcement', label: 'แถบประกาศ', icon: Megaphone },
   { id: 'banner', label: 'แบนเนอร์หน้าแรก', icon: ImageIcon },
