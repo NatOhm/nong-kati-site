@@ -17,6 +17,7 @@ import {
   type RefundDraft,
 } from '@/components/admin/OrderDetailWorkspace';
 import { StatusBanner } from '@/components/admin/OperationalSurface';
+import { useAdminIdentity } from '@/components/layout/useAdminIdentity';
 import { adminJson, adminFetch } from '@/lib/adminSession';
 import { cn } from '@/utils/cn';
 import { formatThb } from '@/lib/pricing';
@@ -29,6 +30,7 @@ import {
 } from '@/lib/orderStatus';
 import { slipCheckLabel } from '@/lib/slipCheckReason';
 import { QUEUE_LABEL, type OrderQueueId } from '@/lib/opsQueueCopy';
+import { ROLE_PERMISSIONS } from '@/types/auth';
 
 /**
  * Admin Orders — real data from /api/v1/admin/orders.
@@ -114,9 +116,26 @@ export default function AdminOrdersPage(): React.JSX.Element {
   const [invalidStatus, setInvalidStatus] = useState<string | null>(null);
   /** The URL is read once before the first fetch, so a deep link loads filtered. */
   const [urlReady, setUrlReady] = useState(false);
+  /**
+   * `?order=<id>` re-opens one order. The inventory handoff links back with it,
+   * so "replenish this variant, then return to the order" ends on the record
+   * the operator started from — with the readiness numbers re-read.
+   */
+  const [openOrderId, setOpenOrderId] = useState<string | null>(null);
+  /** The last id this page auto-opened, so a re-render cannot refetch it. */
+  const autoOpenedRef = useRef<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const { density, toggle: toggleDensity } = useTableDensity();
+  // Client-side gating only mirrors the server: the drawer offers the restock
+  // handoff to roles that can actually open inventory, and a handoff NOTE to
+  // the rest. While identity loads, no link is offered (server still enforces).
+  const { identity } = useAdminIdentity();
+  const perms = identity ? (ROLE_PERMISSIONS[identity.role] ?? []) : null;
+  const canRestock = perms
+    ? perms.includes('inventory:read') && perms.includes('inventory:upload')
+    : false;
+  const canDeliver = perms ? perms.includes('orders:write') : true;
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [verifyingId, setVerifyingId] = useState<string | null>(null);
@@ -195,8 +214,26 @@ export default function AdminOrdersPage(): React.JSX.Element {
     if (rawQueue === 'slip' || rawQueue === 'blocked' || rawQueue === 'ready') {
       setQueueFilter(rawQueue);
     }
+    const rawOrder = params.get('order');
+    if (rawOrder) setOpenOrderId(rawOrder);
     setUrlReady(true);
   }, []);
+
+  useEffect(() => {
+    if (!openOrderId || autoOpenedRef.current === openOrderId) return undefined;
+    autoOpenedRef.current = openOrderId;
+    let alive = true;
+    adminJson<OrderDetail>(`/api/v1/admin/orders/${openOrderId}`)
+      .then((detail) => {
+        if (alive) setSelectedOrder(detail);
+      })
+      .catch(() => {
+        if (alive) setActionError('โหลดรายละเอียดไม่สำเร็จ — เปิดจากรายการอีกครั้ง');
+      });
+    return () => {
+      alive = false;
+    };
+  }, [openOrderId]);
 
   useEffect(() => {
     if (urlReady) void load();
@@ -796,7 +833,10 @@ export default function AdminOrdersPage(): React.JSX.Element {
             order={selectedOrder}
             statusClassName={STATUS_LABELS[selectedOrder.status]?.color}
             statusLabel={STATUS_LABELS[selectedOrder.status]?.label ?? selectedOrder.status}
-            onClose={() => setSelectedOrder(null)}
+            onClose={() => {
+              autoOpenedRef.current = null;
+              setSelectedOrder(null);
+            }}
             onVerify={(id, bankRef) => void verifyPayment(id, bankRef)}
             verifying={verifyingId === selectedOrder.id}
             onResend={(id) => void resendEmail(id)}
@@ -806,6 +846,8 @@ export default function AdminOrdersPage(): React.JSX.Element {
             onReveal={(order) => void openDeliveryReveal(order)}
             revealBusy={revealBusy}
             revealError={revealError}
+            canRestock={canRestock}
+            canDeliver={canDeliver}
           />
         )}
       </div>

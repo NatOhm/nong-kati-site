@@ -65,6 +65,7 @@ import { roleHasPermission } from '@/lib/rbac';
 import { formatThb } from '@/lib/pricing';
 import { orderStatusLabel } from '@/lib/orderStatus';
 import type { OpsQueueId, OpsQueueView } from '@/lib/opsQueues';
+import { QUEUE_OLDEST_PREFIX } from '@/lib/opsQueueCopy';
 import { type AdminRole, type Permission } from '@/types/auth';
 
 // ─── Wire types (what the two endpoints answer) ────────────────────────────
@@ -376,7 +377,15 @@ export default function AdminDashboardPage(): React.JSX.Element {
               </h2>
               {oldestQueue?.oldest ? (
                 <span className="rounded-[6px] bg-[#f7e7cb] px-2 py-1 text-xs font-semibold text-[#784411]">
-                  เก่าสุดรอ {formatWait(oldestQueue.oldest)} · {oldestQueue.label}
+                  เก่าสุด {QUEUE_OLDEST_PREFIX[oldestQueue.id]} {formatWait(oldestQueue.oldest)} ·{' '}
+                  {oldestQueue.label}
+                </span>
+              ) : queues.some((queue) => queue.count > 0) ? (
+                // Low stock is real work with no clock on it. Saying "no work"
+                // beside a non-zero row was the wrong summary of an honest list.
+                <span className="text-xs text-fg-muted">
+                  งานค้างรวม {queues.reduce((sum, queue) => sum + queue.count, 0)} รายการ ·
+                  คิวสต็อกต่ำไม่มีเวลารอ
                 </span>
               ) : (
                 <span className="text-xs text-fg-muted">ไม่มีงานค้างในคิวที่บทบาทนี้เห็น</span>
@@ -414,7 +423,11 @@ export default function AdminDashboardPage(): React.JSX.Element {
                     label={queue.label}
                     count={queue.count}
                     href={queue.href}
-                    oldestLabel={queue.oldest ? formatWait(queue.oldest) : null}
+                    oldestLabel={
+                      queue.oldest
+                        ? `${QUEUE_OLDEST_PREFIX[queue.id]} ${formatWait(queue.oldest)}`
+                        : null
+                    }
                     ageBasis={queue.count > 0 ? queue.ageBasis : null}
                     emptyReason={queue.emptyReason}
                     tone={QUEUE_TONE[queue.id]}
@@ -424,8 +437,9 @@ export default function AdminDashboardPage(): React.JSX.Element {
             )}
 
             <p className="border-t border-line-subtle px-4 py-2.5 text-[11px] leading-relaxed text-fg-muted">
-              ทุกคิวใช้กฎเดียวกับหน้าปลายทาง · เวลารอมาจากเวลาอัปโหลดสลิปหรือเวลาที่เปิดคำสั่งซื้อ
-              ระบบยังไม่มีฟิลด์เวลาชำระเงินหรือกำหนดส่ง จึงไม่แสดงงานเกินกำหนด
+              ทุกคิวใช้กฎเดียวกับหน้าปลายทาง · เวลาที่แสดงคือเวลาอัปโหลดสลิป เวลาข้อความลูกค้า
+              หรือเวลาที่เปิดคำสั่งซื้อ — ไม่ใช่นาฬิกาการชำระเงิน เพราะระบบยังไม่มีฟิลด์นั้น
+              และยังไม่มีกำหนดส่ง จึงไม่แสดงงานเกินกำหนด
             </p>
           </section>
 
@@ -460,7 +474,7 @@ export default function AdminDashboardPage(): React.JSX.Element {
                   {can('tickets:read') && (
                     <SummaryRow
                       icon={MessageSquare}
-                      label="ข้อความที่ยังไม่ได้ตอบ"
+                      label="ข้อความลูกค้ายังไม่ได้อ่าน"
                       value={unreadMessages?.count ?? 0}
                       hint="บทสนทนาที่ยังไม่มีใครในทีมอ่าน"
                       href="/management/tickets?unread=1"

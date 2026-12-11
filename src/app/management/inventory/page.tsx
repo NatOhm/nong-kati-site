@@ -184,6 +184,18 @@ export default function AdminInventoryPage(): React.JSX.Element {
   const [showInactive, setShowInactive] = useState(true);
   /** Dashboard queue link (`?low=1`). */
   const [lowOnly, setLowOnly] = useState(false);
+  /**
+   * Order handoff (`?variant=&order=&number=&need=`). The order drawer sends
+   * the EXACT variant plus the numbers it just showed, so this page can
+   * explain the visit without opening the order (catalogue staff cannot).
+   */
+  const [context, setContext] = useState<{
+    variantId: string;
+    orderId: string | null;
+    orderNumber: string | null;
+    need: number | null;
+  } | null>(null);
+  const [focusOnly, setFocusOnly] = useState(false);
   const [draft, setDraft] = useState<EditDraft | null>(null);
   const [saving, setSaving] = useState(false);
   const [toggling, setToggling] = useState<string | null>(null);
@@ -205,6 +217,8 @@ export default function AdminInventoryPage(): React.JSX.Element {
     id: string;
     name: string;
     variants: { id: string; label: string; stock: number }[];
+    /** Pre-select the package (order handoff). */
+    defaultVariantId?: string;
   } | null>(null);
   /** Product whose stored accounts are being browsed (review 2026-10-05). */
   const [codesTarget, setCodesTarget] = useState<{
@@ -343,7 +357,12 @@ export default function AdminInventoryPage(): React.JSX.Element {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const handoffVariantId = context?.variantId ?? null;
     return items.filter((i) => {
+      // Order handoff: keep the product that owns the requested variant.
+      if (focusOnly && handoffVariantId && !i.variants.some((v) => v.id === handoffVariantId)) {
+        return false;
+      }
       // Dashboard queue link (`?low=1`): only products at or below the alert
       // line, counted with the same product-level estimate the badge uses.
       if (lowOnly && !(i.isActive && i.estimatedAvailable <= LOW_STOCK_THRESHOLD)) return false;
@@ -355,7 +374,21 @@ export default function AdminInventoryPage(): React.JSX.Element {
         i.categoryName.toLowerCase().includes(q)
       );
     });
-  }, [items, query, showInactive, lowOnly]);
+  }, [items, query, showInactive, lowOnly, focusOnly, context]);
+
+  // What the handoff banner can honestly say: the product and package it found,
+  // and the shortfall measured with the same estimate the table prints.
+  const contextVariantId = context?.variantId ?? null;
+  const contextItem = contextVariantId
+    ? (items.find((i) => i.variants.some((v) => v.id === contextVariantId)) ?? null)
+    : null;
+  const contextVariant = contextItem
+    ? (contextItem.variants.find((v) => v.id === contextVariantId) ?? null)
+    : null;
+  const contextShort =
+    contextVariant && context?.need
+      ? Math.max(0, context.need - contextVariant.estimatedAvailable)
+      : null;
 
   /**
    * The footer distinguishes two units that used to share one word:
@@ -375,6 +408,22 @@ export default function AdminInventoryPage(): React.JSX.Element {
   // the first paint so the filtered list is what the operator sees.
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('low') === '1') setLowOnly(true);
+  }, []);
+
+  // Order handoff. Read once, before the list settles, so the first paint is
+  // already scoped to the variant that needs stock.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const variantId = params.get('variant');
+    if (!variantId) return;
+    const need = Number(params.get('need'));
+    setContext({
+      variantId,
+      orderId: params.get('order'),
+      orderNumber: params.get('number'),
+      need: Number.isFinite(need) && need > 0 ? need : null,
+    });
+    setFocusOnly(true);
   }, []);
 
   const toggleActive = async (item: InventoryItem) => {
@@ -603,6 +652,82 @@ export default function AdminInventoryPage(): React.JSX.Element {
   return (
     <AdminShell staffRole="super_admin" breadcrumbs={[{ label: 'คลังสินค้า' }]}>
       <div className="space-y-6">
+        {/* Order handoff: the blocked order sent staff here for ONE package. */}
+        {context && (
+          <div
+            data-testid="inventory-order-handoff"
+            className="rounded-[10px] border border-line bg-surface-sunken p-3"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-fg">
+                  เติมตัวเลือกที่ขาดสำหรับคำสั่งซื้อ{' '}
+                  {context.orderNumber ?? context.orderId ?? ''}
+                </p>
+                {contextItem && contextVariant ? (
+                  <p className="mt-1 text-xs text-fg-secondary">
+                    {contextItem.name} · {contextVariant.label || 'ตัวเลือกหลัก'} · ต้องใช้{' '}
+                    {context.need ?? '—'} หน่วย · พร้อมส่ง {contextVariant.estimatedAvailable}
+                    {contextShort !== null &&
+                      (contextShort > 0 ? ` · ขาด ${contextShort}` : ' · พอส่งแล้ว')}
+                  </p>
+                ) : loading ? (
+                  <p className="mt-1 text-xs text-fg-muted">กำลังหาตัวเลือกนี้ในคลัง…</p>
+                ) : (
+                  <p className="mt-1 text-xs text-fg-warning">
+                    ไม่พบตัวเลือกนี้ในคลัง — สินค้าอาจถูกลบหรือปิดใช้งาน
+                  </p>
+                )}
+                <p className="mt-1 text-[11px] text-fg-muted">
+                  ตัวเลขเป็นค่าตอนเปิดลิงก์ · การพร้อมส่งใช้กฎเดียวกับคิวบนแดชบอร์ด
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {canUpload && contextItem && contextVariant && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setQuickTarget({
+                        id: contextItem.id,
+                        name: contextItem.name,
+                        variants: contextItem.variants.map((v) => ({
+                          id: v.id,
+                          label: v.label,
+                          stock: v.stock,
+                        })),
+                        defaultVariantId: context.variantId,
+                      })
+                    }
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[8px] border border-line-subtle bg-surface px-3 text-xs font-semibold text-fg hover:bg-surface-elevated"
+                  >
+                    <Zap size={14} /> เติมบัญชีให้ตัวเลือกนี้
+                  </button>
+                )}
+                {context.orderId && perms?.includes('orders:read') && (
+                  <Link
+                    href={`/management/orders?order=${encodeURIComponent(context.orderId)}`}
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[8px] border border-line-subtle bg-surface px-3 text-xs font-semibold text-fg hover:bg-surface-elevated"
+                  >
+                    กลับไปยังคำสั่งซื้อนี้
+                  </Link>
+                )}
+                {context.orderId && perms && !perms.includes('orders:read') && (
+                  <span className="max-w-[240px] text-[11px] text-fg-muted">
+                    บทบาทนี้เปิดคำสั่งซื้อไม่ได้ — แจ้งผู้ดูแลคำสั่งซื้อเมื่อเติมของแล้ว
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setFocusOnly((v) => !v)}
+                  className="inline-flex min-h-[36px] items-center rounded-[8px] border border-line-subtle bg-surface px-3 text-xs font-medium text-fg-secondary hover:bg-surface-elevated"
+                >
+                  {focusOnly ? 'แสดงสินค้าทั้งหมด' : 'แสดงเฉพาะสินค้านี้'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {lowOnly && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-line bg-surface-sunken px-3 py-2 text-sm">
             <p className="text-fg-secondary">
@@ -1204,6 +1329,9 @@ export default function AdminInventoryPage(): React.JSX.Element {
           productId={quickTarget.id}
           productName={quickTarget.name}
           variants={quickTarget.variants}
+          {...(quickTarget.defaultVariantId
+            ? { defaultVariantId: quickTarget.defaultVariantId }
+            : {})}
           onClose={() => setQuickTarget(null)}
           onSaved={(notice) => {
             setMsg(notice);

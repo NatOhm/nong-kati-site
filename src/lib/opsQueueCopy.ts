@@ -14,7 +14,10 @@ export const QUEUE_LABEL: Record<OpsQueueId, string> = {
   slip: 'สลิปรอตรวจสอบ',
   blocked: 'ชำระแล้ว แต่ยังส่งไม่ได้',
   ready: 'พร้อมส่งครั้งแรก',
-  messages: 'ข้อความรอตอบ',
+  // The old name (ข้อความรอตอบ) claimed the shop owes a reply. The rule is
+  // narrower: a customer message no staff member has OPENED yet. Name the
+  // fact, not the action.
+  messages: 'ข้อความลูกค้ายังไม่ได้อ่าน',
   lowStock: 'สต็อกต่ำกว่าระดับแจ้งเตือน',
 };
 
@@ -31,7 +34,7 @@ export const QUEUE_EMPTY_REASON: Record<OpsQueueId, string> = {
   slip: 'ไม่มีสลิปที่รอตรวจในขณะนี้ เมื่อลูกค้าอัปโหลดสลิป รายการจะเข้าคิวที่นี่',
   blocked: 'ไม่มีคำสั่งซื้อที่ชำระแล้วแต่ของไม่พอส่งในขณะนี้',
   ready: 'ไม่มีคำสั่งซื้อที่พร้อมส่งในขณะนี้ รายการใหม่จะเข้าคิวเมื่อชำระแล้วและมีของพร้อม',
-  messages: 'ไม่มีบทสนทนาที่ลูกค้ารอคำตอบในขณะนี้',
+  messages: 'ไม่มีบทสนทนาที่มีข้อความลูกค้ายังไม่ได้อ่านในขณะนี้',
   lowStock: 'ไม่มีสินค้าที่ขายได้ต่ำกว่าเกณฑ์แจ้งเตือนในขณะนี้',
 };
 
@@ -41,8 +44,21 @@ export const QUEUE_EMPTY_REASON: Record<OpsQueueId, string> = {
  */
 export const QUEUE_AGE_BASIS: Record<OpsQueueId, string | null> = {
   slip: 'นับจากเวลาที่ลูกค้าอัปโหลดสลิป',
-  blocked: 'นับจากเวลาที่เปิดคำสั่งซื้อ (ระบบไม่มีเวลาชำระเงินแยก)',
-  ready: 'นับจากเวลาที่เปิดคำสั่งซื้อ (ระบบไม่มีเวลาชำระเงินแยก)',
-  messages: 'นับจากข้อความลูกค้าที่ยังไม่ได้อ่านข้อความแรก',
+  blocked: 'นับจากเวลาที่เปิดคำสั่งซื้อ (ยังไม่มีเวลาชำระเงินแยก)',
+  ready: 'นับจากเวลาที่เปิดคำสั่งซื้อ (ยังไม่มีเวลาชำระเงินแยก)',
+  messages: 'นับจากข้อความลูกค้ายังไม่ได้อ่านข้อความแรก',
   lowStock: null,
+};
+
+/**
+ * How the row names its oldest timestamp. The delivery queues measure the
+ * ORDER's age, not the payment's, so they must not say "รอ" — that word reads
+ * as paid-and-waiting, which the system cannot prove. Same numbers, honest verb.
+ */
+export const QUEUE_OLDEST_PREFIX: Record<OpsQueueId, string> = {
+  slip: 'รอตรวจมา',
+  blocked: 'เปิดรายการมา',
+  ready: 'เปิดรายการมา',
+  messages: 'รอตอบมา',
+  lowStock: 'ต่ำสุด',
 };

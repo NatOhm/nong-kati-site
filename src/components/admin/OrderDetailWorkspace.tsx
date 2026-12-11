@@ -1,14 +1,18 @@
 'use client';
 
 import { useEffect, useId, useState } from 'react';
+import Link from 'next/link';
 import {
+  ArrowRight,
   CheckCircle,
   Eye,
+  PackageCheck,
   RefreshCw,
   ShieldCheck,
   XCircle,
 } from 'lucide-react';
 
+import { Admin3ConfirmDialog } from '@/components/admin3/shared';
 import { Drawer } from '@/components/feedback/Drawer';
 import { StatusBanner, SummaryTile } from '@/components/admin/OperationalSurface';
 import { adminFetch } from '@/lib/adminSession';
@@ -33,13 +37,21 @@ import { slipCheckLabel } from '@/lib/slipCheckReason';
 
 export interface OrderDetailItem {
   id: string;
+  /** The EXACT package that must be topped up. Null on a detached line. */
+  variantId?: string | null;
   productNameTh: string;
   skuCode: string;
   quantity: number;
   unitPriceThb: number;
   lineTotalThb: number;
   deliveryStatus: string;
+  /** When this line was handed over; null = never delivered. */
+  deliveredAt?: string | null;
   codesDelivered: number;
+  /** Sellable units right now (min(stock, available codes)) — same rule as the queue. */
+  sellable?: number;
+  /** Units still missing for this line (0 = ready). */
+  short?: number;
 }
 
 export interface OrderDetail {
@@ -60,6 +72,10 @@ export interface OrderDetail {
   slipCheck: { provider: string | null; error: string | null; checkedAt: string | null } | null;
   slipImageUrl: string | null;
   slipUploadedAt: string | null;
+  createdAt?: string;
+  completedAt?: string | null;
+  /** Dashboard queue rule, computed by the server from the same function. */
+  readiness?: { ready: boolean; blockedLines: number } | null;
   items: OrderDetailItem[];
 }
 
@@ -94,6 +110,10 @@ export interface OrderDetailWorkspaceProps {
   onReveal: (order: Pick<OrderDetail, 'id' | 'orderNumber' | 'customerEmail'>) => void;
   revealBusy: boolean;
   revealError: string | null;
+  /** inventory:read + inventory:upload — the replenish handoff. */
+  canRestock?: boolean;
+  /** orders:write — first delivery and resend. */
+  canDeliver?: boolean;
 }
 
 const providerLabel = (by: string | null | undefined): string =>
@@ -113,7 +133,11 @@ export function OrderDetailWorkspace({
   onReveal,
   revealBusy,
   revealError,
+  canRestock = false,
+  canDeliver = true,
 }: OrderDetailWorkspaceProps): React.JSX.Element {
+  /** Which confirmation is open. The action runs only after a yes. */
+  const [confirm, setConfirm] = useState<'deliver' | 'resend' | null>(null);
   // useId keeps the four refund fields unique across twin mounts (R6).
   const formId = useId();
   const [bankRefInput, setBankRefInput] = useState('');
@@ -130,6 +154,20 @@ export function OrderDetailWorkspace({
   /** Six is the server's minimum (`MANUAL_BANK_REF_MIN_LENGTH`). */
   const bankRef = order.status === 'pending_payment' ? bankRefInput.trim() : '';
   const bankRefTooShort = order.status === 'pending_payment' && bankRef.length < 6;
+
+  // Which exact package is short. The handoff link carries the numbers the
+  // operator just read, so the inventory page can explain the visit even when
+  // the role cannot open orders at all.
+  const paidUndelivered =
+    order.status === 'payment_confirmed' || order.status === 'pending_manual_fulfilment';
+  const blockedItem =
+    order.items.find((item) => item.deliveryStatus !== 'delivered' && (item.short ?? 0) > 0) ??
+    null;
+  const inventoryHref =
+    blockedItem?.variantId
+      ? `/management/inventory?variant=${encodeURIComponent(blockedItem.variantId)}&order=${encodeURIComponent(order.id)}&number=${encodeURIComponent(order.orderNumber)}&need=${blockedItem.quantity}`
+      : null;
+  const deliveredLines = order.items.filter((item) => item.deliveryStatus === 'delivered');
 
   return (
     <Drawer
@@ -198,7 +236,88 @@ export function OrderDetailWorkspace({
               </div>
             ))}
           </div>
+
+          {/* Two numbers, one decision: what this order needs, and what the
+              sellable rule can hand over right now (never the typed counter). */}
+          {paidUndelivered &&
+            order.items.some((item) => typeof item.sellable === 'number') && (
+              <ul className="mt-2 space-y-1 text-xs text-fg-muted">
+                {order.items
+                  .filter((item) => item.deliveryStatus !== 'delivered')
+                  .map((item) => (
+                    <li key={item.id} className="flex flex-wrap items-center gap-x-2">
+                      <span className="text-fg-secondary">{item.productNameTh}</span>
+                      <span>ต้องใช้ {item.quantity}</span>
+                      <span>พร้อมส่ง {item.sellable ?? 0}</span>
+                      {(item.short ?? 0) > 0 ? (
+                        <span className="font-semibold text-fg-error">ขาด {item.short}</span>
+                      ) : (
+                        <span className="font-semibold text-fg-success">พอส่ง</span>
+                      )}
+                    </li>
+                  ))}
+              </ul>
+            )}
         </section>
+
+        {/* Blocked order → the EXACT variant. Inventory staff get a link that
+            survives the trip; a role that cannot top up gets a handoff note
+            instead of a dead button. */}
+        {paidUndelivered && blockedItem && (
+          <section className="rounded-[10px] border border-line bg-surface-sunken p-3">
+            <p className="text-[13px] font-semibold text-fg">
+              ยังส่งไม่ได้: {blockedItem.productNameTh}{' '}
+              {orderLineOptionLabel(blockedItem.skuCode)}
+            </p>
+            <p className="mt-1 text-xs text-fg-muted">
+              ต้องใช้ {blockedItem.quantity} หน่วย · พร้อมส่ง {blockedItem.sellable ?? 0} · ขาด{' '}
+              {blockedItem.short ?? blockedItem.quantity} หน่วย
+            </p>
+            {canRestock && inventoryHref ? (
+              <Link
+                href={inventoryHref}
+                className="mt-2 inline-flex items-center gap-1.5 rounded-[8px] border border-line-subtle bg-surface px-3 py-2 text-sm font-semibold text-fg hover:bg-surface-elevated"
+              >
+                <PackageCheck size={15} aria-hidden="true" />
+                เปิดตัวเลือกเพื่อเติมสต็อก
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            ) : (
+              <p className="mt-2 text-xs text-fg-secondary">
+                บทบาทนี้เติมสต็อกไม่ได้ — ส่งต่อให้ผู้ดูแลคลัง: ออเดอร์ {order.orderNumber}
+                {blockedItem.variantId ? ` · ตัวเลือก ${orderLineOptionLabel(blockedItem.skuCode) || blockedItem.skuCode}` : ''}{' '}
+                ต้องใช้ {blockedItem.quantity} หน่วย
+              </p>
+            )}
+          </section>
+        )}
+
+        {/* Delivery history — what the record actually stores. A resend is not
+            an event in this database, and the panel says so. */}
+        {(deliveredLines.length > 0 || order.completedAt) && (
+          <section>
+            <h3 className="mb-2 font-medium text-fg-muted">ประวัติการส่งมอบ</h3>
+            <ol className="space-y-1 text-xs text-fg-secondary">
+              {deliveredLines.map((item) => (
+                <li key={item.id}>
+                  {item.deliveredAt
+                    ? new Date(item.deliveredAt).toLocaleString('th-TH')
+                    : 'ไม่ทราบเวลา'}{' '}
+                  · ส่งมอบ {item.productNameTh} {item.quantity} หน่วย ·{' '}
+                  {item.codesDelivered} บัญชี
+                </li>
+              ))}
+              {order.completedAt && (
+                <li>
+                  {new Date(order.completedAt).toLocaleString('th-TH')} · ปิดคำสั่งซื้อ
+                </li>
+              )}
+            </ol>
+            <p className="mt-1 text-[11px] text-fg-muted">
+              ประวัติมาจากเวลาส่งมอบของแต่ละรายการ — ระบบไม่ได้เก็บการส่งอีเมลซ้ำ
+            </p>
+          </section>
+        )}
 
         {order.slipVerification && (
           <StatusBanner
@@ -306,22 +425,34 @@ export function OrderDetailWorkspace({
                 </p>
               </div>
             )}
-            <button
-              type="button"
-              onClick={() => onVerify(order.id, bankRef)}
-              disabled={verifying || bankRefTooShort}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-jade-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-jade-500 disabled:opacity-60"
-            >
-              <CheckCircle size={16} aria-hidden="true" />
-              {verifying
-                ? 'กำลังยืนยัน...'
-                : order.status === 'pending_manual_fulfilment'
-                  ? 'ส่งโค้ดอีกครั้ง (หลังเติมสต๊อก)'
-                  : 'ยืนยันการชำระเงิน — ส่งโค้ดทันที'}
-            </button>
-            <p className="mt-2 text-center text-xs text-fg-muted">
-              ระบบจะตัดสต๊อกและส่งโค้ดให้ลูกค้าอัตโนมัติทันทีที่ยืนยัน
-            </p>
+            {/* A blocked order gets no dead primary button: the card above
+                already says what is missing and where to fix it. */}
+            {!(order.status === 'pending_manual_fulfilment' && blockedItem) && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (order.status === 'pending_manual_fulfilment') {
+                      if (canDeliver) setConfirm('deliver');
+                      return;
+                    }
+                    onVerify(order.id, bankRef);
+                  }}
+                  disabled={verifying || bankRefTooShort || !canDeliver}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-jade-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-jade-500 disabled:opacity-60"
+                >
+                  <CheckCircle size={16} aria-hidden="true" />
+                  {verifying
+                    ? 'กำลังส่ง...'
+                    : order.status === 'pending_manual_fulfilment'
+                      ? 'ส่งสินค้าครั้งแรก'
+                      : 'ยืนยันการชำระเงิน — ส่งโค้ดทันที'}
+                </button>
+                <p className="mt-2 text-center text-xs text-fg-muted">
+                  ระบบจะตัดสต๊อกและส่งโค้ดให้ลูกค้าอัตโนมัติทันทีที่ยืนยัน
+                </p>
+              </>
+            )}
           </section>
         )}
 
@@ -329,8 +460,8 @@ export function OrderDetailWorkspace({
           <section className="border-t border-line-subtle pt-4">
             <button
               type="button"
-              onClick={() => onResend(order.id)}
-              disabled={resending}
+              onClick={() => canDeliver && setConfirm('resend')}
+              disabled={resending || !canDeliver}
               className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-line-subtle px-4 py-2.5 text-sm font-semibold text-fg-secondary hover:bg-surface disabled:opacity-60"
             >
               <RefreshCw size={16} aria-hidden="true" />
@@ -455,6 +586,66 @@ export function OrderDetailWorkspace({
           </section>
         )}
       </div>
+
+      {/* Confirmation comes BEFORE the network call: the operator reads the
+          record, the recipient and the stock effect first. */}
+      <Admin3ConfirmDialog
+        open={confirm === 'deliver'}
+        title="ส่งสินค้าครั้งแรก"
+        tone="primary"
+        confirmLabel="ยืนยันส่งครั้งแรก"
+        busy={verifying}
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => {
+          setConfirm(null);
+          onVerify(order.id, '');
+        }}
+        target={[
+          { label: 'เลขคำสั่งซื้อ', value: order.orderNumber },
+          {
+            label: 'สินค้าและตัวเลือก',
+            value: order.items
+              .map((item) => `${item.productNameTh} ${orderLineOptionLabel(item.skuCode)}`.trim())
+              .join(' · '),
+          },
+          {
+            label: 'จำนวน',
+            value: order.items.reduce((sum, item) => sum + item.quantity, 0) + ' หน่วย',
+          },
+          { label: 'ผู้รับ', value: order.customerEmail },
+          { label: 'ช่องทาง', value: 'อีเมลที่บันทึกไว้กับคำสั่งซื้อ' },
+        ]}
+        consequences={[
+          `ตัดสินค้าพร้อมส่ง ${
+            order.items.reduce((sum, item) => sum + item.quantity, 0)
+          } หน่วย`,
+          'เปลี่ยนสถานะเป็นส่งแล้ว และบันทึกเวลาส่งมอบของแต่ละรายการ',
+          'ระบบส่งอีเมลยืนยันพร้อมข้อมูลส่งมอบให้ลูกค้า',
+        ]}
+      />
+
+      <Admin3ConfirmDialog
+        open={confirm === 'resend'}
+        title="ส่งอีเมลเดิมซ้ำ"
+        tone="primary"
+        confirmLabel="ยืนยันส่งซ้ำ"
+        busy={resending}
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => {
+          setConfirm(null);
+          onResend(order.id);
+        }}
+        target={[
+          { label: 'เลขคำสั่งซื้อ', value: order.orderNumber },
+          { label: 'ผู้รับ', value: order.customerEmail },
+          { label: 'ช่องทาง', value: 'อีเมลที่บันทึกไว้กับคำสั่งซื้อ' },
+        ]}
+        consequences={[
+          'ส่งข้อความยืนยันเดิมอีกครั้ง ไม่สร้างข้อมูลส่งมอบใหม่',
+          'ไม่ตัดสต็อกเพิ่ม — ใช้ข้อมูลส่งมอบที่บันทึกไว้',
+          'ระบบไม่เก็บประวัติการส่งซ้ำ — ตรวจว่าลูกค้าได้รับอีเมลจริง',
+        ]}
+      />
     </Drawer>
   );
 }

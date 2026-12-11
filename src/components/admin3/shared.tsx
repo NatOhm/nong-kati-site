@@ -20,7 +20,17 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, ChevronDown, Clock, Inbox, Info, Loader2, X, type LucideIcon } from 'lucide-react';
+import {
+  AlertTriangle,
+  ChevronDown,
+  ChevronRight,
+  Clock,
+  Inbox,
+  Info,
+  Loader2,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 
 import { Badge, type BadgeVariant } from '@/components/ui/Badge';
 import { cn } from '@/utils/cn';
@@ -580,7 +590,9 @@ export function Admin3QueueCard({
     count === 0
       ? (emptyReason ?? 'ไม่มีงานค้างในคิวนี้')
       : [
-          oldestLabel ? `เก่าสุดรอ ${oldestLabel}` : null,
+          // `oldestLabel` carries its own verb ("เปิดรายการมา 3 ชม.") because
+          // only the caller knows which clock the queue measures.
+          oldestLabel ? `เก่าสุด · ${oldestLabel}` : null,
           ageBasis ?? null,
         ]
           .filter(Boolean)
@@ -600,6 +612,12 @@ export function Admin3QueueCard({
           <span className="mt-0.5 block text-xs text-fg-muted">{meta}</span>
         </span>
         <span className="shrink-0 tabular-nums text-[19px] font-bold text-fg">{count}</span>
+        <ChevronRight
+          size={18}
+          strokeWidth={1.65}
+          aria-hidden="true"
+          className="shrink-0 text-fg-placeholder"
+        />
       </Link>
     </li>
   );

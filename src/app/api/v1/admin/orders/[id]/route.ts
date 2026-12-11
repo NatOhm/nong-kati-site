@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { checkPermission, maskEmail, maskPhone } from '@/lib/rbac';
 import { getAdminToken } from '@/lib/adminRequest';
+import { orderReadiness, sellableByVariantFor } from '@/lib/opsQueues';
 
 export const dynamic = 'force-dynamic';
 
@@ -60,6 +61,26 @@ export async function GET(
 
   const slipVerification = order.paymentAttempts[0] ?? null;
 
+  // First-delivery readiness, from the SAME rule the dashboard queue counts
+  // (`orderReadiness` + `sellableStock`). The order page needs to name the exact
+  // variant and the shortfall; recomputing it here with a second formula is how
+  // "ready" and "blocked" start to disagree.
+  const sellable = await sellableByVariantFor(order.items.map((item) => item.variantId ?? ''));
+  const readiness = orderReadiness(
+    order.items.map((item) => ({ variantId: item.variantId, quantity: item.quantity })),
+    sellable,
+  );
+  const readinessLine = new Map(
+    order.items.map((item) => {
+      const available = item.variantId ? (sellable.get(item.variantId) ?? 0) : 0;
+      const short = Math.max(0, item.quantity - available);
+      return [
+        item.id,
+        { variantId: item.variantId, sellable: available, short, blocked: short > 0 },
+      ];
+    }),
+  );
+
   return NextResponse.json({
     id: order.id,
     orderNumber: order.orderNumber,
@@ -98,15 +119,28 @@ export async function GET(
     slipUploadedAt: order.slipUploadedAt?.toISOString() ?? null,
     createdAt: order.createdAt.toISOString(),
     completedAt: order.completedAt?.toISOString() ?? null,
-    items: order.items.map((i) => ({
-      id: i.id,
-      productNameTh: i.productNameTh,
-      skuCode: i.skuCode,
-      quantity: i.quantity,
-      unitPriceThb: Number(i.unitPriceThb),
-      lineTotalThb: Number(i.lineTotalThb),
-      deliveryStatus: i.deliveryStatus,
-      codesDelivered: i._count.giftCodes,
-    })),
+    // Readiness is per line so the drawer can send staff to the EXACT variant
+    // that is short. Counts only — no code, no customer data.
+    readiness: {
+      ready: readiness.ready,
+      blockedLines: readiness.blockedLines,
+    },
+    items: order.items.map((i) => {
+      const line = readinessLine.get(i.id);
+      return {
+        id: i.id,
+        variantId: i.variantId,
+        productNameTh: i.productNameTh,
+        skuCode: i.skuCode,
+        quantity: i.quantity,
+        unitPriceThb: Number(i.unitPriceThb),
+        lineTotalThb: Number(i.lineTotalThb),
+        deliveryStatus: i.deliveryStatus,
+        deliveredAt: i.deliveredAt?.toISOString() ?? null,
+        codesDelivered: i._count.giftCodes,
+        sellable: line?.sellable ?? 0,
+        short: line?.short ?? i.quantity,
+      };
+    }),
   });
 }

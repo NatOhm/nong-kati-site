@@ -278,7 +278,7 @@ export default function AdminTicketsPage(): React.JSX.Element {
         {unreadOnly && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-line bg-surface-sunken px-3 py-2 text-sm">
             <p className="text-fg-secondary">
-              กำลังแสดง: <span className="font-semibold text-fg">ข้อความรอตอบ</span> — บทสนทนาที่ยังไม่มีใครในทีมอ่านข้อความลูกค้า
+              กำลังแสดง: <span className="font-semibold text-fg">ข้อความลูกค้ายังไม่ได้อ่าน</span> — บทสนทนาที่ยังไม่มีใครในทีมเปิดอ่านข้อความลูกค้า
             </p>
             <button
               type="button"
