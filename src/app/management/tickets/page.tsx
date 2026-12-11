@@ -89,6 +89,8 @@ export default function AdminTicketsPage(): React.JSX.Element {
   const [openCount, setOpenCount] = useState(0);
   const [status, setStatus] = useState('');
   const [q, setQ] = useState('');
+  /** Dashboard queue link (`?unread=1`): conversations nobody has read yet. */
+  const [unreadOnly, setUnreadOnly] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -106,6 +108,7 @@ export default function AdminTicketsPage(): React.JSX.Element {
       const params = new URLSearchParams();
       if (status) params.set('status', status);
       if (q.trim()) params.set('q', q.trim());
+      if (unreadOnly) params.set('unread', '1');
       const data = await adminJson<{ items: TicketListItem[]; total: number; openCount: number }>(
         `/api/v1/admin/tickets?${params.toString()}`,
       );
@@ -117,7 +120,14 @@ export default function AdminTicketsPage(): React.JSX.Element {
     } finally {
       setLoading(false);
     }
-  }, [status, q]);
+  }, [status, q, unreadOnly]);
+
+  // The URL is read once, before the first fetch, so the dashboard link lands
+  // on the filtered list instead of flashing every ticket first.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('unread') === '1') setUnreadOnly(true);
+  }, []);
 
   useEffect(() => {
     void load();
@@ -265,6 +275,31 @@ export default function AdminTicketsPage(): React.JSX.Element {
           </ListToolbarGroup>
         </ListToolbar>
 
+        {unreadOnly && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-line bg-surface-sunken px-3 py-2 text-sm">
+            <p className="text-fg-secondary">
+              กำลังแสดง: <span className="font-semibold text-fg">ข้อความรอตอบ</span> — บทสนทนาที่ยังไม่มีใครในทีมอ่านข้อความลูกค้า
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setUnreadOnly(false);
+                const params = new URLSearchParams(window.location.search);
+                params.delete('unread');
+                const query = params.toString();
+                window.history.replaceState(
+                  null,
+                  '',
+                  `${window.location.pathname}${query ? `?${query}` : ''}`,
+                );
+              }}
+              className="rounded-md border border-line-subtle bg-surface px-2.5 py-1 text-xs font-medium text-fg-secondary hover:bg-surface-elevated"
+            >
+              ล้างตัวกรอง
+            </button>
+          </div>
+        )}
+
         {error && (
           <StatusBanner
             tone="error"
@@ -300,9 +335,15 @@ export default function AdminTicketsPage(): React.JSX.Element {
               <TableRowState
                 colSpan={5}
                 kind="empty"
-                title={q.trim() || status ? 'ไม่พบตั๋วที่ตรงกับตัวกรอง' : 'ไม่มีตั๋วในหมวดนี้'}
+                title={
+                  unreadOnly || q.trim() || status ? 'ไม่พบตั๋วที่ตรงกับตัวกรอง' : 'ไม่มีตั๋วในหมวดนี้'
+                }
                 detail={
-                  q.trim() || status ? 'ล้างตัวกรองหรือเปลี่ยนสถานะเพื่อดูรายการอื่น' : undefined
+                  unreadOnly
+                    ? 'ไม่มีบทสนทนาที่ลูกค้ารอคำตอบในขณะนี้ — ไม่ได้หมายความว่าโหลดไม่สำเร็จ'
+                    : q.trim() || status
+                      ? 'ล้างตัวกรองหรือเปลี่ยนสถานะเพื่อดูรายการอื่น'
+                      : undefined
                 }
                 icon={<LifeBuoy size={24} className="text-fg-muted" aria-hidden="true" />}
               />

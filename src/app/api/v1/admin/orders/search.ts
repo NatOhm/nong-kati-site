@@ -8,6 +8,7 @@ import { checkPermission, maskEmail, maskPhone } from '@/lib/rbac';
 import { getAdminToken } from '@/lib/adminRequest';
 import { writeAuditLog } from '@/lib/auditLog';
 import { decryptCode } from '@/lib/crypto/giftCode';
+import { orderIdsInQueue, type OrderQueueId } from '@/lib/opsQueues';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,6 +36,12 @@ export async function GET_search(req: NextRequest): Promise<NextResponse> {
   const status = url.searchParams.get('status');
   const from = url.searchParams.get('from');
   const to = url.searchParams.get('to');
+  // `queue` is the dashboard's link into this list. It reuses the exact rule
+  // the dashboard counted with (src/lib/opsQueues.ts), so the badge and the
+  // page cannot disagree. `status` still applies on top when both are given.
+  const rawQueue = url.searchParams.get('queue');
+  const queue: OrderQueueId | null =
+    rawQueue === 'slip' || rawQueue === 'blocked' || rawQueue === 'ready' ? rawQueue : null;
   const requestedTake = Number(url.searchParams.get('take') ?? 50);
   if (!Number.isInteger(requestedTake) || requestedTake < 1) {
     return NextResponse.json({ error: 'INVALID_TAKE' }, { status: 400 });
@@ -46,6 +53,15 @@ export async function GET_search(req: NextRequest): Promise<NextResponse> {
   if (email) where.customerEmail = { contains: email };
   if (orderNumber) where.orderNumber = { contains: orderNumber };
   if (status) where.status = status;
+  if (queue) {
+    const ids = await orderIdsInQueue(queue);
+    // An empty queue must return an empty list, not an unfiltered one: a
+    // filter that silently disappears reads as "nothing to do".
+    if (ids.length === 0) {
+      return NextResponse.json({ orders: [], statusCounts: {}, queue });
+    }
+    where.id = { in: ids };
+  }
   if (from || to) {
     where.createdAt = {
       ...(from ? { gte: new Date(from) } : {}),
@@ -144,6 +160,7 @@ export async function GET_search(req: NextRequest): Promise<NextResponse> {
   return NextResponse.json({
     orders: mappedOrders,
     statusCounts,
+    ...(queue ? { queue } : {}),
   });
 }
 

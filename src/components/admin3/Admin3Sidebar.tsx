@@ -59,7 +59,7 @@ function Brand({ collapsed = false }: { collapsed?: boolean }): React.JSX.Elemen
         href="/management/dashboard"
         aria-label="Nong-Kati Admin"
         className={cn(
-          'flex min-w-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg-brand',
+          'flex min-w-0 items-center gap-2.5 rounded-[8px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg-brand',
           collapsed && 'justify-center',
         )}
       >
@@ -111,7 +111,7 @@ function WorkspaceNode({
           aria-label={workspace.label}
           title={workspace.label}
           className={cn(
-            'flex h-10 items-center justify-center rounded-lg transition-colors',
+            'flex h-10 items-center justify-center rounded-[8px] transition-colors',
             active
               ? 'bg-[var(--admin-nav-active-bg)] text-[var(--admin-nav-active-fg)]'
               : 'text-fg-muted hover:bg-[var(--admin-nav-hover-bg)] hover:text-fg',
@@ -127,7 +127,7 @@ function WorkspaceNode({
     <li>
       <div
         className={cn(
-          'flex items-center rounded-lg transition-colors',
+          'flex items-center rounded-[8px] transition-colors',
           active
             ? 'bg-[var(--admin-nav-active-bg)] text-[var(--admin-nav-active-fg)]'
             : 'text-fg-muted hover:bg-[var(--admin-nav-hover-bg)] hover:text-fg',
@@ -153,7 +153,7 @@ function WorkspaceNode({
           aria-expanded={open}
           aria-controls={`admin3-panel-${workspace.id}`}
           aria-label={`${open ? 'ย่อ' : 'ขยาย'}เมนู ${workspace.label}`}
-          className="shrink-0 rounded-md p-1.5 pr-2.5 text-fg-placeholder hover:text-fg"
+          className="shrink-0 rounded-[6px] p-1.5 pr-2.5 text-fg-placeholder hover:text-fg"
         >
           <ChevronDown
             size={14}
@@ -178,10 +178,15 @@ function WorkspaceNode({
                 {...(onNavigate ? { onClick: onNavigate } : {})}
                 aria-current={isPage ? 'page' : isLocation ? 'location' : undefined}
                 className={cn(
-                  'flex items-center rounded-md border-l-2 py-1.5 pl-[9px] pr-2 text-[13px] transition-colors',
+                  'flex items-center rounded-[6px] border-l-2 py-1.5 pl-[9px] pr-2 text-[13px] transition-colors',
+                  // The approved V2 selection is a warm filled row, not a plain
+                  // text colour: it has to read as "you are here" from across
+                  // the room, in the expanded rail too.
                   isPage
-                    ? 'border-l-[var(--admin-nav-active-fg)] bg-surface font-semibold text-fg'
-                    : 'border-l-transparent text-fg-muted hover:bg-surface hover:text-fg',
+                    ? 'border-l-[var(--admin-nav-active-fg)] bg-[var(--admin-nav-active-bg)] font-semibold text-[var(--admin-nav-active-fg)]'
+                    : isLocation
+                      ? 'border-l-transparent font-medium text-fg hover:bg-[var(--admin-nav-hover-bg)]'
+                      : 'border-l-transparent text-fg-muted hover:bg-[var(--admin-nav-hover-bg)] hover:text-fg',
                 )}
               >
                 <span className="truncate">{destination.label}</span>
@@ -387,7 +392,7 @@ export function Admin3Sidebar({
               </span>
               <button
                 onClick={onCloseMobile}
-                className="rounded p-2 text-fg-placeholder hover:bg-surface hover:text-fg"
+                className="rounded-[6px] p-2 text-fg-placeholder hover:bg-surface hover:text-fg"
                 aria-label="ปิดเมนู"
               >
                 <X size={20} strokeWidth={1.5} />
@@ -397,7 +402,7 @@ export function Admin3Sidebar({
               <Link
                 href="/"
                 onClick={onCloseMobile}
-                className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-fg-muted hover:bg-surface hover:text-fg"
+                className="flex items-center gap-3 rounded-[8px] px-3 py-2.5 text-sm font-medium text-fg-muted hover:bg-surface hover:text-fg"
               >
                 <Store size={20} strokeWidth={1.5} aria-hidden="true" />
                 <span>กลับหน้าร้าน</span>

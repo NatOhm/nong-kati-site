@@ -42,6 +42,12 @@ import { cn } from '@/utils/cn';
 import { type AdminRole } from '@/types/auth';
 
 const SIDEBAR_COLLAPSED_KEY = 'nk_admin3_sidebar_collapsed';
+/**
+ * Where the rail starts compact, as the approved V2 prototype does: at tablet
+ * widths (≤ 1040 px) the 66 px icon rail is the default, and a desktop starts
+ * expanded. An explicit toggle is remembered and wins over this default.
+ */
+const TABLET_RAIL_QUERY = '(max-width: 1040px)';
 
 export interface Admin3ShellProps {
   children: React.ReactNode;
@@ -74,11 +80,15 @@ export function Admin3Shell({
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    let stored: string | null = null;
     try {
-      if (window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1') setSidebarCollapsed(true);
+      stored = window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
     } catch {
-      /* storage unavailable — stay expanded */
+      /* storage unavailable — fall through to the width default */
     }
+    if (stored === '1') setSidebarCollapsed(true);
+    else if (stored === '0') setSidebarCollapsed(false);
+    else setSidebarCollapsed(window.matchMedia(TABLET_RAIL_QUERY).matches);
   }, []);
 
   useEffect(() => {
@@ -178,7 +188,7 @@ export function Admin3Shell({
   if (identityState.status === 'error') {
     return (
       <div className="flex min-h-screen items-center justify-center bg-surface-base p-6">
-        <div className="w-full max-w-md rounded-xl border border-line-subtle bg-surface p-6 shadow-clay-lg">
+        <div className="w-full max-w-md rounded-[12px] border border-line-subtle bg-surface p-6 shadow-clay-lg">
           <div className="mb-3 flex items-center gap-2">
             <BrandImage asset="mascot-base" sizes="32px" className="h-8 w-8" />
             <span className="font-display text-[17px] font-semibold text-fg">Nong-Kati</span>
@@ -195,7 +205,7 @@ export function Admin3Shell({
             <button
               type="button"
               onClick={retryIdentity}
-              className="inline-flex items-center gap-1.5 rounded-md bg-surface-brand-subtle px-3 py-2 text-sm font-medium text-fg-brand"
+              className="inline-flex items-center gap-1.5 rounded-[8px] bg-surface-brand-subtle px-3 py-2 text-sm font-medium text-fg-brand"
             >
               <RefreshCw size={15} strokeWidth={1.5} aria-hidden="true" />
               ลองอีกครั้ง
@@ -203,14 +213,14 @@ export function Admin3Shell({
             <button
               type="button"
               onClick={() => void handleLogout()}
-              className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-fg-muted hover:bg-surface"
+              className="inline-flex items-center gap-1.5 rounded-[8px] px-3 py-2 text-sm font-medium text-fg-muted hover:bg-surface"
             >
               <LogOut size={15} strokeWidth={1.5} aria-hidden="true" />
               ออกจากระบบ
             </button>
             <Link
               href="/management/login"
-              className="inline-flex items-center rounded-md px-3 py-2 text-sm text-fg-placeholder hover:text-fg"
+              className="inline-flex items-center rounded-[8px] px-3 py-2 text-sm text-fg-placeholder hover:text-fg"
             >
               ไปหน้าเข้าสู่ระบบ
             </Link>
@@ -254,7 +264,7 @@ export function Admin3Shell({
         {/* Skip link: the first Tab stop of every admin page. */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-surface-elevated focus:px-3 focus:py-2 focus:text-sm focus:text-fg"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-[6px] focus:bg-surface-elevated focus:px-3 focus:py-2 focus:text-sm focus:text-fg"
         >
           ข้ามไปยังเนื้อหา
         </a>

@@ -53,7 +53,7 @@ export const ADMIN3_ROLE_LABELS: Record<AdminRole, string> = {
 
 /** One control shape for the whole row, as the prototype draws it. */
 const SQUARE =
-  'grid h-[35px] w-[35px] shrink-0 place-items-center rounded-lg border border-line-subtle bg-surface text-fg-muted transition-colors hover:bg-surface-base hover:text-fg';
+  'grid h-[35px] w-[35px] shrink-0 place-items-center rounded-[8px] border border-line-subtle bg-surface text-fg-muted transition-colors hover:bg-surface-base hover:text-fg';
 
 export function Admin3TopBar({
   staffName,
@@ -173,7 +173,7 @@ export function Admin3TopBar({
 
         {/* Identity + role: the role is the reason a button may be missing, so
             it stays visible from md up rather than hidden in a menu. */}
-        <div className="hidden items-center gap-[7px] rounded-lg border border-line-subtle bg-surface py-1 pl-1 pr-2.5 md:flex">
+        <div className="hidden items-center gap-[7px] rounded-[8px] border border-line-subtle bg-surface py-1 pl-1 pr-2.5 md:flex">
           <span
             aria-hidden="true"
             className="grid h-[25px] w-[25px] shrink-0 place-items-center rounded-full bg-[var(--admin-avatar-bg)] text-xs font-bold text-[var(--admin-avatar-fg)]"

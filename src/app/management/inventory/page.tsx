@@ -182,6 +182,8 @@ export default function AdminInventoryPage(): React.JSX.Element {
   const [err, setErr] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [showInactive, setShowInactive] = useState(true);
+  /** Dashboard queue link (`?low=1`). */
+  const [lowOnly, setLowOnly] = useState(false);
   const [draft, setDraft] = useState<EditDraft | null>(null);
   const [saving, setSaving] = useState(false);
   const [toggling, setToggling] = useState<string | null>(null);
@@ -342,6 +344,9 @@ export default function AdminInventoryPage(): React.JSX.Element {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return items.filter((i) => {
+      // Dashboard queue link (`?low=1`): only products at or below the alert
+      // line, counted with the same product-level estimate the badge uses.
+      if (lowOnly && !(i.isActive && i.estimatedAvailable <= LOW_STOCK_THRESHOLD)) return false;
       if (!showInactive && !i.isActive) return false;
       if (!q) return true;
       return (
@@ -350,7 +355,7 @@ export default function AdminInventoryPage(): React.JSX.Element {
         i.categoryName.toLowerCase().includes(q)
       );
     });
-  }, [items, query, showInactive]);
+  }, [items, query, showInactive, lowOnly]);
 
   /**
    * The footer distinguishes two units that used to share one word:
@@ -365,6 +370,12 @@ export default function AdminInventoryPage(): React.JSX.Element {
   const lowCount = items.filter(
     (i) => i.isActive && i.estimatedAvailable <= LOW_STOCK_THRESHOLD,
   ).length;
+
+  // The dashboard's low-stock queue links here with `?low=1`; read it before
+  // the first paint so the filtered list is what the operator sees.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('low') === '1') setLowOnly(true);
+  }, []);
 
   const toggleActive = async (item: InventoryItem) => {
     setErr(null);
@@ -592,6 +603,32 @@ export default function AdminInventoryPage(): React.JSX.Element {
   return (
     <AdminShell staffRole="super_admin" breadcrumbs={[{ label: 'คลังสินค้า' }]}>
       <div className="space-y-6">
+        {lowOnly && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-line bg-surface-sunken px-3 py-2 text-sm">
+            <p className="text-fg-secondary">
+              กำลังแสดง: <span className="font-semibold text-fg">สต็อกต่ำกว่าระดับแจ้งเตือน</span>{' '}
+              ({filtered.length} สินค้า) — ใช้ตัวเลขประมาณการที่พร้อมส่งจริง
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setLowOnly(false);
+                const params = new URLSearchParams(window.location.search);
+                params.delete('low');
+                const query = params.toString();
+                window.history.replaceState(
+                  null,
+                  '',
+                  `${window.location.pathname}${query ? `?${query}` : ''}`,
+                );
+              }}
+              className="rounded-md border border-line-subtle bg-surface px-2.5 py-1 text-xs font-medium text-fg-secondary hover:bg-surface-elevated"
+            >
+              ล้างตัวกรอง
+            </button>
+          </div>
+        )}
+
         {/* ── Header ── */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>

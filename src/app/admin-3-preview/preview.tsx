@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { Archive } from 'lucide-react';
 
 import { Admin3Shell } from '@/components/admin3/Admin3Shell';
-import { Admin3ConfirmDialog } from '@/components/admin3/shared';
+import { Admin3Button, Admin3ConfirmDialog } from '@/components/admin3/shared';
 import {
   Admin3DataTable,
   Admin3EmptyState,
@@ -21,7 +21,6 @@ import {
   Admin3Status,
   type Admin3Column,
 } from '@/components/admin3/shared';
-import { Button } from '@/components/ui/Button';
 
 interface DemoOrder {
   id: string;
@@ -74,10 +73,10 @@ export function Admin3Preview(): React.JSX.Element {
             description="ข้อมูลตัวอย่างสำหรับตรวจหน้าตา Admin 3.0 — ไม่ใช่ข้อมูลลูกค้าจริง"
             actions={
               <>
-                <Button variant="secondary" size="sm">
-                  ส่งออกรายงาน
-                </Button>
-                <Button size="sm">เปิดคำสั่งซื้อ</Button>
+                <Admin3Button size="sm">ส่งออกรายงาน</Admin3Button>
+                <Admin3Button size="sm" variant="primary">
+                  เปิดคำสั่งซื้อ
+                </Admin3Button>
               </>
             }
           />
@@ -161,9 +160,9 @@ export function Admin3Preview(): React.JSX.Element {
                 <p className="mt-1 text-xs text-fg-muted">
                   ปุ่มนี้เปิดกล่องยืนยันเท่านั้น ไม่ได้คืนเงินหรือแตะข้อมูลใด ๆ
                 </p>
-                <Button variant="secondary" size="sm" className="mt-3" onClick={() => setDialogOpen(true)}>
+                <Admin3Button size="sm" className="mt-3" onClick={() => setDialogOpen(true)}>
                   เปิดกล่องยืนยัน (ตัวอย่าง)
-                </Button>
+                </Admin3Button>
                 <Admin3PermissionNote permission="orders:refund" action="การคืนเงินทำได้โดย" className="mt-3" />
               </div>
             </section>
@@ -179,9 +178,10 @@ export function Admin3Preview(): React.JSX.Element {
                 subject="คำสั่งซื้อที่รอตรวจสลิป"
                 filtered
                 action={
-                  <Button variant="secondary" size="sm" leftIcon={<Archive size={14} />}>
+                  <Admin3Button size="sm">
+                    <Archive size={14} aria-hidden="true" />
                     ล้างตัวกรอง
-                  </Button>
+                  </Admin3Button>
                 }
               />
             </div>

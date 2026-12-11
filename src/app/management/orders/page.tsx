@@ -28,6 +28,7 @@ import {
   withStatusColors,
 } from '@/lib/orderStatus';
 import { slipCheckLabel } from '@/lib/slipCheckReason';
+import { QUEUE_LABEL, type OrderQueueId } from '@/lib/opsQueueCopy';
 
 /**
  * Admin Orders — real data from /api/v1/admin/orders.
@@ -103,6 +104,12 @@ export default function AdminOrdersPage(): React.JSX.Element {
   const [statusCounts, setStatusCounts] = useState<Record<string, number>>({});
   const [selectedOrder, setSelectedOrder] = useState<OrderDetail | null>(null);
   const [statusFilter, setStatusFilter] = useState('');
+  /**
+   * Operational queue from the dashboard link (`?queue=slip|blocked|ready`).
+   * The server applies the SAME rule the dashboard counted with, so the badge
+   * and this list cannot disagree.
+   */
+  const [queueFilter, setQueueFilter] = useState<OrderQueueId | null>(null);
   /** A `?status=` the route does not recognise — reported, never applied. */
   const [invalidStatus, setInvalidStatus] = useState<string | null>(null);
   /** The URL is read once before the first fetch, so a deep link loads filtered. */
@@ -144,6 +151,7 @@ export default function AdminOrdersPage(): React.JSX.Element {
       if (statusFilter) params.set('status', statusFilter);
       if (emailFilter) params.set('email', emailFilter);
       if (orderNumberFilter) params.set('orderNumber', orderNumberFilter);
+      if (queueFilter) params.set('queue', queueFilter);
       const data = await adminJson<{ orders: OrderRow[]; statusCounts: Record<string, number> }>(
         `/api/v1/admin/orders/search${params.size ? `?${params}` : ''}`,
         { signal: controller.signal },
@@ -162,7 +170,7 @@ export default function AdminOrdersPage(): React.JSX.Element {
     } finally {
       if (loadAbortRef.current === controller) setLoading(false);
     }
-  }, [statusFilter, emailFilter, orderNumberFilter]);
+  }, [statusFilter, emailFilter, orderNumberFilter, queueFilter]);
 
   // Deep links are applied BEFORE the first fetch: a refused delete arrives as
   // `?orderNumber=NK-…`, and the pending-delivery KPI arrives as
@@ -183,6 +191,10 @@ export default function AdminOrdersPage(): React.JSX.Element {
       if (Object.hasOwn(STATUS_LABELS, rawStatus)) setStatusFilter(rawStatus);
       else setInvalidStatus(rawStatus);
     }
+    const rawQueue = params.get('queue');
+    if (rawQueue === 'slip' || rawQueue === 'blocked' || rawQueue === 'ready') {
+      setQueueFilter(rawQueue);
+    }
     setUrlReady(true);
   }, []);
 
@@ -197,10 +209,14 @@ export default function AdminOrdersPage(): React.JSX.Element {
    */
   const applyStatus = (next: string) => {
     setStatusFilter(next);
+    // A status chip is a different question from a queue: choosing one clears
+    // the queue so the header never claims a rule the rows do not follow.
+    setQueueFilter(null);
     setInvalidStatus(null);
     const params = new URLSearchParams(window.location.search);
     if (next) params.set('status', next);
     else params.delete('status');
+    params.delete('queue');
     const query = params.toString();
     window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
   };
@@ -482,6 +498,34 @@ export default function AdminOrdersPage(): React.JSX.Element {
           </ListToolbarGroup>
         </ListToolbar>
 
+        {/* Queue banner — the dashboard sent us here with a rule, so say which
+            one and offer a way back to the full list. */}
+        {queueFilter && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-line bg-surface-sunken px-3 py-2 text-sm">
+            <p className="text-fg-secondary">
+              กำลังแสดงคิว: <span className="font-semibold text-fg">{QUEUE_LABEL[queueFilter]}</span>{' '}
+              ({orders.length} รายการ) · กฎเดียวกับที่แดชบอร์ดนับ
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setQueueFilter(null);
+                const params = new URLSearchParams(window.location.search);
+                params.delete('queue');
+                const query = params.toString();
+                window.history.replaceState(
+                  null,
+                  '',
+                  `${window.location.pathname}${query ? `?${query}` : ''}`,
+                );
+              }}
+              className="rounded-md border border-line-subtle bg-surface px-2.5 py-1 text-xs font-medium text-fg-secondary hover:bg-surface-elevated"
+            >
+              ล้างคิว
+            </button>
+          </div>
+        )}
+
         {/* Status filter tabs — `aria-pressed` carries the current one, so the
             chip row is a filter, not a set of one-way buttons. */}
         <div className="flex flex-wrap gap-2">
@@ -552,14 +596,16 @@ export default function AdminOrdersPage(): React.JSX.Element {
                 colSpan={8}
                 kind="empty"
                 title={
-                  statusFilter || emailFilter || orderNumberFilter
+                  queueFilter || statusFilter || emailFilter || orderNumberFilter
                     ? 'ไม่พบคำสั่งซื้อที่ตรงกับตัวกรอง'
                     : 'ยังไม่มีคำสั่งซื้อ'
                 }
                 detail={
-                  statusFilter || emailFilter || orderNumberFilter
-                    ? 'ล้างตัวกรองหรือเปลี่ยนสถานะเพื่อดูรายการอื่น'
-                    : undefined
+                  queueFilter
+                    ? 'คิวนี้ว่างเมื่อกฎไม่ตรงกับคำสั่งซื้อใดเลย — ไม่ได้หมายความว่าระบบโหลดไม่สำเร็จ'
+                    : statusFilter || emailFilter || orderNumberFilter
+                      ? 'ล้างตัวกรองหรือเปลี่ยนสถานะเพื่อดูรายการอื่น'
+                      : undefined
                 }
               />
             ) : (

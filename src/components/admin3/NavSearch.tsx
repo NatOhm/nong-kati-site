@@ -109,12 +109,12 @@ export function NavSearch({ role, className }: NavSearchProps): React.JSX.Elemen
           onFocus={() => setOpen(query.trim().length > 0)}
           onKeyDown={onKeyDown}
           placeholder="ค้นหาเมนู…"
-          className="h-[35px] w-full rounded-lg border border-line-subtle bg-surface pl-8 pr-3 text-sm text-fg placeholder:text-fg-placeholder focus:border-line-brand focus:outline-none md:w-[170px] lg:w-[215px]"
+          className="h-[35px] w-full rounded-[8px] border border-line-subtle bg-surface pl-8 pr-3 text-sm text-fg placeholder:text-fg-placeholder focus:border-line-brand focus:outline-none md:w-[170px] lg:w-[215px]"
         />
       </div>
 
       {open && query.trim().length > 0 && (
-        <div className="absolute right-0 top-11 z-30 w-80 overflow-hidden rounded-lg border border-line-subtle bg-surface-elevated shadow-clay-lg">
+        <div className="absolute right-0 top-11 z-30 w-80 overflow-hidden rounded-[12px] border border-line-subtle bg-surface-elevated shadow-clay-lg">
           {hits.length === 0 ? (
             <p className="px-3 py-3 text-sm text-fg-muted" role="status">
               ไม่พบเมนูที่ตรงกับ “{query}”

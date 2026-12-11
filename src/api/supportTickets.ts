@@ -117,6 +117,8 @@ export interface AdminTicketListItem {
 export async function adminListTickets(params: {
   status?: string;
   q?: string;
+  /** Only conversations with an unread customer message (dashboard queue). */
+  unreadOnly?: boolean;
   page: number;
   pageSize: number;
 }): Promise<{
@@ -127,6 +129,11 @@ export async function adminListTickets(params: {
 }> {
   const where = {
     ...(params.status ? { status: params.status } : {}),
+    // The same predicate `/api/v1/admin/tickets/unread` counts with, so the
+    // dashboard badge and this filtered list cannot disagree.
+    ...(params.unreadOnly
+      ? { messages: { some: { authorType: 'customer', readByAdminAt: null } } }
+      : {}),
     ...(params.q
       ? {
           OR: [

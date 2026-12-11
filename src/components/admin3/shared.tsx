@@ -19,12 +19,63 @@
  */
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { AlertTriangle, ChevronDown, Clock, Inbox, Info, Loader2, X } from 'lucide-react';
+import Link from 'next/link';
+import { AlertTriangle, ChevronDown, Clock, Inbox, Info, Loader2, X, type LucideIcon } from 'lucide-react';
 
 import { Badge, type BadgeVariant } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
 import { cn } from '@/utils/cn';
 import { type AdminRole, ROLE_PERMISSIONS, type Permission } from '@/types/auth';
+
+// ─── Button ────────────────────────────────────────────────────────────────
+
+export type Admin3ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
+
+export interface Admin3ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: Admin3ButtonVariant;
+  size?: 'sm' | 'md';
+  loading?: boolean;
+}
+
+/**
+ * The administrator button, copied from the approved V2 prototype: a flat
+ * 8 px-radius control with one hairline border. No clay shadow, no pill, no
+ * hover scale — those belong to the storefront, and the shop's own customers
+ * should not meet the admin look any more than the reverse.
+ */
+const ADMIN3_BUTTON_VARIANT: Record<Admin3ButtonVariant, string> = {
+  primary: 'border-[#3b2a23] bg-[#3b2a23] text-white hover:bg-[#593c2d]',
+  secondary: 'border-line-subtle bg-surface text-fg hover:bg-surface-base',
+  danger: 'border-crimson-700 bg-crimson-500 text-white hover:bg-crimson-600',
+  ghost: 'border-transparent bg-transparent text-fg-muted hover:bg-surface-base hover:text-fg',
+};
+
+export function Admin3Button({
+  variant = 'secondary',
+  size = 'md',
+  loading = false,
+  disabled,
+  className,
+  children,
+  ...props
+}: Admin3ButtonProps): React.JSX.Element {
+  return (
+    <button
+      type="button"
+      disabled={disabled ?? loading}
+      aria-busy={loading || undefined}
+      className={cn(
+        'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[8px] border text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50',
+        size === 'sm' ? 'h-9 px-3.5' : 'h-10 px-4',
+        ADMIN3_BUTTON_VARIANT[variant],
+        className,
+      )}
+      {...props}
+    >
+      {loading && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
+      {children}
+    </button>
+  );
+}
 
 // ─── Header + actions ──────────────────────────────────────────────────────
 
@@ -121,7 +172,7 @@ export function Admin3FilterBar({
   return (
     <div
       className={cn(
-        'flex flex-wrap items-end gap-2 rounded-lg border border-line-subtle bg-surface p-3',
+        'flex flex-wrap items-end gap-2 rounded-[12px] border border-line-subtle bg-surface p-3',
         className,
       )}
       role="search"
@@ -137,15 +188,15 @@ export function Admin3FilterBar({
             value={search.value}
             onChange={(event) => search.onChange(event.target.value)}
             placeholder={search.placeholder ?? 'พิมพ์เพื่อค้นหา'}
-            className="h-9 w-full rounded-md border border-line bg-surface-elevated px-3 text-sm text-fg placeholder:text-fg-placeholder focus:border-line-brand focus:outline-none"
+            className="h-9 w-full rounded-[6px] border border-line bg-surface-elevated px-3 text-sm text-fg placeholder:text-fg-placeholder focus:border-line-brand focus:outline-none"
           />
         </div>
       )}
       {children}
       {onReset && (
-        <Button variant="ghost" size="sm" onClick={onReset} disabled={resetDisabled}>
+        <Admin3Button variant="ghost" size="sm" onClick={onReset} disabled={resetDisabled}>
           ล้างตัวกรอง
-        </Button>
+        </Admin3Button>
       )}
     </div>
   );
@@ -181,7 +232,7 @@ export function Admin3DateRange({
           type="date"
           value={from}
           onChange={(event) => onChange({ from: event.target.value, to })}
-          className="h-9 rounded-md border border-line bg-surface-elevated px-2 text-sm text-fg"
+          className="h-9 rounded-[6px] border border-line bg-surface-elevated px-2 text-sm text-fg"
         />
         <span aria-hidden="true" className="text-fg-placeholder">
           –
@@ -194,7 +245,7 @@ export function Admin3DateRange({
           type="date"
           value={to}
           onChange={(event) => onChange({ from, to: event.target.value })}
-          className="h-9 rounded-md border border-line bg-surface-elevated px-2 text-sm text-fg"
+          className="h-9 rounded-[6px] border border-line bg-surface-elevated px-2 text-sm text-fg"
         />
       </div>
       {hint && <p className="mt-1 text-xs text-fg-placeholder">{hint}</p>}
@@ -255,7 +306,7 @@ export function Admin3DataTable<T>({
   }
 
   return (
-    <div className={cn('overflow-x-auto rounded-lg border border-line-subtle', className)}>
+    <div className={cn('overflow-x-auto rounded-[12px] border border-line-subtle', className)}>
       <table className="w-full border-collapse text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -327,7 +378,7 @@ export function Admin3EmptyState({
       ? 'ข้อมูลอาจมีอยู่ แต่ถูกตัวกรองหรือคำค้นซ่อนไว้ ลองล้างตัวกรองแล้วดูใหม่'
       : 'เมื่อมีข้อมูล ระบบจะแสดงที่นี่');
   return (
-    <div className="rounded-lg border border-dashed border-line bg-surface p-8 text-center">
+    <div className="rounded-[12px] border border-dashed border-line bg-surface p-8 text-center">
       <Inbox className="mx-auto mb-3 text-fg-placeholder" size={28} strokeWidth={1.5} aria-hidden="true" />
       <p className="font-medium text-fg">{heading}</p>
       <p className="mx-auto mt-1 max-w-md text-sm text-fg-muted">{body}</p>
@@ -344,7 +395,7 @@ export function Admin3LoadingState({
   rows?: number;
 }): React.JSX.Element {
   return (
-    <div role="status" aria-live="polite" className="rounded-lg border border-line-subtle bg-surface p-4">
+    <div role="status" aria-live="polite" className="rounded-[12px] border border-line-subtle bg-surface p-4">
       <span className="sr-only">{label}</span>
       <div className="mb-3 flex items-center gap-2 text-sm text-fg-muted">
         <Loader2 className="animate-spin" size={16} aria-hidden="true" />
@@ -371,16 +422,16 @@ export function Admin3ErrorState({
   onRetry,
 }: Admin3ErrorStateProps): React.JSX.Element {
   return (
-    <div role="alert" className="rounded-lg border border-line-error bg-surface p-6">
+    <div role="alert" className="rounded-[12px] border border-line-error bg-surface p-6">
       <div className="flex items-start gap-3">
         <AlertTriangle className="mt-0.5 shrink-0 text-fg-error" size={20} aria-hidden="true" />
         <div className="min-w-0">
           <p className="font-medium text-fg">{title}</p>
           <p className="mt-1 text-sm text-fg-muted">{message}</p>
           {onRetry && (
-            <Button variant="secondary" size="sm" className="mt-3" onClick={onRetry}>
+            <Admin3Button size="sm" className="mt-3" onClick={onRetry}>
               ลองอีกครั้ง
-            </Button>
+            </Admin3Button>
           )}
         </div>
       </div>
@@ -486,6 +537,74 @@ export function Admin3QueueItem({
   );
 }
 
+// ─── Operational queue card ────────────────────────────────────────────────
+
+const QUEUE_MARK_TONE = {
+  neutral: 'bg-surface-sunken text-fg-muted',
+  warning: 'bg-[#f7e7cb] text-[#784411]',
+  danger: 'bg-[#f7e2db] text-[#892f22]',
+  info: 'bg-[#e9edf5] text-[#3d5379]',
+  success: 'bg-[#e5efe8] text-[#265845]',
+} as const;
+
+export interface Admin3QueueCardProps {
+  icon: LucideIcon;
+  label: string;
+  count: number;
+  href: string;
+  /** Age of the oldest item, already formatted. Null = not measurable. */
+  oldestLabel?: string | null;
+  /** What the age is measured from; shown so the number is not a guess. */
+  ageBasis?: string | null;
+  /** Why the queue is empty. Printed instead of a zero-only row. */
+  emptyReason?: string;
+  tone?: keyof typeof QUEUE_MARK_TONE;
+}
+
+/**
+ * One row of "งานที่ต้องจัดการ": the queue's own count, the oldest wait, and
+ * the destination that applies the same rule. A zero row still says why it is
+ * zero, so an empty queue never looks like a failed load.
+ */
+export function Admin3QueueCard({
+  icon: Icon,
+  label,
+  count,
+  href,
+  oldestLabel,
+  ageBasis,
+  emptyReason,
+  tone = 'neutral',
+}: Admin3QueueCardProps): React.JSX.Element {
+  const meta =
+    count === 0
+      ? (emptyReason ?? 'ไม่มีงานค้างในคิวนี้')
+      : [
+          oldestLabel ? `เก่าสุดรอ ${oldestLabel}` : null,
+          ageBasis ?? null,
+        ]
+          .filter(Boolean)
+          .join(' · ');
+
+  return (
+    <li>
+      <Link
+        href={href}
+        className="flex min-h-[61px] items-center gap-3 border-b border-line-subtle px-4 py-3 last:border-b-0 hover:bg-surface-base"
+      >
+        <span className={cn('grid shrink-0 place-items-center rounded-[6px] p-2', QUEUE_MARK_TONE[tone])}>
+          <Icon size={18} strokeWidth={1.65} aria-hidden={true} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[15px] font-semibold text-fg">{label}</span>
+          <span className="mt-0.5 block text-xs text-fg-muted">{meta}</span>
+        </span>
+        <span className="shrink-0 tabular-nums text-[19px] font-bold text-fg">{count}</span>
+      </Link>
+    </li>
+  );
+}
+
 // ─── Financial metric with provenance ──────────────────────────────────────
 
 export interface Admin3MetricProps {
@@ -523,7 +642,7 @@ export function Admin3Metric({
   const [open, setOpen] = useState(false);
   const panelId = useId();
   return (
-    <div className={cn('rounded-lg border border-line-subtle bg-surface p-4', className)}>
+    <div className={cn('rounded-[12px] border border-line-subtle bg-surface p-4', className)}>
       <p className="text-xs text-fg-muted">{label}</p>
       {/* Prototype metric value: 29 px, tabular figures. */}
       <p className="mt-[3px] text-[29px] font-bold leading-tight tracking-[-0.65px] tabular-nums text-fg">
@@ -634,8 +753,12 @@ export function Admin3ConfirmDialog({
 
   if (!open) return null;
 
+  // V2 chrome: a dimmed, unblurred backdrop; a plain bordered panel; and a
+  // footer separated by its own rule. The destructive colour stays on the
+  // confirm button only, so a heavy red surface never becomes the background
+  // of a mis-click.
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-clay-950/50 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#30251f]/55 p-4">
       <div
         ref={panelRef}
         role="alertdialog"
@@ -643,28 +766,31 @@ export function Admin3ConfirmDialog({
         aria-labelledby={titleId}
         aria-describedby={descId}
         tabIndex={-1}
-        className="w-full max-w-lg rounded-xl border border-line-subtle bg-surface-elevated p-5 shadow-clay-lg outline-none"
+        className="max-h-[calc(100dvh-28px)] w-full max-w-[555px] overflow-auto rounded-[14px] border border-line-subtle bg-surface-elevated shadow-clay-lg outline-none"
       >
-        <div className="flex items-start justify-between gap-3">
-          <h2 id={titleId} className="font-semibold text-lg text-fg">
+        <div className="flex items-start justify-between gap-3 border-b border-line-subtle px-5 py-3.5">
+          <h2 id={titleId} className="text-lg font-semibold text-fg">
             {title}
           </h2>
           <button
             type="button"
             onClick={onCancel}
-            className="rounded p-1 text-fg-placeholder hover:bg-surface hover:text-fg"
+            className="rounded-[6px] p-1 text-fg-placeholder hover:bg-surface hover:text-fg"
             aria-label="ปิดหน้าต่างยืนยัน"
           >
             <X size={18} strokeWidth={1.5} />
           </button>
         </div>
 
-        <div id={descId} className="mt-3 space-y-3 text-sm">
-          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-md bg-surface-sunken px-3 py-2">
+        <div id={descId} className="space-y-4 px-5 py-4 text-sm">
+          <dl className="divide-y divide-line-subtle border-y border-line-subtle">
             {target.map((row) => (
-              <div key={row.label} className="contents">
+              <div
+                key={row.label}
+                className="grid grid-cols-[minmax(100px,0.8fr)_minmax(0,1.45fr)] gap-3 py-2"
+              >
                 <dt className="text-fg-muted">{row.label}</dt>
-                <dd className="text-right font-medium text-fg">{row.value}</dd>
+                <dd className="break-words font-semibold text-fg">{row.value}</dd>
               </div>
             ))}
           </dl>
@@ -678,17 +804,17 @@ export function Admin3ConfirmDialog({
           </div>
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
-          <Button variant="secondary" onClick={onCancel} disabled={busy}>
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line-subtle bg-surface px-5 py-3.5">
+          <Admin3Button onClick={onCancel} disabled={busy}>
             {cancelLabel}
-          </Button>
-          <Button
-            variant={tone === 'danger' ? 'destructive' : 'primary'}
+          </Admin3Button>
+          <Admin3Button
+            variant={tone === 'danger' ? 'danger' : 'primary'}
             onClick={onConfirm}
             loading={busy}
           >
             {confirmLabel}
-          </Button>
+          </Admin3Button>
         </div>
       </div>
     </div>
