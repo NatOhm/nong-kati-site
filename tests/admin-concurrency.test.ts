@@ -37,6 +37,11 @@ const d = BASE ? describe : describe.skip;
 
 const REQUEST_TIMEOUT_MS = 60_000;
 const RUN = Date.now().toString(36);
+// Login and 2FA are rate-limited per client IP (30 per 30 min). A synthetic
+// address per run keeps repeated acceptance runs from sharing one bucket; the
+// limiter still counts every request made below.
+const IP_SEED = parseInt(RUN.slice(-6), 36) >>> 0;
+const CLIENT_IP = `10.${(IP_SEED >> 16) & 255}.${(IP_SEED >> 8) & 255}.${IP_SEED & 255}`;
 
 async function postJson(
   path: string,
@@ -44,7 +49,7 @@ async function postJson(
 ): Promise<{ status: number; body: Record<string, unknown> }> {
   const res = await fetch(`${BASE}${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': CLIENT_IP },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
