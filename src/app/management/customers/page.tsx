@@ -17,7 +17,7 @@
  * permissions stay the only boundary.
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowUpRight,
@@ -185,6 +185,19 @@ export default function AdminCustomersPage(): React.JSX.Element {
   const [confirmCredit, setConfirmCredit] = useState(false);
   const [confirmBlock, setConfirmBlock] = useState(false);
   const [busy, setBusy] = useState(false);
+  /**
+   * One idempotency key per confirmed submission. A submit whose outcome is
+   * unknown (timeout, lost response, network error) keeps its key, so pressing
+   * confirm again replays the committed request instead of adding credit
+   * twice. The key changes only after success, a customer switch, or an edit to
+   * the amount/reason — those are different submissions.
+   */
+  const creditSubmissionRef = useRef<{
+    customerId: string;
+    amount: number;
+    note: string;
+    key: string;
+  } | null>(null);
 
   const load = useCallback(
     async (params?: { q?: string; status?: string }) => {
@@ -218,6 +231,7 @@ export default function AdminCustomersPage(): React.JSX.Element {
   }, [load]);
 
   const openCustomer = useCallback(async (id: string) => {
+    creditSubmissionRef.current = null;
     setSelectedId(id);
     setDetail(null);
     setHistory(null);
@@ -251,6 +265,7 @@ export default function AdminCustomersPage(): React.JSX.Element {
   }, [openCustomer]);
 
   const closeDetail = (): void => {
+    creditSubmissionRef.current = null;
     setSelectedId(null);
     setDetail(null);
     setHistory(null);
@@ -267,38 +282,80 @@ export default function AdminCustomersPage(): React.JSX.Element {
 
   const submitCredit = async (): Promise<void> => {
     if (!detail || !amountValid) return;
+    const note = creditNote.trim();
+    const prior = creditSubmissionRef.current;
+    const key =
+      prior &&
+      prior.customerId === detail.id &&
+      prior.amount === amountValue &&
+      prior.note === note
+        ? prior.key
+        : crypto.randomUUID();
+    creditSubmissionRef.current = {
+      customerId: detail.id,
+      amount: amountValue,
+      note,
+      key,
+    };
+
     setBusy(true);
     setNotice(null);
+    // A request that never answers is as uncertain as one that dies. Abort it
+    // so the operator gets a retryable state instead of a stuck dialog; the
+    // key stays, so the retry replays a submission that already committed.
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30_000);
     try {
       const res = await adminFetch(`/api/v1/admin/customers/${detail.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           action: 'credit',
           amountThb: amountValue,
-          note: creditNote.trim() || undefined,
+          note: note || undefined,
+          idempotencyKey: key,
         }),
       });
-      const data = await safeJson<{ error?: string; balanceThb?: number; emailed?: boolean }>(res);
+      const data = await safeJson<{
+        error?: string;
+        balanceThb?: number;
+        emailed?: boolean;
+        replayed?: boolean;
+      }>(res);
       if (!res.ok) {
         setNotice(
           data.error === 'INSUFFICIENT_BALANCE'
             ? 'ยอดเครดิตไม่พอสำหรับหัก — ไม่มีรายการใดถูกบันทึก'
-            : `ทำรายการไม่สำเร็จ: ${data.error ?? `HTTP ${res.status}`}`,
+            : data.error === 'IDEMPOTENCY_KEY_REUSED'
+              ? 'คีย์รายการนี้ถูกใช้กับรายละเอียดอื่นแล้ว — ตรวจจำนวน เหตุผล และลูกค้า แล้วทำรายการใหม่'
+              : `ทำรายการไม่สำเร็จ: ${data.error ?? `HTTP ${res.status}`}`,
         );
         return;
       }
-      setNotice(
-        `ปรับเครดิต ${formatThb(amountValue)} สำเร็จ — คงเหลือ ${formatThb(data.balanceThb ?? 0)}${
-          data.emailed ? ' · ส่งอีเมลแจ้งลูกค้าแล้ว' : ' · ยังส่งอีเมลไม่ได้'
-        }`,
-      );
+      const successNotice = data.replayed
+        ? `รายการนี้บันทึกไว้แล้ว — ไม่ได้เพิ่มเครดิตซ้ำ · คงเหลือ ${formatThb(data.balanceThb ?? 0)}`
+        : `ปรับเครดิต ${formatThb(amountValue)} สำเร็จ — คงเหลือ ${formatThb(data.balanceThb ?? 0)}${
+            data.emailed ? ' · ส่งอีเมลแจ้งลูกค้าแล้ว' : ' · ยังส่งอีเมลไม่ได้'
+          }`;
+      creditSubmissionRef.current = null;
       setConfirmCredit(false);
       setCreditAmount('');
       setCreditNote('');
       void load({ q: query, status });
+      // openCustomer clears the notice for a customer switch; set the outcome
+      // after the refresh so the operator actually sees it.
       await openCustomer(detail.id);
+      setNotice(successNotice);
+    } catch {
+      // The request may have committed even though no response arrived. Keep
+      // the key and tell the operator to retry the SAME submission; the server
+      // will replay it instead of crediting twice.
+      setNotice(
+        'ส่งคำขอไม่สำเร็จ — ผลลัพธ์ยังไม่แน่ชัด กด “ยืนยัน” อีกครั้งเพื่อส่งรายการเดิมซ้ำ ระบบจะไม่เพิ่มเครดิตซ้ำ',
+      );
     } finally {
+      clearTimeout(timeout);
       setBusy(false);
     }
   };

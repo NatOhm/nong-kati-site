@@ -80,12 +80,30 @@ export async function PATCH(
       typeof b['note'] === 'string' ? b['note'] : undefined,
       check.payload?.sub ?? 'unknown',
       check.payload?.email ?? 'unknown',
+      typeof b['idempotencyKey'] === 'string' ? b['idempotencyKey'] : undefined,
     );
     if (!result.success) {
-      return NextResponse.json(
-        { error: result.error },
-        { status: result.error === 'CUSTOMER_NOT_FOUND' ? 404 : 400 },
-      );
+      const status =
+        result.error === 'CUSTOMER_NOT_FOUND'
+          ? 404
+          : result.error === 'IDEMPOTENCY_KEY_REUSED'
+            ? 409
+            : result.error === 'CREDIT_ADJUSTMENT_FAILED'
+              ? 500
+              : 400;
+      return NextResponse.json({ error: result.error }, { status });
+    }
+
+    // A replay is an answer, not a new movement: no second notification or
+    // email for a submission that already committed.
+    if (result.replayed) {
+      return NextResponse.json({
+        success: true,
+        balanceThb: result.balanceThb,
+        amountThb: result.amountThb,
+        emailed: false,
+        replayed: true,
+      });
     }
     // Money arriving — ping the ops channel AFTER the transaction commits,
     // fire-and-forget (a hung webhook must not hold up the credit). A debit
@@ -131,6 +149,7 @@ export async function PATCH(
       balanceThb: result.balanceThb,
       amountThb: result.amountThb,
       emailed,
+      replayed: false,
     });
   }
 

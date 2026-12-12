@@ -267,6 +267,15 @@ model TopUpLog {
   // AMOUNT_MISMATCH, SLIP_DELAYED, DUPLICATE…). Never shown to the customer.
   failureReason       String?   @db.LongText
   reviewedById        String?   @db.LongText
+  // Wallet adjustment idempotency (admin credit only). NULL for every other
+  // ledger row: top-ups, refunds and wallet spends keep their current shape.
+  // One key is one confirmed admin submission; a retry reuses it and replays
+  // the stored result instead of moving money again.
+  idempotencyKey         String? @unique @db.VarChar(191)
+  // SHA-256 of the material request details that key was first used with.
+  // A retry with a different customer, amount, note, operation or actor is
+  // refused, never replayed.
+  idempotencyFingerprint String? @db.VarChar(64)
   createdAt  DateTime @default(now())
 
   customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)

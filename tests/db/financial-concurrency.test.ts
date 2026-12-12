@@ -64,6 +64,13 @@ const variantIds: string[] = [];
 const customerIds: string[] = [];
 const orderIds: string[] = [];
 const refs: string[] = [];
+const adminIds: string[] = [];
+
+const VIEWER = {
+  email: process.env['NK_VIEWER_EMAIL'] ?? 'viewer@test.local',
+  password: process.env['NK_VIEWER_PASSWORD'] ?? 'Admin3-Local-Viewer-01',
+  secret: process.env['NK_VIEWER_SECRET'] ?? 'DD6CZTPWOMYIXI27NZQU3YMB24BFMJH5',
+};
 
 // ── requests ────────────────────────────────────────────────────────────────
 
@@ -125,10 +132,10 @@ function totp(secret: string, at = Date.now()): string {
   return String(bin % 1_000_000).padStart(6, '0');
 }
 
-async function signIn(): Promise<string> {
+async function signIn(account = SUPER): Promise<string> {
   const login = await call('/api/v1/auth/admin/login', {
-    email: SUPER.email,
-    password: SUPER.password,
+    email: account.email,
+    password: account.password,
   });
   if (login.status !== 200) {
     throw new Error(`login failed ${login.status}: ${JSON.stringify(login.body)}`);
@@ -137,7 +144,7 @@ async function signIn(): Promise<string> {
   if (!challengeToken) throw new Error('login returned no challengeToken');
   const twofa = await call('/api/v1/auth/admin/2fa', {
     challengeToken,
-    code: totp(SUPER.secret),
+    code: totp(account.secret),
   });
   if (twofa.status !== 200) {
     throw new Error(`2fa failed ${twofa.status}: ${JSON.stringify(twofa.body)}`);
@@ -276,6 +283,28 @@ function newRef(): string {
 const verify = (f: Fixture, token: string, bankRef: string) =>
   call(`/api/v1/admin/orders/${f.orderId}/verify-payment`, { bankRef }, token);
 
+const credit = (customerId: string, body: Record<string, unknown>, tok: string) =>
+  call(`/api/v1/admin/customers/${customerId}`, body, tok, 'PATCH');
+
+const creditKey = (label: string): string => `credit-${RUN}-${label}`;
+
+async function creditAuditPairs(
+  customerId: string,
+): Promise<Array<{ before: number; after: number }>> {
+  const rows = await prisma.auditLog.findMany({
+    where: { action: 'customer_wallet_adjusted', recordId: customerId },
+    select: { diffBefore: true, diffAfter: true },
+  });
+  return rows
+    .map((r) => ({
+      before: Number(
+        (r.diffBefore as { walletBalanceThb?: number } | null)?.walletBalanceThb,
+      ),
+      after: Number((r.diffAfter as { walletBalanceThb?: number } | null)?.walletBalanceThb),
+    }))
+    .sort((x, y) => x.before - y.before);
+}
+
 // ── suite ───────────────────────────────────────────────────────────────────
 
 const d = BASE && loopback ? describe : describe.skip;
@@ -320,6 +349,8 @@ d('financial concurrency on the isolated local app', () => {
           ],
         },
       });
+      await prisma.adminSession.deleteMany({ where: { adminUserId: { in: adminIds } } });
+      await prisma.adminUser.deleteMany({ where: { id: { in: adminIds } } });
       await prisma.productVariant.deleteMany({ where: { id: { in: variantIds } } });
       await prisma.product.deleteMany({ where: { id: { in: productIds } } });
       await prisma.category.deleteMany({ where: { id: { in: categoryIds } } });
@@ -590,106 +621,340 @@ d('financial concurrency on the isolated local app', () => {
   );
 
   it(
-    'MEASUREMENT: two identical concurrent credit adjustments both commit (no idempotency key)',
-    { timeout: 120_000 },
+    'six simultaneous identical credit submissions with one key apply exactly once',
+    { timeout: 180_000 },
     async () => {
       const f = await makeFixture({ quantity: 1, stock: 0, availableCodes: 0, wallet: 0 });
-
+      const idempotencyKey = creditKey('identical');
       const body = {
         action: 'credit',
         amountThb: 100,
-        note: 'synthetic double-submit probe',
+        note: 'synthetic identical submission',
+        idempotencyKey,
       };
-      const results = await Promise.all([
-        call(`/api/v1/admin/customers/${f.customerId}`, body, token, 'PATCH'),
-        call(`/api/v1/admin/customers/${f.customerId}`, body, token, 'PATCH'),
-      ]);
 
-      // Observed today: both succeed. This assertion PINS the current risk so a
-      // later change to an idempotent contract makes this test fail and forces
-      // the documentation to move with it.
-      expect(results.map((r) => r.status)).toEqual([200, 200]);
+      const results = await Promise.all(
+        Array.from({ length: 6 }, () => credit(f.customerId, body, token)),
+      );
+      expect(
+        results.filter((r) => r.status !== 200),
+        JSON.stringify(results.map((r) => [r.status, r.body])),
+      ).toHaveLength(0);
+      expect(
+        results.filter((r) => r.body['replayed'] !== true),
+        `exactly one applied, the rest replayed: ${JSON.stringify(results.map((r) => r.body))}`,
+      ).toHaveLength(1);
 
       const customer = await prisma.customer.findUniqueOrThrow({
         where: { id: f.customerId },
         select: { walletBalanceThb: true },
       });
-      expect(Number(customer.walletBalanceThb)).toBe(200);
+      expect(Number(customer.walletBalanceThb)).toBe(100);
+
+      const ledger = await prisma.topUpLog.findMany({
+        where: { idempotencyKey },
+        select: { amountThb: true, customerId: true, idempotencyFingerprint: true },
+      });
+      expect(ledger).toHaveLength(1);
+      expect(Number(ledger[0]?.amountThb)).toBe(100);
+      expect(ledger[0]?.customerId).toBe(f.customerId);
+      expect(ledger[0]?.idempotencyFingerprint).toMatch(/^[a-f0-9]{64}$/);
+
+      const audit = await creditAuditPairs(f.customerId);
+      expect(audit).toEqual([{ before: 0, after: 100 }]);
+    },
+  );
+
+  it(
+    'retrying a committed credit with the same key adds no credit after a lost response',
+    { timeout: 120_000 },
+    async () => {
+      const f = await makeFixture({ quantity: 1, stock: 0, availableCodes: 0, wallet: 0 });
+      const idempotencyKey = creditKey('retry');
+      const body = {
+        action: 'credit',
+        amountThb: 75.5,
+        note: 'synthetic retry after lost response',
+        idempotencyKey,
+      };
+
+      const first = await credit(f.customerId, body, token);
+      expect(first.status, JSON.stringify(first.body)).toBe(200);
+      expect(first.body['replayed']).toBe(false);
+
+      // The client never saw the first response; it retries the same submission.
+      const retry = await credit(f.customerId, body, token);
+      expect(retry.status, JSON.stringify(retry.body)).toBe(200);
+      expect(retry.body['replayed']).toBe(true);
+      expect(Number(retry.body['balanceThb'])).toBe(75.5);
+
+      const customer = await prisma.customer.findUniqueOrThrow({
+        where: { id: f.customerId },
+        select: { walletBalanceThb: true },
+      });
+      expect(Number(customer.walletBalanceThb)).toBe(75.5);
+      expect(await prisma.topUpLog.count({ where: { idempotencyKey } })).toBe(1);
+      expect(await creditAuditPairs(f.customerId)).toEqual([{ before: 0, after: 75.5 }]);
+    },
+  );
+
+  it(
+    'distinct intentional submissions apply with distinct keys and reconcile',
+    { timeout: 180_000 },
+    async () => {
+      const f = await makeFixture({ quantity: 1, stock: 0, availableCodes: 0, wallet: 0 });
+      const amounts = [10, 11, 12, 13, 14];
+
+      const results = await Promise.all(
+        amounts.map((amountThb, i) =>
+          credit(
+            f.customerId,
+            {
+              action: 'credit',
+              amountThb,
+              note: `distinct-${i}`,
+              idempotencyKey: creditKey(`distinct-${i}`),
+            },
+            token,
+          ),
+        ),
+      );
+      expect(results.map((r) => r.status)).toEqual([200, 200, 200, 200, 200]);
+      expect(results.filter((r) => r.body['replayed'] === true)).toHaveLength(0);
+
+      const expected = amounts.reduce((sum, n) => sum + n, 0);
+      const customer = await prisma.customer.findUniqueOrThrow({
+        where: { id: f.customerId },
+        select: { walletBalanceThb: true },
+      });
+      expect(Number(customer.walletBalanceThb)).toBe(expected);
 
       const ledger = await prisma.topUpLog.findMany({
         where: { customerId: f.customerId, method: 'admin_credit' },
         select: { amountThb: true },
       });
-      expect(ledger).toHaveLength(2);
+      expect(ledger).toHaveLength(5);
+      expect(ledger.reduce((sum, row) => sum + Number(row.amountThb), 0)).toBe(expected);
 
-      // Atomicity still holds: two rows of 100 equal a balance of 200 (no lost
-      // update), and the audit trail names each adjustment.
-      const audit = await prisma.auditLog.findMany({
-        where: { action: 'customer_wallet_adjusted', recordId: f.customerId },
-        select: { diffBefore: true, diffAfter: true },
-      });
-      expect(audit).toHaveLength(2);
-      // OBSERVED RISK: each transaction records its OWN increment, so both
-      // rows can read a starting balance of 0 (each says 0 → 100) while the
-      // customer ends at 200. The balance is atomic (no lost update), but the
-      // audit diffs are not a serialized history of the wallet. Interleaving
-      // decides whether the second row sees 0 or 100, so only the row-level
-      // arithmetic is stable — pin that, and the duplicate itself above.
-      const pairs = audit
-        .map((a) => ({
-          before: Number(
-            (a.diffBefore as { walletBalanceThb?: number } | null)?.walletBalanceThb,
-          ),
-          after: Number((a.diffAfter as { walletBalanceThb?: number } | null)?.walletBalanceThb),
-        }))
-        .sort((x, y) => x.before - y.before);
-      expect(pairs).toHaveLength(2);
+      // The audit is one serialized history: each after is the next before,
+      // the chain starts at 0, ends at the balance, and the ledger agrees.
+      const pairs = await creditAuditPairs(f.customerId);
+      expect(pairs).toHaveLength(5);
       expect(pairs[0]?.before).toBe(0);
-      // Only structure is stable here: both rows carry a numeric pair, but
-      // their deltas can be 100 or 200 depending on what each transaction saw.
-      // That is exactly why the audit diff is not evidence of a single
-      // serialized adjustment under concurrency.
-      for (const row of pairs) {
-        expect(Number.isFinite(row.before)).toBe(true);
-        expect(Number.isFinite(row.after)).toBe(true);
+      for (let i = 0; i < pairs.length - 1; i++) {
+        expect(pairs[i]?.after, `pair ${i} → ${i + 1}`).toBe(pairs[i + 1]?.before);
       }
-      // The ledger is complete even when the audit narrative is not.
-      expect(
-        [
-          ...ledger.map((l) => Number(l.amountThb)),
-        ].reduce((sum, n) => sum + n, 0),
-      ).toBe(200);
+      expect(pairs[pairs.length - 1]?.after).toBe(expected);
     },
   );
 
   it(
-    'concurrent distinct credit adjustments are not lost: five increments land exactly',
+    'reusing one key with different details is rejected with 409 and moves nothing',
     { timeout: 120_000 },
     async () => {
       const f = await makeFixture({ quantity: 1, stock: 0, availableCodes: 0, wallet: 0 });
+      const idempotencyKey = creditKey('mismatch');
 
-      const results = await Promise.all(
-        Array.from({ length: 5 }, (_, i) =>
-          call(
-            `/api/v1/admin/customers/${f.customerId}`,
-            { action: 'credit', amountThb: 10 + i, note: `distinct-${i}` },
-            token,
-            'PATCH',
-          ),
-        ),
+      const first = await credit(
+        f.customerId,
+        { action: 'credit', amountThb: 100, note: 'original', idempotencyKey },
+        token,
       );
-      expect(results.map((r) => r.status)).toEqual([200, 200, 200, 200, 200]);
+      expect(first.status, JSON.stringify(first.body)).toBe(200);
+
+      const differentAmount = await credit(
+        f.customerId,
+        { action: 'credit', amountThb: 50, note: 'original', idempotencyKey },
+        token,
+      );
+      expect(differentAmount.status).toBe(409);
+      expect(differentAmount.body['error']).toBe('IDEMPOTENCY_KEY_REUSED');
+
+      const differentNote = await credit(
+        f.customerId,
+        { action: 'credit', amountThb: 100, note: 'edited reason', idempotencyKey },
+        token,
+      );
+      expect(differentNote.status).toBe(409);
+      expect(differentNote.body['error']).toBe('IDEMPOTENCY_KEY_REUSED');
 
       const customer = await prisma.customer.findUniqueOrThrow({
         where: { id: f.customerId },
         select: { walletBalanceThb: true },
       });
-      expect(Number(customer.walletBalanceThb)).toBe(10 + 11 + 12 + 13 + 14);
-      expect(
-        await prisma.topUpLog.count({
-          where: { customerId: f.customerId, method: 'admin_credit' },
-        }),
-      ).toBe(5);
+      expect(Number(customer.walletBalanceThb)).toBe(100);
+      expect(await prisma.topUpLog.count({ where: { idempotencyKey } })).toBe(1);
+      expect(await creditAuditPairs(f.customerId)).toEqual([{ before: 0, after: 100 }]);
     },
   );
+
+  it(
+    'cross-customer and cross-administrator key misuse is rejected',
+    { timeout: 180_000 },
+    async () => {
+      const a = await makeFixture({ quantity: 1, stock: 0, availableCodes: 0, wallet: 0 });
+      const b = await makeFixture({ quantity: 1, stock: 0, availableCodes: 0, wallet: 0 });
+      const idempotencyKey = creditKey('cross-scope');
+      const body = { action: 'credit', amountThb: 100, note: 'cross scope', idempotencyKey };
+
+      const first = await credit(a.customerId, body, token);
+      expect(first.status, JSON.stringify(first.body)).toBe(200);
+
+      // Same key, different customer.
+      const otherCustomer = await credit(b.customerId, body, token);
+      expect(otherCustomer.status).toBe(409);
+      expect(otherCustomer.body['error']).toBe('IDEMPOTENCY_KEY_REUSED');
+      expect(
+        Number(
+          (
+            await prisma.customer.findUniqueOrThrow({
+              where: { id: b.customerId },
+              select: { walletBalanceThb: true },
+            })
+          ).walletBalanceThb,
+        ),
+      ).toBe(0);
+      expect(
+        await prisma.topUpLog.count({ where: { customerId: b.customerId, method: 'admin_credit' } }),
+      ).toBe(0);
+
+      // Same key, same details, different authorized administrator.
+      const owner = await prisma.adminUser.findUniqueOrThrow({
+        where: { email: SUPER.email },
+        select: { passwordHash: true, totpSecret: true },
+      });
+      const clone = await prisma.adminUser.create({
+        data: {
+          email: `fin-admin-${RUN}@example.test`,
+          fullName: 'Financial Concurrency Admin',
+          role: 'super_admin',
+          status: 'active',
+          passwordHash: owner.passwordHash,
+          totpSecret: owner.totpSecret,
+          totpConfirmed: true,
+        },
+        select: { id: true, email: true },
+      });
+      adminIds.push(clone.id);
+      const cloneToken = await signIn({
+        email: clone.email,
+        password: SUPER.password,
+        secret: SUPER.secret,
+      });
+
+      const otherAdmin = await credit(a.customerId, body, cloneToken);
+      expect(otherAdmin.status).toBe(409);
+      expect(otherAdmin.body['error']).toBe('IDEMPOTENCY_KEY_REUSED');
+
+      const aAfter = await prisma.customer.findUniqueOrThrow({
+        where: { id: a.customerId },
+        select: { walletBalanceThb: true },
+      });
+      expect(Number(aAfter.walletBalanceThb)).toBe(100);
+      expect(await prisma.topUpLog.count({ where: { idempotencyKey } })).toBe(1);
+    },
+  );
+
+  it(
+    'failed submissions leave no partially committed balance, ledger or audit row',
+    { timeout: 180_000 },
+    async () => {
+      // 1. A debit larger than the balance is refused before any write.
+      const empty = await makeFixture({ quantity: 1, stock: 0, availableCodes: 0, wallet: 0 });
+      const overdraft = await credit(
+        empty.customerId,
+        { action: 'credit', amountThb: -10, note: 'overdraft', idempotencyKey: creditKey('overdraft') },
+        token,
+      );
+      expect(overdraft.status).toBe(400);
+      expect(overdraft.body['error']).toBe('INSUFFICIENT_BALANCE');
+      expect(
+        Number(
+          (
+            await prisma.customer.findUniqueOrThrow({
+              where: { id: empty.customerId },
+              select: { walletBalanceThb: true },
+            })
+          ).walletBalanceThb,
+        ),
+      ).toBe(0);
+      expect(
+        await prisma.topUpLog.count({ where: { customerId: empty.customerId } }),
+      ).toBe(0);
+      expect(await creditAuditPairs(empty.customerId)).toHaveLength(0);
+
+      // 2. One key on two customers: the unique index picks one winner; the
+      // loser's balance update, ledger row and audit row roll back together.
+      const left = await makeFixture({ quantity: 1, stock: 0, availableCodes: 0, wallet: 0 });
+      const right = await makeFixture({ quantity: 1, stock: 0, availableCodes: 0, wallet: 0 });
+      const idempotencyKey = creditKey('unique-loser');
+      const results = await Promise.all([
+        credit(
+          left.customerId,
+          { action: 'credit', amountThb: 100, note: 'left', idempotencyKey },
+          token,
+        ),
+        credit(
+          right.customerId,
+          { action: 'credit', amountThb: 250, note: 'right', idempotencyKey },
+          token,
+        ),
+      ]);
+      const winners = results.filter((r) => r.status === 200);
+      expect(winners, JSON.stringify(results.map((r) => [r.status, r.body]))).toHaveLength(1);
+      expect(results.filter((r) => r.status === 409)).toHaveLength(1);
+
+      expect(await prisma.topUpLog.count({ where: { idempotencyKey } })).toBe(1);
+      const balances = await prisma.customer.findMany({
+        where: { id: { in: [left.customerId, right.customerId] } },
+        select: { id: true, walletBalanceThb: true },
+      });
+      const total = balances.reduce((sum, row) => sum + Number(row.walletBalanceThb), 0);
+      expect([100, 250]).toContain(total);
+      for (const row of balances) {
+        const balance = Number(row.walletBalanceThb);
+        if (balance === 0) {
+          expect(await creditAuditPairs(row.id)).toHaveLength(0);
+          expect(
+            await prisma.topUpLog.count({ where: { customerId: row.id, method: 'admin_credit' } }),
+          ).toBe(0);
+        }
+      }
+    },
+  );
+
+  it('unauthorized credit requests remain rejected', { timeout: 120_000 }, async () => {
+    const f = await makeFixture({ quantity: 1, stock: 0, availableCodes: 0, wallet: 0 });
+    const body = {
+      action: 'credit',
+      amountThb: 100,
+      note: 'unauthorized probe',
+      idempotencyKey: creditKey('unauthorized'),
+    };
+
+    const anonymous = await call(
+      `/api/v1/admin/customers/${f.customerId}`,
+      body,
+      undefined,
+      'PATCH',
+    );
+    expect(anonymous.status).toBe(401);
+
+    const viewerToken = await signIn(VIEWER);
+    const viewer = await credit(f.customerId, body, viewerToken);
+    expect(viewer.status).toBe(403);
+
+    expect(
+      Number(
+        (
+          await prisma.customer.findUniqueOrThrow({
+            where: { id: f.customerId },
+            select: { walletBalanceThb: true },
+          })
+        ).walletBalanceThb,
+      ),
+    ).toBe(0);
+    expect(await prisma.topUpLog.count({ where: { customerId: f.customerId } })).toBe(0);
+    expect(await prisma.auditLog.count({ where: { recordId: f.customerId } })).toBe(0);
+  });
 });

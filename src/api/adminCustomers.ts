@@ -4,6 +4,8 @@
  * (ราคาสมาชิก/ตัวแทนจำหน่าย: customer.tier = retail | member | dealer).
  * SERVER-ONLY: imports Prisma — client pages go through /api/v1/admin/*.
  */
+import { createHash } from 'node:crypto';
+
 import { prisma } from '@/lib/db';
 import { normalizeTier, type PriceTier } from '@/lib/pricing';
 import { writeAuditLog } from '@/lib/auditLog';
@@ -233,16 +235,90 @@ export async function adminSetCustomerTier(
  * 'admin_credit') + audit row land in one transaction, so the customer's
  * ประวัติการเติมเงิน always matches the balance.
  */
+export type AdminCreditAdjustmentResult =
+  | {
+      success: true;
+      balanceThb: number;
+      amountThb: number;
+      customerEmail: string;
+      /** True when this request replayed a committed submission. Nothing moved. */
+      replayed: boolean;
+    }
+  | { success: false; error: string };
+
+/** One key = one confirmed admin submission. UUIDs and printable ids pass. */
+const CREDIT_KEY_PATTERN = /^[A-Za-z0-9._:-]+$/;
+
+/** Every material detail of the request, bound into the stored fingerprint. */
+export function creditAdjustmentFingerprint(input: {
+  customerId: string;
+  amount2: number;
+  note: string | null;
+  adminId: string;
+}): string {
+  return createHash('sha256')
+    .update(
+      JSON.stringify([
+        'wallet_credit_adjustment',
+        input.customerId,
+        input.amount2.toFixed(2),
+        input.note,
+        input.adminId,
+      ]),
+    )
+    .digest('hex');
+}
+
+type CreditReplayRow = {
+  amountThb: unknown;
+  idempotencyFingerprint: string | null;
+  customer: { email: string; walletBalanceThb: unknown };
+};
+
+function replayCreditAdjustment(
+  row: CreditReplayRow,
+  fingerprint: string,
+): AdminCreditAdjustmentResult {
+  if (row.idempotencyFingerprint !== fingerprint) {
+    return { success: false, error: 'IDEMPOTENCY_KEY_REUSED' };
+  }
+  return {
+    success: true,
+    balanceThb: Number(row.customer.walletBalanceThb),
+    amountThb: Number(row.amountThb),
+    customerEmail: row.customer.email,
+    replayed: true,
+  };
+}
+
+const REPLAY_SELECT = {
+  amountThb: true,
+  idempotencyFingerprint: true,
+  customer: { select: { email: true, walletBalanceThb: true } },
+} as const;
+
+/**
+ * Admin wallet credit — add (or, with a negative amount, deduct) store
+ * credit for a customer.
+ *
+ * Idempotency: one key per confirmed submission. A retry of a committed
+ * submission replays the stored result and moves no money; the same key with
+ * different details (customer, signed amount, note, operation or actor) is
+ * refused with IDEMPOTENCY_KEY_REUSED. Separate intentional adjustments use
+ * separate keys and all apply.
+ *
+ * Serialization: the customer row is locked FOR UPDATE before the balance is
+ * read, so concurrent adjustments queue and the audit before/after pairs form
+ * one exact history. Balance + ledger row + audit row commit together.
+ */
 export async function adminAdjustCustomerCredit(
   customerId: string,
   amountThb: unknown,
   note: string | undefined,
   adminId: string,
   adminEmail: string,
-): Promise<
-  | { success: true; balanceThb: number; amountThb: number; customerEmail: string }
-  | { success: false; error: string }
-> {
+  idempotencyKey?: string,
+): Promise<AdminCreditAdjustmentResult> {
   const amount = Number(amountThb);
   if (!Number.isFinite(amount) || amount === 0) {
     return { success: false, error: 'INVALID_AMOUNT' };
@@ -254,67 +330,119 @@ export async function adminAdjustCustomerCredit(
   // Keep the ledger clean: 2 decimals max (Decimal(10,2) in the DB).
   const amount2 = Math.round(amount * 100) / 100;
 
-  return prisma.$transaction(async (tx) => {
-    const customer = await tx.customer.findUnique({
-      where: { id: customerId },
-      select: { id: true, email: true, walletBalanceThb: true },
-    });
-    if (!customer) return { success: false as const, error: 'CUSTOMER_NOT_FOUND' };
+  const key = typeof idempotencyKey === 'string' ? idempotencyKey.trim() : '';
+  if (!key) return { success: false, error: 'IDEMPOTENCY_KEY_REQUIRED' };
+  if (key.length < 8 || key.length > 191 || !CREDIT_KEY_PATTERN.test(key)) {
+    return { success: false, error: 'IDEMPOTENCY_KEY_INVALID' };
+  }
 
-    // Review M6: the balance check rides INSIDE the write predicate — a
-    // stale read (concurrent debits) can no longer pass and then overdraw.
-    // The CHECK constraint in the wallet_non_negative migration is the
-    // database backstop for anything this predicate misses.
-    const updated = await tx.customer.updateMany({
-      where: {
-        id: customerId,
-        ...(amount2 < 0 ? { walletBalanceThb: { gte: -amount2 } } : {}),
-      },
-      data: { walletBalanceThb: { increment: amount2 } },
-    });
-    if (updated.count !== 1) {
-      return { success: false as const, error: 'INSUFFICIENT_BALANCE' };
-    }
-    const refreshed = await tx.customer.findUnique({
-      where: { id: customerId },
-      select: { walletBalanceThb: true },
-    });
-    const updated1 = {
-      walletBalanceThb: refreshed?.walletBalanceThb ?? 0,
-    };
-
-    await tx.topUpLog.create({
-      data: {
-        customerId,
-        amountThb: amount2,
-        method: 'admin_credit',
-        reference: note ? note.slice(0, 200) : null,
-        status: 'completed',
-      },
-    });
-
-    // Audit fix: awaited + tx-bound — wallet evidence is atomic with the
-    // balance change and the ledger row.
-    await writeAuditLog({
-      actorType: 'admin',
-      actorId: adminId,
-      actorEmail: adminEmail,
-      action: 'customer_wallet_adjusted',
-      tableName: 'store.customers',
-      recordId: customerId,
-      diff: {
-        before: { walletBalanceThb: Number(customer.walletBalanceThb) },
-        after: { walletBalanceThb: Number(updated1.walletBalanceThb) },
-      },
-      metadata: { email: customer.email, note: note?.slice(0, 200) },
-      tx,
-    });
-
-    return {
-      success: true as const,
-      balanceThb: Number(updated1.walletBalanceThb),
-      amountThb: amount2,
-      customerEmail: customer.email,
-    };
+  const noteValue = note ? note.slice(0, 200) : null;
+  const fingerprint = creditAdjustmentFingerprint({
+    customerId,
+    amount2,
+    note: noteValue,
+    adminId,
   });
+
+  // Fast replay path: a committed submission is answered without locking or
+  // writing. Authorization already happened in the route.
+  const prior = await prisma.topUpLog.findUnique({
+    where: { idempotencyKey: key },
+    select: REPLAY_SELECT,
+  });
+  if (prior) return replayCreditAdjustment(prior, fingerprint);
+
+  const run = (): Promise<AdminCreditAdjustmentResult> =>
+    prisma.$transaction(
+      async (tx): Promise<AdminCreditAdjustmentResult> => {
+        // Lock the wallet row first: every adjustment for this customer now
+        // runs one at a time, so before/after cannot interleave.
+        const locked = await tx.$queryRaw<
+          Array<{ id: string; email: string; walletBalanceThb: unknown }>
+        >`SELECT id, email, walletBalanceThb FROM \`Customer\` WHERE id = ${customerId} FOR UPDATE`;
+        const row = locked[0];
+        if (!row) return { success: false, error: 'CUSTOMER_NOT_FOUND' };
+
+        // A same-key request may have committed while this one waited on the
+        // lock; replay it instead of applying a second time.
+        const raced = await tx.topUpLog.findUnique({
+          where: { idempotencyKey: key },
+          select: REPLAY_SELECT,
+        });
+        if (raced) return replayCreditAdjustment(raced, fingerprint);
+
+        const before = Math.round(Number(row.walletBalanceThb) * 100) / 100;
+        const after = Math.round((before + amount2) * 100) / 100;
+        if (after < 0) return { success: false, error: 'INSUFFICIENT_BALANCE' };
+
+        // Write the exact value, not an increment: the audit pair must be the
+        // serialized truth, not this transaction's guess.
+        await tx.customer.update({
+          where: { id: customerId },
+          data: { walletBalanceThb: after },
+        });
+
+        const ledger = await tx.topUpLog.create({
+          data: {
+            customerId,
+            amountThb: amount2,
+            method: 'admin_credit',
+            reference: noteValue,
+            status: 'completed',
+            idempotencyKey: key,
+            idempotencyFingerprint: fingerprint,
+          },
+          select: { id: true },
+        });
+
+        // Awaited + tx-bound: balance, ledger and audit commit or roll back
+        // as one unit.
+        await writeAuditLog({
+          actorType: 'admin',
+          actorId: adminId,
+          actorEmail: adminEmail,
+          action: 'customer_wallet_adjusted',
+          tableName: 'store.customers',
+          recordId: customerId,
+          diff: {
+            before: { walletBalanceThb: before },
+            after: { walletBalanceThb: after },
+          },
+          metadata: {
+            email: row.email,
+            note: noteValue,
+            idempotencyKey: key,
+            topUpLogId: ledger.id,
+          },
+          tx,
+        });
+
+        return {
+          success: true,
+          balanceThb: after,
+          amountThb: amount2,
+          customerEmail: row.email,
+          replayed: false,
+        };
+      },
+      { maxWait: 15_000, timeout: 20_000 },
+    );
+
+  try {
+    return await run();
+  } catch (err) {
+    // Two requests with one key can reach the insert on different customer
+    // rows (the row lock cannot serialize those). The unique index picks one
+    // winner; the loser's balance/ledger/audit writes rolled back. Answer it
+    // like any other replay: matching details replay, different details 409.
+    if (typeof err === 'object' && err !== null && (err as { code?: string }).code === 'P2002') {
+      const raced = await prisma.topUpLog.findUnique({
+        where: { idempotencyKey: key },
+        select: REPLAY_SELECT,
+      });
+      if (raced) return replayCreditAdjustment(raced, fingerprint);
+      return { success: false, error: 'CREDIT_ADJUSTMENT_FAILED' };
+    }
+    throw err;
+  }
 }
