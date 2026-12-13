@@ -28,20 +28,13 @@ if (!OUT) {
 function environOfPassenger() {
   const pids = fs.readdirSync('/proc').filter((n) => /^\d+$/.test(n));
   for (const pid of pids) {
-    let cmdline = '';
     let environ = '';
-    try {
-      cmdline = fs.readFileSync(`/proc/${pid}/cmdline`, 'utf8');
-    } catch {
-      continue;
-    }
-    if (!cmdline.includes('Passenger') && !cmdline.includes('server.js')) continue;
     try {
       environ = fs.readFileSync(`/proc/${pid}/environ`, 'utf8');
     } catch {
       continue;
     }
-    if (!environ.includes('httpdocs')) continue;
+    if (!environ.includes('INFISICAL_CLIENT_SECRET=')) continue;
     const map = {};
     for (const pair of environ.split('\0')) {
       const at = pair.indexOf('=');
