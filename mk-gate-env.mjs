@@ -45,9 +45,27 @@ function environOfPassenger() {
   return null;
 }
 
-const found = environOfPassenger();
+function parseEnviron(text) {
+  const map = {};
+  for (const pair of text.split('\0')) {
+    const at = pair.indexOf('=');
+    if (at > 0) map[pair.slice(0, at)] = pair.slice(at + 1);
+  }
+  return map;
+}
+
+const found = (() => {
+  const hit = environOfPassenger();
+  if (hit) return hit;
+  const file = arg('environ');
+  if (!file || !fs.existsSync(file)) return null;
+  const text = fs.readFileSync(file, 'utf8');
+  const map = parseEnviron(text);
+  if (!map.INFISICAL_CLIENT_ID || !map.INFISICAL_CLIENT_SECRET) return null;
+  return { pid: `file:${file}`, map };
+})();
 if (!found) {
-  console.error('mk-gate-env: no Passenger process with INFISICAL_* in /proc/<pid>/environ');
+  console.error('mk-gate-env: no room with INFISICAL_* (use --environ=<grep dump of /proc/*/environ>)');
   process.exit(1);
 }
 const env = found.map;
