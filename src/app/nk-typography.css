@@ -63,17 +63,15 @@
   font-display: swap;
 }
 
-.nk-type:not(html) {
-  /* Decorative art (the polka disc, the GT ribbon and the category character)
-   * bleeds past its clip at large text sizes; clipping the inline axis keeps
-   * 200% text reflow-proof without creating a scroll container.
-   *
-   * `:not(html)` — Package C also puts `nk-type` on the root element of the
-   * storefront so the shell text uses the approved faces. On the ROOT this
-   * property would belong to the scrolling element, where Chromium's sticky
-   * position handling changes; the clip is only needed inside the shell. */
-  overflow-x: clip;
-
+/* Package C (2026-12-14): the TOKENS sit on `.nk-type` itself, including the
+ * root element the storefront now carries. They are what `.nk-type .font-ui`
+ * and every `.nk-t-*` role resolve against. With the root class present but the
+ * tokens only declared below it, `<body class="font-ui">` matched
+ * `.nk-type .font-ui` while `--nk-font-ui` was still undefined there — an
+ * invalid `font-family`, so every shell paragraph silently fell back to the
+ * OS stack instead of Anuphan. Custom properties inherit; the clip and the
+ * family do not go on the root (see the second block). */
+.nk-type {
   --nk-font-ui: 'NK Anuphan', 'NK Anuphan Fallback', Tahoma, sans-serif;
   --nk-font-display:
     'NK Playpen Thai', 'NK Anuphan', 'NK Playpen Fallback', 'NK Anuphan Fallback', Tahoma,
@@ -103,6 +101,18 @@
   --nk-cta-pink-ink: #381b14;
   --nk-cta-pink-fill: #f2557d;
   --nk-cta-pink-hover: #fb6d91;
+}
+
+.nk-type:not(html) {
+  /* Decorative art (the polka disc, the GT ribbon and the category character)
+   * bleeds past its clip at large text sizes; clipping the inline axis keeps
+   * 200% text reflow-proof without creating a scroll container.
+   *
+   * `:not(html)` — Package C also puts `nk-type` on the root element of the
+   * storefront so the shell text uses the approved faces. On the ROOT this
+   * property would belong to the scrolling element, where Chromium's sticky
+   * position handling changes; the clip is only needed inside the shell. */
+  overflow-x: clip;
 
   font-family: var(--nk-font-ui);
   font-synthesis: none;

@@ -9,14 +9,19 @@
  * the same way G8 pins the health monitor's own wiring — a refactor must not
  * be able to silently unplug it.
  *
- *  H1 — both schedules exist: the 10-minute sweep tick and the daily
- *       retention tick. (The daily entry caught a real regression while
- *       this gate was being written: the `- cron:` line for it was
- *       dropped while its comment shipped, so retention would never have
- *       run automatically.)
- *  H2 — every internal endpoint is curled with the cron secret header.
- *  H3 — retention is daily-only: it sits inside the github.event.schedule
- *       branch, so the 10-minute tick never scans the settings table.
+ *  H1 — both schedules exist: the 10-minute sweep tick and the daily tick.
+ *       (The daily entry caught a real regression while this gate was being
+ *       written: the `- cron:` line for it was dropped while its comment
+ *       shipped.)
+ *  H2 — every internal endpoint this job owns is curled with the cron
+ *       secret header.
+ *  H3 — the two storage jobs have exactly ONE owner. afdb89a (Package B,
+ *       2026-12-14) moved the 30-day slip retention and the media-orphan
+ *       sweep to the Plesk scheduler (03:45 daily) because GitHub `schedule`
+ *       is best-effort on a public repo and the daily tick was being throttled
+ *       away — those two jobs had never run from here. A second caller would
+ *       mean two deletions a day, so this gate now forbids the paths instead
+ *       of pinning the old daily-only `if` branch.
  *  H4 — an unset NK_CRON_SECRET fails the step loudly (exit 1 + ::error)
  *       instead of letting the endpoints 503 in silence — silent
  *       disablement was the original bug.
@@ -36,19 +41,17 @@ const workflow = readFileSync(
 );
 
 describe('housekeeping cron wiring (prod-health-monitor.yml)', () => {
-  it('H1: keeps both schedules — 10-minute sweeps and the daily retention tick', () => {
+  it('H1: keeps both schedules — the 10-minute sweep tick and the daily tick', () => {
     expect(workflow).toContain("- cron: '*/10 * * * *'");
     expect(workflow).toContain("- cron: '17 3 * * *'");
   });
 
-  it('H2: curls every internal endpoint with the cron secret header', () => {
+  it('H2: curls every internal endpoint it owns with the cron secret header', () => {
     for (const ep of [
       'internal/orders/expire',
       'internal/promotions/expire',
       'internal/email-outbox/drain',
       'internal/orders/slip-recheck',
-      'internal/settings/slip-retention',
-      'internal/media/sweep?apply=1',
     ]) {
       expect(workflow, `${ep} must be called by the housekeeping step`).toContain(ep);
     }
@@ -56,13 +59,25 @@ describe('housekeeping cron wiring (prod-health-monitor.yml)', () => {
     expect(workflow).toContain('${{ secrets.NK_CRON_SECRET }}');
   });
 
-  it('H3: adds slip retention only off the 10-minute tick', () => {
-    const branchAt = workflow.indexOf('if [ "${{ github.event.schedule }}"');
-    expect(branchAt, 'schedule branch for endpoint selection missing').toBeGreaterThan(-1);
-    expect(workflow.slice(branchAt)).toContain('internal/settings/slip-retention');
-    // The media sweep is destructive, so the scheduler must pass `apply=1`:
-    // without it the endpoint only reports orphans and never deletes.
-    expect(workflow.slice(branchAt)).toContain('internal/media/sweep?apply=1');
+  it('H3: the two storage jobs have one owner — GitHub must not call them', () => {
+    const endpointsLine = workflow
+      .split('\n')
+      .find((line) => line.trim().startsWith('endpoints="internal/orders/expire'));
+    expect(endpointsLine, 'the housekeeping endpoint list is missing').toBeTruthy();
+    expect(endpointsLine).not.toContain('internal/settings/slip-retention');
+    expect(endpointsLine).not.toContain('internal/media/sweep');
+
+    // Absent from every curl in the job, not just from the list: a hardcoded
+    // `curl …/slip-retention` below would be a second scheduler just as surely
+    // as a longer endpoint line. Both are destructive, so the check is on the
+    // path, and the media sweep must never run without `apply=1` handling here.
+    expect(workflow).not.toContain('/api/v1/internal/settings/slip-retention');
+    expect(workflow).not.toContain('/api/v1/internal/media/sweep');
+
+    // And the file must say where they went, so a future reader does not
+    // "restore" them as a missing caller.
+    expect(workflow).toContain('Plesk scheduler');
+    expect(workflow).toMatch(/one owner/i);
   });
 
   it('H4: an unset secret fails the step loudly instead of failing silently', () => {

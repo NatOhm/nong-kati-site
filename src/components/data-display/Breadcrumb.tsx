@@ -31,8 +31,11 @@ export function Breadcrumb({ items, className }: BreadcrumbProps): React.JSX.Ele
     })),
   };
 
+  // Package C kept the shipped accessible name: `Schema.org breadcrumb` is what
+  // a screen reader announces AND what e2e/touch-targets.spec.ts measures, so
+  // the <li>/aria-hidden fix below changes the structure, not the name.
   return (
-    <nav aria-label="breadcrumb" className={className}>
+    <nav aria-label="Schema.org breadcrumb" className={className}>
       {/* CRITICAL-1 (production review): every inline JSON-LD block MUST go
           through serializeJsonLd — a bare JSON.stringify lets a stored
           `</script>` in category/label names terminate the element and
