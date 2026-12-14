@@ -63,10 +63,15 @@
   font-display: swap;
 }
 
-.nk-type {
+.nk-type:not(html) {
   /* Decorative art (the polka disc, the GT ribbon and the category character)
    * bleeds past its clip at large text sizes; clipping the inline axis keeps
-   * 200% text reflow-proof without creating a scroll container. */
+   * 200% text reflow-proof without creating a scroll container.
+   *
+   * `:not(html)` — Package C also puts `nk-type` on the root element of the
+   * storefront so the shell text uses the approved faces. On the ROOT this
+   * property would belong to the scrolling element, where Chromium's sticky
+   * position handling changes; the clip is only needed inside the shell. */
   overflow-x: clip;
 
   --nk-font-ui: 'NK Anuphan', 'NK Anuphan Fallback', Tahoma, sans-serif;

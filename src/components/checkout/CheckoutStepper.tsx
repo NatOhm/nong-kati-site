@@ -67,8 +67,12 @@ export function CheckoutStepper({
                   {isCompleted ? <Check size={14} strokeWidth={2.5} /> : step.number}
                 </span>
 
-                {/* Step label — hidden on mobile */}
-                <span className="hidden sm:inline">{step.label}</span>
+                {/* Step label. Package C: on a phone this used to be hidden
+                    entirely, so a first-time customer saw three grey circles
+                    with no word for where they were or what came next. The
+                    current step keeps its name at every width; the other
+                    labels stay hidden until there is room for them. */}
+                <span className={isCurrent ? 'inline' : 'hidden sm:inline'}>{step.label}</span>
               </button>
 
               {/* Connector line */}
@@ -81,6 +85,11 @@ export function CheckoutStepper({
           );
         })}
       </ol>
+      {/* Position, spelled out in words next to the numbered circles — the
+          only unclipped statement of progress on a narrow screen. */}
+      <p className="mt-1.5 text-xs text-fg-secondary sm:hidden">
+        ขั้นตอนที่ {currentStep} จาก {STEPS.length}
+      </p>
     </nav>
   );
 }

@@ -231,6 +231,11 @@ export default async function CategoryPage({
                   second implementation. */}
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-lg font-semibold text-fg-secondary">สินค้าทั้งหมด</h2>
+                {/* Package C: applying the filter restarts at page 1. It used
+                    to carry the current `page` across, so filtering from page 3
+                    of a full listing landed on page 3 of a shorter one — an
+                    empty grid that read "ยังไม่มีสินค้าในหมวดหมู่นี้" over a
+                    category that does have sellable products. */}
                 {availableOnly ? (
                   <Link
                     href={buildCategoryUrl(categoryPath, { sort: sortParam, page })}
@@ -243,7 +248,6 @@ export default async function CategoryPage({
                   <Link
                     href={buildCategoryUrl(categoryPath, {
                       sort: sortParam,
-                      page,
                       available: true,
                     })}
                     className="inline-flex min-h-[40px] items-center rounded-full border border-line px-3 py-1.5 text-sm text-fg-secondary transition-colors hover:border-line-brand hover:text-fg-brand"

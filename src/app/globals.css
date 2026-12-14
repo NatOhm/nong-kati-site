@@ -983,6 +983,17 @@ html[data-consent-open='1'] nav[data-mobile-taskbar] {
   display: none;
 }
 
+/* Package C (2026-12-14): the floating LINE control and the scroll-to-top
+   acorn are fixed bottom-right too. On a desktop first visit the consent bar is
+   docked to the bottom edge and the two controls painted on top of its
+   buttons; on a phone they sat inside the strip the banner occupies. The
+   taskbar already yields while the question is open, so these yield with it —
+   the question is temporary and both controls come back on the same click that
+   clears the banner. One rule, no state threaded through any component. */
+html[data-consent-open='1'] [data-nk-fab] {
+  display: none;
+}
+
 /*
  * The consent question is server-rendered and sits in flow at the very top of a
  * phone page, so its height is the baseline every other pixel is measured

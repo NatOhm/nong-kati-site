@@ -39,6 +39,19 @@ export async function GET(req: Request): Promise<NextResponse> {
     return NextResponse.json({ error: 'UNAUTHENTICATED' }, { status: 401 });
   }
 
+  // Package C (task 5): the shop's email history carries a long tail of
+  // failures from before the outbox was fixed. A single `deadLetterEmails`
+  // number therefore stayed high forever, and every reader (monitor, runbook,
+  // operator) treated the same old rows as a new incident each time they were
+  // looked at. The block below splits the SAME records into four questions a
+  // reader can act on, and keeps every historical row untouched:
+  //
+  //   total              the whole historical backlog (never a threshold)
+  //   last24h            what is actually new since the last look
+  //   lastFailureAt      when the newest failure happened
+  //   pending            queued and not yet attempted/delivered
+  const failedSince = new Date(Date.now() - 24 * 60 * 60_000);
+
   const [
     paidUnfulfilled,
     deadLetters,
@@ -46,6 +59,9 @@ export async function GET(req: Request): Promise<NextResponse> {
     stuckSending,
     latestFinished,
     shippedMigrations,
+    failedLast24h,
+    latestFailure,
+    pendingNotifications,
   ] = await Promise.all([
     prisma.order.count({
       where: { status: 'pending_payment', paymentAttempts: { some: { status: 'succeeded' } } },
@@ -65,6 +81,17 @@ export async function GET(req: Request): Promise<NextResponse> {
         { count: bigint }[]
       >('SELECT COUNT(*) AS count FROM _prisma_migrations WHERE finished_at IS NOT NULL')
       .catch(() => [] as { count: bigint }[]),
+    // New failures only. `updatedAt` is the moment the attempt was last
+    // written, which is when a row became `failed` (sentAt stays null).
+    prisma.emailOutbox.count({ where: { status: 'failed', updatedAt: { gte: failedSince } } }),
+    // Newest failure, not newest row: a 3-week-old backlog still sorts here.
+    prisma.emailOutbox.findFirst({
+      where: { status: 'failed' },
+      orderBy: { updatedAt: 'desc' },
+      select: { updatedAt: true },
+    }),
+    // Queued work — this is the number that responds to the current worker.
+    prisma.emailOutbox.count({ where: { status: 'pending' } }),
   ]);
 
   const strictLimiter = process.env['NK_RATE_LIMIT_STRICT'] === 'true';
@@ -75,7 +102,18 @@ export async function GET(req: Request): Promise<NextResponse> {
   return NextResponse.json(
     {
       paidUnfulfilledOrders: paidUnfulfilled,
+      // Kept for existing readers; `notifications.failed` is the same number.
       deadLetterEmails: deadLetters,
+      // Notification monitoring (Package C): historical failures are context,
+      // not an incident. A reader that alerts on `failed` repeats a months-old
+      // problem on every check; `failedLast24h` is the field to alert on, and
+      // `lastFailureAt` says whether that is minutes or months old.
+      notifications: {
+        failed: deadLetters,
+        failedLast24h,
+        lastFailureAt: latestFailure?.updatedAt.toISOString() ?? null,
+        pending: pendingNotifications,
+      },
       openReconciliations: reconciliations,
       stuckSendingEmails: stuckSending,
       // Live catalog state only. There is deliberately NO `drift` field: it

@@ -24,6 +24,8 @@ const prismaMock = vi.hoisted(() => ({
   emailOutbox: {
     findMany: vi.fn(async () => []),
     findUnique: vi.fn(async () => null),
+    // Package C: the notification block asks for the NEWEST failure.
+    findFirst: vi.fn(async (): Promise<{ updatedAt: Date } | null> => null),
     count: vi.fn(async () => 0),
     update: vi.fn(),
     updateMany: vi.fn(),
@@ -427,7 +429,17 @@ describe('§6 operational endpoints', () => {
       return [{ count: 9n }];
     });
     prismaMock.order.count.mockResolvedValue(2);
-    prismaMock.emailOutbox.count.mockResolvedValue(1);
+    // Notification monitoring (Package C): a 21-row historical backlog with
+    // ZERO new failures and 3 queued rows. The four numbers must stay distinct
+    // — collapsing them is what made the old single count re-alert forever.
+    const lastFailure = new Date('2026-11-19T08:12:44.000Z');
+    prismaMock.emailOutbox.count.mockImplementation(async (args?: { where?: Record<string, unknown> }) => {
+      const where = args?.where ?? {};
+      if (where['status'] === 'failed') return where['updatedAt'] ? 0 : 21;
+      if (where['status'] === 'pending') return 3;
+      return 0;
+    });
+    prismaMock.emailOutbox.findFirst.mockResolvedValue({ updatedAt: lastFailure });
     try {
       const { GET } = await import('@/app/api/v1/internal/ops-health/route');
       const res = await GET(
@@ -436,13 +448,20 @@ describe('§6 operational endpoints', () => {
       expect(res.status).toBe(200);
       const body = (await res.json()) as Record<string, unknown>;
       expect(body['paidUnfulfilledOrders']).toBe(2);
-      expect(body['deadLetterEmails']).toBe(1);
+      expect(body['deadLetterEmails']).toBe(21);
+      const notifications = body['notifications'] as Record<string, unknown>;
+      expect(notifications['failed']).toBe(21);
+      expect(notifications['failedLast24h']).toBe(0);
+      expect(notifications['pending']).toBe(3);
+      expect(notifications['lastFailureAt']).toBe(lastFailure.toISOString());
       expect((body['migration'] as Record<string, unknown>)['latestFinished']).toBe(
         '20260927300000_revoke_stale_admin_sessions',
       );
       expect((body['limiter'] as Record<string, unknown>)['mode']).toBe('memory');
     } finally {
       delete process.env['NK_INTERNAL_TOKEN'];
+      prismaMock.emailOutbox.count.mockResolvedValue(0);
+      prismaMock.emailOutbox.findFirst.mockResolvedValue(null);
     }
   });
 

@@ -330,7 +330,15 @@ async function getCategoryBySlugUncached(slug: string): Promise<{
 }
 
 export async function getAllCategorySlugs(): Promise<string[]> {
-  const cats = await prisma.category.findMany({ select: { slug: true } });
+  // Sitemap accuracy (Package C): a deactivated category is retired or
+  // half-built staff-side, so `/category/<slug>` still answers with an empty
+  // shell and the sitemap was submitting those dead ends to search engines.
+  // The storefront navigation already hides them (see
+  // getCategoriesWithProductCounts); the sitemap now agrees.
+  const cats = await prisma.category.findMany({
+    where: { isActive: true },
+    select: { slug: true },
+  });
   return cats.map((c) => c.slug);
 }
 

@@ -34,6 +34,11 @@ const FOOTER_COLUMNS: Array<{ title: string; links: Array<{ label: string; href:
     links: [
       { label: 'ติดตามคำสั่งซื้อ', href: '/orders/lookup' },
       { label: 'ติดต่อเรา', href: '/account/support' },
+      // Package C: the refund policy existed but only Terms of Service linked
+      // to it, so a customer looking for the refund rule had to read the ToS
+      // first. Both answers now sit in the footer's help column.
+      { label: 'คำถามที่พบบ่อย', href: '/#faq' },
+      { label: 'นโยบายการคืนเงิน', href: '/legal/refund-policy' },
     ],
   },
 ];
@@ -41,6 +46,9 @@ const FOOTER_COLUMNS: Array<{ title: string; links: Array<{ label: string; href:
 const LEGAL_LINKS = [
   { label: 'นโยบายความเป็นส่วนตัว', href: '/legal/privacy-policy' },
   { label: 'เงื่อนไขการใช้งาน', href: '/legal/terms-of-service' },
+  // Refund terms are a first-class customer question, not a sub-clause: the
+  // legal row keeps the shortcut visible at the bottom of every page.
+  { label: 'นโยบายการคืนเงิน', href: '/legal/refund-policy' },
   { label: 'นโยบายคุกกี้', href: '/legal/cookie-policy' },
 ];
 

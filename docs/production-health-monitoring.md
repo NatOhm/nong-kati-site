@@ -390,6 +390,11 @@ compares against *measured* idle time, not the schedule.
 
 ## 5. Operational notes
 
+Notification (email outbox) monitoring has its own reading guide:
+[`notification-monitoring.md`](./notification-monitoring.md). Its rule is that
+`failedLast24h` is the alert condition and the lifetime `failed` total is
+context — a historical backlog must not re-alert on every check.
+
 - **A red "Production Health Monitor" run is actionable.** The step prints
   `::error title=nongkatistore.com health::…` with the actual verdict. Workflow
   commands only render from **stdout** — the monitor emits the annotation there

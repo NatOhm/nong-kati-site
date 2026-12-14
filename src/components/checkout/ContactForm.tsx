@@ -231,7 +231,11 @@ export function ContactForm({
             : 'bg-peach-500 text-white shadow-clay-sm hover:bg-peach-400',
         )}
       >
-        {loading ? 'กำลังดำเนินการ...' : 'ดำเนินการต่อ'}
+        {/* Package C: "ดำเนินการต่อ" did not say continue to WHAT. The order is
+            created by this press and the payment question follows, so the
+            button names the next step. Behaviour is unchanged — same submit,
+            same order creation. */}
+        {loading ? 'กำลังดำเนินการ...' : 'ดำเนินการต่อ — ไปชำระเงิน'}
       </button>
     </form>
   );

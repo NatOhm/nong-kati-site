@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { cookies, headers } from 'next/headers';
 import Script from 'next/script';
 
+import homepageArt from '@/lib/homepageV2Art.json';
 import { AnnouncementProvider } from '@/providers/AnnouncementProvider';
 import { MascotProvider } from '@/providers/MascotProvider';
 import { ProductFrameProvider } from '@/providers/ProductFrameProvider';
@@ -134,7 +135,21 @@ export default async function RootLayout({
   const consentAnswered = isConsentValue((await cookies()).get('nk_cookie_consent')?.value);
   // Storefront only: the staff back office never uses the NK2 faces, and an
   // unused 289 KB preload would make every admin cold load pay for them.
-  const storefront = !((await headers()).get('x-nk-path') ?? '').startsWith('/management');
+  const requestPath = (await headers()).get('x-nk-path') ?? '';
+  const storefront = !requestPath.startsWith('/management');
+  // Package C: the homepage's LCP element is the hero painting, which is a CSS
+  // background image — the browser only discovers it AFTER the stylesheet has
+  // parsed, so on a slow phone connection it arrived behind every other
+  // request (measured 4.2 s LCP at 1.6 Mbps / 4× CPU). It is now hinted from
+  // the document head, with one file per breakpoint so a phone never downloads
+  // the desktop painting (or the reverse). The src comes from the artwork
+  // registry, not a hand-typed hash, so a re-edit that renames the file keeps
+  // this in step. Light theme only: the theme is applied by /theme-init.js
+  // before paint, which the server cannot see, and light is the default.
+  const isHome = requestPath === '/' || requestPath === '';
+  const heroPreload = (media: string, src: string): React.JSX.Element => (
+    <link rel="preload" as="image" href={src} media={media} fetchPriority="high" />
+  );
 
   return (
     <html
@@ -142,8 +157,18 @@ export default async function RootLayout({
       suppressHydrationWarning
       /* `nk-store` is the storefront's scrollbar scope: native scrollbar paint
          must reach the root scrolling element, and the admin keeps the UA's.
-         `storefront` already drives the font preloads below. */
-      className={storefront ? 'nk-store' : 'nk-admin'}
+         `storefront` already drives the font preloads below.
+
+         `nk-type` (Package C, 2026-12-14) puts the approved NK2 stack on the
+         ROOT, which is where nk-typography.css always said its scope lived
+         ("the storefront <main>, its navbar, drawer and announcement strip").
+         Only <main> and <footer> carried the class, so the skip link, the
+         consent banner and every other shell element still resolved to the
+         legacy Mitr/Noto stack — a measured extra 55 KB of Noto 600 on a
+         cold mobile category load, and a font request for text nobody sees.
+         The admin never gets this class, so the back office typography is
+         unchanged. */
+      className={storefront ? 'nk-store nk-type' : 'nk-admin'}
       data-consent-open={consentAnswered ? undefined : '1'}
     >
       <head>
@@ -153,35 +178,46 @@ export default async function RootLayout({
         <Script src="/theme-init.js" strategy="beforeInteractive" />
         {/* Warm the two faces above the fold (display + UI body, thai+latin)
             — next/font used to preload these for us; vendored fonts need the
-            explicit hint to keep LCP identical. */}
-        <link
-          rel="preload"
-          as="font"
-          type="font/woff2"
-          href="/fonts/mitr-thai-400.woff2"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="preload"
-          as="font"
-          type="font/woff2"
-          href="/fonts/mitr-latin-400.woff2"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="preload"
-          as="font"
-          type="font/woff2"
-          href="/fonts/noto-sans-thai-looped-thai-400.woff2"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="preload"
-          as="font"
-          type="font/woff2"
-          href="/fonts/noto-sans-thai-looped-latin-400.woff2"
-          crossOrigin="anonymous"
-        />
+            explicit hint to keep LCP identical.
+
+            Admin only (Package C): the storefront shell now carries `nk-type`
+            on <html>, so every face it asks for is Playpen Sans Thai or
+            Anuphan, and these four Mitr/Noto files are never used there. They
+            were still preloaded at high priority on every storefront load —
+            91.5 KB competing with the two faces the first screen actually
+            paints. The back office keeps them, unchanged. */}
+        {!storefront && (
+          <>
+            <link
+              rel="preload"
+              as="font"
+              type="font/woff2"
+              href="/fonts/mitr-thai-400.woff2"
+              crossOrigin="anonymous"
+            />
+            <link
+              rel="preload"
+              as="font"
+              type="font/woff2"
+              href="/fonts/mitr-latin-400.woff2"
+              crossOrigin="anonymous"
+            />
+            <link
+              rel="preload"
+              as="font"
+              type="font/woff2"
+              href="/fonts/noto-sans-thai-looped-thai-400.woff2"
+              crossOrigin="anonymous"
+            />
+            <link
+              rel="preload"
+              as="font"
+              type="font/woff2"
+              href="/fonts/noto-sans-thai-looped-latin-400.woff2"
+              crossOrigin="anonymous"
+            />
+          </>
+        )}
         {/* Storefront faces. The announcement strip, hero lead and every
             product row above the fold are set in them; without the hint they
             are discovered only after the CSS applies, so the swap landed
@@ -203,6 +239,12 @@ export default async function RootLayout({
               href="/brand/fonts/nk2/v1/anuphan-400-700.woff2"
               crossOrigin="anonymous"
             />
+            {isHome && (
+              <>
+                {heroPreload('(max-width: 1023px)', homepageArt.light['hero-mobile'].src)}
+                {heroPreload('(min-width: 1024px)', homepageArt.light['hero-desktop'].src)}
+              </>
+            )}
           </>
         )}
       </head>
