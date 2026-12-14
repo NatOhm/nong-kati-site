@@ -1,4 +1,29 @@
 {
+  "2YKWPO-rKtRvkYFGi5xlV": {
+    "title": "Package C ขึ้น production: หน้าร้านใช้ฟอนต์ NK Anuphan/NK Playpen ทุกหน้า ตัวกรอง “พร้อมส่ง” ไม่พาลูกค้ากลับไปหน้าแรก และบันทึกการแจ้งเตือนเก่าไม่กลบความล้มเหลวใหม่",
+    "summary": "อัปเดตบิลด์ 2YKWPO-rKtRvkYFGi5xlV (commit 0f8ce89, 1.2.6 บิลด์ #770) ขึ้น production เมื่อ 14 ธ.ค. 2569 ด้วย Plesk Run Now หลัง publish bundle เป็น orphan 7024db5: หน้าร้านวาดฟอนต์ที่อนุมัติที่รากเอกสาร LCP บนมือถือลดจาก 5.70 เหลือ 3.39 วินาที และซ่อมสิ่งที่ลูกค้ามองเห็นได้จริงหกจุด",
+    "problem": "บิลด์ 766 ยังมีปัญหาที่ลูกค้าเจอได้: (1) preload ฟอนต์ชุดเก่า Mitr/Noto ถูกโหลดทุกหน้าลูกค้า ทั้งที่หน้าร้านใช้ NK2 ทำให้หน้าแรกหนักและ LCP บนมือถือ 5.70 วินาที (2) token --nk-font-ui ประกาศไว้ที่ .nk-type:not(html) แต่คลาส nk-type ย้ายไปอยู่ที่ <html> แล้ว body ที่มีคลาส font-ui จึงจับคู่ .nk-type .font-ui ทั้งที่ตัวแปรยังไม่ถูกประกาศ ทุกย่อหน้าของ shell จึงเงียบ ๆ ตกไปใช้ฟอนต์ระบบ (3) สลับตัวกรอง “พร้อมส่ง” ในหมวดสินค้าแล้วกลับไปหน้าแรกทุกครั้ง (4) breadcrumb เป็น div ต่อกัน ไม่ใช่รายการ (5) stepper หน้าชำระเงินไม่บอกว่าอยู่ขั้นตอนไหนบนมือถือ (6) ops-health รวม backlog แจ้งเตือนเก่าไว้กับความล้มเหลว 24 ชั่วโมงล่าสุด จึงแยกไม่ออกว่าอะไรคือของเก่าที่ค้างกับอะไรที่เพิ่งพัง",
+    "change": [
+      "ย้ายฟอนต์ NK2 (NK Anuphan สำหรับเนื้อหา, NK Playpen Thai สำหรับหัวข้อ) ไปประกาศที่รากเอกสาร และ preload ภาพ hero แยกตาม breakpoint ทำให้หน้าแรกไม่ดึง preload ชุดเก่าอีก: LCP บนมือถือ 5698 → 3388 มิลลิวินาที และขนาดฟอนต์ 427 → 282 KB",
+      "ย้าย token ไปประกาศบน .nk-type เอง (สืบทอดได้) เหลือ overflow-x: clip กับ font-family ไว้ที่ .nk-type:not(html) ทำให้ย่อหน้าของ shell ได้ NK Anuphan จริง ไม่ใช่ Tahoma",
+      "ตัวกรอง “พร้อมส่ง” ในหน้าหมวดสินค้าเริ่มที่หน้า 1 เสมอ ไม่พาลูกค้ากลับไปหน้าเดิมที่ไม่มีสินค้าแล้ว",
+      "breadcrumb เป็น <ol> ที่มี <li> จริง chevron อยู่ใน <li> ของตัวเองและ aria-hidden และคงชื่อ accessible name เดิมที่ gate touch-target วัดไว้",
+      "sitemap เลิกส่งหมวดที่ปิดใช้งานและเลิกส่ง /search ที่เป็น noindex",
+      "stepper หน้าชำระเงินบอกขั้นตอนปัจจุบันบนมือถือ (ขั้นตอนที่ 1 จาก 3) และปุ่มชำระเงินยังอ่านออก",
+      "นโยบายคืนเงินและคำถามที่พบบ่อยเข้าถึงได้จาก footer และปุ่ม LINE ลอยไม่ทับแถบคุกกี้แล้ว",
+      "ops-health แยก backlog ของการแจ้งเตือนที่ค้างมานานออกจากความล้มเหลวใน 24 ชั่วโมงล่าสุด",
+      "tests/housekeeping-cron.test.ts ทำให้บิลด์แดงถ้า GitHub กับ Plesk task ดูแลงานเก็บกวาดรายวันซ้ำกัน (เจ้าของเดียวตาม Package B)"
+    ],
+    "proof": [
+      "/api/v1/version ตอบ buildId 2YKWPO-rKtRvkYFGi5xlV · version 1.2.6 · buildNumber 770 · gitSha 0f8ce896560c0ca0761f03e4a9a46b8b3d965afb (ตรงทั้ง buildId และ gitSha ไม่ใช่ response จาก cache)",
+      "/api/v1/health ตอบ healthy พร้อม checks.database ok และ uptime 4.7 วินาที แปลว่า Passenger รีสตาร์ทจริง; หน้าแรกมีคำว่า turbopack 0 ครั้ง",
+      "/, /search, /search?available=1, /product/kati-test-booc, /product/hbo-max-4k-s9uh, /checkout, /management/login, /api/v1/categories และ /category/workspace · /category/streaming-app · /category/chinese-miniseries ตอบ 200 ทุกหน้า; /search นับได้ 23 สินค้า และ ?available=1 นับได้ 1 (สินค้าทดสอบ) เท่าที่บันทึกตอนรับงาน",
+      "อ่านจากเบราว์เซอร์บนบิลด์จริง: html เป็น nk-store nk-type, body และ h1 เป็น NK Anuphan, ไฟล์ .woff2 ที่โหลดมีแค่ anuphan-400-700 กับ playpen-sans-thai-600-700 และ NK Playpen Thai + NK Anuphan รายงาน loaded; /management/login ยังเป็น html.nk-admin ฟอนต์ Noto Sans Thai Looped พร้อม preload Mitr/Noto; /checkout ที่มีสินค้าทดสอบในตะกร้าแสดง “ขั้นตอนที่ 1 จาก 3”",
+      "Production Health Monitor run 49344731730 จบแบบ success: healthy uptime 2m8s db ok, ยิง internal/orders/expire · promotions/expire · email-outbox/drain · orders/slip-recheck ได้ ok ทั้งสี่ตัว และ sellable check เห็น 3 sellable unit(s) across 1/30 published products โดยไม่มีการเรียก slip-retention หรือ media/sweep จาก GitHub",
+      "/api/v1/internal/ops-health ตอบ 401 เมื่อไม่มี cron token (fail-closed) — payload ของ notification health ยังไม่ได้อ่านในรอบนี้"
+    ],
+    "note": "ยังไม่ certify: Post-switch gate run 49343707625 แดงที่ actions/checkout ด้วย upload-pack: not our ref 0f8ce89 เพราะ branch ที่รับงานยังไม่ถูก push ขึ้น GitHub และ repo ยังไม่มี POSTSWITCH_TARGET_DATABASE_URL / PLESK_SSH_KEY ส่วน gate 22 ข้อฝั่งฐานข้อมูลรันบนเครื่องนี้ไม่ได้เพราะ SSH public key ถูกปฏิเสธและ user ฐานข้อมูลเป็น @localhost เท่านั้น rollback อยู่ที่ httpdocs/.next.old (บิลด์ 766) พร้อม backup ฐานข้อมูล /backups/nong_kati-prod-20261213-0845ICT.sql.zip; คงไว้ตามเดิม: wallet top-up OFF, PIX-I05 ปิด, task 250 ปิด, task 314 เจ้าเดียวของงานเก็บกวาดรายวัน, แคตตาล็อก/สต็อก/ประกาศ และข้อมูลการเงิน-audit ทั้งหมด; งานค้างที่ยังไม่ปิด: ตรวจ task 314 แบบไม่มีคนเฝ้า, ติดตั้ง CA ถาวรให้ task 254/314, หมุนและเพิกถอน credential ประจำเดือน ธ.ค., แก้แคตตาล็อก production และเทสต์พื้นฐาน 5 ตัวที่แดงอยู่เดิม"
+  },
   "Zcy3-lY3msugy8heVcZNZ": {
     "title": "บิลด์ #545 ขึ้น production: สลิปที่ธนาคารตอบช้าไม่ถูกหาว่าใช้แล้ว และร้านที่ยังไม่กรอกบัญชีรับเงินจะไม่ตรวจสลิปแบบเดา",
     "summary": "อัปเดต Zcy3-lY3msugy8heVcZNZ (commit 5273d60, 1.2.2 บิลด์ #545) ขึ้น production เมื่อ 21 พ.ย. 2569 โดยมี 22 commit ตั้งแต่ 5a70a0e ทั้งการแก้กรณีธนาคารตอบช้า การปิดช่องโหว่ที่ร้านยังไม่ได้ตั้งบัญชีรับเงิน การจับคู่รหัสสลิปซ้ำของ SlipOK และการซ่อม token สีที่ทำให้ปุ่มหลังบ้านมองไม่เห็น",
