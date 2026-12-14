@@ -11,7 +11,9 @@ import {
   useTableDensity,
 } from '@/components/admin/DataTable';
 import { ListToolbar } from '@/components/admin/ListToolbar';
+import { useAdminIdentity } from '@/components/layout/useAdminIdentity';
 import { adminFetch, adminJson } from '@/lib/adminSession';
+import { ROLE_PERMISSIONS } from '@/types/auth';
 import { cn } from '@/utils/cn';
 
 /**
@@ -54,6 +56,13 @@ export default function AdminTopupsPage(): React.JSX.Element {
   const [reviewingId, setReviewingId] = useState<string | null>(null);
   const [reviewMsg, setReviewMsg] = useState<string | null>(null);
   const [reviewErr, setReviewErr] = useState<string | null>(null);
+  // Visibility follows the verified role (NK05-04 / owner policy). The server
+  // enforces topups:approve either way; hiding the buttons stops a read-only
+  // role from pressing an action that can only fail.
+  const { identity } = useAdminIdentity();
+  const canApprove = identity
+    ? (ROLE_PERMISSIONS[identity.role] ?? []).includes('topups:approve')
+    : false;
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -72,7 +81,7 @@ export default function AdminTopupsPage(): React.JSX.Element {
 
   /** Approve = credit the wallet; reject = close without crediting. */
   const review = async (id: string, action: 'approve' | 'reject'): Promise<void> => {
-    if (reviewingId) return;
+    if (reviewingId || !canApprove) return;
     if (action === 'reject' && !window.confirm('ปฏิเสธคำขอเติมเงินนี้? เครดิตจะไม่ถูกเพิ่ม')) {
       return;
     }
@@ -285,7 +294,11 @@ export default function AdminTopupsPage(): React.JSX.Element {
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    {t.status === 'pending' ? (
+                    {t.status === 'pending' && !canApprove ? (
+                      <span className="block text-center text-[11px] text-fg-placeholder">
+                        รอผู้มีสิทธิ์อนุมัติ
+                      </span>
+                    ) : t.status === 'pending' ? (
                       <div className="flex items-center justify-center gap-1.5">
                         <button
                           type="button"

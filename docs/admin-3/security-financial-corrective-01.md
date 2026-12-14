@@ -39,17 +39,17 @@ Manual deposit approval now writes `slipVerifiedBy = admin:<id>`, so the manual 
 |---|---|---|
 | View finance ledger | `reports:read` | super_admin, catalogue_manager, finance_viewer, marketing_manager |
 | Adjust wallet credit | `customers:credit` | super_admin |
-| Approve / reject a deposit | `topups:approve` | super_admin |
-| View top-up history | `topups:read` | super_admin, support_agent |
+| Approve / reject a deposit | `topups:approve` | super_admin, order_manager (owner policy) |
+| View top-up history | `topups:read` | super_admin, support_agent, order_manager (to see what it approves) |
 | Record a refund | `orders:refund` | super_admin, order_manager |
 | Change a customer tier | `customers:write` | super_admin, catalogue_manager, order_manager |
 | Run order/promotion maintenance (administrator) | `orders:write` / `promotions:write` | super_admin, order_manager / super_admin, catalogue_manager, marketing_manager |
 
-### Owner decisions requested
+### Owner decisions (2026-12-14)
 
-1. **Deposit approval:** should `order_manager` keep this duty? It previously could approve (through `customers:write`). This update gives it to `super_admin` only, because the finding is about money authority. If order managers must approve deposits, grant `topups:approve` to that role — an explicit decision, not a silent default.
-2. **Wallet adjustments:** should any role other than `super_admin` adjust credit? No role currently does. A dedicated finance role was **not** created.
-3. **Catalogue manager:** it can still edit customers and tiers, but no longer moves money. Confirm that matches its job description.
+1. **Deposit approval — decided.** Order managers approve deposits, so `order_manager` holds `topups:approve` and the `topups:read` needed to see the queue. Super Admin holds it too. No other role does.
+2. **Wallet adjustments — decided.** Only `super_admin` holds `customers:credit`. No other role, including order managers, can move a wallet balance. A dedicated finance role was **not** created.
+3. **Catalogue manager — unchanged.** It still edits customers and tiers and holds no money capability.
 
 ## 4. Maintenance authorization contract
 
@@ -86,10 +86,46 @@ Manual deposit approval now writes `slipVerifiedBy = admin:<id>`, so the manual 
 | Regression: admin authz matrix (11), stored accounts (47), nav sections, workspaces | pass |
 | Regression: dashboard month scope (3), business operations (17), wallet month totals, credit adjustment email, top-up review | pass |
 | Regression: housekeeping cron (6), order expiry, email outbox, slip re-check, slip retention, media sweep | pass |
+| Unit suites on the final candidate (10 files / 116 tests) | pass |
+| DB suites on isolated MariaDB `nk_e2e_c01` (5 files / 24 tests) | pass |
+| Live-server wallet/refund/fulfilment concurrency (12) | pass |
+| Browser checks on the real Finance and Dashboard pages (9) | pass |
 
-Reused audit fixtures: the DB classification suite (`tests/db/financial-classification.test.ts`) gained the provider marker its fixture implied, and a new assertion path for failed/pending attempts runs without a database. The DB suites were **not** executed: they need a loopback `DATABASE_URL`, which this workstation does not have in the isolated worktree.
+### Database-backed verification (isolated `nk_e2e_c01`)
 
-Not verified here: browser rendering of the Finance and Dashboard pages. The change is limited to the load guard and labels, but it was not viewed.
+Schema was applied with `prisma migrate deploy` from this worktree against a
+local MariaDB database created for the purpose. No production data was touched.
+
+| Surface | Proof |
+|---|---|
+| Summary = ledger = dashboard | `tests/db/financial-evidence-consistency.test.ts` compares all three for provider, manual, failed, pending and legacy orders and for deposits |
+| Failed and pending attempts | `financial-classification` (3), `payment-invariants` (5) |
+| Manually confirmed payments / approved deposits | `financial-classification`, `verified-slip-claim` (7) |
+| Unknown historical provenance | `financial-evidence-consistency` legacy rows stay `unverified_historical` in every surface |
+| Wallet precision | `monetary-precision` (unit) + `verified-slip-claim` |
+| Wallet idempotency, duplicate slip, refund, fulfilment | `slip-attempt-race` (8) + live `financial-concurrency` (12) |
+
+### Browser verification (Playwright, real pages, `127.0.0.1:4301`)
+
+| Check | Result |
+|---|---|
+| Finance labels name the provenance the API returns (฿300 provider-verified, ฿70 admin claim, ฿30 legacy, ฿10 historical deposit) | pass |
+| A 7-day ledger answer delayed 4 s cannot overwrite a newer 30-day selection | pass |
+| The dashboard keeps the newest period under the same race | pass |
+| `support_agent` sees no approve control, gets 403 on approve, and cannot open the ledger | pass |
+| `order_manager` sees approve, but the credit button stays disabled | pass |
+
+One label was corrected during browser review: the “รายการเก่าไม่มีหลักฐาน”
+figure summed failed, pending and attempt-less orders while its note said
+“ไม่มี PaymentAttempt”. The note now states both cases.
+
+### Audit reproduction alignment
+
+The supplied Audit 03, 04 and 05 packages are **not present** in this workspace
+(searched by package name, `NK0x` identifiers and recent documents). Their
+fixtures therefore could not be run literally. Reproduction used the recorded
+finding descriptions and the regression suites above; this limitation is part
+of the delivery, not hidden.
 
 ## 7. Migration
 
@@ -98,6 +134,14 @@ Not verified here: browser rendering of the Finance and Dashboard pages. The cha
 ## 8. Outstanding credential remediation
 
 No credential was rotated and no value is recorded here. This is a separate controlled maintenance operation and remains **open**.
+
+**December exposure is not covered by the November rotations.** The November
+rotations are historical evidence only. The December exposure stays
+**outstanding** until a December rotation is performed *and* the revoked
+credential is shown to fail (revocation evidence). Do not mark it closed on the
+strength of the November records. Provider credential changes
+(`NK_SLIP2GO_SECRET`, `NK_DISCORD_WEBHOOK_URL`) are a separate operation and
+need owner authorization before anyone touches them.
 
 | Credential | Exposure | Current status | Rotation prerequisite |
 |---|---|---|---|
@@ -110,7 +154,9 @@ Production rotation requires explicit authorization and dependent-service verifi
 
 ## 9. Candidate
 
-Branch `fix/security-financial-01`: one commit on top of `44d2dbf` (28 files,
-+1,716 / −292). Its id is reported with the delivery, because a commit cannot
-record its own hash.
-No tag, no artifact, no deployment. Build 764 remains the live baseline.
+Branch `fix/security-financial-01`: two commits on top of `44d2dbf` — the
+corrective (`c9b6ee3`, 28 files, +1,716 / −292) and the owner-policy /
+verification follow-up (8 files, +527 / −14). The tip id is reported with the
+delivery, because a commit cannot record its own hash.
+
+No tag and no deployment. Build 764 remains the live baseline.

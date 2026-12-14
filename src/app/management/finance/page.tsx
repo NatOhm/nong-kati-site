@@ -448,7 +448,7 @@ export default function AdminFinancePage(): React.JSX.Element {
                 <SmallFigure
                   label="รายการเก่าไม่มีหลักฐาน"
                   value={summary.unclassifiedRevenue}
-                  note="ไม่มี PaymentAttempt"
+                  note="attempt ล้มเหลว/รอผล หรือไม่มี PaymentAttempt"
                 />
               </div>
             </section>

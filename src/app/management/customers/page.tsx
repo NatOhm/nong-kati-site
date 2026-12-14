@@ -8,7 +8,7 @@
  *   GET  /api/v1/admin/customers/:id             account detail
  *   GET  /api/v1/admin/customers/:id/history     orders (server-masked PII)
  *   GET  /api/v1/admin/customers/:id/ledger      wallet, top-ups, refunds, conversations
- *   PATCH /api/v1/admin/customers/:id            credit (customers:write) / tier
+ *   PATCH /api/v1/admin/customers/:id            credit (customers:credit) / tier
  *   PATCH /api/v1/admin/customers/:id/block       block (customers:block)
  *
  * The page adds explanation and confirmation, never a new financial operation.
@@ -647,13 +647,13 @@ export default function AdminCustomersPage(): React.JSX.Element {
                 <Admin3Button
                   size="sm"
                   variant="primary"
-                  disabled={!amountValid || !can('customers:write')}
+                  disabled={!amountValid || !can('customers:credit')}
                   onClick={() => setConfirmCredit(true)}
                 >
                   ตรวจสอบก่อนบันทึก
                 </Admin3Button>
               </div>
-              {!can('customers:write') && <Admin3PermissionNote permission="customers:write" action="ปรับเครดิต" />}
+              {!can('customers:credit') && <Admin3PermissionNote permission="customers:credit" action="ปรับเครดิต" />}
             </section>
 
             <section className="space-y-2">

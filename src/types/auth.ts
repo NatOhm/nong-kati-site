@@ -118,6 +118,11 @@ export const ROLE_PERMISSIONS: Record<AdminRole, Permission[]> = {
     'orders:delivery:reveal',
     'orders:refund',
     'orders:export',
+    // Owner policy 2026-12-14: order managers approve deposits. Approving
+    // needs the queue, so they read it too; they must not adjust a wallet
+    // balance (customers:credit stays with super_admin).
+    'topups:read',
+    'topups:approve',
     'customers:read',
     'customers:read:full',
     'customers:block',
