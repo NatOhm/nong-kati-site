@@ -332,26 +332,44 @@ mkdir -p /httpdocs/scripts
 cp scripts/backup-mariadb.sh /httpdocs/scripts/ && chmod 750 /httpdocs/scripts/backup-mariadb.sh
 
 # 2. backup directory + secret env file (0600 — holds the DB password)
-mkdir -p /var/backups/nong-kati && chmod 700 /var/backups/nong-kati
-cat > /var/backups/nong-kati/.env <<'EOF'
+#    /backups is inside the vhost directory, so the jail sees it as /backups; the old
+#    /var/backups/nong-kati is OUTSIDE the jail and cannot be created by a task (2026-12-14).
+mkdir -p /backups && chmod 700 /backups
+cat > /backups/backup.env <<'EOF'
 DATABASE_URL=mysql://DBUSER:DBPASS@localhost:3306/nongka_nongkati_nongkatistore
-BACKUP_DIR=/var/backups/nong-kati
+BACKUP_DIR=/backups
 PREFIX=nongka_nongkati_nongkatistore
 RETENTION_COUNT=14
 RETENTION_DAYS=30
 EOF
-chmod 600 /var/backups/nong-kati/.env
+chmod 600 /backups/backup.env
 
 # 3. one manual run to prove it before trusting the scheduler
-BACKUP_ENV_FILE=/var/backups/nong-kati/.env /bin/sh /httpdocs/scripts/backup-mariadb.sh
+BACKUP_ENV_FILE=/backups/backup.env /bin/sh /httpdocs/scripts/backup-mariadb.sh
 ```
 
 Plesk → **Scheduled Tasks** → Add Task: **Daily, 03:15** (server time), run as the subscription
-user, command:
+user, command (no `$` and no `"` — the Plesk runner wraps the line in double quotes and kills any
+line containing `$`):
 
 ```sh
-BACKUP_ENV_FILE=/var/backups/nong-kati/.env /bin/sh /httpdocs/scripts/backup-mariadb.sh >> /var/backups/nong-kati/backup.log 2>&1
+BACKUP_ENV_FILE=/backups/backup.env /bin/sh /httpdocs/scripts/backup-mariadb.sh
 ```
+
+**Probe the chroot before installing** — the one tool that is missing ends the job, and `-e` hides
+which. Put this in a task command field and click **Run Now** (a Run Now does not save the field):
+
+```sh
+command -v sh; command -v mariadb-dump; command -v mysqldump; command -v gzip; command -v sha256sum; command -v ls; command -v find
+```
+
+`mariadb-dump` (or `mysqldump`) and `gzip` must each print a path. `sha256sum` and `find` are
+optional — the script guards both.
+
+The task's own output is the log — do not append to a file with `>>` (the chroot has no `date`, so
+a log line carries `-` instead of a timestamp unless the shell's `printf` builtin supplies one).
+Run it once by hand first: `Run Now` on this task, then read the newest
+`/backups/nongka_nongkati_nongkatistore-*.sql.gz` through File Manager and check its `.sha256`.
 
 Why it is shaped this way:
 

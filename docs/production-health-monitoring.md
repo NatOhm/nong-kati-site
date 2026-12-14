@@ -194,7 +194,8 @@ not reliable. A Plesk scheduled task pings healthchecks.io from the production
 server every 10 minutes.
 
 **Why this shape.** The task is chrooted into the vhost: no `date`, no absolute
-paths, and `curl` needs `-k` because the chroot has no CA bundle. The command field
+paths, and `curl` has no CA bundle of its own — it is given one with `--cacert`
+(see [TLS for the scheduled tasks](#tls-for-the-scheduled-tasks)); `-k` is no longer used. The command field
 **must contain zero double-quote characters** — the runner wraps the command in
 double quotes, and an inner `"` truncates it silently.
 
@@ -268,8 +269,12 @@ there is no scheduler in the codebase for this.
 handling its ping URL, which is a credential.
 
 ```
-cd httpdocs && curl -fsSk --max-time 30 -K tmp/cron-curl.conf -X POST -o tmp/sweep-last.json https://nongkatistore.com/api/v1/internal/orders/expire && curl -fsSk --max-time 30 -K tmp/cron-curl.conf -X POST -o /dev/null https://nongkatistore.com/api/v1/internal/promotions/expire && curl -fsSk --max-time 30 -K tmp/cron-curl.conf -X POST -o /dev/null https://nongkatistore.com/api/v1/internal/email-outbox/drain
+cd httpdocs && curl -fsS --cacert scripts/ca-bundle.pem --max-time 30 -K tmp/cron-curl.conf -X POST -o tmp/sweep-last.json https://nongkatistore.com/api/v1/internal/orders/expire && curl -fsS --cacert scripts/ca-bundle.pem --max-time 30 -K tmp/cron-curl.conf -X POST -o /dev/null https://nongkatistore.com/api/v1/internal/promotions/expire && curl -fsS --cacert scripts/ca-bundle.pem --max-time 30 -K tmp/cron-curl.conf -X POST -o /dev/null https://nongkatistore.com/api/v1/internal/email-outbox/drain
 ```
+
+`--cacert scripts/ca-bundle.pem` replaces `-k` — see
+[TLS for the scheduled tasks](#tls-for-the-scheduled-tasks) for the file, its checksum and the
+verification that it validates the live certificate.
 
 **Why `-K` and not `-H`.** Measured on this server, 2026-11-05: Plesk's
 scheduler **kills any command containing `$`**. `-H x-cron-token:$(cat
@@ -306,6 +311,54 @@ counters (`scanned`, `expired`, `cutoff`, `timeoutMinutes`); `cutoff` advancing
 is proof an unattended fire happened, since Plesk does **not** log
 scheduler-initiated runs in `/smb/task/task-progress` (only Run Now attempts
 appear there).
+
+### TLS for the scheduled tasks
+
+**The chroot ships no CA store, so every chroot `curl` used `-k`** — TLS verification off. Task 314
+went further: it downloaded a `ca.pem` from a **gist** on every run and checked it with
+`sha256sum -c` before use. A gist is not an authoritative source, and the check proved only that
+the download matched a hash someone had pinned by hand.
+
+**What the host actually serves (read 2026-12-14, `openssl s_client -showcerts`):**
+
+```
+CN=nongkatistore.com        ← Let's Encrypt YE1  ← ISRG Root YE  ← ISRG Root X2
+notBefore Nov 29 2026 · notAfter Feb 27 2027 · SAN nongkatistore.com, www.nongkatistore.com
+```
+
+It is a publicly trusted Let's Encrypt certificate, so **no pinned private CA is needed** — a
+standard root store is enough, and `-k` was never necessary.
+
+**The file now in the repo:** `scripts/ca-bundle.pem` — **ISRG Root X2** then **ISRG Root X1**,
+2,729 B, 2 certificates, sha256
+`5a5dcc57883eb527610191797037f6a1ad6f7ab9452f1478b22dddf5ad3aec90`. Both roots come from
+`letsencrypt.org/certs/` (authoritative), and each was checked against its published SHA-256
+fingerprint: X2 `69:72:9B:8E:…:14:70`, X1 `96:BC:EC:06:…:08:C6`. X2 is the one this chain needs;
+X1 is kept so a switch to the RSA chain does not break the tasks.
+
+**Verified 2026-12-14 from the workstation, against production:**
+
+```bash
+curl -sS --cacert scripts/ca-bundle.pem -o /dev/null -w '%{http_code}\n' \
+  https://nongkatistore.com/api/v1/version        # → 200
+openssl s_client -connect nongkatistore.com:443 -servername nongkatistore.com \
+  -CAfile scripts/ca-bundle.pem -verify_return_error </dev/null   # → Verify return code: 0 (ok)
+```
+
+**Install (owner action — not applied yet, see the open items in the report):**
+
+```bash
+# 1. one upload, not a download per run
+cp scripts/ca-bundle.pem /httpdocs/scripts/ca-bundle.pem    # chmod 644
+# 2. tasks 254 and 314: replace -k (254) and the gist download + sha256sum -c + --cacert tmp/ca.pem
+#    (314) with:  --cacert scripts/ca-bundle.pem
+# 3. delete the old httpdocs/tmp/ca.pem
+```
+
+The endpoints, the `-K tmp/cron-curl.conf` header, the schedules (`*/10` for 254, `03:45` for 314)
+and the `-X POST` verbs stay exactly as they are. Proof that it works is the task answering
+`{"ok":true,…}` rather than `curl: (60) SSL certificate problem`, on a **Run Now** before the
+schedule is trusted.
 
 #### Without `NK_CRON_SECRET` (audited 2026-11-15)
 

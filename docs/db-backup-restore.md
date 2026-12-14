@@ -1,7 +1,9 @@
 # Database backup and restore (production MariaDB)
 
-**Production has run MariaDB 10.11 (`nongka_nongkati_nongkatistore`) since 2026-11-15.** The live
-path is the nightly `mariadb-dump` task below. Everything that mentions Supabase, `pg_dump` or
+**Production has run MariaDB 10.11 (`nongka_nongkati_nongkatistore`) since 2026-11-15.** The
+`mariadb-dump` task below is the *intended* path: **as measured on 2026-12-14 it has never been
+installed on the host**, so it produces no dump at all — see
+[Why there is no shop-level dump since 2026-11-30](#why-there-is-no-shop-level-dump-since-2026-11-30). Everything that mentions Supabase, `pg_dump` or
 `psql` is the pre-cutover record — kept deliberately, because those artifacts are how the MariaDB
 copy was made and what proves the rows survived the move. Companion runbook:
 `docs/db-migration-hostatom-mariadb.md`.
@@ -27,6 +29,94 @@ Verify the restore with counts rather than trust — `node scripts/db-report.mjs
 reports **39 tables with exact counts**; the cutover copy was validated this way (4 pruning runs
 kept exactly 3 files and removed the oldest, the newest restored into an empty MariaDB with the
 same per-table counts, and a wrong password exited 1 leaving no file behind).
+
+## Why there is no shop-level dump since 2026-11-30
+
+The question was "why did `backup-mariadb.sh` stop producing dumps after November 30". Measured
+answer: **it never started.** Nothing in the mechanism was installed, and the script as committed
+could not have run as a Plesk task even if it had been.
+
+| Check | Result (last read 2026-11-20, unchanged on 2026-12-14) |
+| --- | --- |
+| Plesk → Scheduled Tasks | six tasks, **none of them a dump** — no row, so there is no exit code or last-run to read |
+| `/var/backups/nong-kati` | **does not exist** |
+| `/httpdocs/scripts/backup-mariadb.sh` | **not present** (the directory holds only the Postgres-era `backup-shop.cjs` / `backup-customers.cjs`) |
+| `/backups/nong_kati-pre-674-*` (the Nov 30 files) | one-off **pre-switch** dumps taken during the October rollback, not a nightly series |
+
+The two script defects that would have stopped it on the host:
+
+1. **`date` and `tr` are not in the Plesk task chroot** (`docs/deploy-hostatom-manual.md`), and the
+   script used both — `date` in every log line, `tr` for the byte count and the kept-file count.
+   Under `set -e` the first `date` ends the run before any dump is written. Fixed 2026-12-14: no
+   `date` (bash `printf` builtin, then a counter), no `tr` (arithmetic expansion strips `wc`'s
+   padding), `find`/`sha256sum` guarded instead of assumed.
+2. **`BACKUP_DIR` defaulted to `/var/backups/nong-kati`, which is outside the jail.** The task
+   chroot's root is the vhost directory, so a shell task must write to something inside it —
+   `/backups` maps to `/var/www/vhosts/<domain>/backups`, which is where the Nov 30 dumps already
+   live and is not web-served.
+
+**What does back up the database today:** the hosting provider's own root cron,
+`/etc/cron.d/thz-backup` → `30 0 * * * root /var/backup/mysql/mysql.sh`, log `/tmp/thz-mysqlbackup`.
+The 2026-11-20 00:44 `+0700` log was 30,503 B with **927** `dumping <db>: <bytes>` lines, 0 `error`,
+0 `denied`, one of them `dumping nongka_nongkati_nongkatistore: 23113959`. It runs as root for every
+database on the box. **It is not a substitute for this script:** `/var/backup` is root-only, so the
+subscription cannot read, verify or restore from it, and its retention and any off-host copy are
+outside our visibility. Recorded as a host fact, not as coverage.
+
+**Freshness and off-host status, honestly:** the only artifacts this subscription can see are the
+three in `/backups` (largest `nong_kati-pre-674-20261130092149.sql.gz`, 28.3 MB, sha256
+`8e41e2dd…29edb`), which are 14 days old and were taken by hand. There is **no independent
+off-host copy**: Plesk Backup Manager stores on the subscription itself (`backup_info_2612150043.xml`,
+2026-12-15 00:43, configuration + databases, 4.43 MB) and the dumps in `/backups` sit on the same
+disk as the database. The owner approved one workstation copy — destination, procedure and the
+verification helper are in
+[Off-host copy on the owner workstation](#off-host-copy-on-the-owner-workstation).
+
+## Off-host copy on the owner workstation
+
+Destination (chosen 2026-12-14, outside the repo and outside any cloud-synced folder):
+
+```
+E:\Nong-kati-backups\
+  2026-12-13\
+    nong_kati-prod-20261213-0845ICT.sql.gz        7,452,684 B
+    …sql.gz.sha256
+    …sql.zip                                       7,461,409 B
+    …sql.zip.sha256
+```
+
+One dated folder per pull (`YYYY-MM-DD`). Nothing in the folder is ever deleted by tooling, and
+the folder holds customer data — never copy it back into the repository, never commit it, never
+attach it to a chat or a ticket.
+
+### Refresh procedure (about 5 minutes, independent of any deploy)
+
+1. Plesk → **File Manager** → `/backups` (this is `/var/www/vhosts/nongkatistore.com/backups`).
+2. Download the **newest** `nong-kati-db-<stamp>.sql.gz` and, if present, its `.sha256` sidecar.
+   Keep both names exactly as served.
+3. Put them in a new folder `E:\Nong-kati-backups\<YYYY-MM-DD>\` (the dump's own date, ICT).
+4. Verify on the workstation:
+
+   ```bash
+   bash scripts/verify-offhost-backup.sh --record
+   # → RESULT: OK  2 artifacts verified in /e/Nong-kati-backups/2026-12-13
+   ```
+
+   `--record` writes a `.sha256` sidecar only when the download had none; a later run still
+   checks it, so a file that changed on disk fails with `checksum mismatch`.
+5. Record the digest that the script printed in the operations log for that date. If it prints
+   `RESULT: FAIL`, download the file again — do not keep a dump that failed its own test.
+
+Suggested cadence: **monthly**, plus one pull immediately before any schema change or version
+upgrade, and one right after. The schedule is deliberately manual: the server cannot write to the
+workstation, and a wrong date in a copied file is worse than a slightly old one. The verified copy
+is the recoverable one — `/backups` on the host is not off-host, and Plesk's Backup Manager also
+stores on the same subscription.
+
+`scripts/verify-offhost-backup.sh` checks, per artifact: the `.sha256` sidecar (fails on mismatch),
+`gzip -t` or `unzip -t`, the byte size, the digest, and — for `.sql.gz` — the number of
+`CREATE TABLE` lines. The dump from 2026-12-13 carries **44 tables**, 43 `INSERT` blocks, and a
+`MariaDB dump 10.19 Distrib 10.11.19` header for `nongka_nongkati_nongkatistore`.
 
 ## Restore drill — rehearse it, don't assume it
 
