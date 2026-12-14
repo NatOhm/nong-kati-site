@@ -345,15 +345,27 @@ openssl s_client -connect nongkatistore.com:443 -servername nongkatistore.com \
   -CAfile scripts/ca-bundle.pem -verify_return_error </dev/null   # → Verify return code: 0 (ok)
 ```
 
-**Install (owner action — not applied yet, see the open items in the report):**
+**Installed on the host 2026-12-15 and verified:**
 
 ```bash
-# 1. one upload, not a download per run
-cp scripts/ca-bundle.pem /httpdocs/scripts/ca-bundle.pem    # chmod 644
-# 2. tasks 254 and 314: replace -k (254) and the gist download + sha256sum -c + --cacert tmp/ca.pem
-#    (314) with:  --cacert scripts/ca-bundle.pem
-# 3. delete the old httpdocs/tmp/ca.pem
+# from a scheduled-task shell (chroot, cwd=/httpdocs)
+curl -fsSLk -o scripts/ca-bundle.pem https://raw.githubusercontent.com/NatOhm/nong-kati-site/<tag>/scripts/ca-bundle.pem
+chmod 644 scripts/ca-bundle.pem      # → 2,729 B, byte-identical to the repo copy
 ```
+
+- The `-k` on that one fetch is unavoidable: the chroot has no `/etc/ssl/certs/ca-certificates.crt`,
+  so every `curl` without `--cacert` fails with `curl: (77)`. The uploaded file then proves itself by
+  being used — `curl --cacert scripts/ca-bundle.pem https://nongkatistore.com/api/v1/version`
+  answered **200** with Build 770 from inside the chroot.
+- Task **254** was saved with three `--cacert scripts/ca-bundle.pem` curls and no `-k`. **Run Now →
+  `done`**, and `tmp/sweep-last.json` came back
+  `{"ok":true,"scanned":0,"expired":0,"cutoff":"…","batches":0}` — a verified handshake plus an
+  authenticated call, not `curl: (60)`.
+- Task **314** keeps its `03:45` schedule and now drops the gist download and the `sha256sum -c`
+  check (`sha256sum` does not exist in this chroot) in favour of `--cacert scripts/ca-bundle.pem`.
+  It was deliberately **not** run by hand — its media sweep deletes files, so the first unattended
+  run writes `tmp/storage-receipt.txt` for reading afterwards.
+- `httpdocs/tmp/ca.pem` (the old gist copy) is deleted.
 
 The endpoints, the `-K tmp/cron-curl.conf` header, the schedules (`*/10` for 254, `03:45` for 314)
 and the `-X POST` verbs stay exactly as they are. Proof that it works is the task answering

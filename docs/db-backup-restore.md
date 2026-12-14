@@ -2,7 +2,8 @@
 
 **Production has run MariaDB 10.11 (`nongka_nongkati_nongkatistore`) since 2026-11-15.** The
 `mariadb-dump` task below is the *intended* path: **as measured on 2026-12-14 it has never been
-installed on the host**, so it produces no dump at all — see
+installed on the host, and as measured on 2026-12-15 the task chroot has no MySQL client to run it
+with**, so it produces no dump at all — see
 [Why there is no shop-level dump since 2026-11-30](#why-there-is-no-shop-level-dump-since-2026-11-30). Everything that mentions Supabase, `pg_dump` or
 `psql` is the pre-cutover record — kept deliberately, because those artifacts are how the MariaDB
 copy was made and what proves the rows survived the move. Companion runbook:
@@ -72,12 +73,36 @@ disk as the database. The owner approved one workstation copy — destination, p
 verification helper are in
 [Off-host copy on the owner workstation](#off-host-copy-on-the-owner-workstation).
 
+## Measured in the chroot, 2026-12-15 (why no task dumps the database)
+
+A task shell now lists its own jail. The complete executable set is
+`bash cat chmod cp curl du false grep groups gunzip gzip head id less ln ls mkdir more mv pwd rm
+rmdir scp sh tail tar touch true unzip vi wget zip`. There is **no `mariadb-dump`, `mysqldump`,
+`mysql`, `find`, `sha256sum`, `stat`, `date`, `sort`, `df`, `php` or `node`**, and
+`/etc/ssl/certs/ca-certificates.crt` does not exist, so a chroot `curl` answers `curl: (77)` unless
+it is given `--cacert scripts/ca-bundle.pem`.
+
+Consequences, all verified:
+
+- `scripts/backup-mariadb.sh` is installed at `/httpdocs/scripts/backup-mariadb.sh`
+  (10,484 B, 755) but **is not scheduled**: it cannot dump without a client. `/backups` itself is
+  writable by the subscription user (`touch` succeeded there).
+- A standalone dump has to be exported from the panel: **Databases → the database → Export dump**,
+  which writes `<name>.sql.zip` (44 tables, 15.9 MB of data). One was taken 2026-12-15 02:13 ICT and
+  moved into `/backups` next to the older files.
+- The database is still backed up nightly by Plesk itself: an administrator schedule at 00:52 ICT
+  ("All configuration and content", `Databases` included) and a 00:43 ICT job whose comment reads
+  "Only configuration and user databases". Both stay exactly as they are.
+
 ## Off-host copy on the owner workstation
 
 Destination (chosen 2026-12-14, outside the repo and outside any cloud-synced folder):
 
 ```
 E:\Nong-kati-backups\
+  2026-12-15\
+    nong_kati-db-20261215-0220ICT.sql.zip           7,464,104 B
+    …sql.zip.sha256                                sha256 2797231d…38d1bd
   2026-12-13\
     nong_kati-prod-20261213-0845ICT.sql.gz        7,452,684 B
     …sql.gz.sha256
@@ -115,8 +140,10 @@ stores on the same subscription.
 
 `scripts/verify-offhost-backup.sh` checks, per artifact: the `.sha256` sidecar (fails on mismatch),
 `gzip -t` or `unzip -t`, the byte size, the digest, and — for `.sql.gz` — the number of
-`CREATE TABLE` lines. The dump from 2026-12-13 carries **44 tables**, 43 `INSERT` blocks, and a
-`MariaDB dump 10.19 Distrib 10.11.19` header for `nongka_nongkati_nongkatistore`.
+`CREATE TABLE` lines. Both duplicates carry **44 tables** and a `MariaDB dump 10.19 Distrib
+10.11.19` header for `nongka_nongkati_nongkatistore`; the 2026-12-13 `.sql.gz` also has 43 `INSERT`
+blocks. The 2026-12-15 pull is the first one taken **after** the TLS fix, so it is the newest
+recoverable copy.
 
 ## Restore drill — rehearse it, don't assume it
 

@@ -321,10 +321,36 @@ one). Dump MariaDB and account for the orders written since the switch before yo
       destination if configured). This covers the whole vhost, not just MySQL.
 - [ ] Nightly logical dump with `scripts/backup-mariadb.sh` (below).
 
-#### Nightly MariaDB dump — install and schedule
+#### Nightly MariaDB dump — measured 2026-12-15: no task can take one here
 
-The script is plain `sh` because Plesk's scheduled tasks run inside the vhost chroot, where
-`tr` is missing and there is no `node`: no dependency on the app, the repo, or a Node runtime.
+**The chroot has no MySQL client at all, so the dump cannot be scheduled from the panel.** Measured
+from a task shell — the whole executable set is
+`bash cat chmod cp curl du false grep groups gunzip gzip head id less ln ls mkdir more mv pwd rm
+rmdir scp sh tail tar touch true unzip vi wget zip`. Missing: `mariadb-dump`, `mysqldump`, `mysql`,
+`find`, `sha256sum`, `stat`, `date`, `sort`, `df`, `php`, `node`. `curl` also has no CA file
+(`/etc/ssl/certs/ca-certificates.crt` absent → `curl: (77)`), so it needs
+`--cacert scripts/ca-bundle.pem`.
+
+`scripts/backup-mariadb.sh` is installed at `/httpdocs/scripts/backup-mariadb.sh` (10,484 B, mode
+755) and is correct, but **do not schedule it on this host** — it stops at
+`mariadb-dump: not found` and exits 1 without writing anything. It stays on the host for a host
+whose jail does contain the client.
+
+What covers the database instead, read from the panel the same day:
+
+| Layer | Runs | Covers |
+| --- | --- | --- |
+| Plesk scheduled backup (administrator) | daily 00:52 ICT | all configuration and content; `Databases` is one of the backed-up types |
+| Plesk "only configuration and user databases" job | daily 00:43 ICT | configuration + user databases, 4.43 MB |
+| Standalone logical dump, on demand | 2 clicks | `Databases → nongka_nongkati_nongkatistore → Export dump` → `<name>.sql.zip` in `/backups` |
+
+A standalone dump is 44 tables / 15.9 MB, and one exported 2026-12-15 02:13 ICT (`nong_kati-db-…`)
+verified at the workstation: zip integrity OK, 44 `CREATE TABLE`, `MariaDB dump 10.19 10.11.19`
+header for `nongka_nongkati_nongkatistore`. Export one before and after any schema change and pull
+it off-host the same day (`docs/db-backup-restore.md` → Off-host copy).
+
+The steps below are kept for a host whose jail **does** have `mariadb-dump`; they are not the
+procedure on this one. The script is plain `sh` because the jail has no `tr` and no `node`.
 
 ```bash
 # 1. put the script on the server (anywhere readable by the subscription user)
