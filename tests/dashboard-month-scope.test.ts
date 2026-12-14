@@ -21,7 +21,9 @@ const { prismaMock } = vi.hoisted(() => {
     productVariant: { aggregate: vi.fn(), findMany: vi.fn() },
     orderItem: { groupBy: vi.fn(), findMany: vi.fn() },
     // FIN-01 (2026-12-07): deposits are aggregated separately from sales.
-    topUpLog: { groupBy: vi.fn(), aggregate: vi.fn() },
+    // Provenance (2026-12-14): rows, not a groupBy, so each credit's evidence
+    // is readable — provider, manual or historical.
+    topUpLog: { groupBy: vi.fn(), aggregate: vi.fn(), findMany: vi.fn() },
   };
   return { prismaMock };
 });
@@ -130,6 +132,7 @@ beforeEach(() => {
   prismaMock.orderItem.groupBy.mockResolvedValue([]);
   prismaMock.orderItem.findMany.mockResolvedValue([]);
   prismaMock.topUpLog.groupBy.mockResolvedValue([]);
+  prismaMock.topUpLog.findMany.mockResolvedValue([]);
   prismaMock.topUpLog.aggregate.mockResolvedValue({ _sum: { amountThb: null }, _count: { _all: 0 } });
 });
 

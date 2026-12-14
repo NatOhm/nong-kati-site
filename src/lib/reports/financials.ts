@@ -30,6 +30,10 @@
  *    (FIN-01).
  */
 import { prisma } from '@/lib/db';
+import {
+  classifyOrderPayment,
+  classifyTopUpPayment,
+} from '@/lib/payment/evidence';
 import { createdAtFilter, type ResolvedRange } from '@/lib/reports/dateRange';
 
 export const REVENUE_STATUSES = ['payment_confirmed', 'code_delivered', 'completed'] as const;
@@ -59,6 +63,26 @@ export interface FinancialSummary {
   /** Deposits credited without a trustworthy provider reference (historical). */
   walletDepositsUnverifiedThb: number;
   walletDepositsUnverifiedCount: number;
+  /** Recognised revenue whose only provider attempt has not settled yet. */
+  pendingVerificationRevenueThb: number;
+  pendingVerificationOrders: number;
+  /** Recognised revenue with failed provider attempt(s) only. */
+  failedAttemptRevenueThb: number;
+  failedAttemptOrders: number;
+  /** Deposits whose provider affirmatively settled the transfer. */
+  walletDepositsVerifiedThb: number;
+  walletDepositsVerifiedCount: number;
+  /** Deposits a member of staff confirmed by hand — real credit, no provider proof. */
+  walletDepositsManualThb: number;
+  walletDepositsManualCount: number;
+  /** Top-ups still waiting for review (never incoming money). */
+  pendingTopUpThb: number;
+  pendingTopUpCount: number;
+  /** Failed top-up attempts in the range (never incoming money). */
+  failedTopUpThb: number;
+  failedTopUpCount: number;
+  /** External payments + provider-verified deposits only. */
+  verifiedIncomingCashThb: number;
   /** Credit granted by staff (admin_credit) — not customer money. */
   adminGrantedCreditThb: number;
   /** Refunds returned as wallet credit — money going back, not coming in. */
@@ -95,31 +119,14 @@ export interface FinancialSummary {
 }
 
 /**
- * How one revenue-status order's money arrived. ONE owner, used by the summary
- * above and by the finance ledger drill-down, so a row and a total can never
- * be classified by two different rules.
+ * Payment provenance has ONE owner — `src/lib/payment/evidence.ts`.
+ *
+ * The old local classifier called any non-`manual` attempt "external" without
+ * reading its status, so a FAILED provider attempt on a revenue-status order
+ * was printed as received money, and an order an administrator settled by hand
+ * on a provider attempt inherited provider provenance. Both are fixed in the
+ * shared classifier, which the summary, ledger and dashboard all call.
  */
-export type OrderPaymentClass =
-  | 'external'
-  | 'wallet'
-  | 'manual_claim'
-  | 'unclassified'
-  | 'complimentary';
-
-export interface OrderPaymentSource {
-  totalAmountThb: unknown;
-  paymentMethod: string | null;
-  paymentAttempts: { gatewayName: string | null }[];
-}
-
-export function classifyOrderPayment(order: OrderPaymentSource): OrderPaymentClass {
-  if (Number(order.totalAmountThb) <= 0) return 'complimentary';
-  if (order.paymentMethod === 'wallet') return 'wallet';
-  // Only a provider-authorised attempt proves external money arrived.
-  if (order.paymentAttempts.some((a) => a.gatewayName !== 'manual')) return 'external';
-  if (order.paymentAttempts.some((a) => a.gatewayName === 'manual')) return 'manual_claim';
-  return 'unclassified';
-}
 
 function round2(v: number): number {
   return Math.round(v * 100) / 100;
@@ -135,9 +142,9 @@ export async function summarizeRange(range: ResolvedRange): Promise<FinancialSum
   const where = { status: { in: [...REVENUE_STATUSES] }, ...(dateFilter.gte ? { createdAt: dateFilter } : {}) };
 
   const topupDateFilter = dateFilter.gte || dateFilter.lt ? { createdAt: dateFilter } : {};
-  const depositMethods = ['bank_transfer', 'promptpay', 'credit_card', 'manual', 'slip'];
 
-  const [orderAgg, items, refundAgg, orders, topupGroups, unverifiedTopupAgg] = await Promise.all([
+  const [orderAgg, items, refundAgg, orders, completedTopUps, pendingTopUps, failedTopUps] =
+    await Promise.all([
     prisma.order.aggregate({
       where,
       _count: { _all: true },
@@ -151,36 +158,48 @@ export async function summarizeRange(range: ResolvedRange): Promise<FinancialSum
       where: dateFilter.gte || dateFilter.lt ? { createdAt: dateFilter } : {},
       _sum: { amountThb: true },
     }),
-    // Payment provenance per revenue order. Kept to the three fields the
-    // classification needs so an all-time range stays one cheap query.
+    // Payment provenance per revenue order. Every attempt is read WITH its
+    // status: a pending or failed attempt must never be counted as settled
+    // money (NK04-01), and a manual settlement marker must be visible so it
+    // cannot inherit provider provenance (NK03-01).
     prisma.order.findMany({
       where,
       select: {
         totalAmountThb: true,
         paymentMethod: true,
         paymentAttempts: {
-          where: { status: 'succeeded' },
-          select: { gatewayName: true, slipVerifiedRef: true },
+          select: {
+            status: true,
+            gatewayName: true,
+            slipVerifiedRef: true,
+            slipVerifiedBy: true,
+            webhookSignatureValid: true,
+          },
         },
       },
     }),
     // Wallet deposits are money IN, but at top-up time — never at purchase.
-    prisma.topUpLog.groupBy({
-      by: ['method'],
+    // Rows carry their provenance marker so provider, manual and historical
+    // credits are separated instead of sharing one "verified" label.
+    prisma.topUpLog.findMany({
       where: { status: 'completed', amountThb: { gt: 0 }, ...topupDateFilter },
+      select: {
+        amountThb: true,
+        method: true,
+        status: true,
+        slipVerifiedRef: true,
+        slipVerifiedBy: true,
+      },
+    }),
+    // Pending and failed top-ups are shown as their own states. Neither is
+    // incoming money.
+    prisma.topUpLog.aggregate({
+      where: { status: 'pending', amountThb: { gt: 0 }, ...topupDateFilter },
       _sum: { amountThb: true },
       _count: { _all: true },
     }),
-    // Historical tops-ups completed by staff carry no provider reference; the
-    // credited balance is real, the provenance is not. Reported separately.
     prisma.topUpLog.aggregate({
-      where: {
-        status: 'completed',
-        amountThb: { gt: 0 },
-        slipVerifiedRef: null,
-        method: { in: ['bank_transfer', 'manual', 'slip'] },
-        ...topupDateFilter,
-      },
+      where: { status: 'failed', amountThb: { gt: 0 }, ...topupDateFilter },
       _sum: { amountThb: true },
       _count: { _all: true },
     }),
@@ -195,27 +214,48 @@ export async function summarizeRange(range: ResolvedRange): Promise<FinancialSum
   let unclassifiedRevenueThb = 0;
   let unclassifiedOrders = 0;
   let complimentaryOrders = 0;
+  // Recognised revenue whose provider attempt has not settled. It is still a
+  // recognised sale, so it stays in `unverifiedRevenueThb` — named separately
+  // so a reader can tell "pending" from "nobody knows".
+  let pendingVerificationOrders = 0;
+  let pendingVerificationRevenueThb = 0;
+  let failedAttemptOrders = 0;
+  let failedAttemptRevenueThb = 0;
+
   for (const order of orders) {
     const amount = Number(order.totalAmountThb);
-    // One classifier for summary and drill-down. A manual settlement is an
-    // operator's typed reference — a claim, never independent proof.
+    // ONE classifier for summary, ledger and dashboard. A manual settlement is
+    // an operator's confirmation — never independent provider proof.
     switch (classifyOrderPayment(order)) {
       case 'complimentary':
         complimentaryOrders += 1;
         break;
-      case 'wallet':
+      case 'internal_wallet':
         walletOrders += 1;
         walletFundedSalesThb += amount;
         break;
-      case 'external':
+      case 'provider_verified':
         externalOrders += 1;
         externalReceivedThb += amount;
         break;
-      case 'manual_claim':
+      case 'manual_confirmed':
         manualClaimOrders += 1;
         manualClaimThb += amount;
         break;
-      case 'unclassified':
+      case 'pending_verification':
+        pendingVerificationOrders += 1;
+        pendingVerificationRevenueThb += amount;
+        unclassifiedOrders += 1;
+        unclassifiedRevenueThb += amount;
+        break;
+      case 'failed_attempt':
+        failedAttemptOrders += 1;
+        failedAttemptRevenueThb += amount;
+        unclassifiedOrders += 1;
+        unclassifiedRevenueThb += amount;
+        break;
+      case 'unverified_historical':
+      default:
         unclassifiedOrders += 1;
         unclassifiedRevenueThb += amount;
         break;
@@ -224,21 +264,50 @@ export async function summarizeRange(range: ResolvedRange): Promise<FinancialSum
 
   let walletDepositsThb = 0;
   let walletDepositsCount = 0;
+  let walletDepositsVerifiedThb = 0;
+  let walletDepositsVerifiedCount = 0;
+  let walletDepositsManualThb = 0;
+  let walletDepositsManualCount = 0;
+  let walletDepositsUnverifiedThb = 0;
+  let walletDepositsUnverifiedCount = 0;
   let adminGrantedCreditThb = 0;
   let refundCreditThb = 0;
-  for (const group of topupGroups) {
-    const sum = Number(group._sum.amountThb ?? 0);
-    if (depositMethods.includes(group.method)) {
-      walletDepositsThb += sum;
-      walletDepositsCount += group._count._all;
-    } else if (group.method === 'admin_credit') {
-      adminGrantedCreditThb += sum;
-    } else if (group.method === 'refund_credit') {
-      refundCreditThb += sum;
+
+  for (const row of completedTopUps) {
+    const amount = Number(row.amountThb);
+    switch (classifyTopUpPayment(row)) {
+      case 'admin_credit':
+        adminGrantedCreditThb += amount;
+        break;
+      case 'refund_credit':
+        refundCreditThb += amount;
+        break;
+      case 'provider_verified':
+        walletDepositsVerifiedThb += amount;
+        walletDepositsVerifiedCount += 1;
+        walletDepositsThb += amount;
+        walletDepositsCount += 1;
+        break;
+      case 'manual_confirmed':
+        walletDepositsManualThb += amount;
+        walletDepositsManualCount += 1;
+        walletDepositsThb += amount;
+        walletDepositsCount += 1;
+        break;
+      case 'unverified_historical':
+      default:
+        walletDepositsUnverifiedThb += amount;
+        walletDepositsUnverifiedCount += 1;
+        walletDepositsThb += amount;
+        walletDepositsCount += 1;
+        break;
     }
   }
-  const walletDepositsUnverifiedThb = Number(unverifiedTopupAgg._sum.amountThb ?? 0);
-  const walletDepositsUnverifiedCount = unverifiedTopupAgg._count._all;
+
+  const pendingTopUpThb = Number(pendingTopUps._sum.amountThb ?? 0);
+  const pendingTopUpCount = pendingTopUps._count._all;
+  const failedTopUpThb = Number(failedTopUps._sum.amountThb ?? 0);
+  const failedTopUpCount = failedTopUps._count._all;
   const unverifiedRevenueThb = manualClaimThb + unclassifiedRevenueThb;
   const unverifiedOrders = manualClaimOrders + unclassifiedOrders;
 
@@ -285,8 +354,21 @@ export async function summarizeRange(range: ResolvedRange): Promise<FinancialSum
     complimentaryOrders,
     walletDepositsThb: round2(walletDepositsThb),
     walletDepositsCount,
+    walletDepositsVerifiedThb: round2(walletDepositsVerifiedThb),
+    walletDepositsVerifiedCount,
+    walletDepositsManualThb: round2(walletDepositsManualThb),
+    walletDepositsManualCount,
     walletDepositsUnverifiedThb: round2(walletDepositsUnverifiedThb),
     walletDepositsUnverifiedCount,
+    pendingTopUpThb: round2(pendingTopUpThb),
+    pendingTopUpCount,
+    failedTopUpThb: round2(failedTopUpThb),
+    failedTopUpCount,
+    verifiedIncomingCashThb: round2(externalReceivedThb + walletDepositsVerifiedThb),
+    pendingVerificationRevenueThb: round2(pendingVerificationRevenueThb),
+    pendingVerificationOrders,
+    failedAttemptRevenueThb: round2(failedAttemptRevenueThb),
+    failedAttemptOrders,
     adminGrantedCreditThb: round2(adminGrantedCreditThb),
     refundCreditThb: round2(refundCreditThb),
     unverifiedRevenueThb: round2(unverifiedRevenueThb),

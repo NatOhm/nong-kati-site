@@ -39,6 +39,10 @@ export const ALL_PERMISSIONS = [
   'customers:read:full',
   'customers:block',
   'customers:write',
+  // Money-moving capabilities, separated from ordinary customer editing so a
+  // catalogue or order role cannot move a balance (NK05-04).
+  'customers:credit',
+  'topups:approve',
   'tickets:read',
   'tickets:write',
   'topups:read',
@@ -243,4 +247,8 @@ export const ROUTE_PERMISSIONS: Record<string, Permission[]> = {
   'PATCH /api/v1/admin/staff/:id/deactivate': ['staff:deactivate'],
   'GET /api/v1/admin/tickets': ['tickets:read'],
   'GET /api/v1/admin/topups': ['topups:read'],
+  // Approving a deposit moves real money into a wallet (NK05-04).
+  'POST /api/v1/admin/topups/:id': ['topups:approve'],
+  // PATCH /customers/:id stays on customers:write; its credit branch requires
+  // customers:credit additionally (a tier edit must not need money rights).
 };

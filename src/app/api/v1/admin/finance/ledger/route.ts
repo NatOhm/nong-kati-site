@@ -4,12 +4,14 @@ import { prisma } from '@/lib/db';
 import { checkPermission } from '@/lib/rbac';
 import { getAdminToken } from '@/lib/adminRequest';
 import { createdAtFilter, resolveRange } from '@/lib/reports/dateRange';
+import { REVENUE_STATUSES, summarizeRange } from '@/lib/reports/financials';
 import {
   classifyOrderPayment,
-  REVENUE_STATUSES,
-  summarizeRange,
-  type OrderPaymentClass,
-} from '@/lib/reports/financials';
+  classifyTopUpPayment,
+  isAdminConfirmationMarker,
+  verificationOf,
+  type PaymentEvidence,
+} from '@/lib/payment/evidence';
 import { WALLET_METHOD_LABEL } from '@/lib/walletCredit';
 
 export const dynamic = 'force-dynamic';
@@ -21,25 +23,28 @@ export const dynamic = 'force-dynamic';
  * It reads only. Every row states its own payment class, so an unverified
  * order can never be read as money received:
  *
- *   external        a provider-settled order payment (proof)
- *   wallet          a wallet purchase (a debit — NOT new external money)
- *   manual_claim    staff typed a bank reference (a claim, not proof)
- *   unclassified    revenue-status row with no payment attempt (legacy)
- *   complimentary   zero-charge delivery (never sales revenue)
- *   deposit         completed customer top-up with provider evidence
- *   deposit_unverified  completed top-up with no provider reference
+ *   external            a provider-settled order payment (proof)
+ *   wallet              a wallet purchase (a debit — NOT new external money)
+ *   manual_claim        staff confirmed the payment (a claim, not proof)
+ *   unclassified        no readable provenance (legacy / no attempt)
+ *   complimentary       zero-charge delivery (never sales revenue)
+ *   verification_pending a recognised order whose attempt has not settled
+ *   failed_payment      only failed provider attempts — never money received
+ *   deposit             completed top-up the provider settled (proof)
+ *   deposit_manual      completed top-up staff approved by hand
+ *   deposit_unverified  completed top-up with no readable provenance
  *   deposit_pending     a top-up still awaiting review (never counted)
- *   admin_credit    credit granted by staff (no customer money)
- *   refund_credit   refund returned as wallet credit
- *   refund_record   the Refund row that documents a return of money
- *   slip_pending    an order waiting for slip review (never revenue)
+ *   deposit_failed      a failed top-up attempt (never counted)
+ *   admin_credit        credit granted by staff (no customer money)
+ *   refund_credit       refund returned as wallet credit
+ *   refund_record       the Refund row that documents a return of money
+ *   slip_pending        an order waiting for slip review (never revenue)
  *
- * Totals are computed from the same `classifyOrderPayment` the summary uses,
- * and the response also carries `summarizeRange` so the page can compare.
+ * Totals are computed from the same shared classifier the summary uses, and
+ * the response also carries `summarizeRange` so the page can compare.
  *
  * Query: ?range=today|7d|30d|90d|month|prev_month|year|all|custom&from=&to=
  */
-const DEPOSIT_METHODS = ['bank_transfer', 'promptpay', 'credit_card', 'manual', 'slip'];
 const ROW_LIMIT = 200;
 
 export type LedgerKind =
@@ -48,9 +53,13 @@ export type LedgerKind =
   | 'manual_claim'
   | 'unclassified'
   | 'complimentary'
+  | 'verification_pending'
+  | 'failed_payment'
   | 'deposit'
+  | 'deposit_manual'
   | 'deposit_unverified'
   | 'deposit_pending'
+  | 'deposit_failed'
   | 'admin_credit'
   | 'refund_credit'
   | 'refund_record'
@@ -65,25 +74,36 @@ export interface LedgerRow {
   amountThb: number;
   method: string | null;
   methodLabel: string | null;
-  verification: 'provider' | 'wallet' | 'manual' | 'none' | 'pending' | 'credit';
+  verification: 'provider' | 'wallet' | 'manual' | 'none' | 'pending' | 'credit' | 'failed';
   verificationLabel: string;
   evidence: string;
   source: string;
 }
 
-const ORDER_KIND: Record<Exclude<OrderPaymentClass, 'complimentary'>, LedgerKind> = {
-  external: 'external',
-  wallet: 'wallet',
-  manual_claim: 'manual_claim',
-  unclassified: 'unclassified',
+/** Order evidence → the drill-down class that names it. */
+const ORDER_KIND: Record<PaymentEvidence, LedgerKind> = {
+  provider_verified: 'external',
+  internal_wallet: 'wallet',
+  manual_confirmed: 'manual_claim',
+  unverified_historical: 'unclassified',
+  complimentary: 'complimentary',
+  pending_verification: 'verification_pending',
+  failed_attempt: 'failed_payment',
+  admin_credit: 'unclassified',
+  refund_credit: 'unclassified',
 };
 
-const VERIFICATION_OF: Record<OrderPaymentClass, LedgerRow['verification']> = {
-  external: 'provider',
-  wallet: 'wallet',
-  manual_claim: 'manual',
-  unclassified: 'none',
-  complimentary: 'none',
+/** Wallet-credit evidence → the drill-down class that names it. */
+const TOPUP_KIND: Record<PaymentEvidence, LedgerKind> = {
+  provider_verified: 'deposit',
+  manual_confirmed: 'deposit_manual',
+  unverified_historical: 'deposit_unverified',
+  pending_verification: 'deposit_pending',
+  failed_attempt: 'deposit_failed',
+  admin_credit: 'admin_credit',
+  refund_credit: 'refund_credit',
+  internal_wallet: 'deposit_unverified',
+  complimentary: 'deposit_unverified',
 };
 
 export async function GET(req: NextRequest): Promise<NextResponse> {
@@ -124,7 +144,18 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
         paymentMethod: true,
         status: true,
         createdAt: true,
-        paymentAttempts: { select: { gatewayName: true } },
+        // Status + settlement marker travel with the gateway: a pending or
+        // failed attempt is not settled money, and an administrative marker
+        // is not provider provenance (NK03-01 / NK04-01).
+        paymentAttempts: {
+          select: {
+            status: true,
+            gatewayName: true,
+            slipVerifiedRef: true,
+            slipVerifiedBy: true,
+            webhookSignatureValid: true,
+          },
+        },
       },
     }),
     prisma.topUpLog.findMany({
@@ -138,6 +169,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
         status: true,
         reference: true,
         slipVerifiedRef: true,
+        slipVerifiedBy: true,
         createdAt: true,
         customer: { select: { email: true } },
       },
@@ -172,11 +204,17 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   const rows: LedgerRow[] = [];
 
   for (const order of orders) {
-    const cls = classifyOrderPayment(order);
-    const kind: LedgerKind = cls === 'complimentary' ? 'complimentary' : ORDER_KIND[cls];
+    const evidence = classifyOrderPayment(order);
+    const kind = ORDER_KIND[evidence];
+    // The gateway is only named when a provider actually settled the attempt.
     const gateway =
-      order.paymentAttempts.find((a) => a.gatewayName !== null && a.gatewayName !== 'manual')
-        ?.gatewayName ?? null;
+      order.paymentAttempts.find(
+        (a) =>
+          a.status === 'succeeded' &&
+          a.gatewayName !== null &&
+          a.gatewayName !== 'manual' &&
+          !isAdminConfirmationMarker(a.slipVerifiedBy),
+      )?.gatewayName ?? null;
     rows.push({
       id: `order:${order.id}`,
       kind,
@@ -186,48 +224,50 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       amountThb: Number(order.totalAmountThb),
       method: order.paymentMethod,
       methodLabel: order.paymentMethod,
-      verification: VERIFICATION_OF[cls],
+      verification: verificationOf(evidence),
       verificationLabel:
-        cls === 'external'
+        evidence === 'provider_verified'
           ? gateway
             ? `ยืนยันโดยผู้ให้บริการ (${gateway})`
             : 'ยืนยันโดยผู้ให้บริการ'
-          : cls === 'wallet'
+          : evidence === 'internal_wallet'
             ? 'จ่ายด้วยเครดิตกระเป๋า'
-            : cls === 'manual_claim'
-              ? 'แอดมินบันทึกอ้างอิงเอง'
-              : cls === 'complimentary'
+            : evidence === 'manual_confirmed'
+              ? 'แอดมินยืนยันเอง — ไม่ใช่หลักฐานจากผู้ให้บริการ'
+              : evidence === 'complimentary'
                 ? 'ไม่มียอดชำระ'
-                : 'ไม่มีหลักฐานการชำระ',
+                : evidence === 'pending_verification'
+                  ? 'รอผลการชำระจากผู้ให้บริการ'
+                  : evidence === 'failed_attempt'
+                    ? 'ผู้ให้บริการปฏิเสธ/ล้มเหลว — ไม่ใชเงินที่ได้รับ'
+                    : 'ไม่มีหลักฐานการชำระ',
       evidence:
-        cls === 'external'
+        evidence === 'provider_verified'
           ? 'PaymentAttempt ที่สำเร็จจากผู้ให้บริการ'
-          : cls === 'wallet'
+          : evidence === 'internal_wallet'
             ? 'รายการหักเครดิตของลูกค้า'
-            : cls === 'manual_claim'
-              ? 'เลขอ้างอิงที่พนักงานพิมพ์'
-              : cls === 'complimentary'
+            : evidence === 'manual_confirmed'
+              ? 'แอดมินยืนยันด้วยสลิป/ยอดเงินเอง'
+              : evidence === 'complimentary'
                 ? 'ยอดรวมเป็นศูนย์'
-                : 'ไม่มี PaymentAttempt',
+                : evidence === 'pending_verification'
+                  ? 'PaymentAttempt สถานะ pending'
+                  : evidence === 'failed_attempt'
+                    ? 'PaymentAttempt ที่ล้มเหลวเท่านั้น'
+                    : 'ไม่มี PaymentAttempt ที่ยืนยันได้',
       source: 'Order + PaymentAttempt',
     });
   }
 
   for (const t of topups) {
     const method = t.method;
-    const isCredit = method === 'admin_credit';
-    const isRefund = method === 'refund_credit';
-    const isDeposit = DEPOSIT_METHODS.includes(method);
-    const verified = Boolean(t.slipVerifiedRef);
-    const kind: LedgerKind = isCredit
-      ? 'admin_credit'
-      : isRefund
-        ? 'refund_credit'
-        : t.status === 'pending'
-          ? 'deposit_pending'
-          : isDeposit && !verified && ['bank_transfer', 'manual', 'slip'].includes(method)
-            ? 'deposit_unverified'
-            : 'deposit';
+    const evidence = classifyTopUpPayment(t);
+    const kind = TOPUP_KIND[evidence];
+    // `slipVerifiedRef` is a duplicate-prevention claim, NOT proof: manual
+    // approval writes the same column, so only the verifier marker names a
+    // provider (NK04-03 / NK05-03).
+    const providerRef =
+      evidence === 'provider_verified' && t.slipVerifiedRef ? t.slipVerifiedRef : null;
     rows.push({
       id: `topup:${t.id}`,
       kind,
@@ -237,31 +277,28 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       amountThb: Number(t.amountThb),
       method,
       methodLabel: WALLET_METHOD_LABEL[method] ?? method,
-      verification:
-        kind === 'deposit'
-          ? 'provider'
-          : kind === 'deposit_pending'
-            ? 'pending'
-            : kind === 'admin_credit' || kind === 'refund_credit'
-              ? 'credit'
-              : 'none',
+      verification: verificationOf(evidence),
       verificationLabel:
-        kind === 'deposit'
-          ? verified
-            ? 'ตรวจสลิปอัตโนมัติแล้ว'
-            : 'ผู้ให้บริการยืนยันการชำระ'
-          : kind === 'deposit_pending'
-            ? 'ยังรอตรวจสอบ'
-            : kind === 'admin_credit'
-              ? 'เครดิตที่ร้านมอบให้'
-              : kind === 'refund_credit'
-                ? 'คืนเป็นเครดิต'
-                : 'ไม่มีหลักฐานการโอน',
-      evidence: verified
-        ? `slipVerifiedRef ${t.slipVerifiedRef}`
-        : t.reference
-          ? `reference ${t.reference}`
-          : 'ไม่มีเลขอ้างอิง',
+        evidence === 'provider_verified'
+          ? 'ผู้ให้บริการยืนยันการชำระ'
+          : evidence === 'manual_confirmed'
+            ? 'แอดมินยืนยันเอง — ไม่ใช่หลักฐานจากผู้ให้บริการ'
+            : evidence === 'pending_verification'
+              ? 'ยังรอตรวจสอบ'
+              : evidence === 'failed_attempt'
+                ? 'รายการล้มเหลว — ไม่ใชเงินที่ได้รับ'
+                : evidence === 'admin_credit'
+                  ? 'เครดิตที่ร้านมอบให้'
+                  : evidence === 'refund_credit'
+                    ? 'คืนเป็นเครดิต'
+                    : 'ไม่มีหลักฐานการโอน',
+      evidence: providerRef
+        ? `ยืนยันโดยผู้ให้บริการ · ${providerRef}`
+        : t.slipVerifiedRef
+          ? 'มีเลขอ้างอิงแต่ไม่มีหลักฐานจากผู้ให้บริการ'
+          : t.reference
+            ? `reference ${t.reference}`
+            : 'ไม่มีเลขอ้างอิง',
       source: 'TopUpLog',
     });
   }
@@ -329,7 +366,20 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       manualClaim: summary.manualClaimThb,
       unclassifiedRevenue: summary.unclassifiedRevenueThb,
       walletDeposits: summary.walletDepositsThb,
+      walletDepositsVerified: summary.walletDepositsVerifiedThb,
+      walletDepositsVerifiedCount: summary.walletDepositsVerifiedCount,
+      walletDepositsManual: summary.walletDepositsManualThb,
+      walletDepositsManualCount: summary.walletDepositsManualCount,
       walletDepositsUnverified: summary.walletDepositsUnverifiedThb,
+      pendingTopUp: summary.pendingTopUpThb,
+      pendingTopUpCount: summary.pendingTopUpCount,
+      failedTopUp: summary.failedTopUpThb,
+      failedTopUpCount: summary.failedTopUpCount,
+      verifiedIncomingCash: summary.verifiedIncomingCashThb,
+      pendingVerificationRevenue: summary.pendingVerificationRevenueThb,
+      pendingVerificationOrders: summary.pendingVerificationOrders,
+      failedAttemptRevenue: summary.failedAttemptRevenueThb,
+      failedAttemptOrders: summary.failedAttemptOrders,
       adminGrantedCredit: summary.adminGrantedCreditThb,
       refundCredit: summary.refundCreditThb,
       totalIncomingCash: summary.totalIncomingCashThb,

@@ -23,7 +23,9 @@ export const dynamic = 'force-dynamic';
  * disagree. The status flip is a conditional updateMany, so two admins
  * pressing approve at once credit exactly once.
  *
- * Permission: customers:write — this changes a customer's wallet balance.
+ * Permission: topups:approve — a dedicated money capability (NK05-04). An
+ * order or catalogue role that may edit a customer must NOT be able to credit
+ * a wallet.
  */
 export async function POST(
   req: NextRequest,
@@ -32,7 +34,7 @@ export async function POST(
   const token = getAdminToken(req);
   if (!token) return NextResponse.json({ error: 'UNAUTHENTICATED' }, { status: 401 });
 
-  const check = await checkPermission(token, 'customers:write');
+  const check = await checkPermission(token, 'topups:approve');
   if (!check.allowed) {
     return NextResponse.json({ error: check.error ?? 'FORBIDDEN' }, { status: 403 });
   }
@@ -108,7 +110,15 @@ export async function POST(
           status: action === 'approve' ? 'completed' : 'failed',
           reviewedById: adminId,
           ...(action === 'approve' && approvalRef
-            ? { slipVerifiedRef: approvalRef, slipVerifiedAt: log.slipVerifiedAt ?? new Date() }
+            ? {
+                slipVerifiedRef: approvalRef,
+                slipVerifiedAt: log.slipVerifiedAt ?? new Date(),
+                // Provenance, not just a claim: a human approved this row, so
+                // future financial reports must read it as MANUAL, never as
+                // provider verification (NK04-02). The reference above stays
+                // the duplicate-prevention claim it always was.
+                slipVerifiedBy: `admin:${adminId}`,
+              }
             : {}),
           // `reference` already holds the transfer slip path
           // (/api/v1/payments/slip-download/…); writing `note` over it erased

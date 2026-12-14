@@ -356,7 +356,9 @@ const ROUTE_COVERAGE: MatrixRow[] = [
   // topups
   { method: 'GET', path: '/topups', perm: 'topups:read' },
   // Approving/rejecting a pending top-up credits a wallet → customers:write.
-  { method: 'POST', path: '/topups/[id]', perm: 'customers:write' },
+  // Approving a deposit is a dedicated money capability, not customers:write
+  // (NK05-04): a catalogue or order role must not credit a wallet.
+  { method: 'POST', path: '/topups/[id]', perm: 'topups:approve', body: { action: 'approve' } },
   // upload
   { method: 'POST', path: '/upload', perm: 'products:write', body: {} },
   // variants

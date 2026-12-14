@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import { constantTimeEquals } from '@/lib/crypto';
+import { authorizeMaintenance } from '@/lib/internalMaintenance';
 import { prisma } from '@/lib/db';
 import { notifyPromotionExpired } from '@/lib/notify';
 
@@ -19,36 +19,12 @@ import { notifyPromotionExpired } from '@/lib/notify';
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
-  const secret = process.env['NK_CRON_SECRET'];
-  if (!secret) {
-    // Not configured → disabled, fail-closed. Expiring promotions
-    // unauthenticated would let anyone deactivate live promotions.
-    return NextResponse.json({ error: 'SWEEP_DISABLED' }, { status: 503 });
-  }
-
-  const bearer = req.headers.get('authorization');
-  // x-cron-token is canonical; x-outbox-token is accepted so an operator
-  // reuses one header across both internal ticks.
-  const headerToken =
-    req.headers.get('x-cron-token') ?? req.headers.get('x-outbox-token') ?? '';
-  const bearerToken = bearer?.startsWith('Bearer ') ? bearer.slice(7) : '';
-  const token = headerToken || bearerToken;
-
-  let authenticated = Boolean(token) && constantTimeEquals(token, secret);
-
-  if (!authenticated && bearerToken) {
-    // Fall back to an admin JWT (panel-triggered sweep).
-    try {
-      const { verifyAdminJwt } = await import('@/lib/jwt');
-      const payload = await verifyAdminJwt(bearerToken);
-      authenticated = Boolean(payload);
-    } catch {
-      authenticated = false;
-    }
-  }
-
-  if (!authenticated) {
-    return NextResponse.json({ error: 'UNAUTHENTICATED' }, { status: 401 });
+  // Scheduler: NK_CRON_SECRET. Administrator: explicit promotions:write; a
+  // valid JWT from a catalogue-only account must not deactivate promotions
+  // (NK05-01).
+  const auth = await authorizeMaintenance(req, 'promotions:write');
+  if (!auth.ok) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
   const now = new Date();

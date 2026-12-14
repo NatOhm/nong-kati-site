@@ -20,7 +20,7 @@
  *  - a drill-down row says how its value was verified.
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertTriangle,
@@ -44,6 +44,7 @@ import {
   rolesForPermission,
 } from '@/components/admin3/shared';
 import { adminJson } from '@/lib/adminSession';
+import { createLatestRequestGuard } from '@/lib/latestRequest';
 import { formatThb } from '@/lib/pricing';
 import { paymentMethodLabel } from '@/lib/paymentMethods';
 import { cn } from '@/utils/cn';
@@ -55,9 +56,13 @@ type LedgerKind =
   | 'manual_claim'
   | 'unclassified'
   | 'complimentary'
+  | 'verification_pending'
+  | 'failed_payment'
   | 'deposit'
+  | 'deposit_manual'
   | 'deposit_unverified'
   | 'deposit_pending'
+  | 'deposit_failed'
   | 'admin_credit'
   | 'refund_credit'
   | 'refund_record'
@@ -72,7 +77,7 @@ interface LedgerRow {
   amountThb: number;
   method: string | null;
   methodLabel: string | null;
-  verification: 'provider' | 'wallet' | 'manual' | 'none' | 'pending' | 'credit';
+  verification: 'provider' | 'wallet' | 'manual' | 'none' | 'pending' | 'credit' | 'failed';
   verificationLabel: string;
   evidence: string;
   source: string;
@@ -85,7 +90,14 @@ interface LedgerSummary {
   manualClaim: number;
   unclassifiedRevenue: number;
   walletDeposits: number;
+  walletDepositsVerified: number;
+  walletDepositsVerifiedCount: number;
+  walletDepositsManual: number;
+  walletDepositsManualCount: number;
   walletDepositsUnverified: number;
+  pendingTopUp: number;
+  failedTopUp: number;
+  verifiedIncomingCash: number;
   adminGrantedCredit: number;
   refundCredit: number;
   totalIncomingCash: number;
@@ -123,9 +135,13 @@ const KIND_LABEL: Record<LedgerKind, string> = {
   manual_claim: 'ยอดที่แอดมินบันทึกรับเงินเอง',
   unclassified: 'ยอดเก่าที่ไม่มีหลักฐานการชำระ',
   complimentary: 'ยอดแจกฟรี / ไม่คิดเงิน',
-  deposit: 'เงินเติมเครดิตที่ตรวจสอบได้',
+  verification_pending: 'รอผู้ให้บริการยืนยันการชำระ',
+  failed_payment: 'รายการชำระที่ล้มเหลว',
+  deposit: 'เงินเติมเครดิตที่ผู้ให้บริการยืนยัน',
+  deposit_manual: 'เงินเติมเครดิตที่แอดมินยืนยันเอง',
   deposit_unverified: 'เงินเติมเครดิตที่ไม่มีหลักฐาน',
   deposit_pending: 'เงินเติมเครดิตที่ยังรอตรวจ',
+  deposit_failed: 'เงินเติมเครดิตที่ล้มเหลว',
   admin_credit: 'เครดิตที่ร้านมอบให้',
   refund_credit: 'คืนเงินเป็นเครดิต',
   refund_record: 'รายการคืนเงิน',
@@ -138,9 +154,13 @@ const KIND_TONE: Record<LedgerKind, string> = {
   manual_claim: 'bg-[#f7e7cb] text-[#784411]',
   unclassified: 'bg-[#f7e2db] text-[#892f22]',
   complimentary: 'bg-surface-sunken text-fg-muted',
+  verification_pending: 'bg-[#f7e7cb] text-[#784411]',
+  failed_payment: 'bg-[#f7e2db] text-[#892f22]',
   deposit: 'bg-[#e5efe8] text-[#265845]',
+  deposit_manual: 'bg-[#f7e7cb] text-[#784411]',
   deposit_unverified: 'bg-[#f7e7cb] text-[#784411]',
   deposit_pending: 'bg-[#f7e7cb] text-[#784411]',
+  deposit_failed: 'bg-[#f7e2db] text-[#892f22]',
   admin_credit: 'bg-[#e9edf5] text-[#3d5379]',
   refund_credit: 'bg-[#e9edf5] text-[#3d5379]',
   refund_record: 'bg-[#f7e2db] text-[#892f22]',
@@ -148,8 +168,21 @@ const KIND_TONE: Record<LedgerKind, string> = {
 };
 
 const REVENUE_KINDS: LedgerKind[] = ['external', 'wallet', 'manual_claim', 'unclassified'];
-const INCOME_KINDS: LedgerKind[] = ['deposit', 'deposit_unverified', 'admin_credit', 'refund_credit'];
-const PENDING_KINDS: LedgerKind[] = ['slip_pending', 'deposit_pending', 'refund_record'];
+const INCOME_KINDS: LedgerKind[] = [
+  'deposit',
+  'deposit_manual',
+  'deposit_unverified',
+  'deposit_failed',
+  'admin_credit',
+  'refund_credit',
+];
+const PENDING_KINDS: LedgerKind[] = [
+  'slip_pending',
+  'verification_pending',
+  'deposit_pending',
+  'failed_payment',
+  'refund_record',
+];
 
 const RANGE_OPTIONS = [
   ['today', 'วันนี้'],
@@ -198,7 +231,15 @@ export default function AdminFinancePage(): React.JSX.Element {
   const [error, setError] = useState<string | null>(null);
   const [kind, setKind] = useState<'all' | LedgerKind>('all');
 
+  /**
+   * Newest request wins (NK02-01 / NK03-02). Rapid period changes can finish
+   * out of order; the older answer — or its error — must not overwrite the
+   * newer label. Same guard the inventory page uses.
+   */
+  const ledgerGuard = useRef(createLatestRequestGuard());
+
   const load = useCallback(async (): Promise<void> => {
+    const request = ledgerGuard.current.begin();
     setLoading(true);
     setError(null);
     try {
@@ -209,21 +250,26 @@ export default function AdminFinancePage(): React.JSX.Element {
       }
       const result = await adminJson<LedgerResponse>(
         `/api/v1/admin/finance/ledger?${params.toString()}`,
+        { signal: request.signal },
       );
+      if (!request.isCurrent()) return;
       setData(result);
     } catch (e) {
+      if (!request.isCurrent()) return;
       setError(
         e instanceof Error && (e.message === 'FORBIDDEN' || e.message === 'INSUFFICIENT_PERMISSIONS')
           ? 'บทบาทนี้ไม่มีสิทธิ์ดูข้อมูลการเงิน'
           : 'โหลดข้อมูลการเงินไม่สำเร็จ',
       );
     } finally {
-      setLoading(false);
+      if (request.isCurrent()) setLoading(false);
     }
   }, [preset, from, to]);
 
   useEffect(() => {
     void load();
+    const guard = ledgerGuard.current;
+    return () => guard.cancel();
   }, [load]);
 
   // Operational counts are separate from the money window: the queues never
@@ -262,8 +308,13 @@ export default function AdminFinancePage(): React.JSX.Element {
         },
         {
           key: 'deposit',
-          summaryValue: summary.walletDeposits - summary.walletDepositsUnverified,
+          summaryValue: summary.walletDepositsVerified,
           rowsValue: kindTotals.deposit ?? 0,
+        },
+        {
+          key: 'deposit_manual',
+          summaryValue: summary.walletDepositsManual,
+          rowsValue: kindTotals.deposit_manual ?? 0,
         },
         {
           key: 'deposit_unverified',
@@ -413,11 +464,11 @@ export default function AdminFinancePage(): React.JSX.Element {
                 <Admin3Metric
                   label="เงินเข้าที่มีหลักฐาน"
                   value={formatThb(
-                    summary.externalReceived + (summary.walletDeposits - summary.walletDepositsUnverified),
+                    summary.verifiedIncomingCash,
                   )}
                   provenance="confirmed"
-                  caveat={`ระบบนับเงินเข้ารวม ${baht(summary.totalIncomingCash)} ซึ่งรวมรายการที่ยังไม่มีหลักฐาน ${baht(summary.walletDepositsUnverified)}`}
-                  explanation="เงินรับจากผู้ให้บริการ + เงินเติมกระเป๋าที่มีหลักฐาน (ยอดเติมทั้งหมดลบยอดที่ไม่มีหลักฐาน) ไม่นับการจ่ายด้วยเครดิตกระเป๋า เพราะเงินนั้นถูกนับตอนเติมแล้ว"
+                  caveat={`ระบบนับเงินเข้ารวม ${baht(summary.totalIncomingCash)} ซึ่งรวมรายการที่แอดมินยืนยันเอง ${baht(summary.walletDepositsManual)} และรายการที่ยังไม่มีหลักฐาน ${baht(summary.walletDepositsUnverified)}`}
+                  explanation="เงินรับจากผู้ให้บริการ + เงินเติมกระเป๋าที่ผู้ให้บริการยืนยันเท่านั้น ไม่นับการจ่ายด้วยเครดิตกระเป๋า (เงินนั้นถูกนับตอนเติม) และไม่นับการยืนยันโดยแอดมินซึ่งเป็นคำกล่าวอ้างของร้าน"
                 />
                 <Admin3Metric
                   label="รับชำระจากผู้ให้บริการ"
@@ -427,10 +478,10 @@ export default function AdminFinancePage(): React.JSX.Element {
                 />
                 <Admin3Metric
                   label="เงินเติมกระเป๋าที่ตรวจสอบได้"
-                  value={formatThb(summary.walletDeposits - summary.walletDepositsUnverified)}
+                  value={formatThb(summary.walletDepositsVerified)}
                   provenance="confirmed"
-                  caveat={`${Math.max(summary.walletDepositsCount - summary.walletDepositsUnverifiedCount, 0)} รายการ`}
-                  explanation="ยอดเติมเครดิตที่สำเร็จซึ่งมีหลักฐานจากผู้ให้บริการหรือการตรวจสลิป (ยอดเติมทั้งหมดลบยอดที่ยังไม่มีหลักฐาน) นับเป็นเงินเข้าตอนเติม ไม่ใช่ตอนซื้อ"
+                  caveat={`${summary.walletDepositsVerifiedCount} รายการ · แอดมินยืนยันเองอีก ${baht(summary.walletDepositsManual)}`}
+                  explanation="ยอดเติมเครดิตที่สำเร็จซึ่งผู้ให้บริการยืนยันเท่านั้น นับเป็นเงินเข้าตอนเติม ไม่ใช่ตอนซื้อ · การอนุมัติโดยแอดมินแสดงแยก ไม่นับรวมตรงนี้"
                 />
               </div>
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
@@ -697,10 +748,10 @@ export default function AdminFinancePage(): React.JSX.Element {
                   บันทึกการคืนเงิน: <strong>{rolesForPermission('orders:refund').map((r) => ROLE_LABEL[r]).join(', ')}</strong>
                 </p>
                 <p className="text-fg-secondary">
-                  ปรับเครดิตลูกค้า: <strong>{rolesForPermission('customers:write').map((r) => ROLE_LABEL[r]).join(', ')}</strong>
+                  ปรับเครดิตลูกค้า: <strong>{rolesForPermission('customers:credit').map((r) => ROLE_LABEL[r]).join(', ')}</strong>
                 </p>
                 <p className="text-fg-secondary">
-                  อนุมัติเงินเติม: <strong>{rolesForPermission('customers:write').map((r) => ROLE_LABEL[r]).join(', ')}</strong>
+                  อนุมัติเงินเติม: <strong>{rolesForPermission('topups:approve').map((r) => ROLE_LABEL[r]).join(', ')}</strong>
                 </p>
               </div>
               <Admin3PermissionNote permission="orders:refund" action="การคืนเงิน" />

@@ -17,43 +17,18 @@
  */
 import { NextRequest, NextResponse } from 'next/server';
 
-import { constantTimeEquals } from '@/lib/crypto';
+import { authorizeMaintenance } from '@/lib/internalMaintenance';
 import { prisma } from '@/lib/db';
 import { processDueEmails } from '@/lib/email/outbox';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
-  const secret = process.env['NK_CRON_SECRET'];
-  if (!secret) {
-    // Not configured → disabled, fail-closed (no unauthenticated draining).
-    return NextResponse.json({ error: 'OUTBOX_DISABLED' }, { status: 503 });
-  }
-
-  const bearer = req.headers.get('authorization');
-  // x-cron-token is canonical (one header for all four internal ticks);
-  // x-outbox-token stays accepted for existing scripts. Pinned by H5 in
-  // tests/housekeeping-cron.test.ts.
-  const headerToken =
-    req.headers.get('x-cron-token') ?? req.headers.get('x-outbox-token') ?? '';
-  const bearerToken = bearer?.startsWith('Bearer ') ? bearer.slice(7) : '';
-  const token = headerToken || bearerToken;
-
-  let authenticated = Boolean(token) && constantTimeEquals(token, secret);
-
-  if (!authenticated && bearerToken) {
-    // Fall back to an admin JWT (panel-triggered drain).
-    try {
-      const { verifyAdminJwt } = await import('@/lib/jwt');
-      const payload = await verifyAdminJwt(bearerToken);
-      authenticated = Boolean(payload);
-    } catch {
-      authenticated = false;
-    }
-  }
-
-  if (!authenticated) {
-    return NextResponse.json({ error: 'UNAUTHENTICATED' }, { status: 401 });
+  // Scheduler: NK_CRON_SECRET. Administrator: explicit orders:write, not just
+  // any valid panel session (NK05-01).
+  const auth = await authorizeMaintenance(req, 'orders:write', 'OUTBOX_DISABLED');
+  if (!auth.ok) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
   const limitParam = Number(req.nextUrl.searchParams.get('limit') ?? '20');

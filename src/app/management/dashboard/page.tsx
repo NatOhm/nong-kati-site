@@ -24,7 +24,7 @@
  * server.
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertTriangle,
@@ -61,6 +61,7 @@ import {
 } from '@/components/admin3/shared';
 import { adminFetch, adminJson } from '@/lib/adminSession';
 import { readVerifiedIdentity } from '@/lib/admin3Identity';
+import { createLatestRequestGuard } from '@/lib/latestRequest';
 import { roleHasPermission } from '@/lib/rbac';
 import { formatThb } from '@/lib/pricing';
 import { orderStatusLabel } from '@/lib/orderStatus';
@@ -201,7 +202,15 @@ export default function AdminDashboardPage(): React.JSX.Element {
     }
   }, []);
 
+  /**
+   * Newest request wins (NK02-01 / NK03-02): a slower 30-day answer must not
+   * land under a newer 7-day label, and an old error must not replace a newer
+   * success. Same guard as inventory and finance.
+   */
+  const moneyGuard = useRef(createLatestRequestGuard());
+
   const loadMoney = useCallback(async (): Promise<void> => {
+    const request = moneyGuard.current.begin();
     try {
       const params = new URLSearchParams({ range: preset });
       if (preset === 'custom') {
@@ -210,15 +219,20 @@ export default function AdminDashboardPage(): React.JSX.Element {
       }
       const result = await adminJson<DashboardData>(
         `/api/v1/admin/dashboard?${params.toString()}`,
+        { signal: request.signal },
       );
+      if (!request.isCurrent()) return;
       setData(result);
       setError(null);
       setLastUpdated(Date.now());
     } catch {
+      if (!request.isCurrent()) return;
       setError('โหลดข้อมูลการเงินไม่สำเร็จ — คิวงานด้านบนยังใช้ได้');
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (request.isCurrent()) {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
   }, [preset, customFrom, customTo]);
 
@@ -228,6 +242,8 @@ export default function AdminDashboardPage(): React.JSX.Element {
 
   useEffect(() => {
     void loadMoney();
+    const guard = moneyGuard.current;
+    return () => guard.cancel();
   }, [loadMoney]);
 
   // A dashboard left open on a second monitor showed the morning's totals

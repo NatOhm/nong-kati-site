@@ -72,8 +72,19 @@ export async function PATCH(
   const { id } = await ctx.params;
 
   // Wallet credit adjustment — {action:'credit', amountThb, note?}.
-  // Same customers:write gate; balance + TopUpLog + audit are one transaction.
+  //
+  // The route-level gate above is customers:write because a tier edit is an
+  // ordinary customer write. Moving a balance is a DIFFERENT authority
+  // (NK05-04): it needs customers:credit, which no catalogue or order role
+  // holds. The extra check runs before any money logic.
   if (b['action'] === 'credit') {
+    const credit = await checkPermission(token, 'customers:credit');
+    if (!credit.allowed) {
+      return NextResponse.json(
+        { error: credit.error ?? 'INSUFFICIENT_PERMISSIONS' },
+        { status: 403 },
+      );
+    }
     const result = await adminAdjustCustomerCredit(
       id,
       b['amountThb'],
@@ -83,6 +94,8 @@ export async function PATCH(
       typeof b['idempotencyKey'] === 'string' ? b['idempotencyKey'] : undefined,
     );
     if (!result.success) {
+      // INVALID_PRECISION (NK04-08) is a 400: the submitted amount is not a
+      // value this ledger can store, so nothing was moved.
       const status =
         result.error === 'CUSTOMER_NOT_FOUND'
           ? 404

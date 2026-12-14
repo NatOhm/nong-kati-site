@@ -327,8 +327,19 @@ export async function adminAdjustCustomerCredit(
   if (Math.abs(amount) > 1_000_000) {
     return { success: false, error: 'AMOUNT_TOO_LARGE' };
   }
+  // NK04-08 — reject precision this ledger cannot store BEFORE rounding.
+  // The old code rounded 0.001 to 0 and committed a zero-value transaction,
+  // answering success for an amount the customer never actually paid. The DB
+  // column is Decimal(10,2), so more than two decimals is not a value at all.
+  const cents = amount * 100;
+  if (Math.abs(cents - Math.round(cents)) > 1e-6) {
+    return { success: false, error: 'INVALID_PRECISION' };
+  }
   // Keep the ledger clean: 2 decimals max (Decimal(10,2) in the DB).
-  const amount2 = Math.round(amount * 100) / 100;
+  const amount2 = Math.round(cents) / 100;
+  if (amount2 === 0) {
+    return { success: false, error: 'INVALID_PRECISION' };
+  }
 
   const key = typeof idempotencyKey === 'string' ? idempotencyKey.trim() : '';
   if (!key) return { success: false, error: 'IDEMPOTENCY_KEY_REQUIRED' };

@@ -82,12 +82,26 @@ describe('housekeeping cron wiring (prod-health-monitor.yml)', () => {
       'internal/settings/slip-retention/route.ts',
       'internal/media/sweep/route.ts',
     ];
+    // The shared helper (NK05-01) reads the header for the sweeps that route
+    // administrators through it; media/slip-retention still read it directly.
+    const helper = readFileSync(
+      path.join(process.cwd(), 'src/lib/internalMaintenance.ts'),
+      'utf8',
+    );
+    expect(
+      helper.includes("headers.get('x-cron-token')"),
+      'the shared maintenance helper must read x-cron-token',
+    ).toBe(true);
+
     for (const r of routes) {
       const src = readFileSync(path.join(process.cwd(), 'src/app/api/v1', r), 'utf8');
+      const readsDirectly = src.includes("headers.get('x-cron-token')");
+      const usesHelper = src.includes('authorizeMaintenance');
       expect(
-        src.includes("headers.get('x-cron-token')"),
-        `${r} must read x-cron-token — the workflow sends ONLY that header; ` +
-          `an endpoint that reads only x-outbox-token 401s in production forever`,
+        readsDirectly || usesHelper,
+        `${r} must read x-cron-token (directly or through authorizeMaintenance) — ` +
+          `the workflow sends ONLY that header; an endpoint that reads only ` +
+          `x-outbox-token 401s in production forever`,
       ).toBe(true);
     }
   });

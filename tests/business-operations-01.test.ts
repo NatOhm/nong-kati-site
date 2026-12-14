@@ -18,7 +18,7 @@ const { prismaMock } = vi.hoisted(() => ({
     order: { aggregate: vi.fn(), findMany: vi.fn() },
     orderItem: { findMany: vi.fn() },
     refund: { aggregate: vi.fn() },
-    topUpLog: { groupBy: vi.fn(), aggregate: vi.fn() },
+    topUpLog: { groupBy: vi.fn(), aggregate: vi.fn(), findMany: vi.fn() },
   },
 }));
 
@@ -41,6 +41,7 @@ beforeEach(() => {
   prismaMock.refund.aggregate.mockResolvedValue({ _sum: { amountThb: null } });
   // Deposit/granted-credit provenance is irrelevant to the cost-maths cases.
   prismaMock.topUpLog.groupBy.mockResolvedValue([]);
+  prismaMock.topUpLog.findMany.mockResolvedValue([]);
   prismaMock.topUpLog.aggregate.mockResolvedValue({ _sum: { amountThb: null }, _count: { _all: 0 } });
 });
 

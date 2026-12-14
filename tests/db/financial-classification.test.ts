@@ -104,6 +104,9 @@ async function makeTopUp(args: {
       reference: args.ref,
       slipVerifiedRef: args.ref,
       slipVerifiedAt: args.ref ? new Date(`${args.day}T05:00:00.000Z`) : null,
+      // Provider provenance: the verifier marker, not the ref (which is only a
+      // duplicate-prevention claim and is also written by manual approval).
+      slipVerifiedBy: args.ref ? 'slip2go:auto' : null,
       createdAt: new Date(`${args.day}T05:00:00.000Z`),
     },
   });
