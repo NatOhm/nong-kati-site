@@ -101,6 +101,21 @@ export default function AdminReportsPage(): React.JSX.Element {
           description="ส่งออกข้อมูลจริงจากรายงานที่เปิดใช้งาน — รายงานละหนึ่งไฟล์ CSV"
         />
 
+        <Link
+          href="/management/finance"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line-subtle bg-surface px-4 py-3 text-sm transition-colors hover:bg-surface-base"
+        >
+          <span>
+            <span className="font-semibold text-fg">สรุปการเงินตามช่วงเวลา</span>
+            <span className="ml-2 text-fg-muted">
+              ดูยอดขาย เงินเข้า และกำไรพร้อมที่มาของตัวเลขที่หน้าต่อไป
+            </span>
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-fg-brand">
+            เปิดการเงิน <ArrowUpRight size={12} aria-hidden="true" />
+          </span>
+        </Link>
+
         {exportError && (
           <div
             role="alert"

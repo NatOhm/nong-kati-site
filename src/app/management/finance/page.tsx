@@ -337,9 +337,17 @@ export default function AdminFinancePage(): React.JSX.Element {
           title="การเงิน"
           description="ยอดขายตามคำสั่งซื้อ เงินเข้าที่ตรวจสอบได้ และต้นทุน — ทุกตัวเลขบอกที่มาและสิ่งที่ยังไม่ยืนยัน"
           actions={
-            <Admin3Button size="sm" onClick={() => void load()} loading={loading}>
-              <RefreshCw size={14} aria-hidden="true" /> รีเฟรช
-            </Admin3Button>
+            <>
+              <Link
+                href="/management/reports"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[8px] border border-line-subtle bg-surface px-3 text-sm font-semibold text-fg-secondary transition-colors hover:text-fg-brand"
+              >
+                รายงาน <ArrowUpRight size={14} aria-hidden="true" />
+              </Link>
+              <Admin3Button size="sm" onClick={() => void load()} loading={loading}>
+                <RefreshCw size={14} aria-hidden="true" /> รีเฟรช
+              </Admin3Button>
+            </>
           }
         />
 

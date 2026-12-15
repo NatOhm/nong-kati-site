@@ -28,6 +28,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertTriangle,
+  ArrowUpRight,
   Banknote,
   Boxes,
   CheckCircle2,
@@ -515,6 +516,12 @@ export default function AdminDashboardPage(): React.JSX.Element {
               สรุปตามช่วงวันที่
             </h2>
             <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/management/finance"
+                className="inline-flex min-h-[36px] items-center gap-1 text-xs font-semibold text-fg-brand hover:underline"
+              >
+                เปิดการเงิน <ArrowUpRight size={12} aria-hidden="true" />
+              </Link>
               <label htmlFor="dashboard-range" className="sr-only">
                 ช่วงเวลา
               </label>

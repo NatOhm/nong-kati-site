@@ -265,7 +265,6 @@ export default function AdminSettingsPage(): React.JSX.Element {
               { href: '/management/pdpa', label: 'คำขอ PDPA', note: 'สิทธิ์ความเป็นส่วนตัวของลูกค้า' },
               { href: '/management/storefront', label: 'จัดการหน้าร้าน', note: 'แบนเนอร์ หน้าตา และเนื้อหา' },
               { href: '/management/marketing', label: 'การตลาด', note: 'โปรโมชันและคูปอง' },
-              { href: '/management/settings?tab=banner', label: 'แบนเนอร์หน้าแรก', note: 'สไลด์ Carousel ของหน้าร้าน' },
             ].map((item) => (
               <Link
                 key={item.href}

@@ -35,6 +35,7 @@ import {
 import { AdminRole, ALL_PERMISSIONS, ROLE_PERMISSIONS } from '@/types/auth';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (rel: string): string => fs.readFileSync(path.join(REPO, rel), 'utf8');
 
 function managementPages(): string[] {
   const root = path.join(REPO, 'src', 'app', 'management');
@@ -143,10 +144,11 @@ describe('admin 3.0 — permission-aware navigation', () => {
     }
   });
 
-  it('finance_viewer keeps the finance workspace through finance and reports, not top-ups', () => {
+  it('finance_viewer keeps the finance workspace through finance, analytics and reports, not top-ups', () => {
     const finance = visibleWorkspaces(AdminRole.FINANCE_VIEWER).find((w) => w.id === 'finance');
     expect(finance?.destinations.map((destination) => destination.href)).toEqual([
       '/management/finance',
+      '/management/analytics',
       '/management/reports',
       '/management/reports/customer-sales',
       '/management/reports/slow-stock',
@@ -158,6 +160,47 @@ describe('admin 3.0 — permission-aware navigation', () => {
     expect(hrefs).toContain('/management/tickets');
     expect(hrefs).toContain('/management/topups');
     expect(hrefs).toContain('/management/customers');
+  });
+});
+
+describe('admin 3.0 — S2/S3 canonical grouping and cross-links', () => {
+  const workspace = (id: string) => ADMIN3_WORKSPACES.find((w) => w.id === id);
+  const hrefs = (id: string) => workspace(id)?.destinations.map((d) => d.href) ?? [];
+
+  it('keeps overview operational and makes Finance the reporting home', () => {
+    expect(hrefs('overview')).toEqual(['/management/dashboard']);
+    expect(hrefs('finance')).toEqual([
+      '/management/finance',
+      '/management/analytics',
+      '/management/topups',
+      '/management/reports',
+      '/management/reports/customer-sales',
+      '/management/reports/slow-stock',
+    ]);
+    expect(workspaceForPath('/management/analytics')?.id).toBe('finance');
+  });
+
+  it('keeps marketing campaigns separate and puts homepage placements under Storefront', () => {
+    expect(hrefs('marketing')).toEqual([
+      '/management/marketing',
+      '/management/coupons',
+      '/management/promotions',
+    ]);
+    expect(hrefs('storefront')).toContain('/management/promo-banner');
+    expect(hrefs('storefront')).not.toContain('/management/patch-notes');
+    expect(hrefs('settings')).toContain('/management/patch-notes');
+    expect(workspaceForPath('/management/promo-banner')?.id).toBe('storefront');
+    expect(workspaceForPath('/management/patch-notes')?.id).toBe('settings');
+  });
+
+  it('links canonical destinations without duplicating controls', () => {
+    expect(read('src/app/management/reports/page.tsx')).toContain('href="/management/finance"');
+    expect(read('src/app/management/analytics/page.tsx')).toContain('href="/management/finance"');
+    expect(read('src/app/management/finance/page.tsx')).toContain('href="/management/reports"');
+    expect(read('src/app/management/dashboard/page.tsx')).toContain('href="/management/finance"');
+    expect(read('src/app/management/reports/slow-stock/page.tsx')).toContain('href="/management/inventory"');
+    expect(read('src/app/management/reports/customer-sales/page.tsx')).toContain('href="/management/customers"');
+    expect(read('src/app/management/settings/page.tsx')).not.toContain('settings?tab=banner');
   });
 });
 

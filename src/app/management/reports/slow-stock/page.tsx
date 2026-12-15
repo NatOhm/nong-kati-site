@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download, Loader2, RefreshCw, Save, Search } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowUpRight, Download, Loader2, RefreshCw, Save, Search } from 'lucide-react';
 
 import { AdminShell } from '@/components/layout/AdminShell';
 import { DataTable, TableRowState } from '@/components/admin/DataTable';
@@ -173,6 +174,12 @@ export default function SlowStockReportPage(): React.JSX.Element {
           description={`สินค้าที่มีสต๊อกแต่ไม่ได้ขายใน ${days ?? '…'} วันล่าสุด — เรียงจากไม่เคยขายเลยก่อน แล้วตามด้วยสินค้าที่ค้างนานที่สุด`}
           actions={
             <>
+              <Link
+                href="/management/inventory"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line-subtle bg-surface px-3 py-2.5 text-sm font-semibold text-fg-secondary transition-colors hover:text-fg-brand"
+              >
+                คลังสินค้า <ArrowUpRight size={14} aria-hidden="true" />
+              </Link>
               <button
                 type="button"
                 onClick={() => void load()}

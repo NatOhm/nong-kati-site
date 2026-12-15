@@ -14,7 +14,8 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { DollarSign, RefreshCw, ShoppingBag, TrendingUp, Users } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowUpRight, DollarSign, RefreshCw, ShoppingBag, TrendingUp, Users } from 'lucide-react';
 
 import { AdminShell } from '@/components/layout/AdminShell';
 import { StatusBanner } from '@/components/admin/OperationalSurface';
@@ -96,15 +97,23 @@ export default function AdminAnalyticsPage(): React.JSX.Element {
           title="Analytics"
           description="ยอดขาย ลูกค้า และช่องทางชำระเงิน — ตัวเลขเดียวกันกับแดชบอร์ด"
           actions={
-            <button
-              type="button"
-              onClick={() => void load()}
-              disabled={loading}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-line-brand px-4 text-sm font-semibold text-fg-brand transition-colors hover:bg-peach-500/10 disabled:opacity-50"
-            >
-              <RefreshCw size={15} className={loading ? 'animate-spin' : ''} aria-hidden="true" />
-              รีเฟรช
-            </button>
+            <>
+              <Link
+                href="/management/finance"
+                className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line-subtle bg-surface px-4 text-sm font-semibold text-fg-secondary transition-colors hover:text-fg-brand"
+              >
+                เปิดการเงิน <ArrowUpRight size={15} aria-hidden="true" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => void load()}
+                disabled={loading}
+                className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-line-brand px-4 text-sm font-semibold text-fg-brand transition-colors hover:bg-peach-500/10 disabled:opacity-50"
+              >
+                <RefreshCw size={15} className={loading ? 'animate-spin' : ''} aria-hidden="true" />
+                รีเฟรช
+              </button>
+            </>
           }
         />
 

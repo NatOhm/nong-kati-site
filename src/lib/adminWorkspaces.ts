@@ -79,13 +79,6 @@ export const ADMIN3_WORKSPACES: Admin3Workspace[] = [
         permission: 'dashboard:read',
         hint: 'ยอดขาย คิวงาน และสุขภาพร้าน',
       },
-      {
-        label: 'Analytics',
-        labelEn: 'Analytics',
-        href: '/management/analytics',
-        permission: 'reports:read',
-        hint: 'พฤติกรรมลูกค้าและช่องทางขาย',
-      },
     ],
   },
   {
@@ -173,6 +166,13 @@ export const ADMIN3_WORKSPACES: Admin3Workspace[] = [
         hint: 'ยอดขาย เงินเข้า และกำไรที่ตรวจสอบได้',
       },
       {
+        label: 'Analytics',
+        labelEn: 'Analytics',
+        href: '/management/analytics',
+        permission: 'reports:read',
+        hint: 'พฤติกรรมลูกค้าและช่องทางขาย',
+      },
+      {
         label: 'ประวัติเติมเงิน',
         labelEn: 'Top-ups',
         href: '/management/topups',
@@ -237,7 +237,7 @@ export const ADMIN3_WORKSPACES: Admin3Workspace[] = [
     id: 'marketing',
     label: 'การตลาด',
     labelEn: 'Marketing',
-    description: 'โปรโมชันและข้อความบนหน้าร้าน',
+    description: 'โปรโมชันและคูปองส่วนลด',
     icon: Megaphone,
     permission: 'promotions:read',
     destinations: [
@@ -262,13 +262,6 @@ export const ADMIN3_WORKSPACES: Admin3Workspace[] = [
         permission: 'promotions:read',
         hint: 'แคมเปญและของแถม',
       },
-      {
-        label: 'แบนเนอร์โปรโมชัน',
-        labelEn: 'Promo banner',
-        href: '/management/promo-banner',
-        permission: 'settings:read',
-        hint: 'แถบประกาศบนหน้าร้าน',
-      },
     ],
   },
   {
@@ -285,6 +278,13 @@ export const ADMIN3_WORKSPACES: Admin3Workspace[] = [
         href: '/management/storefront',
         permission: 'settings:read',
         hint: 'แบนเนอร์ หน้าตา และเนื้อหาที่ลูกค้าเห็น',
+      },
+      {
+        label: 'แบนเนอร์โปรโมชัน',
+        labelEn: 'Promo banner',
+        href: '/management/promo-banner',
+        permission: 'settings:read',
+        hint: 'แถบประกาศบนหน้าร้าน',
       },
       {
         label: 'กรอบรูปสินค้า',
@@ -313,13 +313,6 @@ export const ADMIN3_WORKSPACES: Admin3Workspace[] = [
         href: '/management/faq',
         permission: 'settings:read',
         hint: 'คำตอบบนหน้าร้าน',
-      },
-      {
-        label: 'บันทึกแพตช์',
-        labelEn: 'Patch notes',
-        href: '/management/patch-notes',
-        permission: 'settings:read',
-        hint: 'สิ่งที่เปลี่ยนในแต่ละเวอร์ชัน',
       },
     ],
   },
@@ -351,6 +344,13 @@ export const ADMIN3_WORKSPACES: Admin3Workspace[] = [
         href: '/management/audit',
         permission: 'audit:read',
         hint: 'ประวัติการกระทำในระบบ',
+      },
+      {
+        label: 'บันทึกแพตช์',
+        labelEn: 'Patch notes',
+        href: '/management/patch-notes',
+        permission: 'settings:read',
+        hint: 'สิ่งที่เปลี่ยนในแต่ละเวอร์ชัน',
       },
     ],
   },
