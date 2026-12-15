@@ -96,6 +96,9 @@ describe('admin 3.0 — the eight workspaces', () => {
       '/management',
       '/management/dev-seed',
       '/management/login',
+      // Tags are intentionally hidden from primary navigation (S1) while the
+      // route and existing assignments stay in place for compatibility.
+      '/management/tags',
     ]);
     for (const href of hrefs) expect(pages, href).toContain(href);
   });

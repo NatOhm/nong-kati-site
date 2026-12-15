@@ -6,6 +6,7 @@ import { checkPermission } from '@/lib/rbac';
 import { getAdminToken } from '@/lib/adminRequest';
 import { writeAuditLog } from '@/lib/auditLog';
 import { emailSender, isEmailDeliveryConfigured } from '@/lib/email/config';
+import { getPaymentCapability } from '@/lib/payment/capability';
 
 export const dynamic = 'force-dynamic';
 
@@ -55,6 +56,13 @@ export async function GET(
   }
   const { key } = await ctx.params;
   if (!VALID_KEYS.has(key)) return NextResponse.json({ error: 'UNKNOWN_KEY' }, { status: 404 });
+
+  // Payment settings screen reports effective readiness from the same runtime
+  // sources checkout/order creation read. The legacy stored gateway values
+  // are not returned as editable state because no runtime code reads them.
+  if (key === 'payment-gateway') {
+    return NextResponse.json(await getPaymentCapability(), { status: 200 });
+  }
 
   const row = await prisma.siteSetting.findUnique({ where: { key } });
   if (!row) {

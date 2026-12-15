@@ -650,8 +650,8 @@ export default function AdminProductsPage(): React.JSX.Element {
             <Link href="/management/categories" className="rounded-lg border border-line bg-surface px-3 py-1.5 text-fg-secondary hover:text-fg-brand">
               หมวดหมู่
             </Link>
-            <Link href="/management/tags" className="rounded-lg border border-line bg-surface px-3 py-1.5 text-fg-secondary hover:text-fg-brand">
-              แท็กสินค้า
+            <Link href="/management/search-aliases" className="rounded-lg border border-line bg-surface px-3 py-1.5 text-fg-secondary hover:text-fg-brand">
+              คำค้นหาเพิ่มเติม
             </Link>
           </nav>
           {/* Wraps below sm: five controls in one unwrapped row ran 23px past
@@ -779,19 +779,26 @@ export default function AdminProductsPage(): React.JSX.Element {
             <option value="active">ใช้งาน</option>
             <option value="archived">ฉบับร่าง / ซ่อน</option>
           </select>
-          <select
-            value={tagFilter}
-            onChange={(e) => setTagFilter(e.target.value)}
-            className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg-secondary focus:ring-2 focus:ring-peach-500 sm:w-auto"
-            aria-label="กรองตามแท็ก"
-          >
-            <option value="all">ทุกแท็ก</option>
-            {allTags.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
+          <details className="w-full rounded-lg border border-line bg-surface sm:w-auto">
+            <summary className="cursor-pointer list-none px-3 py-2 text-sm text-fg-secondary focus:ring-2 focus:ring-peach-500">
+              ตัวกรองเพิ่มเติม{tagFilter !== 'all' ? ' · แท็ก 1' : ''}
+            </summary>
+            <div className="border-t border-line-subtle p-2">
+              <select
+                value={tagFilter}
+                onChange={(e) => setTagFilter(e.target.value)}
+                className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg-secondary focus:ring-2 focus:ring-peach-500"
+                aria-label="กรองตามแท็ก"
+              >
+                <option value="all">ทุกแท็ก</option>
+                {allTags.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </details>
           <select
             value={stockFilter}
             onChange={(e) => setStockFilter(e.target.value)}
@@ -1269,8 +1276,6 @@ export default function AdminProductsPage(): React.JSX.Element {
         <ProductEditor
           product={editing === 'new' ? null : editing}
           categories={categories}
-          allTags={allTags}
-          onTagsChanged={() => void load()}
           onClose={() => setEditing(null)}
           onSaved={handleSaved}
         />
@@ -1290,15 +1295,11 @@ export default function AdminProductsPage(): React.JSX.Element {
 function ProductEditor({
   product,
   categories,
-  allTags,
-  onTagsChanged,
   onClose,
   onSaved,
 }: {
   product: AdminProduct | null;
   categories: CategoryOption[];
-  allTags: TagOption[];
-  onTagsChanged: () => void;
   onClose: () => void;
   onSaved: (notice?: string | null) => void;
 }) {
@@ -1308,11 +1309,6 @@ function ProductEditor({
   const [categoryId, setCategoryId] = useState(product?.categoryId ?? categories[0]?.id ?? '');
   const [imageUrl, setImageUrl] = useState<string | null>(product?.imageUrl ?? null);
   const [isFeatured, setIsFeatured] = useState(product?.isFeatured ?? false);
-  const [selectedTagIds, setSelectedTagIds] = useState<string[]>(
-    product?.tags.map((t) => t.id) ?? [],
-  );
-  const [newTagName, setNewTagName] = useState('');
-  const [creatingTag, setCreatingTag] = useState(false);
   const [variants, setVariants] = useState<DraftVariant[]>(
     product && product.variants.length > 0
       ? product.variants.map((v) => ({
@@ -1373,30 +1369,6 @@ function ProductEditor({
     }
   }
 
-  async function handleCreateTag() {
-    if (newTagName.trim() === '') return;
-    setCreatingTag(true);
-    try {
-      const res = await adminFetch('/api/v1/admin/tags', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: newTagName.trim() }),
-      });
-      if (!res.ok) {
-        const data = await safeJson<{ error?: string }>(res);
-        throw new Error(data.error ?? `HTTP ${res.status}`);
-      }
-      const tag = (await res.json()) as { id: string; name: string };
-      setSelectedTagIds((ids) => [...ids, tag.id]);
-      setNewTagName('');
-      onTagsChanged();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'สร้างแท็กไม่สำเร็จ');
-    } finally {
-      setCreatingTag(false);
-    }
-  }
-
   async function handleSave() {
     setSaving(true);
     setError(null);
@@ -1408,7 +1380,6 @@ function ProductEditor({
         imageUrl,
         categoryId,
         isFeatured,
-        tagIds: selectedTagIds,
         variants: variants.map((v) => ({
           // Existing rows carry their id so the server updates in place
           // instead of delete-and-recreate (variant-multiplication bug).
@@ -1595,56 +1566,6 @@ function ProductEditor({
                 />
                 <Star size={14} className="text-peach-500" /> แสดงเป็นสินค้าแนะนำ
               </label>
-            </div>
-          </div>
-
-          {/* Tags (แท็ก) — free-form labels beyond category */}
-          <div>
-            <label className="mb-2 block text-sm font-medium text-fg-muted">แท็ก</label>
-            {allTags.length > 0 && (
-              <div className="mb-2 flex flex-wrap gap-1.5">
-                {allTags.map((tag) => {
-                  const on = selectedTagIds.includes(tag.id);
-                  return (
-                    <button
-                      key={tag.id}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() =>
-                        setSelectedTagIds((ids) =>
-                          on ? ids.filter((x) => x !== tag.id) : [...ids, tag.id],
-                        )
-                      }
-                      className={cn(
-                        'transition-smart rounded-full border px-3 py-1.5 text-xs font-medium duration-fast active:scale-95',
-                        on
-                          ? 'border-peach-500 bg-peach-100 text-peach-800'
-                          : 'border-line bg-surface text-fg-secondary hover:border-peach-400',
-                      )}
-                    >
-                      {tag.name}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-            <div className="flex gap-2">
-              <input
-                value={newTagName}
-                onChange={(e) => setNewTagName(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && void handleCreateTag()}
-                placeholder="สร้างแท็กใหม่…"
-                className="h-9 flex-1 rounded-lg border border-line bg-surface px-3 text-sm text-fg placeholder:text-fg-placeholder focus:ring-2 focus:ring-peach-500"
-              />
-              <button
-                type="button"
-                onClick={() => void handleCreateTag()}
-                disabled={creatingTag || newTagName.trim() === ''}
-                className="flex h-9 items-center gap-1 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-fg-secondary transition-colors hover:border-peach-400 hover:text-fg-brand disabled:opacity-50"
-              >
-                {creatingTag ? <Loader2 size={12} className="animate-spin" /> : <Plus size={12} />}
-                สร้างแท็ก
-              </button>
             </div>
           </div>
 

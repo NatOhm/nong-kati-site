@@ -83,7 +83,7 @@ export default function TagsPage(): React.JSX.Element {
   };
 
   const remove = async (tag: TagRow) => {
-    if (!window.confirm(`ลบแท็ก "${tag.name}" ? (สินค้าจะไม่ถูกลบ — ปลดออกจากสลิปเท่านั้น)`)) {
+    if (!window.confirm(`ลบแท็ก "${tag.name}" ? (สินค้าจะไม่ถูกลบ — ปลดออกจากสินค้าเท่านั้น)`)) {
       return;
     }
     setError(null);
@@ -103,7 +103,8 @@ export default function TagsPage(): React.JSX.Element {
       <div className="mx-auto max-w-2xl">
         <h1 className="text-2xl font-bold text-fg">แท็กสินค้า</h1>
         <p className="mb-5 mt-1 text-sm text-fg-muted">
-          ป้ายกำกับอิสระนอกเหนือจากหมวดหมู่ — ผูกที่หน้าสินค้า (แก้ไขสินค้า) ใช้สำหรับค้นหาและกรองสินค้าบนหน้าร้าน
+          ป้ายกำกับภายในสำหรับกรองสินค้าของทีมงาน — ไม่ได้ใช้ค้นหาบนหน้าร้าน
+          (คำค้นหาบนหน้าร้านดูแลได้ที่ “คำค้นหาเพิ่มเติม”) และหน้าสินค้าแก้ไขแท็กไม่ได้แล้ว
         </p>
 
         {/* Create */}

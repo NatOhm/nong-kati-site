@@ -14,7 +14,6 @@ import {
   Key,
   Download,
   FileText,
-  Star,
   Heart,
   Headphones,
   Settings,
@@ -40,7 +39,6 @@ const NAV_ITEMS: {
   { label: 'โค้ดที่ซื้อ', href: '/account/codes', icon: Key },
   { label: 'ใบเสร็จ', href: '/account/downloads', icon: Download },
   { label: 'ใบกำกับภาษี', href: '/account/invoices', icon: FileText },
-  { label: 'รีวิวของฉัน', href: '/account/reviews', icon: Star },
   { label: 'สนับสนุน', href: '/account/support', icon: Headphones },
   { label: 'ตั้งค่า', href: '/account/settings', icon: Settings },
 ];

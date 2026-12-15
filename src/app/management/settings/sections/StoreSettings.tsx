@@ -17,7 +17,6 @@ export interface StoreInfoForm {
   phone: string;
   line: string;
   lineUrl: string;
-  facebook: string;
 }
 
 export function StoreSettings({
@@ -32,7 +31,6 @@ export function StoreSettings({
     phone: '',
     line: '',
     lineUrl: '',
-    facebook: '',
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -62,7 +60,6 @@ export function StoreSettings({
           phone: data.phone ?? f.phone,
           line: data.line ?? f.line,
           lineUrl: data.lineUrl ?? f.lineUrl,
-          facebook: data.facebook ?? f.facebook,
         }));
       })
       .catch((e: Error) => {
@@ -181,17 +178,6 @@ export function StoreSettings({
               />
             </Field>
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <Field label="Facebook Page">
-              <input
-                value={form.facebook}
-                onChange={(e) => set('facebook', e.target.value)}
-                placeholder="https://facebook.com/..."
-                className="w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-fg placeholder:text-clay-400 focus:ring-2 focus:ring-peach-500"
-              />
-            </Field>
-          </div>
-
           {error && (
             <div className="border-error bg-error flex items-center gap-2 rounded-lg border px-4 py-3 text-sm text-fg-error">
               <AlertTriangle size={16} /> {error}

@@ -244,6 +244,11 @@ const ROUTE_COVERAGE: MatrixRow[] = [
   { method: 'DELETE', path: '/products/p-1', perm: 'products:delete' },
   { method: 'POST', path: '/products/import', perm: 'products:write', body: {} },
   { method: 'POST', path: '/products/publish', perm: 'products:write', body: { skus: [] } },
+  // search aliases (ProductAlias maintenance for catalogue staff)
+  { method: 'GET', path: '/search-aliases', perm: 'products:read' },
+  { method: 'POST', path: '/search-aliases', perm: 'products:write', body: {} },
+  { method: 'PATCH', path: '/search-aliases/a-1', perm: 'products:write', body: {} },
+  { method: 'DELETE', path: '/search-aliases/a-1', perm: 'products:write' },
   // reports
   { method: 'GET', path: '/reports/customer-sales', perm: 'reports:read' },
   // CSV export — PII masking rides customers:read:full inside the handler

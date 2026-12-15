@@ -235,10 +235,10 @@ export default function AdminSettingsPage(): React.JSX.Element {
             {activeTab === 'payment' && (
               <>
                 <ManualTransferSettings registerSaver={registerSaver} />
-                <PaymentSettings registerSaver={registerSaver} />
+                <PaymentSettings />
               </>
             )}
-            {activeTab === 'email' && <EmailSettings registerSaver={registerSaver} />}
+            {activeTab === 'email' && <EmailSettings />}
             {activeTab === 'security' && <SecuritySettings registerSaver={registerSaver} />}
             {activeTab === 'notifications' && (
               <NotificationSettings registerSaver={registerSaver} />

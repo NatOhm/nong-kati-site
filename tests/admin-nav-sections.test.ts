@@ -183,7 +183,7 @@ describe('admin nav — every role still gets a usable menu', () => {
         '/management/reports',
         '/management/reports/customer-sales',
         '/management/reports/slow-stock',
-        '/management/tags',
+        '/management/search-aliases',
       ],
     };
     for (const role of Object.keys(snapshot) as AdminRole[]) {
@@ -211,6 +211,8 @@ describe('admin nav — structure', () => {
       '/management',
       '/management/dev-seed',
       '/management/login',
+      // Tags are intentionally hidden from primary navigation (S1).
+      '/management/tags',
     ]);
     for (const href of navHrefs) expect(pages, href).toContain(href);
   });
