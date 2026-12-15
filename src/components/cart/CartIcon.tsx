@@ -23,7 +23,7 @@ export function CartIcon({ count, onClick, className }: CartIconProps): React.JS
       )}
       aria-label={count > 0 ? `ตะกร้าสินค้า (${count} รายการ)` : 'ตะกร้าสินค้า'}
     >
-      <ShoppingCart size={20} strokeWidth={1.5} />
+      <ShoppingCart size={20} strokeWidth={1.75} />
       {/* Empty cart = no badge at all (the count is announced by the label
           instead); a filled cart gets the live quantity, capped so a 3-digit
           count can never widen the pill past the icon. */}

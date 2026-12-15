@@ -39,6 +39,9 @@ const POPOVER = path.join(process.cwd(), 'src/components/ui/AnchoredPopover.tsx'
 const CATALOG_SEARCH = path.join(process.cwd(), 'src/components/search/CatalogSearchBox.tsx');
 const SIDEBAR = path.join(process.cwd(), 'src/components/layout/FacebookSidebar.tsx');
 const OVERFLOW = path.join(process.cwd(), 'src/components/layout/OverflowMenu.tsx');
+const GLOBALS = path.join(process.cwd(), 'src/app/globals.css');
+const THEME_TOGGLE = path.join(process.cwd(), 'src/components/layout/ThemeToggle.tsx');
+const MOTION_TOGGLE = path.join(process.cwd(), 'src/components/layout/MotionToggle.tsx');
 
 let source = '';
 
@@ -180,9 +183,17 @@ describe('navbar layout gates', () => {
     expect(popover).toMatch(/getBoundingClientRect\(\)/);
     expect(popover).toMatch(/spaceBelow/);
     expect(popover).toMatch(/spaceAbove/);
-    // Both axes are clamped into the viewport.
-    expect(popover).toMatch(/vh\s*-\s*panelH\s*-\s*MARGIN/);
+    // Both axes are clamped into the viewport, and a panel taller than the
+    // room on either side is height-capped to that side instead of covering
+    // the anchor/controls on short viewports.
+    expect(popover).toMatch(/vh\s*-\s*visibleH\s*-\s*MARGIN/);
     expect(popover).toMatch(/vw\s*-\s*panelW\s*-\s*MARGIN/);
+    expect(popover).toMatch(/visibleH\s*<\s*panelH/);
+    expect(popover).toMatch(/position\.maxHeight\s*=\s*visibleH/);
+    // Async suggestion results change the panel's height after open; it must
+    // re-measure on size changes or a short viewport is capped using the
+    // loading row's height instead of the full list's.
+    expect(popover).toMatch(/ResizeObserver/);
   });
 
   /**
@@ -272,5 +283,67 @@ describe('navbar layout gates', () => {
 
     expect(missing, `chrome links with no page behind them: ${missing.join(', ')}`).toEqual([]);
     expect(hrefs.size, 'the scan found no chrome links at all').toBeGreaterThan(3);
+  });
+
+  /**
+   * G8 — navbar search suggestions stay attached to the field and inside the
+   * viewport. The previous panel was a fixed 22rem wide, taller than a short
+   * viewport can show, and started inside the bar because the 39px field
+   * anchored it above the navbar bottom. It must match the field width, cap
+   * its height and scroll; the clipped hamster pop-out above the field is gone.
+   */
+  it('G8 — navbar suggestions are anchor-width, height-bounded and unclipped', () => {
+    const raw = readFileSync(NAVBAR, 'utf-8');
+    const panelTag = raw.match(/<AnchoredPopover[\s\S]*?\n\s*>/)?.[0] ?? '';
+    expect(panelTag, 'navbar AnchoredPopover usage not found').not.toBe('');
+    expect(panelTag).toMatch(/matchAnchorWidth/);
+    expect(panelTag).toMatch(/max-h-/);
+    expect(panelTag).toMatch(/overflow-y-auto/);
+    expect(panelTag).not.toMatch(/\boverflow-hidden\b/);
+    expect(raw, 'the clipped hamster pop-out must not return above the field').not.toMatch(
+      /HamsterFace/,
+    );
+    expect(raw, 'the search field must be a 44px touch target').toMatch(
+      /min-h-11[^']*shadow-inset-sm/,
+    );
+  });
+
+  /**
+   * G9 — the hero bar has readable Movie Night surfaces and a scrolled edge.
+   * The stage search field was painted cream with light text in dark mode,
+   * and the seamless hero bar cut scrolled headings with no boundary.
+   */
+  it('G9 — stage bar has dark-theme field/label contrast and a scrolled separator', () => {
+    const globals = readFileSync(GLOBALS, 'utf-8');
+    expect(source).toMatch(/data-scrolled=\{scrolled \? 'true' : undefined\}/);
+    expect(globals).toContain("[data-nav-surface='stage'][data-scrolled='true']");
+    expect(globals).toContain("[data-theme='dark'] [data-nav-surface='stage'][data-scrolled='true']");
+    expect(globals).toMatch(
+      /\[data-theme='dark'\] \[data-nav-surface='stage'\] form \.shadow-inset-sm\s*\{/,
+    );
+    expect(globals).toMatch(/\[data-theme='dark'\] \.nk-nav-links a\[aria-current='page'\]/);
+  });
+
+  /**
+   * G10 — all navbar actions share one ghost control treatment and a 44px
+   * touch target. Non-home routes used to mix bare icons with clay-bubble
+   * theme/motion buttons, and those two toggles were only 40px.
+   */
+  it('G10 — navbar actions use one 44px ghost treatment', () => {
+    const globals = readFileSync(GLOBALS, 'utf-8');
+    const baseBlock = globals.match(/\[data-nav-actions\] :is\(button, a\) \{[\s\S]*?\}/)?.[0] ?? '';
+    expect(baseBlock, 'shared navbar action rule missing').not.toBe('');
+    expect(baseBlock).toMatch(/min-width: 44px/);
+    expect(baseBlock).toMatch(/min-height: 44px/);
+    expect(baseBlock).toMatch(/background-color: transparent/);
+    expect(
+      globals,
+      'the stage-only paint strip is gone; the shared rule now owns every route',
+    ).not.toMatch(/\[data-nav-surface='stage'\] \[data-nav-actions\] :is\(button, a\) \{/);
+    for (const file of [THEME_TOGGLE, MOTION_TOGGLE]) {
+      const src = readFileSync(file, 'utf-8');
+      expect(src).toMatch(/\bh-11 w-11\b/);
+      expect(src).not.toMatch(/\bh-10 w-10\b/);
+    }
   });
 });

@@ -39,6 +39,8 @@ interface Position {
   left: number;
   /** Only set when `matchAnchorWidth` is on. */
   width?: number;
+  /** Only set when the panel is taller than the room on either side. */
+  maxHeight?: number;
 }
 
 export interface AnchoredPopoverProps {
@@ -90,16 +92,27 @@ export function AnchoredPopover({
     const rect = anchor.getBoundingClientRect();
     const vw = window.innerWidth;
     const vh = window.innerHeight;
+    // Measure the natural height, releasing any inline cap from an earlier
+    // position pass so a taller viewport can give the panel its height back.
+    const previousMaxHeight = panel.style.maxHeight;
+    panel.style.maxHeight = '';
     const panelW = panel.offsetWidth;
     const panelH = panel.offsetHeight;
+    if (previousMaxHeight) panel.style.maxHeight = previousMaxHeight;
 
-    const spaceBelow = vh - rect.bottom - GAP - MARGIN;
-    const spaceAbove = rect.top - GAP - MARGIN;
-    // Prefer below; flip above only when below is the worse of the two.
-    const flip = panelH > spaceBelow && spaceAbove > spaceBelow;
+    const spaceBelow = Math.max(0, vh - rect.bottom - GAP - MARGIN);
+    const spaceAbove = Math.max(0, rect.top - GAP - MARGIN);
+    // Prefer below; flip above when only above has room (or has more room).
+    const fitsBelow = panelH <= spaceBelow;
+    const fitsAbove = panelH <= spaceAbove;
+    const placeAbove = !fitsBelow && (fitsAbove || spaceAbove > spaceBelow);
+    const available = placeAbove ? spaceAbove : spaceBelow;
+    // A panel taller than either side scrolls inside the larger side instead
+    // of clamping over the anchor/controls on short or landscape viewports.
+    const visibleH = Math.min(panelH, available);
 
-    let top = flip ? rect.top - GAP - panelH : rect.bottom + GAP;
-    top = Math.max(MARGIN, Math.min(top, vh - panelH - MARGIN));
+    let top = placeAbove ? rect.top - GAP - visibleH : rect.bottom + GAP;
+    top = Math.max(MARGIN, Math.min(top, vh - visibleH - MARGIN));
 
     let left = align === 'end' ? rect.right - panelW : rect.left;
     left = Math.max(MARGIN, Math.min(left, vw - panelW - MARGIN));
@@ -109,9 +122,18 @@ export function AnchoredPopover({
     // `exactOptionalPropertyTypes` is on, so `width: undefined` is not the
     // same as omitting the key — build the object conditionally.
     const position: Position = { top, left };
+    if (visibleH < panelH) position.maxHeight = visibleH;
     if (matchAnchorWidth) position.width = Math.min(rect.width, vw - 2 * MARGIN);
 
-    setPosition(position);
+    setPosition((prev) =>
+      prev &&
+      prev.top === position.top &&
+      prev.left === position.left &&
+      prev.width === position.width &&
+      prev.maxHeight === position.maxHeight
+        ? prev
+        : position,
+    );
   }, [align, anchorRef, matchAnchorWidth]);
 
   // Measure before paint so the panel never flashes at the wrong spot.
@@ -128,6 +150,19 @@ export function AnchoredPopover({
     }
     if (!mounted) return;
     reposition();
+  }, [open, mounted, reposition]);
+
+  // The panel's content can settle after it opens (async suggestions replace
+  // a loading row, or the list shrinks) and a capped panel changes height.
+  // Re-measure on size changes so the cap/flip follows the real panel, not
+  // the height it had on its first frame.
+  useEffect(() => {
+    if (!open || !mounted) return;
+    const panel = panelRef.current;
+    if (!panel || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => reposition());
+    observer.observe(panel);
+    return () => observer.disconnect();
   }, [open, mounted, reposition]);
 
   // Follow the anchor: capture-phase scroll catches every scrollable
@@ -178,6 +213,7 @@ export function AnchoredPopover({
         top: position?.top ?? -9999,
         left: position?.left ?? -9999,
         ...(position?.width !== undefined ? { width: position.width } : {}),
+        ...(position?.maxHeight !== undefined ? { maxHeight: position.maxHeight } : {}),
         // Hidden until measured, so the first frame can't appear at 0,0.
         visibility: position ? 'visible' : 'hidden',
         zIndex: Z_INDEX,

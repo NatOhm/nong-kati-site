@@ -54,7 +54,7 @@ export function MotionToggle(): React.JSX.Element {
       aria-label={label}
       title={label}
       aria-pressed={choice === 'on'}
-      className="clay-btn transition-smart flex h-10 w-10 items-center justify-center rounded-full bg-surface-elevated text-fg-secondary shadow-clay-xs duration-interactive ease-ease-out hover:-translate-y-0.5 hover:text-fg-brand hover:shadow-clay active:translate-y-0 active:scale-95 active:shadow-clay-press"
+      className="clay-btn transition-smart flex h-11 w-11 items-center justify-center rounded-full bg-surface-elevated text-fg-secondary shadow-clay-xs duration-interactive ease-ease-out hover:-translate-y-0.5 hover:text-fg-brand hover:shadow-clay active:translate-y-0 active:scale-95 active:shadow-clay-press"
     >
       <span
         key={choice ?? 'system'}
@@ -62,11 +62,11 @@ export function MotionToggle(): React.JSX.Element {
         style={{ animationDuration: '350ms' }}
       >
         {choice === 'on' ? (
-          <Zap size={19} strokeWidth={1.75} className="text-topaz-400" />
+          <Zap size={20} strokeWidth={1.75} className="text-topaz-400" />
         ) : choice === 'off' ? (
-          <PersonStanding size={19} strokeWidth={1.75} />
+          <PersonStanding size={20} strokeWidth={1.75} />
         ) : (
-          <Sparkles size={19} strokeWidth={1.75} />
+          <Sparkles size={20} strokeWidth={1.75} />
         )}
       </span>
     </button>

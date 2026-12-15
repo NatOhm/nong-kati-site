@@ -78,7 +78,17 @@ export function MobileBottomNav(): React.JSX.Element | null {
   const isActive = (href: string): boolean => {
     if (href === '/#promo') return pathname === '/' && hash === '#promo';
     if (href === '/') return pathname === '/' && hash !== '#promo';
-    if (href.startsWith('/account')) return pathname?.startsWith('/account') ?? false;
+    // Help and Account both live under /account. The broad prefix check used
+    // to light BOTH tabs on /account/support (and Help on every account page).
+    if (href === '/account/support') {
+      return pathname === '/account/support' || (pathname?.startsWith('/account/support/') ?? false);
+    }
+    if (href.startsWith('/account')) {
+      return (
+        (pathname?.startsWith('/account') ?? false) &&
+        !(pathname?.startsWith('/account/support') ?? false)
+      );
+    }
     return pathname === href || (pathname?.startsWith(`${href}/`) ?? false);
   };
 

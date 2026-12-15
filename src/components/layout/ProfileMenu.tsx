@@ -61,7 +61,7 @@ export function ProfileMenu(): React.JSX.Element {
         href="/account/login"
         aria-label="เข้าสู่ระบบ"
         title="เข้าสู่ระบบ"
-        className="clay-btn transition-smart hidden h-10 w-10 items-center justify-center rounded-full text-fg-muted duration-interactive ease-ease-out hover:-translate-y-0.5 hover:text-fg-brand active:translate-y-0 active:scale-95 active:shadow-clay-press md:flex"
+        className="clay-btn transition-smart hidden h-11 w-11 items-center justify-center rounded-full text-fg-muted duration-interactive ease-ease-out hover:-translate-y-0.5 hover:text-fg-brand active:translate-y-0 active:scale-95 active:shadow-clay-press md:flex"
       >
         <UserIcon />
       </Link>
@@ -77,7 +77,7 @@ export function ProfileMenu(): React.JSX.Element {
         aria-haspopup="menu"
         aria-label="บัญชีของฉัน"
         className={cn(
-          'clay-btn transition-smart flex h-10 items-center gap-1 rounded-full px-2.5 text-fg-muted duration-interactive ease-ease-out hover:-translate-y-0.5 hover:text-fg-brand active:translate-y-0 active:scale-95 active:shadow-clay-press',
+          'clay-btn transition-smart flex h-11 items-center gap-1 rounded-full px-2.5 text-fg-muted duration-interactive ease-ease-out hover:-translate-y-0.5 hover:text-fg-brand active:translate-y-0 active:scale-95 active:shadow-clay-press',
           open && 'text-fg-brand',
         )}
       >
@@ -225,7 +225,7 @@ function UserIcon(): React.JSX.Element {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.5"
+      strokeWidth="1.75"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

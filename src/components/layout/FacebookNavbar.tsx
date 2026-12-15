@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Search, MessageCircle, Menu } from 'lucide-react';
@@ -14,7 +14,6 @@ import { MotionToggle } from './MotionToggle';
 import { ProfileMenu } from './ProfileMenu';
 import { OverflowMenu } from './OverflowMenu';
 import { useCustomerSession } from './useCustomerSession';
-import { AcornIcon, HamsterFace } from '@/components/ui/ClayIcons';
 import { BrandLockup } from '@/components/brand/BrandLockup';
 import { useCart } from '@/hooks/useCart';
 import { useComboboxKeyboard } from '@/hooks/useComboboxKeyboard';
@@ -82,8 +81,29 @@ export function FacebookNavbar({
   const showSuggestions =
     searchFocused && searchable && (loading || suggestions.length > 0 || searched);
   const [cartOpen, setCartOpen] = useState(false);
+  /* The homepage bar reads as part of the hero until content scrolls under it;
+     once it does, this flag adds the separating edge and soft shadow. */
+  const [scrolled, setScrolled] = useState(false);
   /* Anchor for the portaled suggestion list (see AnchoredPopover). */
   const searchAnchorRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    let frame = 0;
+    const sync = () => {
+      frame = 0;
+      setScrolled(window.scrollY > 8);
+    };
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(sync);
+    };
+    sync();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [pathname]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -130,6 +150,7 @@ export function FacebookNavbar({
           0 in a normal browser, so nothing moves on desktop or Android. */}
       <nav
         data-nav-surface={surface}
+        data-scrolled={scrolled ? 'true' : undefined}
         className={cn(
           'nk-type sticky top-0 z-50 border-b border-line bg-surface-nav shadow-clay-sm backdrop-blur-md',
           // The reference header is part of the hero scene: on the homepage the
@@ -158,7 +179,7 @@ export function FacebookNavbar({
               className="clay-btn nav-matte transition-smart hidden h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-fg-muted duration-interactive ease-ease-out hover:-translate-y-0.5 hover:text-fg-brand active:translate-y-0 active:scale-95 active:shadow-clay-press md:flex xl:hidden"
               aria-label="เปิดเมนู"
             >
-              <Menu size={22} />
+              <Menu size={21} strokeWidth={1.75} />
             </button>
 
             {/* Logo — clay hamster mark + text wordmark (audit #7: the mark
@@ -203,24 +224,13 @@ export function FacebookNavbar({
             >
               <div
                 className={cn(
-                  'group/search transition-smart relative flex min-w-0 items-center gap-2 rounded-full border bg-surface-elevated px-3 py-2 shadow-inset-sm duration-interactive ease-ease-out',
+                  'group/search transition-smart relative flex min-h-11 min-w-0 items-center gap-2 rounded-full border bg-surface-elevated px-3.5 py-2 shadow-inset-sm duration-interactive ease-ease-out',
                   searchFocused
                     ? 'border-peach-500 shadow-clay-sm'
                     : 'border-line hover:border-line-strong',
                 )}
               >
-                <div
-                  aria-hidden="true"
-                  className={cn(
-                    'transition-smart pointer-events-none absolute -top-7 right-3 origin-bottom duration-interactive ease-spring',
-                    searchFocused
-                      ? 'translate-y-0 scale-100 opacity-100'
-                      : 'translate-y-4 scale-75 opacity-0',
-                  )}
-                >
-                  <HamsterFace size={36} className="drop-shadow-[0_3px_4px_rgba(147,107,73,0.3)]" />
-                </div>
-                <Search size={16} className="text-fg-placeholder" />
+                <Search size={16} className="shrink-0 text-fg-placeholder" />
                 <input
                   type="text"
                   role="combobox"
@@ -239,7 +249,7 @@ export function FacebookNavbar({
                   onFocus={() => setSearchFocused(true)}
                   onBlur={() => setSearchFocused(false)}
                   onKeyDown={onSearchKeyDown}
-                  className="w-48 min-w-0 flex-1 bg-transparent text-sm text-fg placeholder:text-fg-muted lg:w-64 xl:w-56"
+                  className="w-56 min-w-0 flex-1 bg-transparent text-sm text-fg placeholder:text-fg-muted lg:w-72 xl:w-56"
                 />
               </div>
 
@@ -252,10 +262,11 @@ export function FacebookNavbar({
                 onClose={closeSuggestions}
                 anchorRef={searchAnchorRef}
                 align="start"
+                matchAnchorWidth
                 role="listbox"
                 ariaLabel="คำค้นแนะนำ"
                 id={suggestListId}
-                className="clay-card suggest-drop w-[22rem] max-w-[calc(100vw-1rem)] overflow-hidden rounded-2xl p-1.5"
+                className="clay-card suggest-drop min-w-[20rem] max-w-[calc(100vw-1rem)] max-h-[min(24rem,calc(100vh-1rem))] overflow-y-auto overscroll-contain rounded-2xl p-1.5"
               >
                 {loading && suggestions.length === 0 ? (
                   <div
@@ -350,7 +361,7 @@ export function FacebookNavbar({
               aria-label="ค้นหาสินค้า"
               className="transition-smart flex h-11 w-11 items-center justify-center rounded-lg text-fg-muted duration-interactive ease-ease-out active:scale-95 md:hidden"
             >
-              <Search size={21} strokeWidth={1.8} />
+              <Search size={20} strokeWidth={1.75} />
             </Link>
 
             {/* Cart — opens cart drawer, badge = live quantity */}
@@ -382,7 +393,7 @@ export function FacebookNavbar({
               title="ฝ่ายสนับสนุน"
               className="clay-btn transition-smart hidden h-11 w-11 items-center justify-center rounded-full text-fg-muted duration-interactive ease-ease-out hover:-translate-y-0.5 hover:text-fg-brand active:translate-y-0 active:scale-95 active:shadow-clay-press md:flex"
             >
-              <MessageCircle size={20} strokeWidth={1.5} />
+              <MessageCircle size={20} strokeWidth={1.75} />
             </Link>
 
             {/* Profile popover — identity, credit, top-up, settings, history,
@@ -399,7 +410,7 @@ export function FacebookNavbar({
               aria-controls={drawerId}
               className="transition-smart flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-fg-muted duration-interactive ease-ease-out active:scale-95 md:hidden"
             >
-              <Menu size={22} />
+              <Menu size={21} strokeWidth={1.75} />
             </button>
 
             {/* Light/dark (lg+) — phone/tablet users switch via device/system

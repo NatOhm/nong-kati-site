@@ -78,7 +78,7 @@ export function NotificationsDropdown(): React.JSX.Element {
         aria-label={`การแจ้งเตือน (${unreadCount} ยังไม่ได้อ่าน)`}
         className="relative flex h-11 w-11 items-center justify-center rounded-full text-fg-muted transition-colors hover:bg-clay-200 hover:text-fg-brand"
       >
-        <Bell size={20} strokeWidth={1.5} />
+        <Bell size={20} strokeWidth={1.75} />
         {unreadCount > 0 && (
           <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-crimson-700 px-0.5 text-[10px] font-bold text-white">
             {unreadCount > 9 ? '9+' : unreadCount}

@@ -18,7 +18,7 @@ import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 
-const state = vi.hoisted(() => ({ pathname: '/account/dashboard' }));
+const state = vi.hoisted(() => ({ pathname: '/account/dashboard', isAdmin: true }));
 
 vi.mock('next/navigation', () => ({
   usePathname: () => state.pathname,
@@ -31,7 +31,7 @@ vi.mock('@/components/layout/useCustomerSession', () => ({
 }));
 vi.mock('@/components/layout/useAdminIdentity', () => ({
   useAdminIdentity: () => ({
-    isAdmin: true,
+    isAdmin: state.isAdmin,
     identity: {
       fullName: 'Oil Super',
       email: 'oil@nong-kati.test',
@@ -51,6 +51,7 @@ const accountButton = () => screen.getByRole('button', { name: 'เมนูผ�
 
 beforeEach(() => {
   state.pathname = '/account/dashboard';
+  state.isAdmin = true;
 });
 
 describe('MobileBottomNav — admin account chooser on the phone', () => {
@@ -99,5 +100,31 @@ describe('MobileBottomNav — admin account chooser on the phone', () => {
 
     expect(screen.queryByRole('button', { name: 'เมนูผู้ดูแลระบบ' })).toBeNull();
     expect(screen.queryByRole('navigation')).toBeNull();
+  });
+});
+
+describe('MobileBottomNav — one active tab on account routes', () => {
+  beforeEach(() => {
+    state.isAdmin = false;
+  });
+
+  it('A1: /account/support highlights Help only, not Account', () => {
+    state.pathname = '/account/support';
+    render(<MobileBottomNav />);
+
+    expect(screen.getByRole('link', { name: 'ช่วยเหลือ' }).getAttribute('aria-current')).toBe(
+      'page',
+    );
+    expect(screen.getByRole('link', { name: 'บัญชี' }).getAttribute('aria-current')).toBeNull();
+  });
+
+  it('A2: /account/dashboard highlights Account only, not Help', () => {
+    state.pathname = '/account/dashboard';
+    render(<MobileBottomNav />);
+
+    expect(screen.getByRole('link', { name: 'บัญชี' }).getAttribute('aria-current')).toBe('page');
+    expect(
+      screen.getByRole('link', { name: 'ช่วยเหลือ' }).getAttribute('aria-current'),
+    ).toBeNull();
   });
 });

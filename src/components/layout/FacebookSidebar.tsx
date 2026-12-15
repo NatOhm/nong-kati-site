@@ -19,6 +19,8 @@ import {
 import { cn } from '@/utils/cn';
 import { BrandLockup } from '@/components/brand/BrandLockup';
 import { CategoryIcon } from '@/components/product/CategoryIcon';
+import { ThemeToggle } from './ThemeToggle';
+import { MotionToggle } from './MotionToggle';
 import { useScrollLock } from '@/hooks/useMobileOverlay';
 import { useState, useEffect, useRef, useCallback, type MouseEventHandler } from 'react';
 
@@ -358,6 +360,17 @@ function SidebarContent({ onClose }: { onClose?: (() => void) | undefined }) {
           </button>
           )}
         </nav>
+      </div>
+
+      {/* The navbar hides theme and motion controls below lg to keep the bar
+          uncrowded; the drawer is open at every width where they are hidden,
+          so touch users keep the same appearance controls. */}
+      <div className="flex items-center justify-between gap-2 border-t border-line-subtle px-4 py-3">
+        <span className="text-xs font-medium leading-tight text-fg-muted">ธีมและการเคลื่อนไหว</span>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <ThemeToggle className="h-11 w-11" />
+          <MotionToggle />
+        </div>
       </div>
 
       {/* Footer copyright */}

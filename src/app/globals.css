@@ -1305,14 +1305,17 @@ html[data-consent-open='1'] [data-nk-fab] {
   box-shadow: inset 0 -1px 0 var(--stage-nav-line);
 }
 
-/* Navbar fidelity (2026-12-04): the draft draws every header action as a bare
-   line mark — magnifier, hairline, cart + badge — so the stage paints none of
-   the outlined plates the toolbar used to wear. The 44×44 hit areas, focus
-   rings and pressed states are untouched: only paint goes, at every width. */
-[data-nav-surface='stage'] [data-nav-actions] :is(button, a) {
-  border: 0;
-  background-color: transparent;
-  box-shadow: none;
+/* Scrolled hero bar: keep the seamless top at rest, but once page content
+   slides under the sticky bar, show an edge and a soft shadow so headings do
+   not get cut off against the same cream/dark ground. */
+[data-nav-surface='stage'][data-scrolled='true'] {
+  border-bottom-color: var(--stage-nav-line);
+  box-shadow: 0 6px 18px rgb(78 56 32 / 0.12);
+}
+
+[data-theme='dark'] [data-nav-surface='stage'][data-scrolled='true'] {
+  border-bottom-color: var(--stage-nav-line);
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.35), inset 0 -1px 0 var(--stage-nav-line);
 }
 
 /* The hairline the draft sets between the magnifier and the cart. */
@@ -1356,6 +1359,20 @@ html[data-consent-open='1'] [data-nk-fab] {
   border-color: #f2b06a;
   background-color: #fffaf1;
   box-shadow: 0 0 0 3px rgb(242 176 106 / 0.22);
+}
+
+/* Movie Night twin of the stage search field. Without this override the light
+   cream well and its light input text landed on the dark bar (~1.2:1). */
+[data-theme='dark'] [data-nav-surface='stage'] form .shadow-inset-sm {
+  border-color: transparent;
+  background-color: rgb(71 49 35 / 0.72);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.18);
+}
+
+[data-theme='dark'] [data-nav-surface='stage'] form .shadow-inset-sm:focus-within {
+  border-color: #f2b06a;
+  background-color: #3f2d22;
+  box-shadow: 0 0 0 3px rgb(242 176 106 / 0.2);
 }
 
 /* FAQ closing ground (IS-04): the last light band before the footer, one step
@@ -3138,6 +3155,22 @@ unchanged.
   }
 }
 
+/* Dark-theme active/hover labels. The warm clay orange above was tuned for
+   cream; on Movie Night's dark bar it drops under 3:1. Use the light peach
+   step and a softer rule so the current destination stays legible. */
+[data-theme='dark'] .nk-nav-links a[aria-current='page'],
+[data-theme='dark'] [data-nav-surface='stage'] nav[aria-label='เมนูหลัก'] a[aria-current='page'] {
+  color: #ffbd8a;
+}
+
+[data-theme='dark'] .nk-nav-links a[aria-current='page']::after {
+  background: #f6a45f;
+}
+
+[data-theme='dark'] .nk-nav-links a:not([aria-current='page']):hover {
+  color: #ffbd8a;
+}
+
 /* ── Approved centred desktop hero (owner approval, 2026-12-06) ────────────
    One composition container — 1280 CSS px — holds the live copy and the
    painting at every desktop width above 1024. The painting renders at 100 % of
@@ -3403,4 +3436,39 @@ unchanged.
 }
 [data-theme='dark'] .nk-cat-viewall:hover {
   border-color: #a17a60;
+}
+
+/* Navbar refinement (2026-12-15): every action across all routes and themes
+   uses one ghost treatment — 44px circular hit target, bare line icon, quiet
+   hover plate — instead of mixing bare icons with clay-bubble toggles on
+   non-home routes. The 44px target also holds on touch tablets. */
+[data-nav-actions] :is(button, a),
+[data-theme] [data-nav-actions] :is(button, a) {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 9999px;
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--fg-secondary);
+  transform: none;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 120ms ease;
+}
+
+[data-nav-actions] :is(button, a):hover,
+[data-theme] [data-nav-actions] :is(button, a):hover {
+  background-color: var(--surface-sunken);
+  color: var(--fg-brand);
+  box-shadow: none;
+  transform: none;
+}
+
+[data-nav-actions] :is(button, a):active,
+[data-theme] [data-nav-actions] :is(button, a):active {
+  background-color: var(--surface-sunken);
+  box-shadow: none;
+  transform: scale(0.95);
 }
