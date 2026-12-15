@@ -262,7 +262,7 @@ Paying late is safe (v1.1.12 accepts a slip after expiry), so the honest
 summary is: **tidiness and a few late-day coupons, not money.** That is why
 there is no scheduler in the codebase for this.
 
-**The sweeps now tick on their own — Plesk task 254** (`*/10 * * * *`, Active,
+**The sweeps now tick on their own — Plesk task 317** (`*/10 * * * *`, Active,
 `housekeeping sweeps (10 min)`), which calls `internal/orders/expire`,
 `internal/promotions/expire` and `internal/email-outbox/drain`. It is a
 *separate* task from the §3a pinger on purpose: editing the pinger would mean
@@ -292,11 +292,11 @@ Careful: that 403 is *path*-based, not existence-based — `/tmp/does-not-exist`
 also answers 403 — so it proves the file is not served, never that it exists.
 Confirm a real file by listing (`ls -l tmp/`) through the task.
 
-**What this does not fix.** `internal/settings/slip-retention` is daily and
-stays on the GitHub cron (`17 3 * * *`); GitHub still runs the whole workflow
-4–5 times a day, so its housekeeping step is now redundant rather than load
-bearing. The media-orphan sweep (`internal/media/sweep?apply=1`) sits on the
-same daily branch for the same reason — it reads a directory, not a row.
+**Daily storage jobs have one owner.** `internal/settings/slip-retention` and
+`internal/media/sweep?apply=1` belong to **Plesk task 318** (`Daily (03:45)`,
+server time zone `Asia/Bangkok`, UTC+07:00), not to the GitHub workflow —
+`tests/housekeeping-cron.test.ts` (H3) fails if GitHub calls either path
+either.
 
 **Media orphans by hand.** `POST /api/v1/internal/media/sweep` with the cron
 header and no `apply` is a **report only**: it answers `scanned`, `orphans`
@@ -314,7 +314,7 @@ appear there).
 
 ### TLS for the scheduled tasks
 
-**The chroot ships no CA store, so every chroot `curl` used `-k`** — TLS verification off. Task 314
+**The chroot ships no CA store, so every chroot `curl` used `-k`** — TLS verification off. Task 318
 went further: it downloaded a `ca.pem` from a **gist** on every run and checked it with
 `sha256sum -c` before use. A gist is not an authoritative source, and the check proved only that
 the download matched a hash someone had pinned by hand.
@@ -357,20 +357,61 @@ chmod 644 scripts/ca-bundle.pem      # → 2,729 B, byte-identical to the repo c
   so every `curl` without `--cacert` fails with `curl: (77)`. The uploaded file then proves itself by
   being used — `curl --cacert scripts/ca-bundle.pem https://nongkatistore.com/api/v1/version`
   answered **200** with Build 770 from inside the chroot.
-- Task **254** was saved with three `--cacert scripts/ca-bundle.pem` curls and no `-k`. **Run Now →
+- Task **317** was saved with three `--cacert scripts/ca-bundle.pem` curls and no `-k`. **Run Now →
   `done`**, and `tmp/sweep-last.json` came back
   `{"ok":true,"scanned":0,"expired":0,"cutoff":"…","batches":0}` — a verified handshake plus an
   authenticated call, not `curl: (60)`.
-- Task **314** keeps its `03:45` schedule and now drops the gist download and the `sha256sum -c`
-  check (`sha256sum` does not exist in this chroot) in favour of `--cacert scripts/ca-bundle.pem`.
-  It was deliberately **not** run by hand — its media sweep deletes files, so the first unattended
-  run writes `tmp/storage-receipt.txt` for reading afterwards.
+- Task **318** keeps its `03:45` schedule and uses `--cacert scripts/ca-bundle.pem` (no gist, no
+  `sha256sum -c`, which does not exist in this chroot).
 - `httpdocs/tmp/ca.pem` (the old gist copy) is deleted.
 
-The endpoints, the `-K tmp/cron-curl.conf` header, the schedules (`*/10` for 254, `03:45` for 314)
-and the `-X POST` verbs stay exactly as they are. Proof that it works is the task answering
-`{"ok":true,…}` rather than `curl: (60) SSL certificate problem`, on a **Run Now** before the
-schedule is trusted.
+**Task 318 had to be corrected on 2026-12-15.** Its first scheduled run left no receipt at all:
+
+1. The stored command held `$r` and `%{http_code}`. The scheduler kills any command containing
+   `$` before it runs (measured 2026-11-05), so even the first `echo` never executed.
+2. Both `curl` calls were GET, but `internal/settings/slip-retention` and
+   `internal/media/sweep` export **POST only** — a successful connection would have answered
+   `405`, not 200.
+
+The logic now lives in `scripts/storage-housekeeping.sh` (2,952 B, sha256
+`4d85e8dc2e693172aabf16df899d3c0839a2d0d56d2c4b0815d6db3cb74fdf20`, installed at
+`/httpdocs/scripts/storage-housekeeping.sh`). Task 318's command is
+`cd httpdocs; bash scripts/storage-housekeeping.sh` — no `$`, no `%`, no double quotes — and its
+stored schedule is unchanged: Active, Daily, `hour=03`, `minute=45`, `dayOfMonth=*`, `month=*`,
+`dayOfWeek=*`, `period=86400`. The scheduler uses its default time zone,
+`(UTC +07:00) Asia / Bangkok`.
+
+The script writes the start receipt **before any network request**:
+
+```
+=== storage-housekeeping start mode=run ===
+started_at=2026-12-15T03:17:12+0000 epoch=1797304632 tz_offset=+0000
+cwd=/httpdocs script=scripts/storage-housekeeping.sh bash=5.2.15(1)-release
+```
+
+Then each operation appends its own `curl` exit status, HTTP status and application response:
+
+```
+op=slip_retention method=POST curl_exit=0 http_status=200
+op=slip_retention app_result={"ok":true,…}
+op=media_sweep method=POST curl_exit=0 http_status=200
+op=media_sweep app_result={"ok":true,…}
+=== storage-housekeeping end exit=0 ===
+```
+
+Credentials stay in `tmp/cron-curl.conf` (`0600`) and are passed only with `curl -K`; nothing from
+that file is written to the receipt. The script also accepts `probe`, which uses
+`tmp/storage-probe-receipt.txt` and calls only `GET /api/v1/version` and a non-applying
+`POST /api/v1/internal/media/sweep` (report only, `deleted: 0`).
+
+**Unattended verification, 2026-12-15 10:17 ICT:** a temporary per-minute task (id 319, Active,
+`* * * * *`, notify `ignore`) ran `cd httpdocs; bash scripts/storage-housekeeping.sh probe`
+without a human click and wrote `tmp/storage-probe-receipt.txt` at 10:17:12 ICT with
+`cwd=/httpdocs`, `user=nongka`, `bash=5.2.15`, `version curl_exit=0 http_status=200` (Build 770,
+`0f8ce896…`) and `media_report curl_exit=0 http_status=200` (`scanned:33`, 2 orphans, `deleted:0`,
+`apply:false`), exit 0. Task 319 was then removed; the task list is back to the original 7 items.
+The wall-clock fields are UTC (`+0000`) because the chroot has `TZ` unset and no `/etc/localtime`.
+Task 318 itself was not run by hand.
 
 #### Without `NK_CRON_SECRET` (audited 2026-11-15)
 
@@ -401,7 +442,7 @@ signed-in admin cannot trigger a sweep by hand either.
 
 And `server.js` writes no header file — it logs
 `[cron-token] NK_CRON_SECRET absent — no curl config written` and returns, so
-Plesk task 254's `-K tmp/cron-curl.conf` fails on a missing file rather than on
+Plesk task 317's `-K tmp/cron-curl.conf` fails on a missing file rather than on
 a bad token. Two places would go quiet at once: the schedule and the manual
 route.
 
