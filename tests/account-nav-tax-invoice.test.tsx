@@ -12,6 +12,10 @@ vi.mock('@/components/layout/CustomerProfileProvider', () => ({
   useCustomerProfile: () => ({ state: 'authed', reload: vi.fn() }),
 }));
 
+vi.mock('@/components/layout/FacebookLayout', () => ({
+  FacebookLayout: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
 import AccountLayout from '@/app/account/layout';
 import { AccountDocumentsNav } from '@/components/account/AccountDocumentsNav';
 

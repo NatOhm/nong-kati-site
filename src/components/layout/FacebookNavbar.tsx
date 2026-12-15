@@ -35,10 +35,11 @@ interface FacebookNavbarProps {
    */
   searchCategory?: string | undefined;
   /**
-   * Homepage-only surface treatment (decision D2). The bar keeps its own
-   * background, its sticky offset and every action; it merely continues the
-   * stage's top tone and paints its controls matte, as the approved concept
-   * draws them. No structural move, so fixed descendants are unaffected.
+   * Surface treatment (decision D2), with the homepage treatment as the
+   * canonical storefront default. The bar keeps its own background, its sticky
+   * offset and every action; every route shares the same rail, grid, surface and
+   * action paint so navigating between pages does not move the chrome. No
+   * structural move, so fixed descendants are unaffected.
    */
   surface?: 'stage' | undefined;
 }
@@ -149,14 +150,14 @@ export function FacebookNavbar({
       {/* Sticky offset clears the status bar in an installed/standalone shell;
           0 in a normal browser, so nothing moves on desktop or Android. */}
       <nav
-        data-nav-surface={surface}
+        data-nav-surface={surface ?? 'stage'}
         data-scrolled={scrolled ? 'true' : undefined}
         className={cn(
           'nk-type sticky top-0 z-50 border-b border-line bg-surface-nav shadow-clay-sm backdrop-blur-md',
-          // The reference header is part of the hero scene: on the homepage the
-          // phone bar takes the hero's own cream top (no border, no shadow), so
-          // the two read as one surface. Desktop keeps its anchored bar.
-          pathname === '/' && 'nk-nav-hero',
+          // The approved homepage header is the canonical storefront header.
+          // Every route shares its rail, 3-column desktop grid, cream surface
+          // and phone hero tone, so the bar keeps one geometry across pages.
+          'nk-nav-hero',
         )}
         style={{ top: 'var(--nk-safe-top)' }}
       >
@@ -179,7 +180,7 @@ export function FacebookNavbar({
               className="clay-btn nav-matte transition-smart hidden h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-fg-muted duration-interactive ease-ease-out hover:-translate-y-0.5 hover:text-fg-brand active:translate-y-0 active:scale-95 active:shadow-clay-press md:flex xl:hidden"
               aria-label="เปิดเมนู"
             >
-              <Menu size={21} strokeWidth={1.75} />
+              <Menu size={20} strokeWidth={1.75} aria-hidden="true" />
             </button>
 
             {/* Logo — clay hamster mark + text wordmark (audit #7: the mark
@@ -410,7 +411,7 @@ export function FacebookNavbar({
               aria-controls={drawerId}
               className="transition-smart flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-fg-muted duration-interactive ease-ease-out active:scale-95 md:hidden"
             >
-              <Menu size={21} strokeWidth={1.75} />
+              <Menu size={20} strokeWidth={1.75} aria-hidden="true" />
             </button>
 
             {/* Light/dark (lg+) — phone/tablet users switch via device/system

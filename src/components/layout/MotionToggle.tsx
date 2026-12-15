@@ -62,11 +62,11 @@ export function MotionToggle(): React.JSX.Element {
         style={{ animationDuration: '350ms' }}
       >
         {choice === 'on' ? (
-          <Zap size={20} strokeWidth={1.75} className="text-topaz-400" />
+          <Zap size={20} strokeWidth={1.75} className="text-topaz-400" aria-hidden="true" />
         ) : choice === 'off' ? (
-          <PersonStanding size={20} strokeWidth={1.75} />
+          <PersonStanding size={20} strokeWidth={1.75} aria-hidden="true" />
         ) : (
-          <Sparkles size={20} strokeWidth={1.75} />
+          <Sparkles size={20} strokeWidth={1.75} aria-hidden="true" />
         )}
       </span>
     </button>

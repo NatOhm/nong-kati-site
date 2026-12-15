@@ -197,7 +197,7 @@ export function OverflowMenu(): React.JSX.Element {
           open && 'text-fg-brand',
         )}
       >
-        <Menu size={21} strokeWidth={1.75} />
+        <Menu size={20} strokeWidth={1.75} aria-hidden="true" />
       </button>
 
       <AnchoredPopover

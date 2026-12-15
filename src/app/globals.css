@@ -3117,7 +3117,11 @@ unchanged.
 @media (min-width: 1280px) {
   .nk-nav-hero .nk-nav-row {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    /* Every storefront route uses the homepage grid. The left track can yield
+       its search field at narrow desktop widths; the right track never shrinks
+       below the action cluster, so the centred primary nav and the actions
+       never overlap at 1280. */
+    grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
     max-width: 1440px;
     padding-inline: clamp(16px, 2.4vw, 36px);
   }

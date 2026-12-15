@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { useCustomerProfile } from '@/components/layout/CustomerProfileProvider';
+import { FacebookLayout } from '@/components/layout/FacebookLayout';
 
 const NAV_ITEMS: {
   label: string;
@@ -88,36 +89,31 @@ function AccountLayoutInner({
   // (children provide the page heading).
   if (isPublicPage) {
     return (
-      <>
-        {/* Skip link is global (app/layout.tsx) so it precedes the consent
-            banner; it targets this main landmark. */}
-        {/* tabIndex={-1}: fragment navigation from the skip link must move
-            focus to the landmark (SPA jumps don't do it on their own). */}
-        <main id="main-content" tabIndex={-1} className="nk-type outline-none">
-          {children}
-        </main>
-      </>
+      <FacebookLayout>
+        <div className="nk-type outline-none">{children}</div>
+      </FacebookLayout>
     );
   }
 
   // Private pages: block render until the session check resolves so a guest
   // never sees dashboard content flash (and crawlers/no-JS get nothing private).
   if (state !== 'authed') {
-    // Even the transient loading state owns the main landmark so the
-    // "exactly one main per page" invariant holds in every branch.
+    // The shared layout owns the single <main> landmark in every branch.
     return (
-      <main id="main-content" className="nk-type flex min-h-[60vh] items-center justify-center">
-        <div
-          className="h-10 w-10 animate-spin rounded-full border-4 border-peach-200 border-t-peach-500"
-          role="status"
-          aria-label="กำลังตรวจสอบการเข้าสู่ระบบ"
-        />
-      </main>
+      <FacebookLayout>
+        <div className="nk-type flex min-h-[60vh] items-center justify-center">
+          <div
+            className="h-10 w-10 animate-spin rounded-full border-4 border-peach-200 border-t-peach-500"
+            role="status"
+            aria-label="กำลังตรวจสอบการเข้าสู่ระบบ"
+          />
+        </div>
+      </FacebookLayout>
     );
   }
 
   return (
-    <>
+    <FacebookLayout>
       {/* Skip link is global (app/layout.tsx). */}
       {/* pb-24 on phones: the sitewide fixed taskbar is 56px tall and sits on
           top of whatever scrolls under it (last orders/codes were unreadable). */}
@@ -189,13 +185,13 @@ function AccountLayoutInner({
             </nav>
           </aside>
 
-          {/* Main Content — focusable skip-link target (same spec as above) */}
-          <main id="main-content" tabIndex={-1} className="nk-type flex-1 outline-none">
+          {/* Main Content — the shared layout owns the skip-link target. */}
+          <div className="nk-type min-w-0 flex-1 outline-none">
             {children}
-          </main>
+          </div>
         </div>
       </div>
-    </>
+    </FacebookLayout>
   );
 }
 

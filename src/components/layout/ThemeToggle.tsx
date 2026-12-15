@@ -27,9 +27,9 @@ export function ThemeToggle({ className }: { className?: string } = {}): React.J
         style={{ animationDuration: '350ms' }}
       >
         {isDark ? (
-          <Sun size={20} strokeWidth={1.75} className="text-topaz-400" />
+          <Sun size={20} strokeWidth={1.75} className="text-topaz-400" aria-hidden="true" />
         ) : (
-          <Moon size={20} strokeWidth={1.75} />
+          <Moon size={20} strokeWidth={1.75} aria-hidden="true" />
         )}
       </span>
     </button>

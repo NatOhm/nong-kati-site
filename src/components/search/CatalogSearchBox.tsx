@@ -73,7 +73,7 @@ export function CatalogSearchBox({ className }: { className?: string }): React.J
         }}
         role="search"
       >
-        <div className="shadow-inset-sm flex items-center gap-2 rounded-full border border-line bg-surface-elevated px-4 py-2 transition-colors focus-within:border-peach-500">
+        <div className="shadow-inset-sm flex h-11 items-center gap-2 rounded-full bg-surface-elevated px-4 ring-1 ring-inset ring-line transition-[box-shadow,background-color] focus-within:ring-peach-500">
           <Search size={16} className="shrink-0 text-fg-placeholder" />
           <input
             type="text"
@@ -93,7 +93,7 @@ export function CatalogSearchBox({ className }: { className?: string }): React.J
             }}
             onFocus={() => setOpen(true)}
             onKeyDown={onKeyDown}
-            className="h-11 w-full min-w-0 bg-transparent text-base text-fg"
+            className="h-full w-full min-w-0 bg-transparent text-base text-fg"
           />
         </div>
       </form>

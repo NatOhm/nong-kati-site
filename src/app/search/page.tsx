@@ -271,7 +271,7 @@ export default async function SearchPage({
                 page. The peach classes are the visual half; aria-current is
                 the same state for screen readers — never one without the
                 other. */}
-            <section className="pb-5">
+            <section className="pb-4">
               <div className="flex flex-wrap items-center gap-2">
                 <Link
                   href={buildUrl({ q: query || undefined, sort, available: availableOnly })}
