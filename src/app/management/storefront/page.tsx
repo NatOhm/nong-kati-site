@@ -1,31 +1,11 @@
 'use client';
 
-/**
- * Admin 3.0 — จัดการหน้าร้าน (Phase 06).
- *
- * One workspace over the storefront capabilities that already exist, in the
- * approved V2 order:
- *   1. แบนเนอร์และประกาศ   — announcement bar, homepage carousel, promo banner
- *   2. หน้าตาร้านค้า        — theme + animation, product frames
- *   3. เนื้อหาที่ลูกค้าเห็น  — FAQ, trust badges, share card (OG), patch notes
- *
- * Read-only: every value comes from the existing settings endpoints and every
- * editor link goes to the screen that already owns the save handler. This page
- * does not change the customer storefront and does not integrate the separate
- * Living Hero prototype.
- *
- * Each card states the same four facts the task requires: what the setting
- * controls, where the customer sees it, whether it is enabled now, and what
- * happens when an administrator saves or disables it.
- */
-
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowUpRight,
   CheckCircle2,
   Image as ImageIcon,
-  Info,
   LayoutTemplate,
   Megaphone,
   RefreshCw,
@@ -40,7 +20,6 @@ import {
   Admin3ErrorState,
   Admin3LoadingState,
   Admin3PageHeader,
-  Admin3PermissionNote,
   Admin3Status,
 } from '@/components/admin3/shared';
 import { adminJson } from '@/lib/adminSession';
@@ -188,6 +167,7 @@ function SettingCard({
       <div className="mt-auto pt-3">
         <Link
           href={href}
+          aria-label={`เปิดหน้าจอตั้งค่า ${title}`}
           className="inline-flex items-center gap-1 text-sm font-semibold text-fg-brand hover:underline"
         >
           เปิดหน้าจอตั้งค่า <ArrowUpRight size={14} aria-hidden="true" />
@@ -279,21 +259,13 @@ export default function AdminStorefrontPage(): React.JSX.Element {
         <Admin3PageHeader
           eyebrow="จัดการหน้าร้าน"
           title="จัดการหน้าร้าน"
-          description="ทุกอย่างที่ลูกค้าเห็นบนหน้าร้าน — เปิดหน้าจอเดิมของแต่ละส่วนเพื่อแก้ไข หน้านี้เป็นแผนที่และสถานะปัจจุบัน ไม่ได้แก้หน้าร้านโดยตรง"
+          description="จัดการแบนเนอร์ ประกาศ และเนื้อหาที่ลูกค้าเห็นบนหน้าร้าน"
           actions={
             <Admin3Button size="sm" onClick={() => void load()} loading={loading}>
               <RefreshCw size={14} aria-hidden="true" /> รีเฟรช
             </Admin3Button>
           }
         />
-
-        <div className="flex items-start gap-2 rounded-[12px] border border-line-subtle bg-surface-sunken px-4 py-3 text-sm text-fg-secondary">
-          <Info size={16} className="mt-0.5 shrink-0 text-fg-brand" aria-hidden="true" />
-          <p>
-            หน้านี้ไม่ใช่หน้าตั้งค่าใหม่ — ปุ่มในแต่ละการ์ดเปิดหน้าจอที่รองรับการบันทึกอยู่แล้ว
-            และทุกการเปลี่ยนแปลงยังต้องผ่านสิทธิ์ <code>settings:write</code> ที่เซิร์ฟเวอร์
-          </p>
-        </div>
 
         {errors.length > 0 && (
           <Admin3ErrorState
@@ -312,10 +284,10 @@ export default function AdminStorefrontPage(): React.JSX.Element {
               <section aria-labelledby="storefront-banners" className="space-y-3">
                 <SectionHeading
                   id="storefront-banners"
-                  title="แบนเนอร์และประกาศ"
-                  description="ข้อความและภาพที่อยู่ด้านบนของหน้าร้าน"
+                  title="ตำแหน่งบนหน้าแรกและประกาศ"
+                  description="สไลด์และโปรโมชันอยู่บนหน้าแรก ส่วนประกาศแสดงทั่วหน้าร้าน"
                 />
-                <div className="grid gap-3 lg:grid-cols-2">
+                <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
                   <SettingCard
                     icon={Megaphone}
                     title="แถบประกาศหน้าเว็บ"
@@ -386,14 +358,49 @@ export default function AdminStorefrontPage(): React.JSX.Element {
                 </div>
               </section>
 
-              {/* 2. Store appearance */}
-              <section aria-labelledby="storefront-appearance" className="space-y-3">
+              <section aria-labelledby="storefront-content" className="space-y-3">
                 <SectionHeading
-                  id="storefront-appearance"
-                  title="หน้าตาร้านค้า"
-                  description="สี การเคลื่อนไหว และกรอบภาพสินค้า"
+                  id="storefront-content"
+                  title="เนื้อหาที่ลูกค้าเห็น"
+                  description="คำตอบและข้อมูลที่ช่วยลูกค้าตัดสินใจ"
                 />
                 <div className="grid gap-3 lg:grid-cols-2">
+                  <SettingCard
+                    icon={Star}
+                    title="คำถามที่พบบ่อย (FAQ)"
+                    href="/management/faq"
+                    status={{
+                      on: Boolean(data.faq?.enabled),
+                      label: data.faq?.enabled ? 'เปิดอยู่' : 'ปิดอยู่',
+                    }}
+                    controls="คำถาม คำตอบ และลำดับการแสดงผล"
+                    location="ส่วนคำถามที่พบบ่อยบนหน้าแรกหรือหน้าช่วยเหลือ"
+                    onSave="บันทึกแล้วแสดงรายการล่าสุด — ปิดส่วนนี้แล้วซ่อนทั้งบล็อกโดยไม่ลบคำถาม"
+                    detail={`${faqCount} คำถาม`}
+                  />
+
+                  <SettingCard
+                    icon={CheckCircle2}
+                    title="ป้ายความน่าเชื่อถือ"
+                    href="/management/trust-badges"
+                    status={{
+                      on: Boolean(data.trust?.enabled),
+                      label: data.trust?.enabled ? 'เปิดอยู่' : 'ปิดอยู่',
+                    }}
+                    controls="หัวข้อและรายการเหตุผลที่ลูกค้าควรซื้อ"
+                    location="ส่วน “ทำไมต้อง Nong-Kati?” บนหน้าแรก"
+                    onSave="บันทึกแล้วแสดงข้อความใหม่ — ปิดแล้วซ่อนทั้งส่วนโดยไม่ลบรายการ"
+                    detail={data.trust ? `${trustCount} ป้าย · “${data.trust.title}”` : undefined}
+                  />
+
+                </div>
+              </section>
+
+              <details className="rounded-xl border border-line-subtle bg-surface p-4">
+                <summary className="cursor-pointer text-lg font-semibold text-fg">
+                  หน้าตาขั้นสูง
+                </summary>
+                <div className="mt-3 grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
                   <SettingCard
                     icon={LayoutTemplate}
                     title="ธีมและแอนิเมชัน"
@@ -427,45 +434,6 @@ export default function AdminStorefrontPage(): React.JSX.Element {
                         : undefined
                     }
                   />
-                </div>
-              </section>
-
-              {/* 3. Customer-facing content */}
-              <section aria-labelledby="storefront-content" className="space-y-3">
-                <SectionHeading
-                  id="storefront-content"
-                  title="เนื้อหาที่ลูกค้าเห็น"
-                  description="คำตอบ ข้อความสร้างความน่าเชื่อถือ และภาพเมื่อแชร์ลิงก์"
-                />
-                <div className="grid gap-3 lg:grid-cols-2">
-                  <SettingCard
-                    icon={Star}
-                    title="คำถามที่พบบ่อย (FAQ)"
-                    href="/management/faq"
-                    status={{
-                      on: Boolean(data.faq?.enabled),
-                      label: data.faq?.enabled ? 'เปิดอยู่' : 'ปิดอยู่',
-                    }}
-                    controls="คำถาม คำตอบ และลำดับการแสดงผล"
-                    location="ส่วนคำถามที่พบบ่อยบนหน้าแรกหรือหน้าช่วยเหลือ"
-                    onSave="บันทึกแล้วแสดงรายการล่าสุด — ปิดส่วนนี้แล้วซ่อนทั้งบล็อกโดยไม่ลบคำถาม"
-                    detail={`${faqCount} คำถาม`}
-                  />
-
-                  <SettingCard
-                    icon={CheckCircle2}
-                    title="ป้ายความน่าเชื่อถือ"
-                    href="/management/trust-badges"
-                    status={{
-                      on: Boolean(data.trust?.enabled),
-                      label: data.trust?.enabled ? 'เปิดอยู่' : 'ปิดอยู่',
-                    }}
-                    controls="หัวข้อและรายการเหตุผลที่ลูกค้าควรซื้อ"
-                    location="ส่วน “ทำไมต้อง Nong-Kati?” บนหน้าแรก"
-                    onSave="บันทึกแล้วแสดงข้อความใหม่ — ปิดแล้วซ่อนทั้งส่วนโดยไม่ลบรายการ"
-                    detail={data.trust ? `${trustCount} ป้าย · “${data.trust.title}”` : undefined}
-                  />
-
                   <SettingCard
                     icon={Share2}
                     title="รูปแชร์ลิงก์ (OG)"
@@ -484,36 +452,8 @@ export default function AdminStorefrontPage(): React.JSX.Element {
                     }
                   />
 
-                  <SettingCard
-                    icon={Info}
-                    title="บันทึกแพตช์"
-                    href="/management/patch-notes"
-                    status={{ on: true, label: 'เปิดใช้งาน' }}
-                    controls="รายการสิ่งที่เปลี่ยนในแต่ละเวอร์ชันของร้าน"
-                    location="หน้าที่ลูกค้าและทีมใช้ตรวจสอบการอัปเดต"
-                    onSave="บันทึกแล้วเผยแพร่รายการใหม่ — ไม่กระทบการซื้อหรือการชำระเงิน"
-                  />
                 </div>
-              </section>
-
-              <div className="grid gap-3 lg:grid-cols-2">
-                <div className="rounded-[12px] border border-line-subtle bg-surface p-4">
-                  <h2 className="text-base font-semibold text-fg">สิ่งที่หน้านี้ไม่ทำ</h2>
-                  <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-fg-secondary">
-                    <li>ไม่แก้ไขหรือออกแบบหน้าร้านของลูกค้าใหม่</li>
-                    <li>ไม่เชื่อมต่อ Living Hero หรือต้นแบบแยกต่างหาก</li>
-                    <li>ไม่เปิดใช้งานความสามารถที่ปิดไว้อยู่แล้ว</li>
-                  </ul>
-                </div>
-                <div className="space-y-1 rounded-[12px] border border-line-subtle bg-surface p-4">
-                  <h2 className="text-base font-semibold text-fg">ใครแก้ไขได้</h2>
-                  <Admin3PermissionNote permission="settings:read" action="ดูการตั้งค่าหน้าร้าน" />
-                  <Admin3PermissionNote permission="settings:write" action="บันทึกการตั้งค่าหน้าร้าน" />
-                  <p className="pt-1 text-xs text-fg-placeholder">
-                    หน้านี้แสดงเฉพาะสถานะ — การบันทึกจริงอยู่ในหน้าจอเดิมของแต่ละส่วน
-                  </p>
-                </div>
-              </div>
+              </details>
             </>
           )
         )}

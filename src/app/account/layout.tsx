@@ -12,7 +12,6 @@ import {
   LayoutDashboard,
   ShoppingBag,
   Key,
-  Download,
   FileText,
   Heart,
   Headphones,
@@ -37,8 +36,7 @@ const NAV_ITEMS: {
   { label: 'รายการโปรด', href: '/account/wishlist', icon: Heart },
   { label: 'คำสั่งซื้อ', href: '/account/orders', icon: ShoppingBag },
   { label: 'โค้ดที่ซื้อ', href: '/account/codes', icon: Key },
-  { label: 'ใบเสร็จ', href: '/account/downloads', icon: Download },
-  { label: 'ใบกำกับภาษี', href: '/account/invoices', icon: FileText },
+  { label: 'เอกสารการซื้อ', href: '/account/downloads', match: '/account/invoices', icon: FileText },
   { label: 'สนับสนุน', href: '/account/support', icon: Headphones },
   { label: 'ตั้งค่า', href: '/account/settings', icon: Settings },
 ];
@@ -65,37 +63,16 @@ function AccountLayoutInner({
   // of the page (client report: "หน้าซ้อนกัน" at ดูประวัติคำสั่งซื้อ).
   const [navOpen, setNavOpen] = useState(false);
 
-  // ใบกำกับภาษี is hidden while the store has it switched off (owner cannot
-  // issue them yet) — a nav row to an empty page is worse than no row.
-  const [taxInvoiceEnabled, setTaxInvoiceEnabled] = useState(true);
-
   useEffect(() => {
     if (state === 'guest' && !isPublicPage) {
       router.replace(`/account/login?next=${encodeURIComponent(pathname ?? '/account/dashboard')}`);
     }
   }, [state, router, pathname, isPublicPage]);
 
-  useEffect(() => {
-    let cancelled = false;
-    fetch('/api/v1/settings/tax-invoice', { cache: 'no-store' })
-      .then((r) => (r.ok ? (r.json() as Promise<{ enabled?: boolean }>) : null))
-      .then((d) => {
-        if (!cancelled && d && typeof d.enabled === 'boolean') setTaxInvoiceEnabled(d.enabled);
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   // Navigating away must not leave the menu covering the next page.
   useEffect(() => {
     setNavOpen(false);
   }, [pathname]);
-
-  const navItems = taxInvoiceEnabled
-    ? NAV_ITEMS
-    : NAV_ITEMS.filter((item) => item.href !== '/account/invoices');
 
   const handleLogout = async (): Promise<void> => {
     await fetch('/api/v1/auth/logout', { method: 'POST' });
@@ -165,14 +142,15 @@ function AccountLayoutInner({
               className={cn('sticky top-4', navOpen ? 'block' : 'hidden md:block')}
             >
               <ul className="space-y-1">
-                {navItems.map((item) => {
-                  const isActive = pathname?.startsWith(item.match ?? item.href);
+                {NAV_ITEMS.map((item) => {
+                  const isActive = pathname === item.href || pathname === item.match;
                   const Icon = item.icon;
 
                   return (
                     <li key={item.href}>
                       <Link
                         href={item.href}
+                        aria-current={pathname === item.href ? 'page' : isActive ? 'location' : undefined}
                         className={cn(
                           'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
                           isActive

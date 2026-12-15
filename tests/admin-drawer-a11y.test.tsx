@@ -22,7 +22,7 @@ vi.mock('next/link', () => ({
 }));
 vi.mock('next/navigation', () => ({ usePathname: () => '/management/dashboard' }));
 
-import { AdminSidebar } from '@/components/layout/AdminSidebar';
+import { Admin3Sidebar } from '@/components/admin3/Admin3Sidebar';
 
 /** Mirrors DRAWER_FOCUSABLE in the component; kept in the test on purpose. */
 const FOCUSABLE =
@@ -30,10 +30,9 @@ const FOCUSABLE =
 
 function draw(open: boolean, onCloseMobile = vi.fn()) {
   return (
-    <AdminSidebar
+    <Admin3Sidebar
       role="super_admin"
       collapsed={false}
-      onToggle={() => {}}
       mobileOpen={open}
       onCloseMobile={onCloseMobile}
     />
@@ -120,7 +119,7 @@ describe('admin mobile drawer accessibility', () => {
   it('closes on Escape', () => {
     const onCloseMobile = vi.fn();
     render(draw(true, onCloseMobile));
-    fireEvent.keyDown(window, { key: 'Escape' });
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
     expect(onCloseMobile).toHaveBeenCalledTimes(1);
   });
 

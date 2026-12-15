@@ -169,7 +169,7 @@ export default function PatchNotesPage(): React.JSX.Element {
   return (
     <AdminShell
       staffRole="super_admin"
-      breadcrumbs={[{ label: 'การดูแลระบบ' }, { label: 'บันทึกแพตช์' }]}
+      breadcrumbs={[{ label: 'ตั้งค่า', href: '/management/settings' }, { label: 'ข้อมูลระบบ' }]}
     >
       <div className="space-y-6">
         <div className="flex items-start gap-3">
@@ -177,10 +177,9 @@ export default function PatchNotesPage(): React.JSX.Element {
             <History className="h-5 w-5" aria-hidden />
           </span>
           <div>
-            <h1 className="text-2xl font-bold text-fg">บันทึกแพตช์</h1>
+            <h1 className="text-2xl font-bold text-fg">ข้อมูลระบบ</h1>
             <p className="mt-1 text-sm text-fg-muted">
-              ทุก build ที่ขึ้น production จริง ({NOTES.length} รายการ) — สร้างจากบันทึก deploy
-              โดยตรง จึงตรงกับสิ่งที่ลูกค้าเห็นเสมอ
+              เวอร์ชันที่กำลังให้บริการและบันทึกแพตช์ ({NOTES.length} รายการ)
             </p>
           </div>
         </div>

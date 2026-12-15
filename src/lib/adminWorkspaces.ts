@@ -7,8 +7,7 @@
  * search copy the shell needs.
  *
  * Rules that must not drift:
- *  - every `/management/**` page on disk appears here (a unit test walks the
- *    tree), so no capability becomes unreachable through the new menu;
+ *  - management pages are reachable through a destination or its workspace hub;
  *  - a workspace shows when ANY of its destinations is permitted, exactly like
  *    the classic sidebar — the section's own `permission` is a convenience for
  *    ordering, never the gate;
@@ -47,6 +46,8 @@ export interface Admin3Destination {
   /** Short English label, used by the menu search so staff can type either. */
   labelEn: string;
   href: string;
+  /** Existing editor URLs reached through this destination. */
+  relatedPaths?: readonly string[];
   permission: Permission;
   /** One line the menu search and the empty state can show. */
   hint?: string;
@@ -237,7 +238,7 @@ export const ADMIN3_WORKSPACES: Admin3Workspace[] = [
     id: 'marketing',
     label: 'การตลาด',
     labelEn: 'Marketing',
-    description: 'โปรโมชันและคูปองส่วนลด',
+    description: 'โปรโมชันและคูปอง',
     icon: Megaphone,
     permission: 'promotions:read',
     destinations: [
@@ -273,46 +274,18 @@ export const ADMIN3_WORKSPACES: Admin3Workspace[] = [
     permission: 'settings:read',
     destinations: [
       {
-        label: 'ภาพรวมหน้าร้าน',
-        labelEn: 'Storefront overview',
+        label: 'เนื้อหาและหน้าตา',
+        labelEn: 'Storefront content',
         href: '/management/storefront',
+        relatedPaths: [
+          '/management/promo-banner',
+          '/management/product-frames',
+          '/management/og-share',
+          '/management/trust-badges',
+          '/management/faq',
+        ],
         permission: 'settings:read',
-        hint: 'แบนเนอร์ หน้าตา และเนื้อหาที่ลูกค้าเห็น',
-      },
-      {
-        label: 'แบนเนอร์โปรโมชัน',
-        labelEn: 'Promo banner',
-        href: '/management/promo-banner',
-        permission: 'settings:read',
-        hint: 'แถบประกาศบนหน้าร้าน',
-      },
-      {
-        label: 'กรอบรูปสินค้า',
-        labelEn: 'Product frames',
-        href: '/management/product-frames',
-        permission: 'settings:read',
-        hint: 'กรอบภาพสินค้าบนหน้าร้าน',
-      },
-      {
-        label: 'รูปแชร์ลิงก์ (OG)',
-        labelEn: 'Share card',
-        href: '/management/og-share',
-        permission: 'settings:read',
-        hint: 'ภาพและข้อความเมื่อแชร์ลิงก์',
-      },
-      {
-        label: 'ป้ายความน่าเชื่อถือ',
-        labelEn: 'Trust badges',
-        href: '/management/trust-badges',
-        permission: 'settings:read',
-        hint: 'เหตุผลที่ลูกค้าควรซื้อ',
-      },
-      {
-        label: 'คำถามที่พบบ่อย',
-        labelEn: 'FAQ',
-        href: '/management/faq',
-        permission: 'settings:read',
-        hint: 'คำตอบบนหน้าร้าน',
+        hint: 'แบนเนอร์โปรโมชัน แถบประกาศ คำถามที่พบบ่อย (FAQ) ป้ายความน่าเชื่อถือ กรอบรูปสินค้า ธีม รูปแชร์ลิงก์ (OG)',
       },
     ],
   },
@@ -332,6 +305,13 @@ export const ADMIN3_WORKSPACES: Admin3Workspace[] = [
         hint: 'การชำระเงิน การจัดส่ง และความปลอดภัย',
       },
       {
+        label: 'ข้อมูลระบบ',
+        labelEn: 'System information',
+        href: '/management/patch-notes',
+        permission: 'settings:read',
+        hint: 'เวอร์ชันที่ให้บริการและบันทึกแพตช์ · Release notes',
+      },
+      {
         label: 'พนักงาน',
         labelEn: 'Staff',
         href: '/management/staff',
@@ -344,13 +324,6 @@ export const ADMIN3_WORKSPACES: Admin3Workspace[] = [
         href: '/management/audit',
         permission: 'audit:read',
         hint: 'ประวัติการกระทำในระบบ',
-      },
-      {
-        label: 'บันทึกแพตช์',
-        labelEn: 'Patch notes',
-        href: '/management/patch-notes',
-        permission: 'settings:read',
-        hint: 'สิ่งที่เปลี่ยนในแต่ละเวอร์ชัน',
       },
     ],
   },
@@ -395,34 +368,35 @@ export function visibleWorkspaceHrefs(role: AdminRole): string[] {
   return admin3Hrefs(visibleWorkspaces(role));
 }
 
-/** The workspace that owns `pathname`, or null when the route is unplanned. */
+function matchedPath(pathname: string, destination: Admin3Destination): string | undefined {
+  return [destination.href, ...(destination.relatedPaths ?? [])]
+    .filter((href) => routeMatches(pathname, href))
+    .sort((a, b) => b.length - a.length)[0];
+}
+
+/** The workspace that owns the active destination. */
 export function workspaceForPath(
   pathname: string | null,
   workspaces: Admin3Workspace[] = ADMIN3_WORKSPACES,
 ): Admin3Workspace | null {
-  if (!pathname) return null;
-  let best: { workspace: Admin3Workspace; href: string } | null = null;
-  for (const workspace of workspaces) {
-    for (const destination of workspace.destinations) {
-      if (!routeMatches(pathname, destination.href)) continue;
-      if (!best || destination.href.length > best.href.length) {
-        best = { workspace, href: destination.href };
-      }
-    }
-  }
-  return best?.workspace ?? null;
+  const destination = activeDestination(pathname, workspaces);
+  return workspaces.find((workspace) => workspace.destinations.some((item) => item === destination)) ?? null;
 }
 
-/** The single destination that is the current PAGE or its closest parent. */
+/** The destination that owns the current route or its closest parent. */
 export function activeDestination(
   pathname: string | null,
   workspaces: Admin3Workspace[] = ADMIN3_WORKSPACES,
 ): Admin3Destination | null {
   if (!pathname) return null;
   let best: Admin3Destination | null = null;
+  let bestLength = 0;
   for (const destination of admin3Destinations(workspaces)) {
-    if (!routeMatches(pathname, destination.href)) continue;
-    if (!best || destination.href.length > best.href.length) best = destination;
+    const href = matchedPath(pathname, destination);
+    if (href && href.length > bestLength) {
+      best = destination;
+      bestLength = href.length;
+    }
   }
   return best;
 }
@@ -435,7 +409,7 @@ export function workspaceHref(workspace: Admin3Workspace): string | null {
 /** True when `pathname` sits anywhere inside the workspace. */
 export function workspaceContains(workspace: Admin3Workspace, pathname: string | null): boolean {
   if (!pathname) return false;
-  return workspace.destinations.some((destination) => routeMatches(pathname, destination.href));
+  return workspace.destinations.some((destination) => matchedPath(pathname, destination));
 }
 
 /** What a workspace link announces via aria-current. */
@@ -477,6 +451,7 @@ export function searchAdmin3(
         [workspace.labelEn, 3],
         [destination.hint ?? '', 4],
         [destination.href, 5],
+        [(destination.relatedPaths ?? []).join(' '), 6],
       ];
       const match = haystacks.find(([text]) => text.toLowerCase().includes(needle));
       if (!match) continue;

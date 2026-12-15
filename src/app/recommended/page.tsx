@@ -11,10 +11,10 @@ import { getFeaturedProducts } from '@/lib/data';
 
 export const metadata: Metadata = {
   title: 'สินค้าแนะนำ',
-  description: 'สินค้าแนะนำและกำลังเป็นที่นิยมจาก Nong-Kati',
+  description: 'รวมสินค้าที่ร้าน Nong-Kati คัดมาแนะนำ',
   openGraph: {
     title: 'สินค้าแนะนำ — Nong-Kati',
-    description: 'สินค้าแนะนำและกำลังเป็นที่นิยม',
+    description: 'รวมสินค้าที่ร้านคัดมาแนะนำ',
   },
 };
 

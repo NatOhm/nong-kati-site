@@ -6,6 +6,8 @@
 
 'use client';
 
+import { AccountDocumentsNav } from '@/components/account/AccountDocumentsNav';
+
 import { useCallback, useEffect, useState } from 'react';
 import { Download, Loader2 } from 'lucide-react';
 
@@ -87,6 +89,7 @@ export default function AccountInvoicesPage(): React.JSX.Element {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-fg">ใบกำกับภาษี</h1>
+      <AccountDocumentsNav active="invoice" />
 
       {!available && (
         <p className="rounded-lg border border-line-subtle bg-surface-elevated px-3 py-2.5 text-sm text-fg-muted">
@@ -115,7 +118,7 @@ export default function AccountInvoicesPage(): React.JSX.Element {
           {invoices.map((inv) => (
             <div
               key={inv.id}
-              className="flex items-center justify-between rounded-md border border-line-subtle bg-surface p-4"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line-subtle bg-surface p-4"
             >
               <div>
                 <p className="text-sm font-medium text-fg-secondary">{inv.documentNumber}</p>
@@ -123,7 +126,7 @@ export default function AccountInvoicesPage(): React.JSX.Element {
                   {inv.orderNumber} · {new Date(inv.date).toLocaleDateString('th-TH')}
                 </p>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="ml-auto flex shrink-0 items-center gap-3 whitespace-nowrap">
                 <p className="text-sm text-fg-secondary">{formatThb(inv.amountThb)}</p>
                 <button
                   type="button"

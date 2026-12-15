@@ -54,9 +54,8 @@ export type SettingsTab =
   | 'notifications';
 
 /**
- * The same nine sections, grouped the way staff work: routine shop settings
- * first, technical and security settings second. Grouping is presentation only —
- * every tab, saver and endpoint is unchanged.
+ * Storefront links open announcement, banner and appearance directly.
+ * These groups list the sections that belong in the main Settings menu.
  */
 export const TAB_GROUPS: {
   id: 'everyday' | 'advanced';
@@ -67,8 +66,8 @@ export const TAB_GROUPS: {
   {
     id: 'everyday',
     label: 'งานประจำวัน',
-    hint: 'ข้อมูลร้าน การขาย และหน้าร้าน',
-    tabs: ['store', 'vat', 'payment', 'announcement', 'banner', 'appearance'],
+    hint: 'ข้อมูลร้านและการขาย',
+    tabs: ['store', 'vat', 'payment'],
   },
   {
     id: 'advanced',

@@ -31,8 +31,7 @@ const read = (rel: string): string =>
   readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
 
 const badge = read('../src/components/layout/ReleaseBadge.tsx');
-const topbar = read('../src/components/layout/AdminTopBar.tsx');
-const sidebar = read('../src/components/layout/AdminSidebar.tsx');
+const sidebar = read('../src/components/admin3/Admin3Sidebar.tsx');
 const dashboard = read('../src/app/management/dashboard/page.tsx');
 
 /** Every .ts/.tsx under src/ as raw text, for the single-fetch rule. */
@@ -153,21 +152,10 @@ describe('release badge — the version, then the count, then the build id', () 
 });
 
 describe('release badge — placements', () => {
-  it('shows a responsive chip in the top bar (every admin page)', () => {
-    expect(topbar).toContain('<ReleaseBadge variant="chip" commit="responsive" />');
-    // Mounted before the store link, i.e. inside the always-rendered group.
-    expect(topbar.indexOf('<ReleaseBadge')).toBeLessThan(topbar.indexOf('กลับหน้าร้าน'));
-  });
-
-  it('pins the footer line in the sidebar rail AND the mobile drawer', () => {
-    expect(sidebar).toContain('function SidebarRelease(');
-    expect(sidebar).toContain('<SidebarRelease collapsed={collapsed} />'); // desktop rail
-    expect(sidebar).toContain('<SidebarRelease collapsed={false} />'); // drawer
-    // Both go through the one component that renders the chip.
-    expect(sidebar).toMatch(/function SidebarRelease[\s\S]*<ReleaseBadge/);
-    // Collapsed 4rem rail: bare short id, no commit — it cannot fit.
-    expect(sidebar).toContain("commit={collapsed ? 'none' : 'always'}");
+  it('pins the version chip in both the Admin 3.0 rail and drawer', () => {
+    expect(sidebar).toMatch(/<ReleaseBadge\s+variant="chip"\s+commit=\{collapsed/);
     expect(sidebar).toContain('minimal={collapsed}');
+    expect(sidebar).toContain('<ReleaseBadge variant="chip" commit="always"');
   });
 
   it('renders the dashboard card on the shared hook, not a private fetch', () => {

@@ -24,7 +24,7 @@ import { type AdminRole } from '@/types/auth';
 import {
   type Admin3Workspace,
   type Admin3WorkspaceId,
-  routeMatches,
+  activeDestination,
   visibleWorkspaces,
   workspaceAriaCurrent,
   workspaceContains,
@@ -101,6 +101,7 @@ function WorkspaceNode({
   const Icon = workspace.icon;
   const current = workspaceAriaCurrent(pathname, workspace);
   const active = current !== undefined;
+  const selected = activeDestination(pathname, [workspace]);
 
   if (collapsed) {
     return (
@@ -170,7 +171,7 @@ function WorkspaceNode({
       >
         {workspace.destinations.map((destination) => {
           const isPage = pathname === destination.href;
-          const isLocation = !isPage && routeMatches(pathname, destination.href);
+          const isLocation = !isPage && selected === destination;
           return (
             <li key={destination.href}>
               <Link

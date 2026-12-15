@@ -99,6 +99,7 @@ export default function AdminSettingsPage(): React.JSX.Element {
   }
 
   const activeLabel = TABS.find((tab) => tab.id === activeTab)?.label ?? 'การตั้งค่า';
+  const isStorefrontTab = activeTab === 'announcement' || activeTab === 'banner' || activeTab === 'appearance';
   const confirmLabel = confirmSave === 'payment' ? 'การชำระเงิน' : 'ความปลอดภัย';
   const confirmTarget =
     confirmSave === 'payment'
@@ -214,9 +215,12 @@ export default function AdminSettingsPage(): React.JSX.Element {
                   })}
                 </div>
               ))}
-              <p className="hidden px-3 pt-2 text-[11px] text-fg-placeholder lg:block">
-                งานประจำวันก่อน งานเทคนิคทีหลัง — ทุกส่วนยังใช้หน้าจอเดิม
-              </p>
+              <Link
+                href="/management/storefront"
+                className="shrink-0 rounded-lg px-3 py-2.5 text-sm font-medium text-fg-brand hover:underline"
+              >
+                {isStorefrontTab ? 'กลับไปจัดการหน้าร้าน' : 'จัดการหน้าร้าน'}
+              </Link>
             </nav>
           </div>
 
@@ -263,8 +267,8 @@ export default function AdminSettingsPage(): React.JSX.Element {
               { href: '/management/staff', label: 'พนักงานและสิทธิ์', note: 'บัญชีทีม บทบาท และ 2FA' },
               { href: '/management/audit', label: 'Audit Log', note: 'ประวัติการกระทำในระบบ' },
               { href: '/management/pdpa', label: 'คำขอ PDPA', note: 'สิทธิ์ความเป็นส่วนตัวของลูกค้า' },
-              { href: '/management/storefront', label: 'จัดการหน้าร้าน', note: 'แบนเนอร์ หน้าตา และเนื้อหา' },
               { href: '/management/marketing', label: 'การตลาด', note: 'โปรโมชันและคูปอง' },
+              { href: '/management/patch-notes', label: 'ข้อมูลระบบ', note: 'เวอร์ชันและบันทึกแพตช์' },
             ].map((item) => (
               <Link
                 key={item.href}

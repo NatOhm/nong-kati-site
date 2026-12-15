@@ -1,31 +1,14 @@
 // @vitest-environment jsdom
-/**
- * "ประวัติการเติมเงิน" on the profile page must list top-ups, not purchases.
- *
- * `GET /api/v1/wallet` returns the whole wallet ledger, and purchases are stored
- * as NEGATIVE `wallet_spend` rows in the same table. The dashboard printed the
- * first five rows of it, so a purchase appeared as a top-up and — because the
- * label map had no entry for it — showed the raw `wallet_spend` string to the
- * customer. Combined with the month total bug (see wallet-month-totals), the
- * card read as "my bank top-up never arrived".
- *
- * Pinned here:
- *   H1  negative ledger rows never appear in the top-up list,
- *   H2  a bank/admin credit is labelled in Thai, never by its raw method key.
- */
+/** The wallet's credits filter must exclude purchases and keep Thai method labels. */
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 vi.mock('@/components/layout/CustomerProfileProvider', () => ({
   useCustomerProfile: () => ({ state: 'authed', reload: vi.fn() }),
 }));
 
-vi.mock('@/components/account/AccountTabs', () => ({
-  AccountTabs: () => <div />,
-}));
-
-import ProfilePage from '@/app/account/dashboard/page';
+import WalletPage from '@/app/account/wallet/page';
 
 const WALLET = {
   balanceThb: 620,
@@ -79,19 +62,26 @@ const MONTH_LEDGER = {
   })),
 };
 
-describe('โปรไฟล์ของฉัน — ประวัติการเติมเงิน', () => {
+describe('กระเป๋าเงิน — เฉพาะเงินเข้า', () => {
   it('H1/H2: only credits are listed, with a Thai method label', async () => {
-    render(<ProfilePage />);
+    render(<WalletPage />);
 
     // The row's <p> is "<date> · <method>", so match by substring.
     await waitFor(() => expect(screen.getByText(/แอดมินเติมเครดิต/)).toBeTruthy());
 
+    expect(screen.getByText(/-฿300\.00/)).toBeTruthy();
+    const filter = screen.getByRole('checkbox', { name: 'เฉพาะเงินเข้า' });
+    fireEvent.click(filter);
     // The purchase row is a spending entry, not a top-up.
     expect(screen.queryByText(/^\s*-฿300\.00\s*$/)).toBeNull();
     expect(screen.queryByText(/wallet_spend/)).toBeNull();
     // ...and the credit is shown as money in: once as the month total, once
     // in the history row.
-    expect(screen.getAllByText('฿500.00')).toHaveLength(2);
+    expect(screen.getByText('฿500.00')).toBeTruthy();
+    expect(screen.getByText('+฿500.00')).toBeTruthy();
+    expect(screen.getByText('฿1,290.00')).toBeTruthy();
+    fireEvent.click(filter);
+    expect(screen.getByText(/-฿300\.00/)).toBeTruthy();
   });
 
   it('H3: a ฿750 month lists only its credits — no purchase rows, no ledger keys', async () => {
@@ -99,12 +89,12 @@ describe('โปรไฟล์ของฉัน — ประวัติก�
       'fetch',
       vi.fn(async () => new Response(JSON.stringify(MONTH_LEDGER), { status: 200 })),
     );
-    render(<ProfilePage />);
+    render(<WalletPage />);
 
     await waitFor(() => expect(screen.getByText('฿750.00')).toBeTruthy());
 
-    // The page keeps five rows of money IN, all of them credits.
-    expect(screen.getAllByText('฿30.00')).toHaveLength(5);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'เฉพาะเงินเข้า' }));
+    expect(screen.getAllByText('+฿30.00')).toHaveLength(18);
     expect(screen.queryByText(/wallet_spend/)).toBeNull();
     expect(screen.queryByText(/-฿300\.00/)).toBeNull();
   });

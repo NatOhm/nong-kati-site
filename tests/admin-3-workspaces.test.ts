@@ -88,9 +88,13 @@ describe('admin 3.0 — the eight workspaces', () => {
     expect(new Set(hrefs).size).toBe(hrefs.length);
   });
 
-  it('covers every admin page except the entry door, login and dev-seed', () => {
+  it('covers admin pages through a destination or its workspace hub', () => {
     const pages = managementPages();
-    const hrefs = admin3Hrefs();
+    const hrefs = admin3Destinations().flatMap((destination) => [
+      destination.href,
+      ...(destination.relatedPaths ?? []),
+    ]);
+    expect(new Set(hrefs).size).toBe(hrefs.length);
     // /management is the redirect door, /management/login is the gate, and
     // dev-seed 404s in production by design. None is a menu destination.
     expect(pages.filter((page) => !hrefs.includes(page))).toEqual([
@@ -180,16 +184,20 @@ describe('admin 3.0 — S2/S3 canonical grouping and cross-links', () => {
     expect(workspaceForPath('/management/analytics')?.id).toBe('finance');
   });
 
-  it('keeps marketing campaigns separate and puts homepage placements under Storefront', () => {
+  it('keeps marketing campaigns separate and puts homepage placements under the Storefront content hub', () => {
     expect(hrefs('marketing')).toEqual([
       '/management/marketing',
       '/management/coupons',
       '/management/promotions',
     ]);
-    expect(hrefs('storefront')).toContain('/management/promo-banner');
+    expect(hrefs('storefront')).toEqual(['/management/storefront']);
+    expect(workspace('storefront')?.destinations[0]?.relatedPaths).toContain(
+      '/management/promo-banner',
+    );
     expect(hrefs('storefront')).not.toContain('/management/patch-notes');
     expect(hrefs('settings')).toContain('/management/patch-notes');
     expect(workspaceForPath('/management/promo-banner')?.id).toBe('storefront');
+    expect(activeDestination('/management/promo-banner')?.href).toBe('/management/storefront');
     expect(workspaceForPath('/management/patch-notes')?.id).toBe('settings');
   });
 
@@ -205,6 +213,19 @@ describe('admin 3.0 — S2/S3 canonical grouping and cross-links', () => {
 });
 
 describe('admin 3.0 — active state and breadcrumbs', () => {
+  it('keeps storefront editor deep links under one menu and system history under Settings', () => {
+    const workspaces = visibleWorkspaces(AdminRole.SUPER_ADMIN);
+    const storefront = workspaces.find((workspace) => workspace.id === 'storefront');
+    expect(storefront?.destinations.map((entry) => entry.href)).toEqual(['/management/storefront']);
+    for (const path of storefront?.destinations[0]?.relatedPaths ?? []) {
+      expect(workspaceForPath(path, workspaces)?.id).toBe('storefront');
+      expect(activeDestination(path, workspaces)?.href).toBe('/management/storefront');
+      expect(workspaceAriaCurrent(path, storefront!)).toBe('location');
+      expect(searchAdmin3(AdminRole.SUPER_ADMIN, path)[0]?.destination.href).toBe('/management/storefront');
+    }
+    expect(workspaceForPath('/management/patch-notes', workspaces)?.id).toBe('settings');
+  });
+
   it('resolves a workspace from a deep route', () => {
     expect(workspaceForPath('/management/orders/ord-1')?.id).toBe('orders');
     expect(workspaceForPath('/management/reports/customer-sales')?.id).toBe('finance');

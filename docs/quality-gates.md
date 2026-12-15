@@ -13,7 +13,7 @@
 | BIZ-OPS-01 | Business Operations Update 01 — Bangkok-time ranges, immutable cost snapshot / gross profit, unknown cost never zero, one verified bank reference across order + top-up | `tests/business-operations-01.test.ts` | `npm test` (vitest) | Unit Tests |
 | R1–R6 | Design-token / duplicate-ID (static source scan)      | `tests/design-token-gates.test.ts` | `npm test` (vitest)  | Unit Tests             |
 | CU    | Colour utilities resolve — ทุกคลาสสี (`bg-*` / `text-*` / `border-*` …) ใน `src/` ต้อง compile ออกมาเป็น CSS จริง ผ่่าน Tailwind config ของโปรเจกต์; คลาสที่ตาย (`bg-jade-600`, `bg-overlay`, `bg-surface-raised`) ทำให้ suite แดงทันที | `tests/colour-utilities-resolve.test.ts` | `npm test` (vitest) | Unit Tests |
-| SHELL-G | Admin shell geometry — 232 / 64 / 256 / 60 / 24 / 16 ต้องมีเจ้าของเดียวใน `[data-admin]` (tokens.css); `w-64` / `w-16` / `h-14` ใน AdminShell·AdminSidebar·AdminTopBar ทำให้ suite แดงทันที · accent ramp และ motion duration ถูก pin ใน scope เดียวกัน เพื่อไม่ให้ Appearance ของหน้าร้านเปลี่ยนหน้าตาแอดมิน | `tests/admin-shell-geometry.test.ts` | `npm test` (vitest) | Unit Tests |
+| SHELL-G | Admin shell geometry — 232 / 64 / 256 / 60 / 24 / 16 ต้องมีเจ้าของเดียวใน `[data-admin]` (tokens.css); `w-64` / `w-16` / `h-14` ใน Admin 3.0 shell ทำให้ suite แดงทันที · accent ramp และ motion duration ถูก pin ใน scope เดียวกัน เพื่อไม่ให้ Appearance ของหน้าร้านเปลี่ยนหน้าตาแอดมิน | `tests/admin-shell-geometry.test.ts` | `npm test` (vitest) | Unit Tests |
 | LIST-SURFACE | T02 data-table primitives — `DataTable` ต้องมีชื่อเข้าถึงได้, `colgroup` ที่กำหนดความกว้างคอลัมน์จริง, scroll อยู่ในกรอบ (ไม่ดันหน้า), และ four states ต้องไม่ถูกยุบเป็นประโยคเดียว: loading / empty / not-loaded / error · retry มีเฉพาะ error · density toggle เก็บค่าและประกาศ `aria-pressed` | `tests/admin-list-surface.test.tsx` | `npm test` (vitest + jsdom) | Unit Tests |
 | DRAWER-A11Y | Admin mobile drawer — `role="dialog" aria-modal` ต้องทำงานจริง: focus เข้า drawer ตอนเปิด, `Tab`/`Shift+Tab` วนใน drawer, `Escape` ปิด, focus กลับไปที่ปุ่มที่เปิด, และ `body` ถูกล็อกการเลื่อนตลอดเวลาที่เปิด (คืนค่าเดิมเมื่อปิด/ถอด) · ก่อนหน้านี้ Tab หลุดออกไปหลังจอ และหน้าหลังจอเลื่อนตามนิ้ว | `tests/admin-drawer-a11y.test.tsx` | `npm test` (vitest + jsdom) | Unit Tests |
 | OPERATIONAL-SURFACE | T05 operational primitives — `StatusBanner` ต้องประกาศ role (error = alert, อื่น ๆ = status) และ retry มีเฉพาะเมื่อมี handler · `SummaryTile`/`ConversationMessage` เป็น presentation ล้วน · `OrderDetailWorkspace` ต้องเป็น `role="dialog"` ที่ Escape ปิดได้, ปุ่มยืนยัน/ส่งซ้ำ/เปิดเผยโค้ด/คืนเงิน ต้องปรากฏตามสถานะเดิมเท่านั้น และห้ามเพิ่ม action ใหม่ | `tests/admin-operational-surface.test.tsx` | `npm test` (vitest + jsdom) | Unit Tests |
@@ -159,13 +159,13 @@
 | PN    | หน้า `/management/patch-notes` ต้องตรงกับบันทึก deploy เสมอ (1.1.9) — JSON ที่หน้าใช้ถูกสร้างจากตารางใน `docs/hostatom-live.md` และเทสต์ fail ทันทีที่แก้ log แล้วลืมรัน `npm run patch-notes`; รายการเรียงใหม่→เก่า BUILD_ID ไม่ซ้ำ ไม่มีวันที่อนาคต ทุกแถวมี commit/BUILD_ID/วันที่/หัวข้อ/รายละเอียดครบ และแถวที่ไม่ใช่ build (cleanup, rotate secret) ไม่หลุดเข้ามา | `tests/patch-notes.test.ts` | `npm test` (vitest) | Unit Tests |
 | OG    | การกันขายเกินสต๊อก + lookup ที่กันการเดา (1.1.11) — ออเดอร์ `pending_payment` ต้องถูกนับเป็น "ถือของ" ตอนสร้างออเดอร์ใหม่ (inside transaction เดียวกับ insert) ยอดที่ขายได้ = `sellableStock` ลบของที่ออเดอร์ค้างถือ และตัวกรองต้องเป็น `status: 'pending_payment'` เท่านั้น (แถว `expired` ต้องหลุดจากยอดเองเมื่อ sweep 30 นาทีทำงาน) · `POST /api/v1/orders/lookup` ต้องมี bucket ต่อ IP (10/15 นาที) และต่ออีเมล (5/15 นาที) โดยอีเมลถูก **peek** ก่อนคิวรีและนับเฉพาะเมื่อเจอออเดอร์จริง — คนแปลกหน้าจึงเผาโควตาของเหยื่อด้วยคำขอผิด ๆ ไม่ได้ | `tests/order-guards.test.ts` | `npm test` (vitest) | Unit Tests |
 | WALLET | กระเป๋าเงินต้องบอกความจริง (5 พ.ย. 2569) — "เติมเงินในเดือนนี้" ต้องมาจาก aggregate ของ **ยอดบวกเท่านั้น** (`amountThb > 0`, `completed`, ตั้งแต่ต้นเดือนกรุงเทพ) ไม่ใช่ผลรวมของ 20 แถวล่าสุด (เดิมยอดโอนผ่านบัญชีหายไปเพราะแถวซื้อด้วยเครดิตลบกลบ) · "ประวัติการใช้จ่าย" ต้องมาจาก **ออเดอร์ที่ completed** (ออเดอร์จ่ายผ่านธนาคาร/สลิปไม่เคยเขียนแถว `wallet_spend` จึงไม่เคยขึ้น) · ไม่มีคุกกี้เซสชัน = 401 ไม่ใช่กระเป๋า 0 บาท | `tests/wallet-month-totals.test.ts` | `npm test` (vitest) | Unit Tests |
-| TAXINV | สวิตช์เปิด/ปิดการรับคำขอใบกำกับภาษี (5 พ.ย. 2569) — เจ้าของร้านออกใบกำกับภาษีไม่ได้ จึงต้องปิดได้ทั้งระบบ: ค่าเริ่มต้นเมื่อไม่มีแถวต้องเป็น **เปิด** (ห้ามลบฟีเจอร์เงียบ ๆ), JSON เสียก็เปิด, `PUT` ที่ส่ง `"false"`/`0`/`null` ต้อง 400 ไม่ใช่เดาแทน, และบันทึก `updatedBy` · ฝั่งลูกค้า (checkout, order API, เมนูบัญชี) อ่านค่าจาก `/api/v1/settings/tax-invoice` ที่ไม่ถูก cache | `tests/tax-invoice-setting.test.ts`, `tests/checkout-tax-invoice-gate.test.tsx` | `npm test` (vitest + jsdom) | Unit Tests |
+| TAXINV | สวิตช์เปิด/ปิดการรับคำขอใบกำกับภาษี (5 พ.ย. 2569) — เจ้าของร้านออกใบกำกับภาษีไม่ได้ จึงต้องปิดได้ทั้งระบบ: ค่าเริ่มต้นเมื่อไม่มีแถวต้องเป็น **เปิด** (ห้ามลบฟีเจอร์เงียบ ๆ), JSON เสียก็เปิด, `PUT` ที่ส่ง `"false"`/`0`/`null` ต้อง 400 ไม่ใช่เดาแทน, และบันทึก `updatedBy` · ฝั่งลูกค้า (checkout, order API, หน้าใบกำกับภาษี) อ่านค่าจาก `/api/v1/settings/tax-invoice` ที่ไม่ถูก cache | `tests/tax-invoice-setting.test.ts`, `tests/checkout-tax-invoice-gate.test.tsx` | `npm test` (vitest + jsdom) | Unit Tests |
 | CREDIT-MAIL | การปรับเครดิตต้องถึงกล่องเมลลูกค้า (5 พ.ย. 2569) — PATCH `action:credit` ส่งอีเมลทั้งตอนเพิ่มและตอนหัก (ยอดมีเครื่องหมาย + เครดิตคงเหลือ + หมายเหตุ), อีเมลพังหรือ throw ต้องไม่ทำให้รายการที่ commit แล้วล้มเหลว (ตอบ 200 + `emailed:false`) และรายการที่ถูกปฏิเสธต้องไม่ส่งอะไรเลย | `tests/credit-adjustment-email.test.ts` | `npm test` (vitest) | Unit Tests |
 | CODES-DIALOG | ใบเสร็จหลังจ่ายด้วยเครดิต (5 พ.ย. 2569) — หลัง pay-wallet สำเร็จ ต้องเห็น **ทุก** โค้ดทันที: บล็อกหลายบรรทัดต้องแสดงตรงตัว, "คัดลอกทั้งหมด" ต้องได้ทุกโค้ดคั่นด้วยขึ้นบรรทัดใหม่, และปิดได้ทั้ง Escape และปุ่มปิด (โฟกัสถูกย้ายเข้า dialog). P4 กันเคสที่หลุดจริงบนเครื่องจริง: จ่ายด้วยเครดิตแล้ว `clearCart()` ทำให้ `/checkout` เข้าสาขา "ตะกร้าว่างเปล่า" ทันที — dialog ต้องถูกเรนเดอร์ในสาขานั้นด้วย ไม่ใช่แค่หลัง guard (อ่านซอร์สของ page เพื่อยืนยันตำแหน่ง) | `tests/delivered-codes-dialog.test.tsx` | `npm test` (vitest, jsdom) | Unit Tests |
-| DASH-TU | "ประวัติการเติมเงิน" บนหน้าโปรไฟล์ต้องเป็นเงินเข้าเท่านั้น (5 พ.ย. 2569) — endpoint คืน ledger ทั้งก้อนและแถวซื้อเป็นค่าติดลบ `wallet_spend` เดิมหน้านี้พิมพ์ 5 แถวแรกตรง ๆ จึงเห็นการซื้อถูกเรียกว่าเติมเงิน และเห็นสตริง `wallet_spend` ดิบ · ต้องกรอง `amountThb > 0` และมี label ภาษาไทยสำหรับ `admin_credit`/`bank_transfer` | `tests/account-dashboard-topups.test.tsx` | `npm test` (vitest, jsdom) | Unit Tests |
+| DASH-TU | ตัวกรอง “เฉพาะเงินเข้า” บนกระเป๋าเงินแสดงแถวที่มียอดบวกจาก ledger และใช้ชื่อช่องทางภาษาไทย | `tests/account-dashboard-topups.test.tsx` | `npm test` (vitest, jsdom) | Unit Tests |
 | WALLET-CALC | ตัวเลข "เติมเงินในเดือนนี้" ต้องมาจากข้อมูลจริง (5 พ.ย. 2569) — เดิมเทสต์ W1 ของ `wallet-month-totals` ป้อน `_sum` สำเร็จรูปให้ route จึงพิสูจน์ได้แค่ว่า route ถามคำถามถูก ไม่ได้พิสูจน์ว่าตัวเลขบนการ์ดคือยอดของลูกค้าจริง · เทสต์ชุดนี้รัน `GET /api/v1/wallet` ตัวจริงบน fake prisma ที่ **กรอง ledger ตาม semantics ของ where** (`amountThb > 0`, `completed`, `createdAt >= ต้นเดือน`) แล้วยืนยัน 25 รายการ = ฿750.00 (สูตรเดิมตอบ ฿580 บน fixture เดียวกัน), ยอดไม่ถูกตัดที่ 20 แถว, แถวซื้อไม่หักลบ (90 ไม่ใช่ −10), เครดิตเดือนก่อน/ที่ยังไม่ completed ไม่ถูกนับ และออเดอร์ completed ไปลงการ์ดใช้จ่ายเท่านั้น | `tests/wallet-topup-month-formula.test.ts` | `npm test` (vitest) | Unit Tests |
 | TAXINV-ORDER | แท็บเก่าที่ขอใบกำกับภาษีตอนสวิตช์ปิด (5 พ.ย. 2569) — `POST /api/v1/orders` ต้อง **ทิ้ง** `requiresTaxInvoice: true` จากหน้าที่เปิดค้างไว้ แต่ยังสร้างออเดอร์ให้ (ลูกค้าซื้อของจริง) และเมื่อสวิตช์เปิดต้องเก็บ flag ตามเดิม | `tests/tax-invoice-order-drop.test.ts` | `npm test` (vitest) | Unit Tests |
-| TAXINV-NAV | เมนูบัญชีต้องเชื่อสวิตช์ใบกำกับภาษี (5 พ.ย. 2569) — mount `AccountLayout` ตัวจริง: ปิดสวิตช์แล้วต้องไม่มีลิงก์ ใบกำกับภาษี (เมนูที่เหลือยังอยู่) เปิดแล้วต้องกลับมา | `tests/account-nav-tax-invoice.test.tsx` | `npm test` (vitest, jsdom) | Unit Tests |
+| TAXINV-NAV | เมนูบัญชีมีทางเข้าเอกสารการซื้อหนึ่งรายการ และหน้าเอกสารเชื่อมไปยังใบเสร็จและใบกำกับภาษีที่เคยออก | `tests/account-nav-tax-invoice.test.tsx` | `npm test` (vitest, jsdom) | Unit Tests |
 | CODES | โค้ดที่ซื้อต้องคัดลอกได้บนมือถือ (5 พ.ย. 2569) — หน้า `/account/codes` เคยเรียก `navigator.clipboard.writeText` ตรง ๆ ไม่มี try/catch ทำให้บนเบราว์เซอร์มือถือ/เว็บวิวในแอป การแตะไม่ทำอะไรเลย: ต้องมีปุ่มคัดลอกทุกใบ (รวมโค้ดที่ใช้แล้ว), Clipboard API ที่ reject ต้องตกไปใช้ textarea + `execCommand` แล้วขึ้น "คัดลอกแล้ว", และ Clipboard ที่ทำงานต้องได้สตริงโค้ดตรงตัว (รวมบล็อกหลายบรรทัด) | `tests/account-codes-copy.test.tsx` | `npm test` (vitest, jsdom) | Unit Tests |
 | IMG-GC | รูปที่อัปโหลดแล้วไม่มีใครอ้างถึงต้องถูกลบ (13 พ.ย. 2569) — รูปสินค้าเก็บเป็น SiteSetting row `image:<key>` · เปลี่ยนรูปแล้ว row เก่าค้างตลอดกาล (production มี 29 row / 16 MB ที่ไม่มีใครอ้างถึง) · pruner ลบเฉพาะ row ที่ไม่มี Product.imageUrl หรือ setting อื่นอ้างถึง และมีอายุเกิน 24 ชม. (แอดมินอัปโหลดก่อนกดบันทึกสินค้า) | `tests/image-orphan-cleanup.test.ts` | `npm test` (vitest) | Unit Tests |
 | IMG-FILE | รูปสินค้าต้องไม่ถูกอ่านจากฐานข้อมูลทุกครั้งที่เปิดหน้า (14 พ.ย. 2569) — รูปเคยเก็บเป็น `data:image/…;base64` ใน SiteSetting row `image:<key>` (31 row / 34.4 MB, ใหญ่สุด 2.68 MB) ทำให้ทุกการดูรูปคือการอ่าน DB · ย้ายไปไฟล์ใต้ `NK_MEDIA_DIR` แล้ว: route อ่านดิสก์ก่อน ไม่แตะ DB, row เก่ายังเสิร์ฟได้เป็น fallback, และสลิปยังถูกปฏิเสธ 403 | `tests/image-file-store.test.ts` | `npm test` (vitest) | Unit Tests |
@@ -533,7 +533,7 @@ sidebar เดิมเป็นรายการแบน 17 รายกา�
 - **`aria-current` ต้องไม่โกหก (เจอจากการเล่นจริง)** — sidebar แบบย่อเคยประกาศ `aria-current="page"` ให้ไอคอนหัวข้อเสมอ เช่นยืนอยู่ที่ `/management/reports/slow-stock` แต่กลับประกาศว่า `/management/analytics` คือ "หน้าปัจจุบัน" ทั้งที่ผู้ใช้ไม่ได้อยู่ที่นั้น screen reader จึงบอกผิดตำแหน่ง `ariaCurrentFor(pathname, node)` แยกให้ชัดว่า **`page`** คืออยู่หน้านั้นจริง · **`location`** คืออยู่ภายในกิ่งนั้น · ไม่มีค่าเมื่อไม่เกี่ยว จุดสำคัญคือไอคอนหัวข้อชี้ไปที่ **หน้าแรกของหัวข้อ** ซึ่งเป็น *พี่น้อง* ของหน้าที่ผู้ใช้ยืนอยู่ ไม่ใช่บรรพบุรุษ การเทียบแค่ prefix ของ href จึงมองไม่เห็น ต้องถามว่าหน้าปัจจุบันอยู่ใน subtree ของ node นั้นหรือไม่
 - **โครงสร้างที่เหลืออยู่ (อ่านก่อนแก้ sidebar)** —
   - `src/lib/adminNav.ts` เป็นเจ้าของ **ตรรกะทั้งหมด** ของเมนู: ต้นไม้ 7 หัวข้อ, การกรองตาม role, การหา active route, `aria-current` — ไม่มี React เลย ทดสอบได้ตรงๆ
-  - `src/components/layout/AdminSidebar.tsx` รับผิดชอบ **แค่การเรนเดอร์** ทั้งแบบเต็มและแบบราง (rail) ใช้ `NavLinkRow` ตัวเดียวกันผ่าน prop `iconOnly`
+  - `src/components/admin3/Admin3Sidebar.tsx` รับผิดชอบ **แค่การเรนเดอร์** ทั้งแบบเต็มและแบบราง (rail) ใช้ `NavLinkRow` ตัวเดียวกันผ่าน prop `iconOnly`
   - `src/components/layout/AdminShell.tsx` เป็นเจ้าของ **state ที่เป็นค่ากำหนดของผู้ใช้** (`sidebarCollapsed`) ซึ่งเก็บใน localStorage เพราะ shell นี้ถูก mount ใหม่ทุกหน้า
   - `mobileNavOpen` **ตั้งใจไม่ persist** — ลิ้นชักเป็น state ชั่วคราว ถ้าค้างเปิดข้าม navigation หรือ reload จะผิดพฤติกรรม (และ `AdminSidebar` ปิดมันให้อยู่แล้วเมื่อ pathname เปลี่ยน)
 - **rail ยุบแล้วต้องอยู่ยุบต่อ (เจอจากการเล่นจริง)** — `sidebarCollapsed` เคยเป็น `useState` ธรรมดาใน shell ที่ถูก mount ใหม่ทุกหน้า พอคลิกไอคอนใดก็ตาม sidebar กระโดดกลับมาเปิดทันที ตอนนี้เก็บใน `localStorage` (`nk_admin_sidebar_collapsed`) แล้วอ่านคืนหลัง mount จึงอยู่ข้ามทั้งการนำทางและการรีโหลด ทดสอบในเบราว์เซอร์จริงแล้วว่ายุบ 64px → คลิกไอคอนยัง 64px → รีโหลดยัง 64px และกดขยายแล้วรีโหลดก็กลับมา 256px (ไม่ค้างที่ยุบ)
@@ -969,8 +969,8 @@ feedback 19 ต.ค.: (1) สินค้าที่มีรหัสเติ
 | ตัว | บังคับว่า |
 |---|---|
 | RB1 | `fetch('/api/v1/version', { cache: 'no-store' })` มีที่เดียวใน `src/` — อยู่ใน `ReleaseBadge.tsx` หลัง module-level cache (`pending`/`settled`) และ `catch` ต้อง `pending = null` เพื่อให้ mount ถัดไป retry ได้ (ค้าง fail ตลอด session = badge หายเงียบจนรีเฟรช) |
-| RB2 | top bar ต้อง mount `<ReleaseBadge variant="chip" commit="responsive" />` — ครึ่ง `commit` หายไปต่ำกว่า `sm` ไม่ให้เบียด bell/logout บนจอ 390px |
-| RB3 | sidebar ต้องผ่าน `SidebarRelease` สองจุด (rail + drawer) และตอน collapsed ต้อง `commit='none'` + `minimal` — คอลัมน์ 4rem ใส่ prefix/commit ไม่ได้ ปล่อยให้ truncate ตัด ไม่ใช่ overflow |
+| RB2 | Admin 3.0 แสดงเวอร์ชันที่ท้ายแถบเมนูและเมนูมือถือ |
+| RB3 | แถบเมนูและลิ้นชักใช้ `ReleaseBadge` และตอน collapsed ต้อง `commit='none'` + `minimal` — คอลัมน์ 4rem ใส่ prefix/commit ไม่ได้ ปล่อยให้ truncate ตัด ไม่ใช่ overflow |
 | RB4 | dashboard ต้อง render `<ReleaseCard />` ที่อ่าน `useRelease()` (ไม่มี fetch ของตัวเอง) และยังมี `ดึงข้อมูลเวอร์ชันไม่สำเร็จ`, `ไม่มีข้อมูลเวอร์ชัน`, `DIRTY_WARNING_TEXT` และปุ่ม `คัดลอกแล้ว` |
 | RB5 | สิ่งที่ chip แสดงคือ `v<MAJOR.MINOR.PATCH>` จาก `.next/VERSION` (คัดลอกมาจาก `package.json` ตอน build) ถอยไปเป็น `#<commit count>` แล้วจึงเป็น build id — `package.json` เป็นแหล่งเดียวของ version และค่าที่ไม่ตรง `\d+.\d+.\d+` ต้องไม่ถูกแสดงทั้งฝั่ง server (`/api/v1/version`) และฝั่ง client (`loadRelease`) |
 
@@ -985,8 +985,8 @@ feedback 19 ต.ค.: (1) สินค้าที่มีรหัสเติ
 **พังได้จริง — ทดสอบด้วยการใส่มั๊กกลับ**
 
 - ย้าย `fetch('/api/v1/version')` กลับเข้า dashboard page → RB1 แดง (มี 2 ไฟล์ที่ fetch)
-- ลบ `<ReleaseBadge/>` จาก top bar → RB2 แดง
-- เอา `<SidebarRelease collapsed={false}/>` ออกจาก drawer → RB3 แดง
+- ลบ `<ReleaseBadge/>` จากแถบเมนู → RB2 แดง
+- เอา `<ReleaseBadge/>` ออกจาก drawer → RB3 แดง
 - ให้ dashboard กลับไป declare `release` state เอง → RB4 แดง
 - ให้ `displayBuild` กลับไปอ่าน `buildNumber` ก่อน `version` → RB5 แดง
 
@@ -1432,16 +1432,16 @@ W1–W3 ข้างบนพิสูจน์แค่ "route ถามคำ�
 
 - **ค่าเริ่มต้นคือเปิด** — ไม่มีแถว `SiteSetting('tax_invoice')` หรือ JSON เสีย = เปิด เพราะการตั้งค่าที่หายไปต้องไม่ลบฟีเจอร์ที่ร้านใช้อยู่เงียบ ๆ
 - **จงใจไม่ coerce** — `PUT` ที่ส่ง `"false"`/`0`/`null` ตอบ 400 (บทเรียนเดียวกับ `/settings/vat`) เพราะสวิตช์นี้คุมสิ่งที่สัญญากับลูกค้า
-- **ครบทั้งสี่จุด** — checkout (ซ่อน toggle + บังคับ `requiresTaxInvoice: false` ตอน submit), `POST /api/v1/orders` (ทิ้ง flag จากแท็บเก่า ไม่บล็อกออเดอร์), เมนูบัญชี (ซ่อนแถว ใบกำกับภาษี), และหน้าลูกค้า (ขึ้นข้อความว่าปิดรับคำขอใหม่ แต่ใบเก่ายังโหลดได้)
+- **ขอบเขตของสวิตช์** — checkout (ซ่อน toggle + บังคับ `requiresTaxInvoice: false` ตอน submit), `POST /api/v1/orders` (ทิ้ง flag จากแท็บเก่า ไม่บล็อกออเดอร์) และหน้าใบกำกับภาษี (ขึ้นข้อความว่าปิดรับคำขอใหม่ แต่ใบเก่ายังโหลดได้)
 - **พังได้จริง** — เอา `taxInvoiceEnabled &&` ออกจาก `ContactForm` → G1/G2 แดง; เปลี่ยนค่า default ของ `getTaxInvoiceConfig` เป็น `false` → T1 แดง
 
 ### สองจุดที่เดิมพิสูจน์ด้วยมือเท่านั้น — `tests/tax-invoice-order-drop.test.ts`, `tests/account-nav-tax-invoice.test.tsx`
 
-ข้อความข้างบนอ้างว่า "ครบทั้งสี่จุด" แต่สองจุดไม่เคยมีเทสต์: ฝั่งเซิร์ฟเวอร์ (แท็บที่เปิดค้างก่อนปิดสวิตช์ยัง POST flag มาถูกทิ้งหรือไม่) และเมนูบัญชี (แถวลิงก์หายจริงหรือแค่ตั้งใจให้หาย)
+ทดสอบการส่งคำขอจากหน้าชำระเงินที่เปิดค้างไว้และทางเข้าเอกสารการซื้อของลูกค้า
 
 - **D1** `POST /api/v1/orders` (handler จริง, mock แค่ dependency) ต้องส่ง `requiresTaxInvoice: false` เข้า `createOrder` เมื่อสวิตช์ปิด **และยังสร้างออเดอร์ 201**; **D2** สวิตช์เปิดต้องคง `true`
-- **N1** `AccountLayout` ตัวจริงใน jsdom: ปิดสวิตช์แล้วไม่มีลิงก์ ใบกำกับภาษี แต่ลิงก์อื่นอยู่ครบ; **N2** เปิดแล้วกลับมา
-- **พังได้จริง** — ถอด `taxInvoice.enabled &&` ออกจาก route → D1 แดง (`expected true to be false`); เปลี่ยน `navItems` เป็น `NAV_ITEMS` ตรง ๆ → N1 แดง
+- **N1** เมนูบัญชีแสดงเอกสารการซื้อหนึ่งรายการและไฮไลต์ทั้งสองหน้า **N2** หน้าเอกสารเชื่อมไปยังใบเสร็จและใบกำกับภาษีเดิม แม้ร้านหยุดรับคำขอใหม่
+- **พังได้จริง** — ถอด `taxInvoice.enabled &&` ออกจาก route → D1 แดง (`expected true to be false`); ตัดเส้นทางใบกำกับภาษีออกจากเมนูเอกสาร → N2 แดง
 
 ## โค้ดที่ซื้อต้องคัดลอกได้บนมือถือ (5 พ.ย. 2569) — `tests/account-codes-copy.test.tsx`
 
@@ -1722,18 +1722,18 @@ A Bangkok Bank / GSB transfer is published to the provider 2–3 minutes after i
 
 ## Admin shell geometry — `tests/admin-shell-geometry.test.ts` (2026-11-27)
 
-- **enforce อะไร:** ตัวเลขเรขาคณิตของ admin shell มีเจ้าของเดียวคือบล็อก `[data-admin]` ใน `src/styles/tokens.css` — rail 232 / collapsed 64 / drawer 256 / bar และ brand header 60 / gutter เดสก์ท็อป 24 / gutter มือถือ 16. สแกน `AdminShell`, `AdminSidebar`, `AdminTopBar` แล้วห้ามมี `w-64`, `w-16`, `h-14` หลงเหลือ เพราะค่าพวกนี้เคยอยู่เป็น literal ในสามไฟล์ และมี token ตายสองชุด (`--sidebar-width`, `--nav-height`) ที่เสนอคำตอบที่สองโดยไม่มีใครใช้. ตรวจเพิ่มว่า scope เดียวกัน pin `--accent-ramp-*` และ `--duration-interactive` / `--animate-page-duration` ไว้จริง เพื่อไม่ให้ Appearance ของหน้าร้านเปลี่ยนสีหรือความเร็วแอนิเมชันของหลังบ้าน.
+- **enforce อะไร:** ตัวเลขเรขาคณิตของ admin shell มีเจ้าของเดียวคือบล็อก `[data-admin]` ใน `src/styles/tokens.css` — rail 232 / collapsed 64 / drawer 256 / bar และ brand header 60 / gutter เดสก์ท็อป 24 / gutter มือถือ 16. สแกน Admin 3.0 shell แล้วห้ามมี `w-64`, `w-16`, `h-14` หลงเหลือ เพราะค่าพวกนี้เคยอยู่เป็น literal ในสามไฟล์ และมี token ตายสองชุด (`--sidebar-width`, `--nav-height`) ที่เสนอคำตอบที่สองโดยไม่มีใครใช้. ตรวจเพิ่มว่า scope เดียวกัน pin `--accent-ramp-*` และ `--duration-interactive` / `--animate-page-duration` ไว้จริง เพื่อไม่ให้ Appearance ของหน้าร้านเปลี่ยนสีหรือความเร็วแอนิเมชันของหลังบ้าน.
 - **อยู่ไฟล์ไหน:** `tests/admin-shell-geometry.test.ts`; ความจริงที่มันอ่านคือ `src/styles/tokens.css` และตัว components สามไฟล์นั้น.
 - **รันยังไง:** `npx vitest run tests/admin-shell-geometry.test.ts`
 - **แก้อย่างไรเมื่อแดง:** ถ้าแดงเพราะ literal โผล่กลับมา ให้เปลี่ยนเป็น `var(--admin-*)` ไม่ใช่แก้เทสต์. ถ้าแดงเพราะตัวเลขใน tokens ถูกแก้ ให้ยืนยันกับ decision record (Admin UI 2.0 §8.2) ก่อน — ตัวเลขชุดนี้เป็นมติ owner วันที่ 2026-11-27 ไม่ใช่ค่าที่ปรับได้ตามรสนิยม.
-- **negative control:** ใส่ `w-64` กลับเข้า `AdminSidebar` แล้วรันไฟล์เดียว → ต้องแดงที่ "carries no geometry literal"; ถอดออก → เขียว.
+- **negative control:** ใส่ `w-64` กลับเข้า `Admin3Sidebar` แล้วรันไฟล์เดียว → ต้องแดงที่ "carries no geometry literal"; ถอดออก → เขียว.
 
 ---
 
 ## Admin mobile drawer — modal จริง ไม่ใช่แค่ชื่อ — `tests/admin-drawer-a11y.test.tsx` (2026-11-27)
 
 - **enforce อะไร:** drawer ของหลังบ้าน (`< md`) ประกาศตัวเป็น `role="dialog"` + `aria-modal="true"` มาตั้งแต่ Batch 1 แต่ยังทำตัวเป็น modal ไม่ครบ: `Tab` เดินออกไปยังหน้า content ข้างหลังได้ และหน้าเบื้องหลังยังเลื่อนได้ใต้เมนูที่เปิดอยู่. เทสต์นี้ล็อกพฤติกรรมสี่อย่างที่ shell ต้องให้ผู้ใช้ — focus เข้า drawer, `Tab`/`Shift+Tab` วนอยู่ข้างใน (รวมกรณี focus อยู่ที่ panel เอง), `Escape` ปิดแล้วเรียก `onCloseMobile`, focus กลับไปยังปุ่มที่เปิด, `document.body.style.overflow` เป็น `hidden` ตลอดที่เปิดและคืนค่าเดิมเมื่อปิดหรือ unmount (ห้ามค้างล็อก)
-- **อยู่ไฟล์ไหน:** `tests/admin-drawer-a11y.test.tsx`; พฤติกรรมจริงอยู่ใน `DRAWER_FOCUSABLE` / `drawerFocusables` และ effect เดียวใน `src/components/layout/AdminSidebar.tsx`
+- **อยู่ไฟล์ไหน:** `tests/admin-drawer-a11y.test.tsx`; พฤติกรรมจริงอยู่ใน `DRAWER_FOCUSABLE` / `drawerFocusables` และ effect เดียวใน `src/components/admin3/Admin3Sidebar.tsx`
 - **รันยังไง:** `npx vitest run tests/admin-drawer-a11y.test.tsx`
 - **แก้อย่างไรเมื่อแดง:** ถ้าแดงเพราะ selector ของ focusable ไม่ตรง ให้แก้ `DRAWER_FOCUSABLE` ไม่ใช่ผ่อน assertion; ถ้าแดงเพราะ scroll lock ค้าง ให้ตรวจ cleanup ของ effect — การล็อกต้องผูกกับ `mobileOpen` เท่านั้น ไม่ใช่กับ `shown` (ช่วงแอนิเมชันปิดต้องคืน scroll แล้ว)
 - **negative control:** ลบ `body.style.overflow = 'hidden'` ออก → "locks body scrolling" แดง; ลบ `onKey` ที่ดัก `Tab` ออก → "wraps Tab" แดง.

@@ -105,7 +105,7 @@ describe('C · storefront-only scope', () => {
     expect(ADMIN_LAYOUT).not.toContain('nk-type');
     expect(LAYOUT).not.toMatch(/<body[^>]*nk-type/);
     // The management tree never receives a role class.
-    const adminSidebar = read('src/components/layout/AdminSidebar.tsx');
+    const adminSidebar = read('src/components/admin3/Admin3Sidebar.tsx');
     expect(adminSidebar).not.toContain('nk-t-');
   });
 

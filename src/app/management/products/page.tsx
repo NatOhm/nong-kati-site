@@ -185,6 +185,7 @@ export default function AdminProductsPage(): React.JSX.Element {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [tagFilter, setTagFilter] = useState<string>('all');
+  const [featuredOnly, setFeaturedOnly] = useState(false);
   const [stockFilter, setStockFilter] = useState<string>('all');
 
   const [editing, setEditing] = useState<AdminProduct | 'new' | null>(null);
@@ -372,6 +373,7 @@ export default function AdminProductsPage(): React.JSX.Element {
   const filteredProducts = useMemo(() => {
     const q = searchQuery.toLowerCase();
     return products.filter((p) => {
+      if (featuredOnly && !p.isFeatured) return false;
       const matchesSearch =
         !q || p.name.toLowerCase().includes(q) || p.slug.toLowerCase().includes(q);
       const matchesStatus =
@@ -389,7 +391,7 @@ export default function AdminProductsPage(): React.JSX.Element {
         (stockFilter === 'unknown' && p.variants.some((v) => v.cost === null));
       return matchesSearch && matchesStatus && matchesCategory && matchesTag && matchesStock;
     });
-  }, [products, searchQuery, statusFilter, categoryFilter, tagFilter, stockFilter]);
+  }, [products, searchQuery, statusFilter, categoryFilter, tagFilter, stockFilter, featuredOnly]);
 
   function handleSaved(savedNotice?: string | null) {
     setEditing(null);
@@ -779,6 +781,15 @@ export default function AdminProductsPage(): React.JSX.Element {
             <option value="active">ใช้งาน</option>
             <option value="archived">ฉบับร่าง / ซ่อน</option>
           </select>
+          <label className="flex w-full items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg-secondary sm:w-auto">
+            <input
+              type="checkbox"
+              checked={featuredOnly}
+              onChange={(e) => setFeaturedOnly(e.target.checked)}
+              className="h-4 w-4 accent-peach-500"
+            />
+            เฉพาะสินค้าแนะนำ
+          </label>
           <details className="w-full rounded-lg border border-line bg-surface sm:w-auto">
             <summary className="cursor-pointer list-none px-3 py-2 text-sm text-fg-secondary focus:ring-2 focus:ring-peach-500">
               ตัวกรองเพิ่มเติม{tagFilter !== 'all' ? ' · แท็ก 1' : ''}
@@ -829,7 +840,7 @@ export default function AdminProductsPage(): React.JSX.Element {
                 kind="empty"
                 title="ไม่พบสินค้า"
                 detail={
-                  searchQuery || categoryFilter !== 'all' || statusFilter !== 'all' || tagFilter !== 'all' || stockFilter !== 'all'
+                  searchQuery || categoryFilter !== 'all' || statusFilter !== 'all' || tagFilter !== 'all' || stockFilter !== 'all' || featuredOnly
                     ? 'ลองล้างตัวกรองหรือเปลี่ยนคำค้น'
                     : 'ยังไม่มีสินค้า — เริ่มจาก “เพิ่มสินค้า”'
                 }
@@ -1006,7 +1017,7 @@ export default function AdminProductsPage(): React.JSX.Element {
                 kind="empty"
                 title="ไม่พบสินค้า"
                 detail={
-                  searchQuery || categoryFilter !== 'all' || statusFilter !== 'all' || tagFilter !== 'all' || stockFilter !== 'all'
+                  searchQuery || categoryFilter !== 'all' || statusFilter !== 'all' || tagFilter !== 'all' || stockFilter !== 'all' || featuredOnly
                     ? 'ลองล้างตัวกรองหรือเปลี่ยนคำค้น'
                     : 'ยังไม่มีสินค้า — เริ่มจาก “เพิ่มสินค้า”'
                 }
@@ -1564,7 +1575,7 @@ function ProductEditor({
                   onChange={(e) => setIsFeatured(e.target.checked)}
                   className="h-4 w-4 rounded border-line accent-peach-500"
                 />
-                <Star size={14} className="text-peach-500" /> แสดงเป็นสินค้าแนะนำ
+                <Star size={14} className="text-peach-500" /> แนะนำบนหน้าแรกและหน้าสินค้าแนะนำ
               </label>
             </div>
           </div>

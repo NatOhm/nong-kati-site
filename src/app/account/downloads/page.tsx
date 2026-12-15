@@ -6,6 +6,8 @@
 
 'use client';
 
+import { AccountDocumentsNav } from '@/components/account/AccountDocumentsNav';
+
 import { useCallback, useEffect, useState } from 'react';
 import { Download, Loader2 } from 'lucide-react';
 
@@ -72,6 +74,7 @@ export default function AccountDownloadsPage(): React.JSX.Element {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-fg">ใบเสร็จรับเงิน</h1>
+      <AccountDocumentsNav active="receipt" />
 
       {error && (
         <p className="bg-error rounded-lg px-3 py-2 text-sm text-fg-error dark:bg-coral-900/20 dark:text-coral-300">
@@ -94,7 +97,7 @@ export default function AccountDownloadsPage(): React.JSX.Element {
           {receipts.map((receipt) => (
             <div
               key={receipt.id}
-              className="flex items-center justify-between rounded-md border border-line-subtle bg-surface p-4"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line-subtle bg-surface p-4"
             >
               <div>
                 <p className="text-sm font-medium text-fg-secondary">{receipt.orderNumber}</p>
@@ -102,7 +105,7 @@ export default function AccountDownloadsPage(): React.JSX.Element {
                   {receipt.documentNumber} · {new Date(receipt.date).toLocaleDateString('th-TH')}
                 </p>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="ml-auto flex shrink-0 items-center gap-3 whitespace-nowrap">
                 <p className="text-sm text-fg-secondary">{formatThb(receipt.amountThb)}</p>
                 <button
                   type="button"

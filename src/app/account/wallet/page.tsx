@@ -43,6 +43,7 @@ interface WalletData {
   balanceThb: number;
   topupThisMonthThb: number;
   spendThisMonthThb: number;
+  lifetimeSpendThb: number;
   topups: LedgerRow[];
   spendHistory?: SpendRow[];
 }
@@ -82,7 +83,14 @@ export default function WalletPage(): React.JSX.Element {
   const { state: sessionState } = useCustomerProfile();
   const [data, setData] = useState<WalletData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [topupsOnly, setTopupsOnly] = useState(false);
   const [manual, setManual] = useState<ManualInfo | null>(null);
+
+  useEffect(() => {
+    if (!loading && window.location.hash === '#activity') {
+      document.getElementById('activity')?.scrollIntoView();
+    }
+  }, [loading]);
 
   // Top-up request form
   const [formOpen, setFormOpen] = useState(false);
@@ -197,15 +205,20 @@ export default function WalletPage(): React.JSX.Element {
       label: 'ค่าใช้จ่ายในเดือนนี้',
       value: formatThb(data?.spendThisMonthThb ?? 0),
     },
+    {
+      icon: <Receipt size={18} className="text-fg-brand" />,
+      label: 'ยอดใช้จ่ายสะสม',
+      value: formatThb(data?.lifetimeSpendThb ?? 0),
+    },
   ];
 
-  const ledger = data?.topups ?? [];
+  const ledger = (data?.topups ?? []).filter((row) => !topupsOnly || row.amountThb > 0);
 
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-bold text-fg">กระเป๋าเงิน</h1>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className="clay-card flex items-center gap-3 p-4">
             {s.icon}
@@ -381,12 +394,23 @@ export default function WalletPage(): React.JSX.Element {
         )}
       </div>
 
-      <div className="clay-card p-5">
-        <h2 className="text-base font-bold text-fg">ประวัติการเดินเงิน</h2>
+      <div id="activity" className="clay-card scroll-mt-24 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-bold text-fg">ประวัติการเดินเงิน</h2>
+          <label className="flex items-center gap-2 text-sm text-fg-secondary">
+            <input
+              type="checkbox"
+              checked={topupsOnly}
+              onChange={(event) => setTopupsOnly(event.target.checked)}
+              className="h-4 w-4 accent-peach-500"
+            />
+            เฉพาะเงินเข้า
+          </label>
+        </div>
 
         {ledger.length === 0 ? (
           <p className="py-8 text-center text-sm text-fg-muted">
-            ยังไม่มีรายการเดินเงิน — เมื่อเติมเงินหรือใช้เครดิตแล้วจะแสดงที่นี่
+            {topupsOnly ? 'ยังไม่มีรายการเงินเข้า' : 'ยังไม่มีรายการเดินเงิน'}
           </p>
         ) : (
           <div className="mt-3 space-y-2">

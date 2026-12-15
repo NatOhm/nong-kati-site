@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   Settings,
-  History,
   LogOut,
   Wallet,
   ChevronDown,
@@ -140,7 +139,7 @@ export function ProfileMenu(): React.JSX.Element {
                 onClick={() => setOpen(false)}
               >
                 <Wallet size={15} />
-                เติมเงิน
+                กระเป๋าเงิน
               </Link>
             </div>
           )}
@@ -156,14 +155,6 @@ export function ProfileMenu(): React.JSX.Element {
                   className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-fg-secondary transition-colors hover:bg-surface-sunken hover:text-fg"
                 >
                   <Settings size={15} /> ตั้งค่าโปรไฟล์
-                </Link>
-                <Link
-                  href="/account/wallet"
-                  role="menuitem"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-fg-secondary transition-colors hover:bg-surface-sunken hover:text-fg"
-                >
-                  <History size={15} /> ประวัติการเดินเงิน
                 </Link>
               </>
             )}

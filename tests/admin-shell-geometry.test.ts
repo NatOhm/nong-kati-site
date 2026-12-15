@@ -35,14 +35,10 @@ const GEOMETRY: Record<string, string> = {
 
 /**
  * Every file that paints admin chrome. Admin 3.0 Phase 01 moved the rendered
- * shell to components/admin3/*; the classic modules stay in the tree (and in
- * this scan) because they are the rollback path and must not grow literals
- * either.
+ * shell to components/admin3/*.
  */
 const SHELL_FILES = [
   'src/components/layout/AdminShell.tsx',
-  'src/components/layout/AdminSidebar.tsx',
-  'src/components/layout/AdminTopBar.tsx',
   'src/components/admin3/Admin3Shell.tsx',
   'src/components/admin3/Admin3Sidebar.tsx',
   'src/components/admin3/Admin3TopBar.tsx',

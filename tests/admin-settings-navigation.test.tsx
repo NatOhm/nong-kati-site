@@ -83,6 +83,15 @@ describe('settings navigation (B05)', () => {
     expect(screen.getByText('panel-store')).toBeTruthy();
   });
 
+  it.each(['announcement', 'banner', 'appearance'])('preserves the Storefront %s bookmark', (tab) => {
+    window.history.replaceState(null, '', '/management/settings?tab=' + tab);
+    render(<AdminSettingsPage />);
+    expect(screen.getByText('panel-' + tab)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'กลับไปจัดการหน้าร้าน' }).getAttribute('href')).toBe(
+      '/management/storefront',
+    );
+  });
+
   it('opens the section named by a deep link', () => {
     window.history.replaceState(null, '', '/management/settings?tab=security');
     render(<AdminSettingsPage />);
