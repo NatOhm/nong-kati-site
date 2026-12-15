@@ -1,0 +1,389 @@
+/* Living Hero — production motion layer. Layout and typography stay owned by
+   globals.css / storefront-desktop.css; this file only paints. Ported from
+   experiments/client-acceptance-01/hero/{hyper,extreme}.css (client acceptance,
+   2026-12-15) without the prototype controls, cart, or dialog rules.
+
+   The layer is inert until LivingHeroLayer marks the root `data-ha-live` and
+   `data-ha-mode="extreme"`, so reduced-motion users and the no-JS render keep
+   the approved static hero. */
+
+.ha-paint,
+.ha-atmosphere {
+  position: absolute;
+  pointer-events: none;
+  z-index: 8;
+  display: none;
+}
+
+[data-ha-live] :is(.ha-paint, .ha-atmosphere) {
+  display: block;
+}
+
+.ha-surface {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+  z-index: 1;
+  opacity: 0;
+}
+
+[data-ha-live] .ha-inview > .ha-surface {
+  opacity: 1;
+}
+
+.ha-surface::before,
+.ha-surface::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ha-surface::before {
+  background: radial-gradient(
+    ellipse at var(--ha-x, 78%) var(--ha-y, 35%),
+    var(--ha-light, #ffe6a66b),
+    transparent 66%
+  );
+  mix-blend-mode: screen;
+  animation: ha-light var(--ha-duration, 9s) var(--ha-phase, -2s) ease-in-out infinite alternate;
+}
+
+.ha-surface::after {
+  background: linear-gradient(114deg, transparent 24%, var(--ha-glass, #fff3cf58) 50%, transparent 66%);
+  opacity: 0.52;
+  transform: translateX(-126%);
+  animation: ha-sheen 13s var(--ha-phase, -2s) ease-in-out infinite;
+}
+
+[data-theme='dark'] .ha-surface {
+  --ha-light: #f4a35155;
+  --ha-glass: #ffcf8663;
+}
+
+/* Enhanced is gentler: fewer particles and a softer surface light. */
+[data-ha-mode='enhanced'] .ha-surface {
+  opacity: 0.56 !important;
+}
+
+.ha-art-float {
+  transform: none;
+}
+
+[data-ha-live] .ha-inview .ha-art-float {
+  animation: ha-drift var(--ha-duration, 7s) var(--ha-phase, -2s) ease-in-out infinite alternate;
+}
+
+[data-ha-live] .nk-hero-tile {
+  translate: var(--ha-tile-x, 0px) var(--ha-tile-y, 0px);
+  rotate: var(--ha-tilt, 0deg);
+}
+
+[data-ha-live] .product-stage :is(img, .product-logo) {
+  transition: transform 0.38s cubic-bezier(0.2, 0.82, 0.26, 1.24);
+}
+
+[data-ha-live] .product-stage:hover :is(img, .product-logo) {
+  transform: scale(1.075) translateY(-2px);
+}
+
+[data-ha-live] :is(.nk-hero-cta, .nk-promo-cta-btn, .product-buy, nav button) {
+  transition:
+    scale 0.31s cubic-bezier(0.18, 0.9, 0.33, 1.55),
+    box-shadow 0.25s;
+}
+
+[data-ha-live] :is(.nk-hero-cta, .nk-promo-cta-btn, .product-buy, nav button):active {
+  scale: 0.95;
+}
+
+nav > .ha-surface {
+  opacity: 0.24 !important;
+}
+
+[data-ha-live] .product-stage > .ha-surface {
+  mix-blend-mode: screen;
+}
+
+[data-ha-live] .ha-surface::before {
+  filter: blur(4px);
+}
+
+/* Extreme layer */
+
+.ha-extreme {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9;
+}
+
+[data-ha-live][data-ha-mode='extreme'] .ha-extreme {
+  display: block;
+}
+
+.ha-extreme-light {
+  mix-blend-mode: screen;
+  filter: saturate(1.17);
+}
+
+.ha-extreme-depth {
+  mix-blend-mode: screen;
+}
+
+[data-ha-live][data-ha-mode='extreme'] .nk-hero {
+  isolation: isolate;
+}
+
+[data-ha-live][data-ha-mode='extreme'] .nk-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 80% 24%, #ffcf7944, transparent 39%),
+    radial-gradient(ellipse at 79% 89%, #47231637, transparent 55%);
+  mask-image: linear-gradient(90deg, transparent 28%, #000 62%);
+  animation: ex-vignette 6.8s ease-in-out infinite alternate;
+}
+
+[data-theme='light'][data-ha-live][data-ha-mode='extreme'] .nk-hero::after {
+  background:
+    radial-gradient(ellipse at 76% 16%, #fff7c588, transparent 48%),
+    radial-gradient(ellipse at 84% 87%, #f397783f, transparent 51%);
+}
+
+[data-ha-live][data-ha-mode='extreme'] .ha-inview > .ha-surface {
+  --ex-wash: #fff2c18c;
+  --ex-shadow: #d47a624a;
+  --ex-edge: #fff4c493;
+  opacity: 1;
+}
+
+[data-theme='dark'][data-ha-live][data-ha-mode='extreme'] .ha-inview > .ha-surface {
+  --ex-wash: #ffb8678d;
+  --ex-shadow: #5c291655;
+  --ex-edge: #ffc4779e;
+}
+
+[data-ha-live][data-ha-mode='extreme'] .ha-inview > .ha-surface::before {
+  background:
+    radial-gradient(ellipse at var(--ha-x, 70%) var(--ha-y, 40%), var(--ex-wash), transparent 58%),
+    radial-gradient(ellipse at 17% 91%, var(--ex-shadow), transparent 65%);
+  animation: ex-material calc(var(--ha-duration, 9s) * 0.73) var(--ha-phase, -2s) ease-in-out infinite alternate;
+  filter: blur(6px);
+  mix-blend-mode: screen;
+}
+
+[data-ha-live][data-ha-mode='extreme'] .ha-inview > .ha-surface::after {
+  background: linear-gradient(
+    116deg,
+    transparent 12%,
+    var(--ex-shadow) 26%,
+    transparent 37%,
+    var(--ex-edge) 54%,
+    transparent 66%,
+    var(--ex-wash) 86%,
+    transparent 95%
+  );
+  animation: ex-reflect calc(var(--ha-duration, 9s) * 1.11) var(--ha-phase, -2s) ease-in-out infinite;
+}
+
+[data-ha-live][data-ha-mode='extreme']
+  :is(.product-stage, .category-tile, .nk-promo, .nk-v2-farewell-stage).ha-inview {
+  animation: ex-material-shadow calc(var(--ha-duration, 9s) * 1.25) var(--ha-phase, -2s) ease-in-out
+    infinite alternate;
+}
+
+[data-ha-live][data-ha-mode='extreme'] .product-stage.ha-inview > :not(.ha-surface) img {
+  animation: ex-product 6.4s var(--ha-phase, -2s) ease-in-out infinite alternate;
+}
+
+[data-ha-live][data-ha-mode='extreme'] .category-tile.ha-inview .nk-v2-cat-scene {
+  animation: ex-art 9.2s var(--ha-phase, -2s) ease-in-out infinite alternate;
+}
+
+[data-ha-live][data-ha-mode='extreme'] .nk-promo.ha-inview .nk-v2-promo-scene {
+  animation: ex-art 8s -2s ease-in-out infinite alternate;
+}
+
+[data-ha-live][data-ha-mode='extreme'] .nk-v2-farewell-stage.ha-inview .nk-v2-farewell-scene {
+  animation: ex-farewell 10.2s -3s ease-in-out infinite alternate;
+}
+
+[data-ha-live][data-ha-mode='extreme'] .ha-inview .ha-art-float {
+  animation: ex-details 6.1s var(--ha-phase, -2s) ease-in-out infinite alternate;
+}
+
+[data-ha-live][data-ha-mode='extreme'] :is(.nk-hero-cta, .product-buy, .nk-promo-cta-btn) {
+  background-size: 175% 175%;
+  animation: ex-button 6.8s ease-in-out infinite alternate;
+}
+
+[data-ha-live][data-ha-mode='extreme'] :is(.nk-hero-cta, .product-buy, .nk-promo-cta-btn):hover {
+  box-shadow: 0 5px 15px #ef9f6666;
+  scale: 1.045;
+}
+
+[data-ha-live][data-ha-mode='extreme'] nav > .ha-surface {
+  opacity: 0.43 !important;
+}
+
+[data-ha-live][data-ha-mode='extreme'] .ha-section-active {
+  animation: ex-arrival 920ms cubic-bezier(0.18, 0.78, 0.24, 1) both;
+}
+
+[data-ha-live][data-ha-mode='extreme'] .nk-home-farewell.ha-section-active .nk-v2-farewell-scene,
+[data-ha-live][data-ha-mode='extreme'] .nk-farewell.ha-section-active .nk-v2-farewell-scene {
+  animation: ex-farewell 10.2s -3s ease-in-out infinite alternate;
+}
+
+[data-ha-live][data-ha-mode='extreme'] .category-tile.ha-inview .nk-cat-art {
+  animation: ex-details 7.8s var(--ha-phase, -2s) ease-in-out infinite alternate;
+}
+
+@keyframes ha-light {
+  0% {
+    transform: translate(-9%, -8%) scale(0.92);
+    opacity: 0.4;
+  }
+  100% {
+    transform: translate(7%, 8%) scale(1.17);
+    opacity: 1;
+  }
+}
+
+@keyframes ha-sheen {
+  0%,
+  40% {
+    transform: translateX(-118%);
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  68%,
+  100% {
+    transform: translateX(118%);
+    opacity: 0;
+  }
+}
+
+@keyframes ha-drift {
+  to {
+    transform: translate(2px, -4px) scale(1.017);
+  }
+}
+
+@keyframes ex-vignette {
+  from {
+    opacity: 0.43;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 0.86;
+    transform: scale(1.09) translateX(2%);
+  }
+}
+
+@keyframes ex-material {
+  from {
+    opacity: 0.36;
+    transform: translate(-22%, -13%) rotate(-8deg) scale(0.89);
+  }
+  to {
+    opacity: 0.87;
+    transform: translate(19%, 13%) rotate(6deg) scale(1.22);
+  }
+}
+
+@keyframes ex-reflect {
+  0%,
+  15% {
+    opacity: 0;
+    transform: translateX(-125%) skewX(-12deg);
+  }
+  48% {
+    opacity: 0.83;
+  }
+  72%,
+  100% {
+    opacity: 0;
+    transform: translateX(125%) skewX(12deg);
+  }
+}
+
+@keyframes ex-material-shadow {
+  from {
+    box-shadow: inset 0 0 16px #ffedb720;
+  }
+  to {
+    box-shadow:
+      inset 0 0 32px #f3ad6355,
+      0 10px 20px -19px #6d3016aa;
+  }
+}
+
+@keyframes ex-product {
+  from {
+    translate: -2px 2px;
+    rotate: -1deg;
+  }
+  to {
+    translate: 3px -6px;
+    rotate: 1.35deg;
+  }
+}
+
+@keyframes ex-art {
+  from {
+    transform: translateX(-0.75%) scale(1.015);
+    filter: saturate(1);
+  }
+  to {
+    transform: translateX(0.9%) scale(1.058);
+    filter: saturate(1.14) brightness(1.045);
+  }
+}
+
+@keyframes ex-farewell {
+  from {
+    filter: brightness(0.96) saturate(1);
+  }
+  to {
+    filter: brightness(1.09) saturate(1.16);
+  }
+}
+
+@keyframes ex-details {
+  from {
+    transform: translate(-3px, 3px) rotate(-1deg);
+  }
+  to {
+    transform: translate(7px, -9px) rotate(1.8deg) scale(1.055);
+  }
+}
+
+@keyframes ex-button {
+  from {
+    background-position: 13% 90%;
+  }
+  to {
+    background-position: 88% 18%;
+  }
+}
+
+@keyframes ex-arrival {
+  from {
+    filter: brightness(0.92) saturate(0.91);
+  }
+  to {
+    filter: brightness(1) saturate(1);
+  }
+}

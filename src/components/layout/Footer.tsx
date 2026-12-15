@@ -5,6 +5,7 @@ import { BrandLockup } from '@/components/brand/BrandLockup';
 import { HomeArt } from '@/components/brand/HomeArt';
 import { PawIcon } from '@/components/ui/ClayIcons';
 import { getStoreInfo } from '@/lib/data';
+import { LivingHeroModeToggle } from '@/components/home/LivingHeroModeToggle';
 
 const FOOTER_COLUMNS: Array<{ title: string; links: Array<{ label: string; href: string }> }> = [
   {
@@ -168,6 +169,7 @@ export async function Footer({ homeTransition = false }: { homeTransition?: bool
               {store.name ?? 'Nong-Kati'} · ขอบคุณที่สนับสนุนร้านเล็กๆ ของเรา
             </p>
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+              <LivingHeroModeToggle />
               {LEGAL_LINKS.map((link) => (
                 <Link
                   key={link.href}

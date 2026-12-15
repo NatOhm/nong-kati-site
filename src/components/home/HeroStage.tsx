@@ -4,6 +4,7 @@ import { ArrowRight, Headset, ShieldCheck, ShoppingCart, Zap } from 'lucide-reac
 import { HomeArt } from '@/components/brand/HomeArt';
 import { HomeScene } from '@/components/brand/HomeScene';
 import { HeroMascotPoke } from '@/components/home/HeroMascotPoke';
+import { LivingHeroLayer } from '@/components/home/LivingHeroLayer';
 import type { TrustBadgesSettings } from '@/lib/trustBadges';
 
 const TRUST_ICONS = [Zap, ShieldCheck, Headset] as const;
@@ -24,6 +25,10 @@ export function HeroStage({
     <>
       <section className="nk-hero relative isolate overflow-hidden">
         <HomeScene scene="hero" className="nk-v2-hero-scene absolute inset-0" />
+        {/* Living Hero (Production Evolution 01): the client-accepted Extreme
+            motion layer paints above the approved scene. It renders no DOM
+            until mount and stays absent under reduced motion. */}
+        <LivingHeroLayer />
 
         {/* ── Live copy over the protected left column ──────────────────────── */}
         <div className="nk-hero-inner relative z-10 mx-auto flex max-w-[1240px] flex-col">

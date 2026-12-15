@@ -26,6 +26,8 @@ import './globals.css';
    only overrides at 1024 px and up, and the phone/tablet layout keeps the rules
    in globals.css. */
 import './storefront-desktop.css';
+/* Production Evolution 01 — Living Hero motion layer (inert until data-ha-live). */
+import '@/styles/living-hero.css';
 
 /**
  * Audit (2026-09-28) — CRITICAL: routes that Next prerenders at build time
