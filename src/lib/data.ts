@@ -28,6 +28,7 @@ import {
 import { normalizeTier, tierPrice, type PriceTier } from '@/lib/pricing';
 import { applyPromotionDiscount, getEligiblePromotions } from '@/lib/promotions';
 import { sellableStock } from '@/lib/stock';
+import { rankSearchProducts, type SearchableProduct } from '@/lib/search/ranking';
 
 // ─── Tier-aware price resolution ──────────────────────
 
@@ -445,6 +446,7 @@ interface CatalogOrderKey {
   createdAt: Date;
   isFeatured: boolean;
   variants: {
+    label: string;
     price: unknown;
     stock: number;
     isActive: boolean;
@@ -459,6 +461,7 @@ const catalogOrderSelect = {
   isFeatured: true,
   variants: {
     select: {
+      label: true,
       price: true,
       stock: true,
       isActive: true,
@@ -704,17 +707,12 @@ export async function getCatalogProducts(
   page: number = 1,
   limit: number = 24,
   availableOnly: boolean = false,
+  /** Ignore duration/seat constraints — only for the empty-result near matches. */
+  relaxed: boolean = false,
 ): Promise<{ products: ProductItem[]; total: number }> {
-  const trimmed = query.trim().toLowerCase();
+  const trimmed = query.trim();
   const where: CatalogWhere = { isActive: true };
 
-  if (trimmed) {
-    where.OR = [
-      { name: { contains: trimmed } },
-      { description: { contains: trimmed } },
-      { aliases: { some: { alias: { contains: trimmed } } } },
-    ];
-  }
   if (categorySlug) {
     const cat = await prisma.category.findUnique({ where: { slug: categorySlug } });
     if (!cat) return { products: [], total: 0 };
@@ -727,10 +725,53 @@ export async function getCatalogProducts(
   }
   if (availableOnly) where.variants = AVAILABILITY_FILTER;
 
-  // Lightweight pass: only the fields needed to order the full matching set.
-  const keys = await prisma.product.findMany({ where, select: catalogOrderSelect });
-
-  const ordered = orderCatalogKeys(keys, sort);
+  let ordered: CatalogOrderKey[];
+  if (trimmed) {
+    // Relevance search runs in application code after one lightweight select:
+    // name, description, aliases, variant labels and category are needed to
+    // normalize Thai/English text, recognize durations/seats, tolerate typos
+    // and rank exact matches. Visibility rules stay in `where` above.
+    const keys = await prisma.product.findMany({
+      where,
+      select: {
+        ...catalogOrderSelect,
+        slug: true,
+        description: true,
+        category: { select: { name: true, slug: true } },
+        aliases: { select: { alias: true } },
+      },
+    });
+    const searchable: SearchableProduct[] = keys.map((k) => ({
+      id: k.id,
+      name: k.name,
+      slug: k.slug,
+      description: k.description ?? null,
+      aliases: (k.aliases ?? []).map((a) => a.alias),
+      categoryName: k.category?.name ?? '',
+      categorySlug: k.category?.slug ?? '',
+      variants: (k.variants ?? []).map((v) => ({ label: v.label ?? '' })),
+    }));
+    const ranked = rankSearchProducts(searchable, trimmed, { relaxed });
+    const scoreById = new Map(ranked.map((r) => [r.id, r.score]));
+    const matched = keys.filter((k) => scoreById.has(k.id));
+    if (sort === 'featured') {
+      // Default search order: availability first (existing storefront rule),
+      // then relevance, then deterministic name/id tie-breakers.
+      ordered = [...matched].sort(
+        (a, b) =>
+          byAvailability(a, b) ||
+          (scoreById.get(b.id) ?? 0) - (scoreById.get(a.id) ?? 0) ||
+          byName(a, b) ||
+          byId(a, b),
+      );
+    } else {
+      ordered = orderCatalogKeys(matched, sort);
+    }
+  } else {
+    // Lightweight pass: only the fields needed to order the full matching set.
+    const keys = await prisma.product.findMany({ where, select: catalogOrderSelect });
+    ordered = orderCatalogKeys(keys, sort);
+  }
 
   const total = ordered.length;
   const pageIds = ordered.slice((page - 1) * limit, page * limit).map((k) => k.id);
@@ -805,30 +846,47 @@ export async function searchProducts(
   };
 }
 
+export interface SearchSuggestion {
+  name: string;
+  slug: string;
+  categoryName: string;
+  categorySlug: string;
+  imageUrl: string | null;
+  /** Lowest effective price of a sellable (or otherwise active) variant. */
+  price: number;
+  available: boolean;
+  /** Sellable units across active variants (same number the result card shows). */
+  stock: number;
+}
+
 export async function getSearchSuggestions(
   query: string,
-  limit: number = 5,
-): Promise<{ name: string; slug: string; categoryName: string }[]> {
-  const trimmed = query.trim().toLowerCase();
+  limit: number = 6,
+): Promise<SearchSuggestion[]> {
+  const trimmed = query.trim();
   if (!trimmed) return [];
 
-  const products = await prisma.product.findMany({
-    where: {
-      isActive: true,
-      OR: [
-        { name: { contains: trimmed } },
-        { aliases: { some: { alias: { contains: trimmed } } } },
-      ],
-    },
-    include: { category: { select: { name: true } } },
-    take: limit,
-  });
+  // Reuse the real catalog reader so suggestions follow the same visibility,
+  // pricing and ranking rules as the search results page.
+  const { products } = await getCatalogProducts(trimmed, undefined, 'featured', 1, Math.max(limit, 6));
 
-  return products.map((p) => ({
-    name: p.name,
-    slug: p.slug,
-    categoryName: p.category.name,
-  }));
+  return products.slice(0, limit).map((p) => {
+    const active = p.variants.filter((v) => v.isActive);
+    const sellable = active.filter((v) => v.stock > 0);
+    const priced = sellable.length > 0 ? sellable : active.length > 0 ? active : p.variants;
+    const price = priced.length > 0 ? Math.min(...priced.map((v) => v.effectivePrice)) : 0;
+    const stock = active.reduce((sum, v) => sum + v.stock, 0);
+    return {
+      name: p.name,
+      slug: p.slug,
+      categoryName: p.category.name,
+      categorySlug: p.category.slug,
+      imageUrl: p.imageUrl,
+      price,
+      available: stock > 0,
+      stock,
+    };
+  });
 }
 
 /**

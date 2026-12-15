@@ -7,18 +7,13 @@ import { Search } from 'lucide-react';
 
 import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { useOverlayDismiss, useScrollLock } from '@/hooks/useMobileOverlay';
+import { useSearchSuggestions } from '@/hooks/useSearchSuggestions';
 import { readRecentProducts, type RecentProduct } from '@/lib/recentlyViewed';
 import { formatThb } from '@/utils/format';
 
 import { SearchEmptyState } from './SearchEmptyState';
-import { SearchResultCard } from './SearchResultCard';
+import { SuggestionOption } from './SuggestionOption';
 import { ProductArt } from '@/components/product/ProductArt';
-
-interface Suggestion {
-  name: string;
-  slug: string;
-  categoryName: string;
-}
 
 interface CategoryChip {
   id: string;
@@ -32,8 +27,8 @@ export interface SearchOverlayProps {
 }
 
 /**
- * Full-screen mobile search sheet (client ask 2026-11-06, from the app-style
- * reference): input + ยกเลิก, live suggestions while typing, category chips as
+ * Full-screen mobile search sheet: input + ยกเลิก, live suggestions with
+ * artwork, starting price and availability while typing, category chips as
  * "ลองค้นหา", and the last products the visitor opened as "ดูล่าสุด".
  *
  * Desktop keeps the navbar field; this sheet is what the phone's ค้นหา tab
@@ -43,8 +38,6 @@ export interface SearchOverlayProps {
 export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps): React.JSX.Element | null {
   const router = useRouter();
   const [query, setQuery] = useState('');
-  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
-  const [searched, setSearched] = useState(false);
   const [categories, setCategories] = useState<CategoryChip[]>([]);
   const [recent, setRecent] = useState<RecentProduct[]>([]);
   const sheetRef = useFocusTrap(isOpen);
@@ -53,12 +46,12 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps): React.JS
   useOverlayDismiss(isOpen, onClose);
   useScrollLock(isOpen);
 
-  // Open/close: read recents, load chips once, lock the page behind the sheet.
+  const { suggestions, loading, searched } = useSearchSuggestions(query);
+
+  // Open/close: read recents, load chips once.
   useEffect(() => {
     if (!isOpen) {
       setQuery('');
-      setSuggestions([]);
-      setSearched(false);
       return;
     }
     setRecent(readRecentProducts());
@@ -76,32 +69,17 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps): React.JS
     };
   }, [isOpen, onClose]);
 
-  // Google-style suggestions, same 250ms debounce as the navbar box.
-  useEffect(() => {
-    const q = query.trim();
-    if (q.length < 2) {
-      setSuggestions([]);
-      setSearched(false);
-      return;
-    }
-    const t = setTimeout(() => {
-      fetch(`/api/v1/search/suggest?q=${encodeURIComponent(q)}`)
-        .then((r) => (r.ok ? r.json() : { suggestions: [] }))
-        .then((d: { suggestions?: Suggestion[] }) => {
-          setSuggestions(d.suggestions ?? []);
-          setSearched(true);
-        })
-        .catch(() => {
-          setSuggestions([]);
-          setSearched(true);
-        });
-    }, 250);
-    return () => clearTimeout(t);
-  }, [query]);
-
   const go = useCallback(
     (q: string) => {
       router.push(q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : '/search');
+      onClose();
+    },
+    [router, onClose],
+  );
+
+  const openProduct = useCallback(
+    (slug: string) => {
+      router.push(`/product/${slug}`);
       onClose();
     },
     [router, onClose],
@@ -130,9 +108,10 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps): React.JS
           e.preventDefault();
           go(trimmed);
         }}
+        role="search"
         className="flex items-center gap-2 border-b border-line-subtle px-3 py-2"
       >
-        <div className="shadow-inset-sm flex min-w-0 flex-1 items-center gap-2 rounded-full border border-line bg-surface-elevated px-3 py-2">
+        <div className="shadow-inset-sm flex min-w-0 flex-1 items-center gap-2 rounded-full border border-line bg-surface-elevated px-3 py-2 focus-within:border-peach-500">
           <Search size={18} className="shrink-0 text-fg-placeholder" aria-hidden="true" />
           <input
             type="search"
@@ -159,21 +138,57 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps): React.JS
         style={{ paddingBottom: 'calc(1rem + var(--nk-safe-bottom))' }}
       >
         {trimmed ? (
-          suggestions.length > 0 ? (
-            <div className="flex flex-col gap-1">
-              {suggestions.map((s) => (
-                <SearchResultCard
+          <div className="flex flex-col gap-1" role="listbox" aria-label="คำค้นแนะนำ">
+            {loading && suggestions.length === 0 ? (
+              <div
+                className="flex min-h-[56px] items-center justify-center gap-2.5 text-sm text-fg-muted"
+                role="status"
+              >
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-peach-400/40 border-t-peach-400" />
+                กำลังค้นหา…
+              </div>
+            ) : suggestions.length > 0 ? (
+              suggestions.map((s, i) => (
+                <SuggestionOption
                   key={s.slug}
-                  name={s.name}
-                  slug={s.slug}
-                  categoryName={s.categoryName}
-                  onClick={onClose}
+                  suggestion={s}
+                  id={`mobile-search-opt-${i}`}
+                  active={false}
+                  onSelect={(picked) => openProduct(picked.slug)}
                 />
-              ))}
-            </div>
-          ) : searched ? (
-            <SearchEmptyState query={trimmed} />
-          ) : null
+              ))
+            ) : searched ? (
+              <div>
+                <SearchEmptyState query={trimmed} className="py-10" />
+                <button
+                  type="button"
+                  onClick={() => go(trimmed)}
+                  className="mx-auto mt-2 flex min-h-[44px] items-center justify-center rounded-full bg-peach-500 px-5 text-sm font-semibold text-white shadow-clay-sm hover:bg-peach-400"
+                >
+                  ดูผลการค้นหาทั้งหมด
+                </button>
+                {categories.length > 0 && (
+                  <div className="mt-6">
+                    <p className="mb-2 text-center text-xs font-medium text-fg-muted">
+                      หรือเลือกหมวดหมู่
+                    </p>
+                    <div className="flex flex-wrap justify-center gap-2">
+                      {categories.map((cat) => (
+                        <Link
+                          key={cat.id}
+                          href={`/search?category=${encodeURIComponent(cat.slug)}`}
+                          onClick={onClose}
+                          className="inline-flex min-h-[44px] items-center rounded-full border border-line bg-surface px-3 text-sm text-fg-secondary"
+                        >
+                          {cat.name}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : null}
+          </div>
         ) : (
           <div className="space-y-6">
             {categories.length > 0 && (
@@ -185,7 +200,7 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps): React.JS
                       key={cat.id}
                       href={`/search?category=${encodeURIComponent(cat.slug)}`}
                       onClick={onClose}
-                      className="rounded-full border border-line bg-surface px-3 py-1.5 text-sm text-fg-secondary"
+                      className="inline-flex min-h-[44px] items-center rounded-full border border-line bg-surface px-3 text-sm text-fg-secondary"
                     >
                       {cat.name}
                     </Link>

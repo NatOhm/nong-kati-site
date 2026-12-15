@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Search, MessageCircle, Menu } from 'lucide-react';
@@ -18,6 +18,9 @@ import { AcornIcon, HamsterFace } from '@/components/ui/ClayIcons';
 import { BrandLockup } from '@/components/brand/BrandLockup';
 import { useCart } from '@/hooks/useCart';
 import { useComboboxKeyboard } from '@/hooks/useComboboxKeyboard';
+import { useSearchSuggestions } from '@/hooks/useSearchSuggestions';
+import { SuggestionOption } from '@/components/search/SuggestionOption';
+import type { SearchSuggestion } from '@/hooks/useSearchSuggestions';
 
 interface FacebookNavbarProps {
   onMenuToggle?: () => void;
@@ -39,12 +42,6 @@ interface FacebookNavbarProps {
    * draws them. No structural move, so fixed descendants are unaffected.
    */
   surface?: 'stage' | undefined;
-}
-
-interface SearchSuggestion {
-  name: string;
-  slug: string;
-  categoryName: string;
 }
 
 // The desktop draft's five destinations (correction 18). Home is a destination
@@ -80,7 +77,10 @@ export function FacebookNavbar({
   /* a11y gate (duplicate-ID): listbox id is per-instance (useId). */
   const suggestListId = useId();
   const [searchQuery, setSearchQuery] = useState('');
-  const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
+  const { suggestions, loading, searched } = useSearchSuggestions(searchQuery);
+  const searchable = searchQuery.trim().length >= 2;
+  const showSuggestions =
+    searchFocused && searchable && (loading || suggestions.length > 0 || searched);
   const [cartOpen, setCartOpen] = useState(false);
   /* Anchor for the portaled suggestion list (see AnchoredPopover). */
   const searchAnchorRef = useRef<HTMLFormElement>(null);
@@ -93,8 +93,8 @@ export function FacebookNavbar({
   };
 
   /* Close the suggestion list. Wired into the popover's outside-click/Escape
-     handling AND the combobox keyboard, so both dismissal paths reset it. */
-  const closeSuggestions = useCallback(() => setSuggestions([]), []);
+     handling AND the combobox keyboard; typing reopens it. */
+  const closeSuggestions = useCallback(() => setSearchFocused(false), []);
 
   const goToProduct = useCallback((slug: string) => {
     window.location.href = `/product/${slug}`;
@@ -122,22 +122,6 @@ export function FacebookNavbar({
     onClose: closeSuggestions,
     resetKey: searchQuery,
   });
-
-  // Google-style suggestions: debounced live lookups as you type.
-  useEffect(() => {
-    const q = searchQuery.trim();
-    if (q.length < 2) {
-      setSuggestions([]);
-      return;
-    }
-    const t = setTimeout(() => {
-      fetch(`/api/v1/search/suggest?q=${encodeURIComponent(q)}`)
-        .then((r) => (r.ok ? r.json() : { suggestions: [] }))
-        .then((d: { suggestions?: SearchSuggestion[] }) => setSuggestions(d.suggestions ?? []))
-        .catch(() => setSuggestions([]));
-    }, 250);
-    return () => clearTimeout(t);
-  }, [searchQuery]);
 
   return (
     <>
@@ -240,7 +224,7 @@ export function FacebookNavbar({
                 <input
                   type="text"
                   role="combobox"
-                  aria-expanded={searchFocused && suggestions.length > 0}
+                  aria-expanded={showSuggestions}
                   aria-controls={suggestListId}
                   aria-activedescendant={searchActiveDescendantId}
                   aria-autocomplete="list"
@@ -248,7 +232,10 @@ export function FacebookNavbar({
                   placeholder="ค้นหาสินค้า…"
                   autoComplete="off"
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setSearchFocused(true);
+                  }}
                   onFocus={() => setSearchFocused(true)}
                   onBlur={() => setSearchFocused(false)}
                   onKeyDown={onSearchKeyDown}
@@ -261,37 +248,44 @@ export function FacebookNavbar({
                   child of this row it lost 55/70px to the row's
                   overflow-hidden. */}
               <AnchoredPopover
-                open={searchFocused && suggestions.length > 0}
+                open={showSuggestions}
                 onClose={closeSuggestions}
                 anchorRef={searchAnchorRef}
                 align="start"
                 role="listbox"
                 ariaLabel="คำค้นแนะนำ"
                 id={suggestListId}
-                className="clay-card suggest-drop w-80 overflow-hidden rounded-2xl p-1.5"
+                className="clay-card suggest-drop w-[22rem] max-w-[calc(100vw-1rem)] overflow-hidden rounded-2xl p-1.5"
               >
-                {suggestions.map((s, i) => (
-                  <button
-                    key={s.slug}
-                    id={searchOptionIds[i]}
-                    type="button"
-                    role="option"
-                    aria-selected={searchActiveIndex === i}
-                    onMouseDown={() => {
-                      window.location.href = `/product/${s.slug}`;
-                    }}
-                    className={cn(
-                      'flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors duration-fast',
-                      searchActiveIndex === i ? 'bg-surface-sunken' : 'hover:bg-surface-sunken',
-                    )}
+                {loading && suggestions.length === 0 ? (
+                  <div
+                    className="flex min-h-[56px] items-center gap-2.5 px-3 text-sm text-fg-muted"
+                    role="presentation"
+                    aria-live="polite"
                   >
-                    <Search size={14} className="shrink-0 text-fg-placeholder" />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium text-fg">{s.name}</span>
-                      <span className="block text-xs text-fg-muted">{s.categoryName}</span>
-                    </span>
-                  </button>
-                ))}
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-peach-400/40 border-t-peach-400" />
+                    กำลังค้นหา…
+                  </div>
+                ) : suggestions.length > 0 ? (
+                  suggestions.map((s: SearchSuggestion, i: number) => (
+                    <SuggestionOption
+                      key={s.slug}
+                      suggestion={s}
+                      id={searchOptionIds[i]!}
+                      active={searchActiveIndex === i}
+                      onSelect={(picked) => goToProduct(picked.slug)}
+                    />
+                  ))
+                ) : searched ? (
+                  <div className="px-3 py-3 text-center" role="presentation">
+                    <p className="text-sm font-medium text-fg">
+                      ไม่พบสินค้าที่ตรงกับ “{searchQuery.trim()}”
+                    </p>
+                    <p className="mt-1 text-xs text-fg-muted">
+                      กด Enter เพื่อดูผลการค้นหา หรือลองใช้คำอื่น
+                    </p>
+                  </div>
+                ) : null}
               </AnchoredPopover>
             </form>
           </div>

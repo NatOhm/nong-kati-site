@@ -152,6 +152,7 @@
 | PCV   | Payment-surface contrast (1 พ.ย. 2569) — ลูกค้าแจ้ง "ฟอนต์กลืนกับพื้นการ์ดตอนจ่ายเงิน": หน้าจ่ายเงินใช้สีแบบติดธีมเดียว (`bg-peach-50`/`bg-peach-100` เป็นครีมเสมอ, `bg-jade-900/20` + `text-jade-200` เป็นเข้มเสมอ) แต่ `text-fg*` พลิกตามธีม → แถบวิธีชำระที่เลือกในโหมดมืด (ธีมเริ่มต้น) วัดได้ **1.00:1** คือมองไม่เห็น · P1/P2 สแกน `components/checkout`, `components/order`, `app/checkout` ห้ามมี fill/สีตัวอักษรแบบธีมเดียว (ต้องประกาศ `dark:` คู่ หรือใช้ `bg-surface-brand-subtle`) · P3 คำนวณคอนทราสต์จริงจาก `tokens.css` ทั้ง light/dark ต้อง ≥ 4.5 (fg บน brand-subtle, fg-secondary บน surface, jade บนชิป 15%) และมี negative control ยืนยันว่าคู่เดิม (ฟ้าครืมใต้ตัวอักษรสว่าง) ยังถูกตัดสินว่าตก | `tests/payment-contrast-gate.test.ts` | `npm test` (vitest) | Unit Tests |
 | RB    | Release badge — เวอร์ชันที่แอดมินเห็น ต้องเป็นของจริงทุกหน้า (29 ต.ค.) — `fetch('/api/v1/version')` มีที่เดียวใน `src/` หลัง module-level cache (ไม่งั้นทุก navigation ในแอดมินเรียกซ้ำ) · chip ต้องอยู่ใน top bar (ทุกหน้า) และ sidebar footer ทั้ง desktop rail กับ mobile drawer · dashboard card อ่านจาก hook เดียวกัน ไม่มี fetch ส่วนตัว · ข้อความ fail/ไม่มีข้อมูล + dirty warning + ปุ่มคัดลอก ต้องอยู่ครบ | `tests/release-badge.test.ts` | `npm test` (vitest) | Unit Tests |
 | SC    | หมวดหมู่ที่เลือกบน /search ประกาศ aria-current และ `สินค้าทั้งหมด` ไม่แย่งสถานะ (1.1.6) · ชิปทุกใบพา `?available=` ต่อ และ slug ที่ไม่มีจริงถือว่าไม่กรอง + render test นับ `aria-current` ได้ 1 (1.1.7) | `tests/search-category-chip.test.ts` | `npm test` (vitest) | Unit Tests |
+| SRCH  | Search refinement (15 ธ.ค. 2569) — Thai/English normalization (NFC, Thai digits, tone marks, karan), common Thai transliterations + product aliases, typo tolerance, partial words, exact-name priority, duration equivalents (1 เดือน = 30 วัน, 1 ปี = 12 เดือน, 1m/7d), seat/package variants (÷4, 4 จอ, แชร์ 4 คน), strict rejection of unknown tokens and mismatched durations (no misleading matches) | `tests/search-refinement.test.ts` | `npm test` (vitest) | Unit Tests |
 | ME    | ประตูแอดมิน `/management` ต้องไม่ตอบ 404 (1.1.8) — มีหน้าทางเข้าจริงที่ redirect ไป `/management/login` ทางเดียว ไม่มี markup แอดมิน (ห้ามแฟลช dashboard ให้คนที่ยังไม่ล็อกอิน) และ `/management/login` ยังพา session ที่ยังดีไป dashboard ก่อนโชว์ฟอร์ม | `tests/management-entry.test.ts` | `npm test` (vitest) | Unit Tests |
 | PN-PAGE | หน้า บันทึกแพตช์ ต้อง **render** ภาษาไทยได้จริง ไม่ใช่แค่มีไบต์อยู่ใน chunk: mount หน้าจริงด้วยข้อมูลที่สร้างจาก log แล้วตรวจหัวข้อ ปัญหา / สิ่งที่เปลี่ยน / ตรวจสอบแล้ว / หมายเหตุ, วันที่แบบไทย (5 พ.ย. 2569), รายละเอียดของ build ล่าสุดบนการ์ดบนสุด (ทั้งกรณีที่ build ที่รันอยู่มีแถวและยังไม่มี), และประวัติเปิดเฉพาะแถวของ build ที่รันอยู่ | `tests/patch-notes-page.test.tsx` | `npm test` (vitest, jsdom) | Unit Tests |
 | PN    | หน้า `/management/patch-notes` ต้องตรงกับบันทึก deploy เสมอ (1.1.9) — JSON ที่หน้าใช้ถูกสร้างจากตารางใน `docs/hostatom-live.md` และเทสต์ fail ทันทีที่แก้ log แล้วลืมรัน `npm run patch-notes`; รายการเรียงใหม่→เก่า BUILD_ID ไม่ซ้ำ ไม่มีวันที่อนาคต ทุกแถวมี commit/BUILD_ID/วันที่/หัวข้อ/รายละเอียดครบ และแถวที่ไม่ใช่ build (cleanup, rotate secret) ไม่หลุดเข้ามา | `tests/patch-notes.test.ts` | `npm test` (vitest) | Unit Tests |
@@ -1097,6 +1098,30 @@ slug ที่เป็น ASCII ไม่พังเพราะ `encodeURICom
 - เอา `!searchCategory` ออกจาก `isActive` ของ navbar → C5 แดง
 - ลบ `available: availableOnly` ออกจาก `buildUrl` ของชิป → R2 แดง
 - ใช้ `category` ดิบแทน `categorySlug` (หรือลบการ resolve) → R3 แดง
+
+---
+
+## Search refinement — Thai/English normalization, typo, duration and package matching (15 ธ.ค. 2569) — `tests/search-refinement.test.ts`
+
+ฟังก์ชันจัดอันดับค้นหา (`src/lib/search/ranking.ts`) เป็น pure function: normalize ข้อความไทย/อังกฤษ (NFC, เลขไทย, วรรณยุกต์/การันต์), แปลงชื่อไทย/ตัวย่อ/alias สินค้าเป็น token เดียวกัน, รับคำผิด/คำบางส่วน, ให้ชื่อที่ตรงเป๊ะมาก่อน, จับคู่ระยะเวลา (1 เดือน = 30 วัน, 1 ปี = 12 เดือน, 1m/7d) และจำนวนจอ/แพ็กเกจ (÷4, 4 จอ, แชร์ 4 คน) โดยไม่คืนสินค้าที่ไม่เกี่ยวข้องเมื่อคำค้นไม่ตรง
+
+| ตัว | บังคับว่า |
+|---|---|
+| N1 | Thai tone marks / karan / Thai digits / 30วัน normalize เป็นรูปเดียวกัน |
+| N2 | คำทับศัพท์ไทย ตัวย่อ และ alias จาก ProductAlias ไปถึงสินค้าเดียวกัน |
+| M1 | คำผิด (netflx, spotfy) และคำบางส่วน (netfl, capcu) ยังค้นเจอ |
+| M2 | ชื่อตรงเป๊ะมาก่อนชื่อที่ตรงบางส่วน |
+| D1 | 1 เดือน = 30 วัน, 1 ปี = 12 เดือน, 1 สัปดาห์ = 7 วัน, 1m/7d ทำงานจริง |
+| D2 | ระยะเวลาที่สินค้าไม่มีต้องไม่ match (ไม่คืนผลลัพธ์หลอก) · relaxed mode ใช้แสดง "สินค้าที่ใกล้เคียง" เท่านั้น |
+| P1 | จำนวนจอ/แพ็กเกจ (4 จอ, แชร์ 4 คน, ÷4, 4k, ส่วนตัว) ทำงานจริง |
+| X1 | คำที่ไม่รู้จัก/คิวว่างคืนผลว่าง ไม่คืนสินค้าที่ไม่เกี่ยวข้อง |
+
+**พังได้จริง — ทดสอบด้วยการใส่มั๊กกลับ**
+
+- ลบการ normalize วรรณยุกต์/การันต์ออก → `เน็ตฟลิกซ์` ไม่ถึง netflix → N1/N2 แดง
+- ลบ fuzzy matching → `netflx` ว่าง → M1 แดง
+- ลบ duration equivalence (1 เดือน → 30 วัน) → `Netflix 1 เดือน` ว่าง → D1 แดง
+- ให้ relaxed mode ผ่านแม้แต่คำค้นที่มีแต่ระยะเวลา → D2/X1 แดง
 
 ---
 

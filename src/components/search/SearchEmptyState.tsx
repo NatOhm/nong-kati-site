@@ -19,7 +19,7 @@ export function SearchEmptyState({ query, className }: SearchEmptyStateProps): R
       </div>
       <h3 className="mb-2 text-lg font-semibold text-fg">ไม่พบสินค้า &quot;{query}&quot;</h3>
       <p className="max-w-sm text-sm text-fg-placeholder">
-        ลองค้นหาด้วยคำอื่น หรือตรวจสอบการสะกดคำ
+        ลองใช้คำที่สั้นลง ตรวจสอบการสะกด หรือเลือกหมวดหมู่ด้านล่าง
       </p>
     </div>
   );
