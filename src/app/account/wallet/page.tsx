@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Wallet, TrendingDown, TrendingUp, Receipt, Banknote, Loader2, X } from 'lucide-react';
 
 import { useCustomerProfile } from '@/components/layout/CustomerProfileProvider';
@@ -50,6 +50,8 @@ interface WalletData {
 
 interface ManualInfo {
   enabled: boolean;
+  autoTopupEnabled?: boolean;
+  autoVerifyEnabled?: boolean;
   accountName: string | null;
   accountNumber: string | null;
   accountType: 'promptpay' | 'bank';
@@ -97,9 +99,15 @@ export default function WalletPage(): React.JSX.Element {
   const [amount, setAmount] = useState('100');
   const [note, setNote] = useState('');
   const [slip, setSlip] = useState<File | null>(null);
+  const [slipPreview, setSlipPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [formMsg, setFormMsg] = useState<string | null>(null);
+  const [formResult, setFormResult] = useState<{
+    tone: 'success' | 'review';
+    message: string;
+  } | null>(null);
   const [formErr, setFormErr] = useState<string | null>(null);
+  const galleryInput = useRef<HTMLInputElement>(null);
+  const cameraInput = useRef<HTMLInputElement>(null);
 
   const load = useCallback(() => {
     return fetch('/api/v1/wallet', { credentials: 'include' })
@@ -129,18 +137,49 @@ export default function WalletPage(): React.JSX.Element {
     };
   }, []);
 
+  const autoReady = Boolean(manual?.autoTopupEnabled && manual?.autoVerifyEnabled);
+
+  const chooseSlip = useCallback((file: File | null) => {
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setFormErr('รองรับเฉพาะไฟล์ภาพ JPG / PNG / WEBP');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setFormErr('ไฟล์สลิปต้องไม่เกิน 5MB');
+      return;
+    }
+    setFormErr(null);
+    setSlip(file);
+    setSlipPreview((old) => {
+      if (old) URL.revokeObjectURL(old);
+      return URL.createObjectURL(file);
+    });
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (slipPreview) URL.revokeObjectURL(slipPreview);
+    },
+    [slipPreview],
+  );
+
   const submitTopup = useCallback(
     async (e: React.FormEvent<HTMLFormElement>) => {
       e.preventDefault();
       if (busy) return;
+      if (!slip) {
+        setFormErr('กรุณาแนบสลิปโอนเงินก่อนส่งคำขอ');
+        return;
+      }
       setBusy(true);
       setFormErr(null);
-      setFormMsg(null);
+      setFormResult(null);
       try {
         const body = new FormData();
         body.set('amountThb', amount.trim());
         if (note.trim()) body.set('note', note.trim());
-        if (slip) body.set('slip', slip);
+        body.set('slip', slip);
 
         const res = await fetch('/api/v1/wallet/topups', {
           method: 'POST',
@@ -149,6 +188,7 @@ export default function WalletPage(): React.JSX.Element {
         });
         const payload = (await res.json().catch(() => null)) as {
           success?: boolean;
+          credited?: boolean;
           message?: string;
           error?: string;
         } | null;
@@ -162,19 +202,33 @@ export default function WalletPage(): React.JSX.Element {
                 ? 'ยอดเติมสูงสุด 100,000 บาทต่อครั้ง'
                 : code === 'TOO_MANY_PENDING'
                   ? 'มีคำขอที่รอตรวจสอบครบ 3 รายการแล้ว — รอแอดมินอนุมัติก่อน'
-                  : code === 'FILE_TOO_LARGE'
-                    ? 'ไฟล์สลิปต้องไม่เกิน 5MB'
-                    : code === 'UNSUPPORTED_TYPE' || code === 'CONTENT_MISMATCH'
-                      ? 'รองรับเฉพาะรูป JPG / PNG / WEBP'
-                      : code === 'UNAUTHENTICATED'
-                        ? 'กรุณาเข้าสู่ระบบก่อนเติมเงิน'
-                        : 'ส่งคำขอไม่สำเร็จ กรุณาลองใหม่',
+                  : code === 'SLIP_REQUIRED'
+                    ? 'กรุณาแนบสลิปโอนเงินก่อนส่งคำขอ'
+                    : code === 'FILE_TOO_LARGE'
+                      ? 'ไฟล์สลิปต้องไม่เกิน 5MB'
+                      : code === 'UNSUPPORTED_TYPE' || code === 'CONTENT_MISMATCH'
+                        ? 'รองรับเฉพาะรูป JPG / PNG / WEBP'
+                        : code === 'UNAUTHENTICATED'
+                          ? 'กรุณาเข้าสู่ระบบก่อนเติมเงิน'
+                          : 'ส่งคำขอไม่สำเร็จ กรุณาลองใหม่',
           );
           return;
         }
 
-        setFormMsg(payload.message ?? 'ส่งคำขอเติมเงินแล้ว — รอแอดมินตรวจสอบ');
+        const credited = payload.credited === true;
+        setFormResult({
+          tone: credited ? 'success' : 'review',
+          message:
+            payload.message ??
+            (credited
+              ? 'ตรวจสลิปอัตโนมัติสำเร็จ — เพิ่มเครดิตเข้ากระเป๋าแล้ว'
+              : 'ส่งคำขอเติมเงินแล้ว — รอแอดมินตรวจสอบ'),
+        });
         setSlip(null);
+        setSlipPreview((old) => {
+          if (old) URL.revokeObjectURL(old);
+          return null;
+        });
         setNote('');
         setFormOpen(false);
         await load();
@@ -236,7 +290,9 @@ export default function WalletPage(): React.JSX.Element {
           <div>
             <h2 className="text-base font-bold text-fg">เติมเงินผ่านบัญชีธนาคาร</h2>
             <p className="mt-0.5 text-xs text-fg-muted">
-              โอนเข้าบัญชีร้าน แล้วแนบสลิป — แอดมินตรวจสอบและเพิ่มเครดิตให้ภายใน 2 ชั่วโมง
+              {autoReady
+                ? 'โอนเข้าบัญชีร้าน แล้วแนบสลิปพร้อมยอดให้ตรง — ระบบตรวจสอบกับธนาคารและเพิ่มเครดิตอัตโนมัติ'
+                : 'โอนเข้าบัญชีร้าน แล้วแนบสลิป — แอดมินตรวจสอบและเพิ่มเครดิตให้ภายใน 2 ชั่วโมง'}
             </p>
           </div>
           <button
@@ -244,6 +300,7 @@ export default function WalletPage(): React.JSX.Element {
             onClick={() => {
               setFormOpen((v) => !v);
               setFormErr(null);
+              setFormResult(null);
             }}
             className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface-brand px-4 text-sm font-semibold text-fg-inverse transition-opacity hover:opacity-90"
           >
@@ -252,12 +309,17 @@ export default function WalletPage(): React.JSX.Element {
           </button>
         </div>
 
-        {formMsg && (
+        {formResult && (
           <p
             role="status"
-            className="mt-3 rounded-xl border border-jade-500/40 bg-jade-500/10 px-4 py-3 text-sm text-jade-700 dark:text-jade-200"
+            className={cn(
+              'mt-3 rounded-xl border px-4 py-3 text-sm',
+              formResult.tone === 'success'
+                ? 'border-jade-500/40 bg-jade-500/10 text-jade-700 dark:text-jade-200'
+                : 'border-topaz-400/50 bg-topaz-400/10 text-fg-secondary',
+            )}
           >
-            {formMsg}
+            {formResult.message}
           </p>
         )}
 
@@ -292,7 +354,9 @@ export default function WalletPage(): React.JSX.Element {
                       )}
                     </dl>
                     <p className="mt-2 text-xs text-fg-muted">
-                      โอนให้ตรงยอดที่กรอกด้านล่าง แล้วแนบสลิปมากับคำขอนี้
+                      {autoReady
+                        ? 'โอนให้ตรงยอดที่กรอกด้านล่าง แล้วแนบสลิป — ระบบจะตรวจสอบและเพิ่มเครดิตอัตโนมัติ หากตรวจไม่ผ่านจะส่งให้แอดมิน'
+                        : 'โอนให้ตรงยอดที่กรอกด้านล่าง แล้วแนบสลิปมากับคำขอนี้'}
                     </p>
                   </div>
                   {manual.qrImageUrl && (
@@ -350,16 +414,67 @@ export default function WalletPage(): React.JSX.Element {
 
             <div>
               <label htmlFor="topup-slip" className="mb-1.5 block text-sm font-medium text-fg">
-                สลิปโอนเงิน (แนะนำ)
+                สลิปโอนเงิน <span className="text-fg-error">*</span>{' '}
+                <span className="text-xs font-normal text-fg-muted">(จำเป็นต้องแนบ)</span>
               </label>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => galleryInput.current?.click()}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-line bg-surface px-3.5 py-2 text-sm font-medium text-fg transition-colors hover:bg-surface-brand-subtle"
+                >
+                  {slip ? 'เปลี่ยนรูปสลิป' : 'เลือกรูปสลิป'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => cameraInput.current?.click()}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-line bg-surface px-3.5 py-2 text-sm font-medium text-fg transition-colors hover:bg-surface-brand-subtle"
+                >
+                  ถ่ายรูปสลิป
+                </button>
+              </div>
               <input
+                ref={galleryInput}
                 id="topup-slip"
                 type="file"
-                accept="image/png,image/jpeg,image/webp"
-                onChange={(e) => setSlip(e.target.files?.[0] ?? null)}
-                className="block w-full text-sm text-fg-secondary file:mr-3 file:rounded-full file:border-0 file:bg-surface-brand-subtle file:px-4 file:py-2 file:text-sm file:font-semibold file:text-fg-brand"
+                accept="image/jpeg,image/png,image/webp"
+                className="sr-only"
+                onChange={(e) => {
+                  chooseSlip(e.target.files?.[0] ?? null);
+                  e.target.value = '';
+                }}
               />
-              {slip && <p className="mt-1 text-xs text-fg-muted">แนบแล้ว: {slip.name}</p>}
+              <input
+                ref={cameraInput}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                aria-label="ถ่ายรูปสลิปโอนเงิน"
+                className="sr-only"
+                onChange={(e) => {
+                  chooseSlip(e.target.files?.[0] ?? null);
+                  e.target.value = '';
+                }}
+              />
+              {slipPreview && slip && (
+                <div className="mt-3 flex items-center gap-3 rounded-xl border border-line-subtle bg-surface p-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
+                  <img
+                    src={slipPreview}
+                    alt="สลิปโอนเงินที่เลือก"
+                    className="h-20 w-20 shrink-0 rounded-lg border border-line-subtle object-contain"
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-fg">{slip.name}</p>
+                    <p className="text-xs text-fg-muted">
+                      แนบสลิปแล้ว — กดปุ่มด้านบนเพื่อเปลี่ยนสลิปได้ก่อนส่ง
+                    </p>
+                  </div>
+                </div>
+              )}
+              <p className="mt-1.5 text-xs text-fg-muted">
+                ต้องแนบสลิปทุกครั้ง · รองรับ JPG / PNG / WEBP ขนาดไม่เกิน 5MB
+              </p>
             </div>
 
             <div>
@@ -388,7 +503,13 @@ export default function WalletPage(): React.JSX.Element {
               className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-peach-500 px-5 py-3 text-sm font-semibold text-white shadow-clay-sm transition-colors hover:bg-peach-400 disabled:opacity-60"
             >
               {busy && <Loader2 size={16} className="animate-spin" />}
-              {busy ? 'กำลังส่งคำขอ...' : 'ส่งคำขอเติมเงิน'}
+              {busy
+                ? autoReady
+                  ? 'กำลังตรวจสอบสลิป...'
+                  : 'กำลังส่งคำขอ...'
+                : autoReady
+                  ? 'ส่งสลิปและตรวจสอบอัตโนมัติ'
+                  : 'ส่งคำขอเติมเงิน'}
             </button>
           </form>
         )}
@@ -416,7 +537,9 @@ export default function WalletPage(): React.JSX.Element {
           <div className="mt-3 space-y-2">
             {ledger.map((t) => {
               const badge = (t.status === 'pending' && t.reviewState
-                ? REVIEW_BADGE[t.reviewState]
+                ? t.reviewState === 'pending' && !autoReady
+                  ? REVIEW_BADGE['manual_review']
+                  : REVIEW_BADGE[t.reviewState]
                 : null) ??
                 STATUS_BADGE[t.status] ?? {
                 label: t.status,

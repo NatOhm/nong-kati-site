@@ -136,7 +136,11 @@ export function ManualTransferSettings({
         throw new Error(
           data.error === 'INVALID_QR_IMAGE_URL'
             ? 'พาธรูป QR ไม่ถูกต้อง — ต้องเป็นไฟล์ที่อัปโหลดผ่านระบบเท่านั้น'
-            : (data.error ?? `HTTP ${res.status}`),
+            : data.error === 'SLIP_VERIFIER_NOT_READY'
+              ? 'ยังตั้งค่าผู้ให้บริการตรวจสลิปไม่พร้อม — ตั้งค่า Slip2Go ก่อนเปิดเติมเครดิตอัตโนมัติ'
+              : data.error === 'AUTO_TOPUP_READINESS_REQUIRED'
+                ? 'ต้องกรอกชื่อบัญชีและเลขบัญชีรับเงินก่อนเปิดเติมเครดิตอัตโนมัติ'
+                : (data.error ?? `HTTP ${res.status}`),
         );
       }
       setSaved(true);

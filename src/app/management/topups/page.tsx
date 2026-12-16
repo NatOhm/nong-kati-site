@@ -31,6 +31,7 @@ interface TopupRow {
   methodLabel: string;
   reference: string | null;
   status: string;
+  failureReason: string | null;
 }
 
 interface TopupResponse {
@@ -43,6 +44,26 @@ const STATUS_TH: Record<string, string> = {
   pending: 'รอดำเนินการ',
   failed: 'ไม่สำเร็จ',
 };
+
+/** Why automatic verification parked a top-up for a human (never raw codes). */
+const REVIEW_REASON_TH: Record<string, string> = {
+  AMOUNT_MISMATCH: 'ยอดเงินไม่ตรง',
+  RECEIVER_MISMATCH: 'บัญชีผู้รับไม่ตรง',
+  RECEIVER_MISSING: 'ไม่พบบัญชีผู้รับ',
+  RECEIVER_UNPROVEN: 'ยืนยันบัญชีผู้รับไม่ได้',
+  RECEIVER_UNCONFIGURED: 'ร้านยังไม่ตั้งบัญชีรับ',
+  INVALID_SLIP: 'สลิปไม่ผ่านการตรวจ',
+  SLIP_DUPLICATE: 'สลิปซ้ำ',
+  SLIP_DELAYED: 'ธนาคารยังไม่พบสลิป',
+  SLIP_STALE: 'สลิปเก่าเกินกำหนด',
+  SLIP_TIME_FUTURE: 'เวลาบนสลิปผิดปกติ',
+};
+
+function reviewReasonLabel(raw: string | null): string | null {
+  if (!raw) return null;
+  if (raw.startsWith('DUPLICATE_REF')) return 'เลขอ้างอิงการโอนซ้ำ';
+  return REVIEW_REASON_TH[raw] ?? null;
+}
 
 export default function AdminTopupsPage(): React.JSX.Element {
   const [data, setData] = useState<TopupResponse | null>(null);
@@ -292,6 +313,11 @@ export default function AdminTopupsPage(): React.JSX.Element {
                     >
                       {STATUS_TH[t.status] ?? t.status}
                     </span>
+                    {t.status === 'pending' && reviewReasonLabel(t.failureReason) && (
+                      <p className="mt-1 text-[11px] text-fg-muted">
+                        {reviewReasonLabel(t.failureReason)}
+                      </p>
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     {t.status === 'pending' && !canApprove ? (

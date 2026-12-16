@@ -7,6 +7,8 @@ import { getAdminToken } from '@/lib/adminRequest';
 import { writeAuditLog } from '@/lib/auditLog';
 import { emailSender, isEmailDeliveryConfigured } from '@/lib/email/config';
 import { getPaymentCapability } from '@/lib/payment/capability';
+import { storeReceiverDigits } from '@/lib/payment/receiverPolicy';
+import { isSlipAutoVerifyEnabled } from '@/lib/payment/slipVerifyFlow';
 
 export const dynamic = 'force-dynamic';
 
@@ -253,6 +255,23 @@ export async function PUT(
         return NextResponse.json({ error: 'INVALID_ACCOUNT_NUMBER' }, { status: 400 });
       }
       next['accountNumber'] = v === '' ? null : v;
+    }
+    // Automatic credit needs the provider AND a provable receiving account.
+    // Refuse to turn it on otherwise so the store cannot promise instant
+    // credit that every slip would fail into manual review.
+    const mergedManual = { ...currentObj, ...next };
+    if (mergedManual['autoTopupEnabled'] === true) {
+      if (!isSlipAutoVerifyEnabled()) {
+        return NextResponse.json({ error: 'SLIP_VERIFIER_NOT_READY' }, { status: 400 });
+      }
+      const digits = storeReceiverDigits(
+        typeof mergedManual['accountNumber'] === 'string' ? mergedManual['accountNumber'] : null,
+      );
+      const holder =
+        typeof mergedManual['accountName'] === 'string' ? mergedManual['accountName'].trim() : '';
+      if (digits === '' || holder === '') {
+        return NextResponse.json({ error: 'AUTO_TOPUP_READINESS_REQUIRED' }, { status: 400 });
+      }
     }
   } else if (key === 'email') {
     // Only the template toggles live here. The transport (sender + API key)

@@ -80,6 +80,8 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       methodLabel: METHOD_TH[t.method] ?? t.method,
       reference: t.reference,
       status: t.status,
+      failureReason: t.failureReason ?? null,
+      slipVerifiedBy: t.slipVerifiedBy ?? null,
     })),
     summary: {
       completedTotal:

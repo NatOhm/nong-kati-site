@@ -12,6 +12,8 @@ import { slipTimeProblem } from '@/lib/payment/slipTimestamp';
 import { claimVerifiedSlip } from '@/lib/payment/verifiedSlipClaim';
 import { writeAuditLog } from '@/lib/auditLog';
 import { notifyTopUp } from '@/lib/notify';
+import { sendEmail } from '@/lib/email/resend';
+import { creditAdjustmentTemplate } from '@/lib/email/templates';
 
 export const dynamic = 'force-dynamic';
 
@@ -62,7 +64,8 @@ function isUniqueViolation(e: unknown): boolean {
  *    replay `failureReason = DUPLICATE_REF:<ref>` and the admin route refuses
  *    to approve that row.
  *
- * Body: multipart { amountThb, slip?: File, note?: string }.
+ * Body: multipart { amountThb, slip: File, note?: string }.
+ * The slip is mandatory: no slip means no top-up request is created.
  */
 export async function POST(req: NextRequest): Promise<NextResponse> {
   const token = req.cookies.get(COOKIE)?.value;
@@ -80,7 +83,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     amountRaw = String(form.get('amountThb') ?? '').trim();
     note = String(form.get('note') ?? '').trim();
     const file = form.get('slip');
-    if (file instanceof File && file.size > 0) {
+    if (!(file instanceof File) || file.size === 0) {
+      return NextResponse.json({ error: 'SLIP_REQUIRED' }, { status: 400 });
+    }
+    {
       if (file.size > MAX_SLIP_BYTES) {
         return NextResponse.json({ error: 'FILE_TOO_LARGE' }, { status: 413 });
       }
@@ -148,10 +154,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     select: { id: true, amountThb: true, status: true, createdAt: true },
   });
 
-  const pendingResponse = (message: string) =>
+  const pendingResponse = (message: string, state: 'manual_review' | 'duplicate' = 'manual_review') =>
     NextResponse.json(
       {
         success: true,
+        credited: false,
+        state,
         topup: {
           id: log.id,
           amountThb: Number(log.amountThb),
@@ -238,6 +246,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         .catch(() => {});
       return pendingResponse(
         'สลิปนี้ถูกใช้เติมเงิน/ชำระเงินไปแล้ว — ส่งเรื่องให้แอดมินตรวจสอบ',
+        'duplicate',
       );
     }
     console.error('[topup] could not record slip evidence:', e instanceof Error ? e.message : e);
@@ -292,17 +301,37 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       { isolationLevel: 'Serializable' },
     );
 
-    // After commit — a Discord outage must never undo a credit.
+    // After commit — a Discord or email outage must never undo a credit.
     void notifyTopUp({
       customerEmail: session.email,
       amountThb: amount,
       balanceAfterThb: balanceThb,
     });
+    let emailed = false;
+    try {
+      const template = creditAdjustmentTemplate({
+        amountThb: amount,
+        balanceThb,
+        note: 'เติมเครดิตอัตโนมัติจากสลิปโอนเงิน',
+      });
+      const sent = await sendEmail({
+        to: session.email,
+        subject: template.subject,
+        html: template.html,
+        text: template.text,
+      });
+      emailed = sent.success;
+      if (!sent.success) console.error('[topup] credit email not sent:', sent.error);
+    } catch (err) {
+      console.error('[topup] credit email threw:', err instanceof Error ? err.message : err);
+    }
 
     return NextResponse.json(
       {
         success: true,
         credited: true,
+        state: 'credited',
+        emailed,
         topup: {
           id: log.id,
           amountThb: amount,
@@ -331,6 +360,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         .catch(() => {});
       return pendingResponse(
         'สลิปนี้ถูกใช้เติมเงิน/ชำระเงินไปแล้ว — ส่งเรื่องให้แอดมินตรวจสอบ',
+        'duplicate',
       );
     }
     if (code === 'ALREADY_REVIEWED') {
