@@ -16,6 +16,7 @@ import {
   visibleNavHrefs,
   walkNav,
 } from '@/lib/adminNav';
+import { activeDestination } from '@/lib/adminWorkspaces';
 import { AdminRole, ALL_PERMISSIONS, ROLE_PERMISSIONS, type Permission } from '@/types/auth';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -201,7 +202,7 @@ describe('admin nav — structure', () => {
     expect(ADMIN_NAV.map(hrefOf)).toEqual(wantedSections(ALL_SECTIONS));
   });
 
-  it('covers every admin page except the entry door, login and dev-seed', () => {
+  it('covers primary admin pages and the Storefront child is registered with its parent', () => {
     const pages = managementPages();
     const navHrefs = collectNavHrefs();
     // /management is the entry redirect (added 1.1.8 — it used to 404). It is
@@ -211,10 +212,13 @@ describe('admin nav — structure', () => {
       '/management',
       '/management/dev-seed',
       '/management/login',
+      // The editor is opened from the Storefront page, under the same workspace.
+      '/management/storefront/artwork',
       // Tags are intentionally hidden from primary navigation (S1).
       '/management/tags',
     ]);
     for (const href of navHrefs) expect(pages, href).toContain(href);
+    expect(activeDestination('/management/storefront/artwork')?.href).toBe('/management/storefront');
   });
 
   it('only uses permissions that exist and that super_admin actually holds', () => {

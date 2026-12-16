@@ -18,7 +18,7 @@ import { expect, test } from '@playwright/test';
  * Runs on the desktop Chromium project only: it sets its own viewports, and the
  * two phone projects already exercise the same CSS at their fixed widths.
  */
-const WIDTHS = [320, 360, 390, 430];
+const WIDTHS = [320, 360, 390, 430, 768, 1440];
 const THEMES = ['light', 'dark'] as const;
 
 interface CardReport {
@@ -37,6 +37,7 @@ for (const theme of THEMES) {
       await page.setViewportSize({ width, height: 900 });
       await page.addInitScript((t) => {
         window.localStorage.setItem('nk-theme', t);
+        window.sessionStorage.setItem('nk-announcement-popup-seen', '1');
         document.documentElement.setAttribute('data-theme', t);
       }, theme);
       await page.goto('/');
@@ -130,8 +131,10 @@ for (const theme of THEMES) {
             const scale = Math.min(b.width / art.w, b.height / art.h);
             const dw = art.w * scale;
             const dh = art.h * scale;
-            const offX = b.left + (b.width - dw) / 2;
-            const offY = b.top + (b.height - dh) / 2;
+            const position = getComputedStyle(img).objectPosition.split(' ');
+            const factors = position.map((part) => part.endsWith('%') ? parseFloat(part) / 100 : 0.5);
+            const offX = b.left + (b.width - dw) * (factors[0] ?? 0.5);
+            const offY = b.top + (b.height - dh) * (factors[1] ?? 0.5);
             layers.push(
               new DOMRect(
                 offX + art.box.x0 * scale,

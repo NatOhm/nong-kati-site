@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, ShoppingCart } from 'lucide-react';
 
+import { cn } from '@/utils/cn';
 import { HomeArt } from '@/components/brand/HomeArt';
 import { HomePromoBadge, HomeScene } from '@/components/brand/HomeScene';
 import { hasPromoBannerCta, promoBannerVisible, type PromoBannerSettings } from '@/lib/promoBanner';
@@ -12,7 +13,13 @@ const APPROVED_HEADLINE = 'ดูหนัง ดูซีรีส์ ได้
  *  one is read through `id={…}` so a future twin mount could not dupe it. */
 export const PROMO_ANCHOR_ID = 'promo';
 
-export function PromoBanner({ settings }: { settings: PromoBannerSettings }): React.JSX.Element | null {
+export function PromoBanner({
+  settings,
+  artwork,
+}: {
+  settings: PromoBannerSettings;
+  artwork?: string | null | undefined;
+}): React.JSX.Element | null {
   if (!promoBannerVisible(settings)) return null;
 
   const showCta = hasPromoBannerCta(settings);
@@ -31,9 +38,16 @@ export function PromoBanner({ settings }: { settings: PromoBannerSettings }): Re
       id={PROMO_ANCHOR_ID}
       className="nk-promo-section scroll-mt-20 px-2 py-3 md:px-6 md:py-6"
     >
-      <div className="nk-promo relative mx-auto max-w-[1240px]">
-        <HomeScene scene="promo" className="nk-v2-promo-scene absolute inset-0" />
-        <HomePromoBadge />
+      <div className={cn('nk-promo relative mx-auto max-w-[1240px]', artwork && 'nk-promo--custom')}>
+        {artwork ? (
+          // eslint-disable-next-line @next/next/no-img-element -- local validated campaign art
+          <img src={artwork} alt="" loading="lazy" className="nk-promo-custom-art pointer-events-none absolute object-contain" />
+        ) : (
+          <>
+            <HomeScene scene="promo" className="nk-v2-promo-scene absolute inset-0" />
+            <HomePromoBadge />
+          </>
+        )}
 
         <div className="nk-promo-copy relative z-10">
           <div aria-hidden="true" className="nk-promo-lockup">

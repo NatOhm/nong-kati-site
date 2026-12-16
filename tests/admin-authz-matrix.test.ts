@@ -302,6 +302,9 @@ const ROUTE_COVERAGE: MatrixRow[] = [
     perm: 'settings:write',
     body: { enabled: false, headline: 'x' },
   },
+  { method: 'GET', path: '/settings/storefront-content', perm: 'settings:read' },
+  { method: 'PUT', path: '/settings/storefront-content', perm: 'settings:write', body: {} },
+  { method: 'POST', path: '/settings/storefront-content/image', perm: 'settings:write', body: {} },
   // Product frames — seasonal overlays for logo products, disabled by default
   { method: 'GET', path: '/settings/product-frames', perm: 'settings:read' },
   {

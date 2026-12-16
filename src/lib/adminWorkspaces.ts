@@ -278,6 +278,7 @@ export const ADMIN3_WORKSPACES: Admin3Workspace[] = [
         labelEn: 'Storefront content',
         href: '/management/storefront',
         relatedPaths: [
+          '/management/storefront/artwork',
           '/management/promo-banner',
           '/management/product-frames',
           '/management/og-share',
@@ -285,7 +286,7 @@ export const ADMIN3_WORKSPACES: Admin3Workspace[] = [
           '/management/faq',
         ],
         permission: 'settings:read',
-        hint: 'แบนเนอร์โปรโมชัน แถบประกาศ คำถามที่พบบ่อย (FAQ) ป้ายความน่าเชื่อถือ กรอบรูปสินค้า ธีม รูปแชร์ลิงก์ (OG)',
+        hint: 'ภาพหมวดหมู่ ป๊อปอัปประกาศ แบนเนอร์โปรโมชัน แถบประกาศ คำถามที่พบบ่อย (FAQ) ป้ายความน่าเชื่อถือ กรอบรูปสินค้า ธีม รูปแชร์ลิงก์ (OG)',
       },
     ],
   },

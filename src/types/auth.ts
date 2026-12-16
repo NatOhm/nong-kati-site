@@ -236,6 +236,9 @@ export const ROUTE_PERMISSIONS: Record<string, Permission[]> = {
   'GET /api/v1/admin/reports/customer-sales/export': ['reports:export'],
   'GET /api/v1/admin/settings/vat': ['settings:read'],
   'PUT /api/v1/admin/settings/vat': ['settings:write'],
+  'GET /api/v1/admin/settings/storefront-content': ['settings:read'],
+  'PUT /api/v1/admin/settings/storefront-content': ['settings:write'],
+  'POST /api/v1/admin/settings/storefront-content/image': ['settings:write'],
   'GET /api/v1/admin/settings/faq': ['settings:read'],
   'PUT /api/v1/admin/settings/faq': ['settings:write'],
   // Homepage trust badges ("ทำไมต้อง Nong-Kati?") — admin-editable copy

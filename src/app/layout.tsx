@@ -10,6 +10,8 @@ import { ThemeProvider } from '@/providers/ThemeProvider';
 import { CartProvider } from '@/providers/CartProvider';
 import { CustomerProfileProvider } from '@/components/layout/CustomerProfileProvider';
 import { CookieConsentBanner } from '@/components/pdpa/CookieConsentBanner';
+import { AnnouncementPopup } from '@/components/home/AnnouncementPopup';
+import { readStorefrontContent } from '@/lib/storefrontContentData';
 import { MobileBottomNav } from '@/components/home/MobileBottomNav';
 import { RouteProgress } from '@/components/layout/RouteProgress';
 import { ThemeVars } from '@/components/layout/ThemeVars';
@@ -28,6 +30,7 @@ import './globals.css';
 import './storefront-desktop.css';
 /* Production Evolution 01 — Living Hero motion layer (inert until data-ha-live). */
 import '@/styles/living-hero.css';
+import '@/styles/storefront-content.css';
 
 /**
  * Audit (2026-09-28) — CRITICAL: routes that Next prerenders at build time
@@ -123,10 +126,11 @@ export default async function RootLayout({
   // the announcement strip all come from SiteSetting, and none may block the
   // other's paint. The announcement is read here so the strip is in the server
   // HTML — a client fetch used to insert it after hydration and shift the page.
-  const [appearance, productFrameConfig, announcement] = await Promise.all([
+  const [appearance, productFrameConfig, announcement, storefrontContent] = await Promise.all([
     getAppearance(),
     getPublicProductFrameConfig(),
     getAnnouncement(),
+    readStorefrontContent().catch(() => null),
   ]);
   // Server request time, handed to the provider so the first client frame is
   // identical to the server HTML (a campaign boundary cannot cause a mismatch).
@@ -284,6 +288,7 @@ export default async function RootLayout({
                   </ProductFrameProvider>
                   {/* Sitewide mobile taskbar (hidden on /management by the component itself) */}
                   <MobileBottomNav />
+                  {storefrontContent?.content.popup.enabled && <AnnouncementPopup popup={storefrontContent.content.popup} />}
                 </CartProvider>
               </CustomerProfileProvider>
               <ToastMount />

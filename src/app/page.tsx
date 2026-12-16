@@ -13,6 +13,7 @@ import { HeroCarousel } from '@/components/home/HeroCarousel';
 import { HeroStage } from '@/components/home/HeroStage';
 import { StepsSection } from '@/components/home/StepsSection';
 import { CategoryShowcase } from '@/components/home/CategoryShowcase';
+import { readStorefrontContent } from '@/lib/storefrontContentData';
 import { PromoBanner } from '@/components/home/PromoBanner';
 import { FarewellSection } from '@/components/home/FarewellSection';
 import { FAQAccordion } from '@/components/home/FAQAccordion';
@@ -131,7 +132,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
   // the serial version measured 2.4 s of DB time on the homepage, the parallel
   // one ~1 s. allSettled keeps the old partial-degrade behaviour — one bad
   // fetcher no longer costs the sections that did load.
-  const [categoriesR, featuredR, heroR, statsR, faqR, trustR, promoR, storeR] =
+  const [categoriesR, featuredR, heroR, statsR, faqR, trustR, promoR, storeR, artworkR] =
     await Promise.allSettled([
       getCategoriesWithProductCounts(),
       getFeaturedProducts(),
@@ -141,6 +142,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
       getTrustBadgesSettings(),
       getPromoBannerSettings(),
       getStoreInfo(),
+      readStorefrontContent(),
     ] as const);
 
   const settle = <T,>(r: PromiseSettledResult<T>, fallback: T, label: string): T => {
@@ -152,6 +154,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
     return fallback;
   };
   const dbDown = [categoriesR, featuredR, statsR].some((r) => r.status === 'rejected');
+  const artwork = artworkR.status === 'fulfilled' ? artworkR.value.content : null;
   const categories = settle(categoriesR, [], 'categories');
   const featuredProducts = settle(featuredR, [], 'featured products');
   const heroSlides = settle(heroR, [], 'hero slides');
@@ -262,6 +265,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
             name: group.name,
             icon: group.icon,
             productCount: group.productCount,
+            bannerImage: artwork?.categoryImages[group.id],
           }))}
         />
       </div>
@@ -281,7 +285,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
        while the shop actually runs a campaign. */
     promo: (
       <div className="nk-home-promo">
-        <PromoBanner settings={promoBanner} />
+        <PromoBanner settings={promoBanner} artwork={artwork?.promoImage} />
       </div>
     ),
 
@@ -335,7 +339,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
             The admin-managed trust badges are drawn inside the stage, as the
             reference does, instead of as a second strip below it. */}
         <div className="nk-home-hero">
-          <HeroStage price={heroPrice} trust={trustBadges} />
+          <HeroStage price={heroPrice} trust={trustBadges} artwork={artwork?.heroImage} />
         </div>
 
         {/* Approved desktop order (Desktop Correction 01) is the DOM order:

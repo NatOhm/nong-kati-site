@@ -150,12 +150,12 @@ describe('C · category artwork cannot be suppressed by product artwork', () => 
     expect(PAGE).not.toContain('imageUrl: group.imageUrl');
   });
 
-  it('always plans an environment, whatever the catalogue images are', () => {
+  it('binds banner images only from the explicit storefront settings', () => {
     // The plan used to short-circuit to `null` when a category carried an
     // image, which is how binding product images blanked the band.
     expect(SHOWCASE).not.toMatch(/if \(item\.imageUrl\) return null/);
-    expect(SHOWCASE).toContain('const plan = items.map((item, i) => {');
-    expect(SHOWCASE).toContain('const detected = categoryArtGroup(item.slug);');
+    expect(SHOWCASE).toContain('categoryArtGroup(item.slug) ?? categoryArtGroup(item.name)');
+    expect(PAGE).toContain('bannerImage: artwork?.categoryImages[group.id]');
   });
 
   it('keeps a genuine administrator artwork slot, rendered as the badge', () => {
@@ -180,14 +180,8 @@ describe('D · semantic category mapping', () => {
     expect(categoryArtGroup('unclassified')).toBeNull();
   });
 
-  it('uses a dedicated responsive V2 scene and verified mark for each featured category', () => {
-    expect(SHOWCASE).toContain("streaming: { scene: 'category-streaming' }");
-    expect(SHOWCASE).toContain("music: { scene: 'category-music' }");
-    expect(SHOWCASE).toContain("chinese: { scene: 'category-chinese-apps' }");
-    expect(SHOWCASE).toContain("return 'he-05-spotify-badge'");
-    // The Bilibili plate replaced the old YouTube fallback, and the lantern is
-    // decoration inside the scene instead of the chip mark.
-    expect(SHOWCASE).not.toMatch(/group === 'chinese'\) return null/);
-    expect(SHOWCASE).toMatch(/group === 'chinese'\) return 'he-05-bilibili-badge'/);
+  it('does not infer commercial app marks from a generic category', () => {
+    expect(SHOWCASE).not.toMatch(/he-05-(netflix|spotify|bilibili)/);
+    expect(SHOWCASE).toContain('const Icon = mascot?.icon');
   });
 });
