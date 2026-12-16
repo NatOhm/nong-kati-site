@@ -133,7 +133,7 @@ describe('admin credit adjustment → customer email', () => {
   });
 
   it('E2: a deduction is emailed as a deduction, not as a top-up', async () => {
-    await patchCredit(-50);
+    await patchCredit(-50, 'หักเครดิตทดสอบ');
 
     const sent = emailMock.sendEmail.mock.calls[0]?.[0] as { subject: string };
     expect(sent.subject).toContain('หักเครดิต');
@@ -143,7 +143,7 @@ describe('admin credit adjustment → customer email', () => {
   it('E3: a mail failure keeps the adjustment committed and says emailed:false', async () => {
     emailMock.sendEmail.mockResolvedValue({ success: false, error: 'EMAIL_NOT_CONFIGURED' });
 
-    const { status, body } = await patchCredit(500);
+    const { status, body } = await patchCredit(500, 'ทดสอบส่งอีเมลไม่สำเร็จ');
 
     expect(status).toBe(200);
     expect(body['success']).toBe(true);
@@ -156,7 +156,7 @@ describe('admin credit adjustment → customer email', () => {
     const errSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     emailMock.sendEmail.mockRejectedValue(new Error('socket hang up'));
 
-    const { status, body } = await patchCredit(500);
+    const { status, body } = await patchCredit(500, 'ทดสอบอีเมลล้มเหลว');
 
     expect(status).toBe(200);
     expect(body['emailed']).toBe(false);
@@ -165,7 +165,7 @@ describe('admin credit adjustment → customer email', () => {
 
   it('E4: a rejected adjustment sends nothing at all', async () => {
     // 620.50 − 700 = −79.50: refused under the lock, before any write.
-    const { status, body } = await patchCredit(-700);
+    const { status, body } = await patchCredit(-700, 'ทดสอบยอดไม่พอ');
 
     expect(status).toBe(400);
     expect(body['error']).toBe('INSUFFICIENT_BALANCE');
@@ -189,13 +189,13 @@ describe('admin credit adjustment → customer email', () => {
       idempotencyFingerprint: creditAdjustmentFingerprint({
         customerId: 'cust-1',
         amount2: 500,
-        note: null,
+        note: 'ทดสอบส่งซ้ำ',
         adminId: 'admin-super_admin',
       }),
       customer: { email: CUSTOMER.email, walletBalanceThb: '1120.50' },
     });
 
-    const { status, body } = await patchCredit(500, undefined, key);
+    const { status, body } = await patchCredit(500, 'ทดสอบส่งซ้ำ', key);
 
     expect(status).toBe(200);
     expect(body['replayed']).toBe(true);
@@ -205,5 +205,15 @@ describe('admin credit adjustment → customer email', () => {
     expect(prismaMock.topUpLog.create).not.toHaveBeenCalled();
     expect(emailMock.sendEmail).not.toHaveBeenCalled();
     expect(notifyMock.notifyTopUp).not.toHaveBeenCalled();
+  });
+
+  it('E7: a manual adjustment without a non-blank reason is refused before any write', async () => {
+    const missing = await patchCredit(500, '   ');
+
+    expect(missing.status).toBe(400);
+    expect(missing.body['error']).toBe('NOTE_REQUIRED');
+    expect(prismaMock.$transaction).not.toHaveBeenCalled();
+    expect(prismaMock.topUpLog.create).not.toHaveBeenCalled();
+    expect(emailMock.sendEmail).not.toHaveBeenCalled();
   });
 });

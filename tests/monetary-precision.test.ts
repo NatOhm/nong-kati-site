@@ -30,7 +30,7 @@ import { adminAdjustCustomerCredit } from '@/api/adminCustomers';
 const KEY = 'precision-test-key-0001';
 
 function adjust(amount: unknown) {
-  return adminAdjustCustomerCredit('cus-1', amount, undefined, 'adm-1', 'adm@test.local', KEY);
+  return adminAdjustCustomerCredit('cus-1', amount, 'precision test', 'adm-1', 'adm@test.local', KEY);
 }
 
 describe('wallet adjustment precision', () => {

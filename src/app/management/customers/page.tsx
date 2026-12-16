@@ -182,6 +182,7 @@ export default function AdminCustomersPage(): React.JSX.Element {
 
   const [creditAmount, setCreditAmount] = useState('');
   const [creditNote, setCreditNote] = useState('');
+  const [creditError, setCreditError] = useState<string | null>(null);
   const [confirmCredit, setConfirmCredit] = useState(false);
   const [confirmBlock, setConfirmBlock] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -240,6 +241,7 @@ export default function AdminCustomersPage(): React.JSX.Element {
     setDetailLoading(true);
     setCreditAmount('');
     setCreditNote('');
+    setCreditError(null);
     setNotice(null);
     try {
       const [detailResult, historyResult, ledgerResult] = await Promise.all([
@@ -271,18 +273,40 @@ export default function AdminCustomersPage(): React.JSX.Element {
     setHistory(null);
     setLedger(null);
     setDetailError(null);
+    setCreditError(null);
     setConfirmCredit(false);
     setConfirmBlock(false);
   };
 
   const amountValue = Number(creditAmount);
-  const amountValid = Number.isFinite(amountValue) && amountValue !== 0;
+  const amountFinite = creditAmount.trim() !== '' && Number.isFinite(amountValue);
+  const amountPrecisionOk =
+    amountFinite && Math.abs(amountValue * 100 - Math.round(amountValue * 100)) <= 1e-6;
+  const amountValid =
+    amountFinite && amountValue !== 0 && amountPrecisionOk && Math.abs(amountValue) <= 1_000_000;
+  const amountError =
+    creditAmount.trim() === ''
+      ? null
+      : !amountFinite
+        ? 'กรุณาใส่จำนวนเป็นตัวเลข'
+        : Math.abs(amountValue) > 1_000_000
+          ? 'จำนวนต้องไม่เกิน ฿1,000,000'
+          : !amountPrecisionOk
+            ? 'ใส่ทศนิยมได้ไม่เกิน 2 ตำแหน่ง'
+            : amountValue === 0
+              ? 'จำนวนต้องไม่เป็นศูนย์'
+              : null;
+  const noteValid = creditNote.trim().length > 0;
   const balanceNow = ledger?.walletBalanceThb ?? detail?.walletBalanceThb ?? 0;
   const balanceAfter = Math.round((balanceNow + (amountValid ? amountValue : 0)) * 100) / 100;
 
   const submitCredit = async (): Promise<void> => {
     if (!detail || !amountValid) return;
     const note = creditNote.trim();
+    if (!note) {
+      setCreditError('กรุณาระบุเหตุผลสำหรับการปรับเครดิต');
+      return;
+    }
     const prior = creditSubmissionRef.current;
     const key =
       prior &&
@@ -324,12 +348,16 @@ export default function AdminCustomersPage(): React.JSX.Element {
         replayed?: boolean;
       }>(res);
       if (!res.ok) {
-        setNotice(
+        setCreditError(
           data.error === 'INSUFFICIENT_BALANCE'
             ? 'ยอดเครดิตไม่พอสำหรับหัก — ไม่มีรายการใดถูกบันทึก'
-            : data.error === 'IDEMPOTENCY_KEY_REUSED'
-              ? 'คีย์รายการนี้ถูกใช้กับรายละเอียดอื่นแล้ว — ตรวจจำนวน เหตุผล และลูกค้า แล้วทำรายการใหม่'
-              : `ทำรายการไม่สำเร็จ: ${data.error ?? `HTTP ${res.status}`}`,
+            : data.error === 'NOTE_REQUIRED'
+              ? 'กรุณาระบุเหตุผลสำหรับการปรับเครดิต'
+              : data.error === 'INVALID_PRECISION'
+                ? 'จำนวนเงินมีทศนิยมเกิน 2 ตำแหน่ง — ไม่มีรายการใดถูกบันทึก'
+                : data.error === 'IDEMPOTENCY_KEY_REUSED'
+                  ? 'คีย์รายการนี้ถูกใช้กับรายละเอียดอื่นแล้ว — ตรวจจำนวน เหตุผล และลูกค้า แล้วทำรายการใหม่'
+                  : `ทำรายการไม่สำเร็จ: ${data.error ?? `HTTP ${res.status}`}`,
         );
         return;
       }
@@ -339,6 +367,7 @@ export default function AdminCustomersPage(): React.JSX.Element {
             data.emailed ? ' · ส่งอีเมลแจ้งลูกค้าแล้ว' : ' · ยังส่งอีเมลไม่ได้'
           }`;
       creditSubmissionRef.current = null;
+      setCreditError(null);
       setConfirmCredit(false);
       setCreditAmount('');
       setCreditNote('');
@@ -351,7 +380,7 @@ export default function AdminCustomersPage(): React.JSX.Element {
       // The request may have committed even though no response arrived. Keep
       // the key and tell the operator to retry the SAME submission; the server
       // will replay it instead of crediting twice.
-      setNotice(
+      setCreditError(
         'ส่งคำขอไม่สำเร็จ — ผลลัพธ์ยังไม่แน่ชัด กด “ยืนยัน” อีกครั้งเพื่อส่งรายการเดิมซ้ำ ระบบจะไม่เพิ่มเครดิตซ้ำ',
       );
     } finally {
@@ -626,20 +655,33 @@ export default function AdminCustomersPage(): React.JSX.Element {
                     type="number"
                     step="0.01"
                     value={creditAmount}
-                    onChange={(event) => setCreditAmount(event.target.value)}
+                    onChange={(event) => {
+                      setCreditAmount(event.target.value);
+                      setCreditError(null);
+                    }}
                     placeholder="+100 หรือ -50"
+                    aria-invalid={Boolean(amountError)}
                     className="h-9 w-32 rounded-[6px] border border-line bg-surface-elevated px-2 text-sm text-fg"
                   />
+                  {amountError && (
+                    <p className="mt-1 text-xs font-medium text-fg-error">{amountError}</p>
+                  )}
                 </div>
                 <div className="min-w-[10rem] flex-1">
                   <label htmlFor="credit-note" className="mb-1 block text-xs font-medium text-fg-muted">
-                    เหตุผล (ไม่บังคับ)
+                    เหตุผล (ต้องระบุ)
                   </label>
                   <input
                     id="credit-note"
                     type="text"
+                    required
+                    aria-required="true"
+                    maxLength={200}
                     value={creditNote}
-                    onChange={(event) => setCreditNote(event.target.value)}
+                    onChange={(event) => {
+                      setCreditNote(event.target.value);
+                      setCreditError(null);
+                    }}
                     placeholder="เช่น ชดเชยโค้ดใช้งานไม่ได้"
                     className="h-9 w-full rounded-[6px] border border-line bg-surface-elevated px-2 text-sm text-fg"
                   />
@@ -647,8 +689,11 @@ export default function AdminCustomersPage(): React.JSX.Element {
                 <Admin3Button
                   size="sm"
                   variant="primary"
-                  disabled={!amountValid || !can('customers:credit')}
-                  onClick={() => setConfirmCredit(true)}
+                  disabled={!amountValid || !noteValid || !can('customers:credit')}
+                  onClick={() => {
+                    setCreditError(null);
+                    setConfirmCredit(true);
+                  }}
                 >
                   ตรวจสอบก่อนบันทึก
                 </Admin3Button>
@@ -851,7 +896,11 @@ export default function AdminCustomersPage(): React.JSX.Element {
         tone={amountValue < 0 ? 'danger' : 'primary'}
         confirmLabel={amountValue < 0 ? 'ยืนยันหักเครดิต' : 'ยืนยันเพิ่มเครดิต'}
         busy={busy}
-        onCancel={() => setConfirmCredit(false)}
+        error={creditError}
+        onCancel={() => {
+          setConfirmCredit(false);
+          setCreditError(null);
+        }}
         onConfirm={() => void submitCredit()}
         target={[
           { label: 'ลูกค้า', value: detail ? `${detail.fullName || '—'} · ${detail.email}` : '—' },

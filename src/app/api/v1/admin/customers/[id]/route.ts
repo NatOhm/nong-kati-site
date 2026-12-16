@@ -71,7 +71,8 @@ export async function PATCH(
 
   const { id } = await ctx.params;
 
-  // Wallet credit adjustment — {action:'credit', amountThb, note?}.
+  // Wallet credit adjustment — {action:'credit', amountThb, note, idempotencyKey}.
+  // A non-blank note (reason) is required for every manual adjustment.
   //
   // The route-level gate above is customers:write because a tier edit is an
   // ordinary customer write. Moving a balance is a DIFFERENT authority
@@ -85,10 +86,12 @@ export async function PATCH(
         { status: 403 },
       );
     }
+    const creditNote =
+      typeof b['note'] === 'string' ? b['note'].trim().slice(0, 200) : undefined;
     const result = await adminAdjustCustomerCredit(
       id,
       b['amountThb'],
-      typeof b['note'] === 'string' ? b['note'] : undefined,
+      creditNote,
       check.payload?.sub ?? 'unknown',
       check.payload?.email ?? 'unknown',
       typeof b['idempotencyKey'] === 'string' ? b['idempotencyKey'] : undefined,
@@ -138,7 +141,7 @@ export async function PATCH(
       const template = creditAdjustmentTemplate({
         amountThb: result.amountThb,
         balanceThb: result.balanceThb,
-        note: typeof b['note'] === 'string' ? b['note'] : undefined,
+        note: creditNote,
       });
       const sent = await sendEmail({
         to: result.customerEmail,

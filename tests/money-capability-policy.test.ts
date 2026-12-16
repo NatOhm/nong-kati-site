@@ -95,7 +95,7 @@ async function callCreditRoute(role: 'order_manager' | 'super_admin'): Promise<n
   const req = new NextRequest('http://localhost/api/v1/admin/customers/cus-1', {
     method: 'PATCH',
     headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ action: 'credit', amountThb: 10, idempotencyKey: 'policy-test-key-01' }),
+    body: JSON.stringify({ action: 'credit', amountThb: 10, note: 'policy test', idempotencyKey: 'policy-test-key-01' }),
   });
   const { PATCH } = await import('@/app/api/v1/admin/customers/[id]/route');
   const res = await PATCH(req, { params: Promise.resolve({ id: 'cus-1' }) });
@@ -131,6 +131,24 @@ describe('route enforcement matches the policy', () => {
   it('super_admin passes the credit gate', async () => {
     // Past the guard, prisma is reached (and throws) — not a 401/403.
     await expect(callCreditRoute('super_admin')).rejects.toThrow('PRISMA_REACHED');
+  });
+
+  it('rejects a credit adjustment without a reason before touching prisma', async () => {
+    const token = await issueAdminJwt(
+      'admin-super_admin',
+      'super_admin@test.local',
+      'super_admin',
+      ROLE_PERMISSIONS['super_admin'],
+    );
+    const req = new NextRequest('http://localhost/api/v1/admin/customers/cus-1', {
+      method: 'PATCH',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ action: 'credit', amountThb: 10, idempotencyKey: 'policy-test-key-02' }),
+    });
+    const { PATCH } = await import('@/app/api/v1/admin/customers/[id]/route');
+    const res = await PATCH(req, { params: Promise.resolve({ id: 'cus-1' }) });
+    expect(res.status).toBe(400);
+    expect(((await res.json()) as { error?: string }).error).toBe('NOTE_REQUIRED');
   });
 
   it('support_agent cannot approve a deposit', async () => {
