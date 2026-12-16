@@ -328,7 +328,6 @@ export default function AdminDashboardPage(): React.JSX.Element {
   return (
     <AdminShell
       staffRole="super_admin"
-      notificationCount={(slipQueue?.count ?? 0) + (blockedQueue?.count ?? 0)}
       breadcrumbs={[{ label: 'ภาพรวม' }, { label: 'แดชบอร์ด' }]}
     >
       <div className="space-y-[15px]">

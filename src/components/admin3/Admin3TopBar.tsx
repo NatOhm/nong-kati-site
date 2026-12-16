@@ -4,7 +4,7 @@
  * Admin 3.0 top bar — laid out from the approved V2 prototype.
  *
  * The prototype draws one row on the paper surface: the rail toggle, the
- * breadcrumb, then menu search, the notification count and the signed-in
+ * breadcrumb, then menu search, the notification center and the signed-in
  * account. Every control is a 34 px outlined square with an 8 px radius, and
  * the account is an avatar plus name and role. The secondary operational
  * controls (theme, storefront, sign-out) keep the same square so the row reads
@@ -17,7 +17,7 @@
 import { useCallback, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Bell, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Store } from 'lucide-react';
+import { LogOut, Menu, PanelLeftClose, PanelLeftOpen, Store } from 'lucide-react';
 
 import { useToast } from '@/hooks/useToast';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
@@ -27,12 +27,12 @@ import { admin3Breadcrumbs } from '@/lib/adminWorkspaces';
 import { cn } from '@/utils/cn';
 import { type AdminRole } from '@/types/auth';
 import { NavSearch } from './NavSearch';
+import { AdminNotificationCenter } from './AdminNotificationCenter';
 
 export interface Admin3TopBarProps {
   staffName: string;
   /** null until `/me` verifies a role: no role label and no menu search then. */
   staffRole: AdminRole | null;
-  notificationCount?: number;
   /** Page-supplied trail. When omitted the workspace trail is derived. */
   breadcrumbs?: { label: string; href?: string }[];
   /** Opens the off-canvas drawer below `md`. */
@@ -59,7 +59,6 @@ const SQUARE =
 export function Admin3TopBar({
   staffName,
   staffRole,
-  notificationCount = 0,
   breadcrumbs,
   onSidebarToggle,
   sidebarCollapsed = false,
@@ -159,19 +158,7 @@ export function Admin3TopBar({
 
         <ThemeToggle className={cn(SQUARE, 'hidden lg:grid')} />
 
-        <Link
-          href="/management/tickets"
-          className={cn(SQUARE, 'relative')}
-          aria-label={`ข้อความลูกค้า (${notificationCount})`}
-          title="เปิดข้อความลูกค้า"
-        >
-          <Bell size={17} strokeWidth={1.65} aria-hidden="true" />
-          {notificationCount > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-crimson-500 px-1 text-[10px] font-bold leading-none text-white">
-              {notificationCount > 9 ? '9+' : notificationCount}
-            </span>
-          )}
-        </Link>
+        <AdminNotificationCenter />
 
         {/* Identity + role: the role is the reason a button may be missing, so
             it stays visible from md up rather than hidden in a menu. */}

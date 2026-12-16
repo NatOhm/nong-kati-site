@@ -56,7 +56,6 @@ export interface Admin3ShellProps {
   staffName?: string;
   /** Placeholder only. Never rendered as a role before /me verifies one. */
   staffRole: AdminRole;
-  notificationCount?: number;
   breadcrumbs?: { label: string; href?: string }[];
   className?: string;
 }
@@ -70,7 +69,6 @@ export function Admin3Shell({
   children,
   staffName: staffNameProp,
   staffRole: staffRoleProp,
-  notificationCount = 0,
   breadcrumbs,
   className,
 }: Admin3ShellProps): React.JSX.Element {
@@ -140,33 +138,6 @@ export function Admin3Shell({
       cancelled = true;
     };
   }, [attempt]);
-
-  // Global support badge: cheap poll, paused while the tab is hidden, and it
-  // can never break the shell.
-  const [supportUnread, setSupportUnread] = useState(0);
-  useEffect(() => {
-    let cancelled = false;
-    const refresh = async (): Promise<void> => {
-      if (document.visibilityState === 'hidden') return;
-      try {
-        const response = await adminFetch('/api/v1/admin/tickets/unread');
-        if (!response.ok) return;
-        const data = (await response.json()) as { unread?: number };
-        if (!cancelled) setSupportUnread(Math.max(0, Number(data.unread ?? 0) || 0));
-      } catch {
-        /* badge only */
-      }
-    };
-    void refresh();
-    const timer = window.setInterval(() => void refresh(), 30_000);
-    const onVisible = (): void => void refresh();
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      cancelled = true;
-      window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', onVisible);
-    };
-  }, []);
 
   const toggleSidebar = useCallback(() => {
     setSidebarCollapsed((previous) => {
@@ -263,7 +234,6 @@ export function Admin3Shell({
         <Admin3TopBar
           staffName={staffName}
           staffRole={staffRole}
-          notificationCount={notificationCount + supportUnread}
           {...(breadcrumbs ? { breadcrumbs } : {})}
           onSidebarToggle={() => setMobileNavOpen(true)}
           sidebarCollapsed={sidebarCollapsed}

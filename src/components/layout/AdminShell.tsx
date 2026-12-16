@@ -23,7 +23,6 @@ export interface AdminShellProps {
    */
   staffName?: string;
   staffRole: AdminRole;
-  notificationCount?: number;
   breadcrumbs?: { label: string; href?: string }[];
   className?: string;
 }
@@ -32,14 +31,12 @@ export function AdminShell({
   children,
   staffName,
   staffRole,
-  notificationCount = 0,
   breadcrumbs,
   className,
 }: AdminShellProps): React.JSX.Element {
   return (
     <Admin3Shell
       staffRole={staffRole}
-      notificationCount={notificationCount}
       {...(staffName ? { staffName } : {})}
       {...(breadcrumbs ? { breadcrumbs } : {})}
       {...(className ? { className } : {})}

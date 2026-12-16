@@ -195,7 +195,7 @@ async function slipQueue(): Promise<OpsQueueView> {
       title: order.orderNumber,
       meta: `${order.items[0]?.productNameTh ?? 'ไม่ทราบสินค้า'} · ${order.items[0]?.quantity ?? 0} หน่วย`,
       waitingSince: (order.slipUploadedAt ?? order.createdAt).toISOString(),
-      href: `/management/orders?queue=slip`,
+      href: `/management/orders?queue=slip&order=${encodeURIComponent(order.id)}`,
     })),
   };
 }
@@ -242,7 +242,7 @@ async function deliveryQueues(): Promise<{ blocked: OpsQueueView; ready: OpsQueu
           ? `ของไม่พอส่ง · ${order.items[0]?.productNameTh ?? 'ไม่ทราบสินค้า'}`
           : `${order.items[0]?.productNameTh ?? 'ไม่ทราบสินค้า'} · ${order.items.reduce((sum, line) => sum + line.quantity, 0)} หน่วย`,
       waitingSince: order.createdAt.toISOString(),
-      href: QUEUE_HREF[id],
+      href: `/management/orders?queue=${id}&order=${encodeURIComponent(order.id)}`,
     })),
   });
 
@@ -285,7 +285,7 @@ async function messageQueue(): Promise<OpsQueueView> {
       title: ticket.ticketNumber,
       meta: ticket.subject,
       waitingSince: (ticket.messages[0]?.createdAt ?? ticket.createdAt).toISOString(),
-      href: QUEUE_HREF.messages,
+      href: `/management/tickets?unread=1&ticket=${encodeURIComponent(ticket.id)}`,
     })),
   };
 }
