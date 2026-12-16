@@ -244,7 +244,7 @@ export function Admin3Shell({
   const staffName = identity?.fullName ?? staffNameProp ?? 'แอดมิน';
 
   return (
-    <div className="admin-shell flex h-screen overflow-hidden bg-surface-base">
+    <div className="admin-shell relative flex h-screen overflow-hidden bg-surface-base">
       {staffRole ? (
         <Admin3Sidebar
           role={staffRole}
