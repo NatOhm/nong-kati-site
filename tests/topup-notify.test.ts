@@ -69,7 +69,7 @@ async function patchCredit(
   const req = new NextRequest('http://localhost/api/v1/admin/customers/cust-1', {
     method: 'PATCH',
     headers: { authorization: `Bearer ${bearer}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ action: 'credit', amountThb, idempotencyKey }),
+    body: JSON.stringify({ action: 'credit', amountThb, note: 'ทดสอบแจ้งเตือน', idempotencyKey }),
   });
   const handler = mod['PATCH'] as (
     r: NextRequest,
@@ -161,7 +161,7 @@ describe('top-up notification (พบการเติมเงินเข้�
       idempotencyFingerprint: creditAdjustmentFingerprint({
         customerId: CUSTOMER.id,
         amount2: 500,
-        note: null,
+        note: 'ทดสอบแจ้งเตือน',
         adminId: 'admin-super_admin',
       }),
       customer: { email: CUSTOMER.email, walletBalanceThb: '1120.50' },

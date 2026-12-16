@@ -707,6 +707,8 @@ export interface Admin3ConfirmDialogProps {
   cancelLabel?: string;
   tone?: 'danger' | 'primary';
   busy?: boolean;
+  /** Server or validation error to show inside the dialog, e.g. rejection. */
+  error?: string | null;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -725,6 +727,7 @@ export function Admin3ConfirmDialog({
   cancelLabel = 'ยกเลิก',
   tone = 'danger',
   busy = false,
+  error = null,
   onConfirm,
   onCancel,
 }: Admin3ConfirmDialogProps): React.JSX.Element | null {
@@ -814,6 +817,14 @@ export function Admin3ConfirmDialog({
               </div>
             ))}
           </dl>
+          {error && (
+            <p
+              role="alert"
+              className="rounded-[8px] border border-[#e8c4bb] bg-[#f7e2db] px-3 py-2 text-xs font-medium text-[#892f22]"
+            >
+              {error}
+            </p>
+          )}
           <div>
             <p className="mb-1 font-medium text-fg">ผลที่จะเกิดขึ้น</p>
             <ul className="list-disc space-y-1 pl-5 text-fg-secondary">

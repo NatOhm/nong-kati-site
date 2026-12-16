@@ -299,7 +299,8 @@ const REPLAY_SELECT = {
 
 /**
  * Admin wallet credit — add (or, with a negative amount, deduct) store
- * credit for a customer.
+ * credit for a customer. Every manual adjustment requires a non-blank reason
+ * so the ledger and audit trail explain why the balance moved.
  *
  * Idempotency: one key per confirmed submission. A retry of a committed
  * submission replays the stored result and moves no money; the same key with
@@ -347,7 +348,12 @@ export async function adminAdjustCustomerCredit(
     return { success: false, error: 'IDEMPOTENCY_KEY_INVALID' };
   }
 
-  const noteValue = note ? note.slice(0, 200) : null;
+  // A manual balance movement needs a written reason: the ledger reference and
+  // audit note are the only explanation a later reviewer can rely on.
+  const noteValue = typeof note === 'string' ? note.trim().slice(0, 200) : '';
+  if (!noteValue) {
+    return { success: false, error: 'NOTE_REQUIRED' };
+  }
   const fingerprint = creditAdjustmentFingerprint({
     customerId,
     amount2,
