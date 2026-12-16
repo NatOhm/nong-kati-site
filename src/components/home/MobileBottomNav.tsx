@@ -1,17 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Headset, Home, LayoutGrid, ShieldCheck, Tag, User, UserCog } from 'lucide-react';
+import { Headset, Home, LayoutGrid, Tag, User } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { useCustomerSession } from '@/components/layout/useCustomerSession';
-import {
-  useAdminIdentity,
-  ADMIN_ROLE_LABELS,
-  formatLastLogin,
-} from '@/components/layout/useAdminIdentity';
-
 /**
  * Mobile taskbar — the client's five-item navigation (2026-12-03).
  *
@@ -37,13 +31,7 @@ export function MobileBottomNav(): React.JSX.Element | null {
   const pathname = usePathname();
   const sessionState = useCustomerSession();
   const isAuthenticated = sessionState === 'authed';
-  // Admin session present → บัญชี opens a chooser mirroring the desktop
-  // ProfileMenu: identity + recent activity, then dashboard vs admin profile.
-  // The management layout handles expiry/redirect itself on arrival.
-  const { isAdmin, identity: adminIdentity } = useAdminIdentity();
-  const [adminMenuOpen, setAdminMenuOpen] = useState(false);
   const [hash, setHash] = useState('');
-  const adminMenuRef = useRef<HTMLDivElement>(null);
 
   // `/#promo` is the only hash destination, so the taskbar tracks it to keep
   // its active state honest on the homepage.
@@ -53,19 +41,6 @@ export function MobileBottomNav(): React.JSX.Element | null {
     window.addEventListener('hashchange', sync);
     return () => window.removeEventListener('hashchange', sync);
   }, [pathname]);
-
-  useEffect(() => setAdminMenuOpen(false), [pathname]);
-
-  useEffect(() => {
-    if (!adminMenuOpen) return;
-    const onDoc = (e: MouseEvent) => {
-      if (adminMenuRef.current && !adminMenuRef.current.contains(e.target as Node)) {
-        setAdminMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', onDoc);
-    return () => document.removeEventListener('mousedown', onDoc);
-  }, [adminMenuOpen]);
 
   // Sitewide taskbar except the admin panel (which has its own chrome).
   if (pathname?.startsWith('/management')) return null;
@@ -152,76 +127,14 @@ export function MobileBottomNav(): React.JSX.Element | null {
           <span className="text-[10px] font-medium leading-tight">ช่วยเหลือ</span>
         </Link>
 
-        {isAdmin ? (
-          <div ref={adminMenuRef} className="relative flex flex-1 basis-0">
-            <button
-              type="button"
-              onClick={() => setAdminMenuOpen((o) => !o)}
-              aria-expanded={adminMenuOpen}
-              aria-haspopup="menu"
-              aria-label="เมนูผู้ดูแลระบบ"
-              className={itemClass(adminMenuOpen || isActive('/account'))}
-            >
-              <User size={23} strokeWidth={adminMenuOpen ? 2.4 : 1.7} aria-hidden="true" />
-              <span className={cn('text-[10px] leading-tight', adminMenuOpen ? 'font-bold' : 'font-medium')}>
-                บัญชี
-              </span>
-            </button>
-
-            {adminMenuOpen && (
-              <div
-                role="menu"
-                aria-label="เมนูผู้ดูแลระบบ"
-                className="clay-card suggest-drop absolute bottom-full right-0 z-50 mb-2 w-64 rounded-2xl p-2"
-              >
-                {adminIdentity && (
-                  <div className="border-b border-line-subtle px-3 pb-2.5 pt-1.5">
-                    <p className="truncate text-sm font-bold text-fg">{adminIdentity.fullName}</p>
-                    <p className="truncate text-xs text-fg-secondary">
-                      {adminIdentity.email} · {ADMIN_ROLE_LABELS[adminIdentity.role]}
-                    </p>
-                    {adminIdentity.lastLoginAt && (
-                      <p className="mt-1 text-[11px] text-fg-secondary">
-                        เข้าสู่ระบบล่าสุด: {formatLastLogin(adminIdentity.lastLoginAt)}
-                      </p>
-                    )}
-                    {typeof adminIdentity.activeSessions === 'number' && (
-                      <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-fg-secondary">
-                        <span className="inline-block h-1.5 w-1.5 rounded-full bg-jade-500" />
-                        Sessions ที่ใช้งานอยู่: {adminIdentity.activeSessions}
-                      </p>
-                    )}
-                  </div>
-                )}
-                <Link
-                  href="/management/dashboard"
-                  role="menuitem"
-                  onClick={() => setAdminMenuOpen(false)}
-                  className="flex min-h-[44px] items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-fg-brand-strong transition-colors hover:bg-surface-sunken"
-                >
-                  <ShieldCheck size={16} /> เข้าหน้าแอดมิน
-                </Link>
-                <Link
-                  href="/management/settings?tab=security"
-                  role="menuitem"
-                  onClick={() => setAdminMenuOpen(false)}
-                  className="flex min-h-[44px] items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-fg-secondary transition-colors hover:bg-surface-sunken hover:text-fg"
-                >
-                  <UserCog size={16} /> โปรไฟล์ผู้ดูแล (รหัสผ่าน/2FA)
-                </Link>
-              </div>
-            )}
-          </div>
-        ) : (
-          <Link
-            href={accountHref}
-            className={itemClass(isActive('/account'))}
-            aria-current={isActive('/account') ? 'page' : undefined}
-          >
-            <User size={23} strokeWidth={1.7} aria-hidden="true" />
-            <span className="text-[10px] font-medium leading-tight">บัญชี</span>
-          </Link>
-        )}
+        <Link
+          href={accountHref}
+          className={itemClass(isActive('/account'))}
+          aria-current={isActive('/account') ? 'page' : undefined}
+        >
+          <User size={23} strokeWidth={1.7} aria-hidden="true" />
+          <span className="text-[10px] font-medium leading-tight">บัญชี</span>
+        </Link>
       </div>
     </nav>
   );

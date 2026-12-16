@@ -451,3 +451,53 @@ describe('build diagnostics (HIGH-4)', () => {
   // The RLS-drift test that lived here was retired with the MariaDB port: the
   // probe read `pg_tables`, and MariaDB has no row-level security to drift.
 });
+
+describe('staff browser session mutations', () => {
+  beforeEach(() => {
+    vi.stubGlobal('document', {
+      cookie: 'nk_csrf=fixture-csrf; nk_admin_flag=1; nk_admin_exp=' + (Date.now() + 60_000),
+    });
+    vi.stubGlobal('window', { dispatchEvent: vi.fn() });
+    return () => vi.unstubAllGlobals();
+  });
+
+  it('sends the CSRF echo on refresh and revokes the rotated session on sign-out', async () => {
+    const { ensureFreshAdminSession, logoutAdminSession } = await import('@/lib/adminSession');
+    let completeRefresh!: (response: Response) => void;
+    const pending = new Promise<Response>((resolve) => { completeRefresh = resolve; });
+    const fetchMock = vi.fn()
+      .mockReturnValueOnce(pending)
+      .mockResolvedValueOnce(Response.json({ success: true }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const refresh = ensureFreshAdminSession();
+    const logout = logoutAdminSession();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(await ensureFreshAdminSession()).toBe(false);
+    completeRefresh(Response.json({ success: true }));
+    expect(await refresh).toBe(true);
+    expect(await logout).toBe(true);
+
+    expect(fetchMock.mock.calls.map(([path]) => path)).toEqual([
+      '/api/v1/auth/admin/refresh',
+      '/api/v1/auth/admin/logout',
+    ]);
+    for (const [, request] of fetchMock.mock.calls) {
+      expect(request.method).toBe('POST');
+      expect(request.credentials).toBe('same-origin');
+      expect(request.headers.get('x-csrf-token')).toBe('fixture-csrf');
+    }
+  });
+
+  it('surfaces a rejected logout and accepts the already signed-out response', async () => {
+    const { logoutAdminSession } = await import('@/lib/adminSession');
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(Response.json({ error: 'CSRF_TOKEN_INVALID' }, { status: 409 }))
+      .mockResolvedValueOnce(Response.json({ error: 'REFRESH_TOKEN_REQUIRED' }, { status: 400 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    expect(await logoutAdminSession()).toBe(false);
+    expect(await logoutAdminSession()).toBe(true);
+  });
+});

@@ -11,7 +11,7 @@ import {
   hasAdminSession,
 } from '@/lib/adminSession';
 
-const PUBLIC_MANAGEMENT_ROUTES = ['/management/login'];
+const MANAGEMENT_LOGIN_PATH = '/management/login';
 
 /**
  * Where an admin with a pending password change belongs (client report
@@ -40,11 +40,11 @@ export default function ManagementLayout({
   const pathname = usePathname();
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
-  const isPublic = PUBLIC_MANAGEMENT_ROUTES.some((r) => pathname.startsWith(r));
+  const isPublic = pathname === MANAGEMENT_LOGIN_PATH;
 
   const redirectToLogin = useCallback(() => {
     setIsAuthenticated(false);
-    router.push('/management/login');
+    router.replace(MANAGEMENT_LOGIN_PATH);
   }, [router]);
 
   useEffect(() => {

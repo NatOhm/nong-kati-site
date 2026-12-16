@@ -8,7 +8,7 @@ import {
   isOAuthProvider,
   isProviderConfigured,
 } from '@/lib/oauth';
-import { safeRedirect } from '@/lib/safeRedirect';
+import { safeCustomerRedirect } from '@/lib/safeRedirect';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,7 +29,7 @@ export async function GET(
 
   // Shared same-origin rule (audit [Low]): rejects backslashes/control
   // characters and any non-relative URL — one sanitizer for every flow.
-  const next = safeRedirect(req.nextUrl.searchParams.get('next'), '/account/dashboard');
+  const next = safeCustomerRedirect(req.nextUrl.searchParams.get('next'));
 
   const state = createState();
   const authorizeUrl = buildAuthorizeUrl({ provider, req, state });

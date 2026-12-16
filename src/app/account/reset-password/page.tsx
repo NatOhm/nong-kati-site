@@ -115,7 +115,7 @@ export default function ResetPasswordPage(): React.JSX.Element {
                 <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-peach-100">
                   <KeyRound size={22} className="text-fg-brand" />
                 </div>
-                <h1 className="mb-2 text-2xl font-bold text-fg">ตั้งรหัสผ่านใหม่</h1>
+                <h1 className="mb-2 text-2xl font-bold text-fg">ตั้งรหัสผ่านบัญชีลูกค้าใหม่</h1>
                 <p className="text-sm text-fg-secondary">
                   ตั้งรหัสผ่านใหม่สำหรับบัญชีของคุณ — ทำครั้งเดียวด้วยลิงก์นี้
                 </p>

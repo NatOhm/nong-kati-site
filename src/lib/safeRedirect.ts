@@ -21,3 +21,18 @@ export function safeRedirect(raw: string | null | undefined, fallback: string): 
   if (raw.startsWith('//')) return fallback;
   return raw;
 }
+
+/** Keep customer sign-in continuations on the storefront. */
+export function safeCustomerRedirect(raw: string | null | undefined): string {
+  const fallback = '/account/dashboard';
+  const destination = safeRedirect(raw, fallback);
+  const base = 'https://storefront.invalid';
+  try {
+    const pathname = decodeURIComponent(new URL(destination, base).pathname);
+    const route = new URL(pathname, base);
+    if (route.origin !== base || /^\/management(?:\/|$)/i.test(route.pathname)) return fallback;
+    return destination;
+  } catch {
+    return fallback;
+  }
+}

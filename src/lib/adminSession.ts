@@ -1,3 +1,4 @@
+import { CSRF_COOKIE_NAME, CSRF_HEADER_NAME } from '@/lib/adminCsrf';
 import { safeJson } from '@/lib/json';
 /**
  * Admin session helpers used by the admin SPA: the client pages import the
@@ -45,13 +46,47 @@ export async function clearAdminSession(): Promise<void> {
   document.cookie = 'nk_admin_exp=; path=/; SameSite=Lax; max-age=0';
 }
 
-export async function ensureFreshAdminSession(): Promise<boolean> {
+function adminMutationHeaders(): Headers {
+  const headers = new Headers({ 'Content-Type': 'application/json' });
+  const csrf = document.cookie.match(new RegExp("(?:^|;\\s*)" + CSRF_COOKIE_NAME + "=([^;]*)"))?.[1];
+  if (csrf) headers.set(CSRF_HEADER_NAME, csrf);
+  return headers;
+}
+
+let logoutPending = false;
+
+export async function logoutAdminSession(): Promise<boolean> {
+  if (typeof document === 'undefined' || logoutPending) return false;
+  logoutPending = true;
+  try {
+    // Finish any rotation before reading the cookie to revoke.
+    await refreshInFlight;
+    const res = await fetch('/api/v1/auth/admin/logout', {
+      method: 'POST',
+      headers: adminMutationHeaders(),
+      credentials: 'same-origin',
+      body: JSON.stringify({}),
+    });
+    // The server clears cookies even if the refresh cookie is already gone.
+    if (!res.ok && (res.status !== 400 ||
+      (await safeJson<{ error?: string }>(res)).error !== 'REFRESH_TOKEN_REQUIRED')) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  } finally {
+    logoutPending = false;
+  }
+}
+
+async function refreshAdminSession(): Promise<boolean> {
   if (typeof window === 'undefined') return false;
   if (!hasAdminSession()) return false;
   try {
     const res = await fetch('/api/v1/auth/admin/refresh', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: adminMutationHeaders(),
       credentials: 'same-origin',
       body: JSON.stringify({}),
     });
@@ -75,9 +110,10 @@ let refreshInFlight: Promise<boolean> | null = null;
 /** Single-flight refresh: concurrent 401s share one rotation instead of
  *  racing each other through the refresh-token rotation (a lost race would
  *  revoke the cookie the other caller just received). */
-function refreshOnce(): Promise<boolean> {
+export async function ensureFreshAdminSession(): Promise<boolean> {
+  if (logoutPending) return false;
   if (!refreshInFlight) {
-    refreshInFlight = ensureFreshAdminSession().finally(() => {
+    refreshInFlight = refreshAdminSession().finally(() => {
       refreshInFlight = null;
     });
   }
@@ -95,7 +131,7 @@ export async function adminFetch(path: string, init: AdminFetchInit = {}): Promi
   // The access cookie is short-lived; a 401 with a live session marker means
   // it aged out — rotate once and replay the request (HEAD-era guarantee).
   if (res.status !== 401 || !hasAdminSession()) return res;
-  const ok = await refreshOnce();
+  const ok = await ensureFreshAdminSession();
   if (!ok) return res;
   return fetch(path, request);
 }

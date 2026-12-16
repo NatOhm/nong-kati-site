@@ -91,11 +91,11 @@ export default function AdminLoginPage(): React.JSX.Element {
         if (!result.success) {
           setError(
             result.error === 'INVALID_CREDENTIALS'
-              ? 'อีเมลหรือรหัสผ่านไม่ถูกต้อง'
+              ? 'อีเมลหรือรหัสผ่านของบัญชีผู้ดูแลไม่ถูกต้อง'
               : result.error === 'ACCOUNT_LOCKED'
                 ? `บัญชีถูกล็อค กรุณาลองใหม่ใน ${Math.ceil((result.retryAfter ?? 900) / 60)} นาที`
                 : result.error === 'ACCOUNT_DEACTIVATED'
-                  ? 'บัญชีนี้ถูกปิดใช้งาน'
+                  ? 'บัญชีผู้ดูแลนี้ถูกปิดใช้งาน'
                   : 'เกิดข้อผิดพลาด',
           );
           return;
@@ -212,9 +212,9 @@ export default function AdminLoginPage(): React.JSX.Element {
         <div className="mb-8 flex flex-col items-center text-center">
           <BrandImage asset="mascot-base" sizes="64px" className="mb-3 h-16 w-16" priority />
           <h1 className="font-display text-2xl font-semibold tracking-tight text-fg">
-            Nong-Kati <span className="text-fg-brand">Admin</span>
+            เข้าสู่ระบบผู้ดูแลร้าน
           </h1>
-          <p className="text-sm text-fg-muted">ระบบจัดการหลังบ้าน · การยืนยันสองขั้นตอน</p>
+          <p className="text-sm text-fg-muted">Nong-Kati หลังบ้าน · สำหรับบัญชีพนักงานที่ได้รับสิทธิ์ · ยืนยันสองขั้นตอน</p>
         </div>
 
         {/* Step 1: Credentials */}

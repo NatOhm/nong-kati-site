@@ -75,7 +75,7 @@ describe('admin login surface (T07)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'เข้าสู่ระบบ' }));
 
     const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toContain('อีเมลหรือรหัสผ่านไม่ถูกต้อง');
+    expect(alert.textContent).toContain('อีเมลหรือรหัสผ่านของบัญชีผู้ดูแลไม่ถูกต้อง');
     expect(alert.id).toBe('login-error');
     vi.unstubAllGlobals();
   });

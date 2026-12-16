@@ -8,7 +8,7 @@ import {
   isProviderConfigured,
   verifyState,
 } from '@/lib/oauth';
-import { safeRedirect } from '@/lib/safeRedirect';
+import { safeCustomerRedirect } from '@/lib/safeRedirect';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,7 +34,7 @@ export async function GET(
   const [stateValue, storedNext = '/account/dashboard'] = (stateCookie ?? '').split('|');
   // The stored target re-passes the shared same-origin rule (audit [Low]) —
   // defense in depth even though the start route already sanitized it.
-  const next = safeRedirect(storedNext, '/account/dashboard');
+  const next = safeCustomerRedirect(storedNext);
   const code = req.nextUrl.searchParams.get('code');
   const state = req.nextUrl.searchParams.get('state');
 

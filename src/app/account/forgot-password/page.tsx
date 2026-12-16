@@ -3,8 +3,8 @@
 /**
  * Forgot Password Page — request a reset link.
  * Uniform behaviour with the API: whatever the email answer is, the sent
- * confirmation looks identical (no enumeration). The ?next= target survives
- * through reset → login.
+ * confirmation looks identical (no enumeration). The return link preserves
+ * the original customer destination when users go back to sign-in.
  */
 
 import { useEffect, useState } from 'react';
@@ -12,17 +12,14 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Clock, KeyRound, Mail, Send } from 'lucide-react';
 import { safeJson } from '@/lib/json';
+import { safeCustomerRedirect } from '@/lib/safeRedirect';
 
 type Phase = 'request' | 'sent';
 
 export default function ForgotPasswordPage(): React.JSX.Element {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = (() => {
-    const raw = searchParams.get('next');
-    if (raw && raw.startsWith('/') && !raw.startsWith('//')) return raw;
-    return '/account/login';
-  })();
+  const next = safeCustomerRedirect(searchParams.get('next'));
 
   const [phase, setPhase] = useState<Phase>('request');
   const [email, setEmail] = useState('');
@@ -99,7 +96,7 @@ export default function ForgotPasswordPage(): React.JSX.Element {
                 <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-peach-100">
                   <KeyRound size={22} className="text-fg-brand" />
                 </div>
-                <h1 className="mb-2 text-2xl font-bold text-fg">ลืมรหัสผ่าน?</h1>
+                <h1 className="mb-2 text-2xl font-bold text-fg">ลืมรหัสผ่านบัญชีลูกค้า?</h1>
                 <p className="text-sm text-fg-secondary">
                   ใส่อีเมลที่สมัครไว้ — เราจะส่งลิงก์ตั้งรหัสผ่านใหม่ให้
                 </p>

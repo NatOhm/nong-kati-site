@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { safeRedirect } from '@/lib/safeRedirect';
+import { safeCustomerRedirect, safeRedirect } from '@/lib/safeRedirect';
 
 describe('safeRedirect', () => {
   it('accepts ordinary relative paths', () => {
@@ -44,4 +44,22 @@ describe('safeRedirect', () => {
   it('caps path length', () => {
     expect(safeRedirect(`/${'a'.repeat(600)}`, '/safe')).toBe('/safe');
   });
+});
+
+describe('safeCustomerRedirect', () => {
+  it.each([
+    '/management',
+    '/management/login?next=/',
+    '/management/settings#security',
+    '/account/../management/orders',
+    '/%6danagement/login',
+    '/account%2f..%2fmanagement/settings',
+  ])('keeps the customer portal out of %s', (path) => {
+    expect(safeCustomerRedirect(path)).toBe('/account/dashboard');
+  });
+
+  it.each(['/checkout', '/account/wallet', '/search?q=Netflix', '/account/support#contact'])(
+    'preserves the storefront destination %s',
+    (path) => expect(safeCustomerRedirect(path)).toBe(path),
+  );
 });

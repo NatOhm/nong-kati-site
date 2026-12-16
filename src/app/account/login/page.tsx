@@ -16,7 +16,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, LogIn, Mail, Lock, Eye, EyeOff, Phone } from 'lucide-react';
 import { cn } from '@/utils/cn';
-import { safeRedirect } from '@/lib/safeRedirect';
+import { safeCustomerRedirect } from '@/lib/safeRedirect';
 import { safeJson } from '@/lib/json';
 
 /** Brand marks for the social buttons (simple, current-color paths). */
@@ -69,14 +69,6 @@ function FacebookMark(): React.JSX.Element {
   );
 }
 
-/**
- * Only allow same-site relative paths in ?next= (no open redirect).
- * Shared sanitizer (audit [Low]: backslash/control-char hardening).
- */
-function safeNext(raw: string | null): string {
-  return safeRedirect(raw, '/account/dashboard');
-}
-
 /** Thai copy for phone OTP API errors. */
 function otpErrorMessage(error: string | undefined, status: number): string {
   switch (error) {
@@ -108,6 +100,7 @@ function otpErrorMessage(error: string | undefined, status: number): string {
 export default function LoginPage(): React.JSX.Element {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const next = safeCustomerRedirect(searchParams.get('next'));
   const oauthError = searchParams.get('oauth');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -152,7 +145,7 @@ export default function LoginPage(): React.JSX.Element {
       const data = await res.json();
 
       if (res.ok && data.success) {
-        window.location.href = safeNext(searchParams.get('next'));
+        window.location.href = next;
         return;
       }
       if (data.error === 'ACCOUNT_LOCKED') {
@@ -217,7 +210,7 @@ export default function LoginPage(): React.JSX.Element {
         // everyone else continues to wherever they were heading.
         window.location.href = data.isNewAccount
           ? '/account/settings'
-          : safeNext(searchParams.get('next'));
+          : next;
         return;
       }
       setOtpError(otpErrorMessage(data.error, res.status));
@@ -242,7 +235,7 @@ export default function LoginPage(): React.JSX.Element {
         </button>
 
         <div className="mb-8 text-center">
-          <h1 className="mb-2 text-2xl font-bold text-fg">เข้าสู่ระบบ</h1>
+          <h1 className="mb-2 text-2xl font-bold text-fg">เข้าสู่ระบบลูกค้า</h1>
           <p className="text-sm text-fg-placeholder">
             เข้าสู่ระบบเพื่อจัดการคำสั่งซื้อและโค้ดของคุณ
           </p>
@@ -285,7 +278,7 @@ export default function LoginPage(): React.JSX.Element {
                     /account/reset-password sets the new password and
                     revokes pre-reset sessions. */}
                 <a
-                  href={`/account/forgot-password?next=${encodeURIComponent(safeNext(searchParams.get('next')))}`}
+                  href={`/account/forgot-password?next=${encodeURIComponent(next)}`}
                   className="inline-flex min-h-[44px] items-center text-sm text-fg-brand underline hover:no-underline"
                 >
                   ลืมรหัสผ่าน?
@@ -366,7 +359,7 @@ export default function LoginPage(): React.JSX.Element {
               <div className="grid gap-2">
                 {oauthProviders.includes('google') && (
                   <a
-                    href={`/api/v1/auth/oauth/google?next=${encodeURIComponent(safeNext(searchParams.get('next')))}`}
+                    href={`/api/v1/auth/oauth/google?next=${encodeURIComponent(next)}`}
                     className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-line-subtle bg-surface px-4 py-2.5 text-sm font-medium text-fg transition-colors hover:bg-peach-50"
                   >
                     <GoogleMark />
@@ -375,7 +368,7 @@ export default function LoginPage(): React.JSX.Element {
                 )}
                 {oauthProviders.includes('line') && (
                   <a
-                    href={`/api/v1/auth/oauth/line?next=${encodeURIComponent(safeNext(searchParams.get('next')))}`}
+                    href={`/api/v1/auth/oauth/line?next=${encodeURIComponent(next)}`}
                     className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-line-subtle bg-surface px-4 py-2.5 text-sm font-medium text-fg transition-colors hover:bg-peach-50"
                   >
                     <LineMark />
@@ -384,7 +377,7 @@ export default function LoginPage(): React.JSX.Element {
                 )}
                 {oauthProviders.includes('facebook') && (
                   <a
-                    href={`/api/v1/auth/oauth/facebook?next=${encodeURIComponent(safeNext(searchParams.get('next')))}`}
+                    href={`/api/v1/auth/oauth/facebook?next=${encodeURIComponent(next)}`}
                     className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-line-subtle bg-surface px-4 py-2.5 text-sm font-medium text-fg transition-colors hover:bg-peach-50"
                   >
                     <FacebookMark />
@@ -507,7 +500,7 @@ export default function LoginPage(): React.JSX.Element {
             <span className="h-px flex-1 bg-line-subtle" />
           </div>
           <a
-            href={`/account/magic-link?next=${encodeURIComponent(safeNext(searchParams.get('next')))}`}
+            href={`/account/magic-link?next=${encodeURIComponent(next)}`}
             className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-line-subtle bg-surface px-4 py-2.5 text-sm font-medium text-fg transition-colors hover:bg-peach-50"
           >
             <Mail size={18} className="text-fg-brand" />
@@ -523,18 +516,6 @@ export default function LoginPage(): React.JSX.Element {
             className="-my-2 inline-flex min-h-[44px] items-center text-fg-brand hover:text-fg-brand"
           >
             สมัครสมาชิก
-          </Link>
-        </p>
-
-        {/* Staff entry point — admins are customer-account holders too but
-            sign in through the separate 2FA back office. Mobile has no admin
-            nav entry at all, so this quiet link is the only path in. */}
-        <p className="mt-2 text-center text-xs">
-          <Link
-            href="/management/login"
-            className="inline-flex min-h-[44px] items-center text-fg-placeholder hover:text-fg-brand"
-          >
-            เข้าสู่ระบบแอดมิน
           </Link>
         </p>
       </div>

@@ -7,24 +7,12 @@ import {
   LogOut,
   Wallet,
   ChevronDown,
-  ShieldCheck,
-  LogIn,
-  UserCog,
 } from 'lucide-react';
 
 import { cn } from '@/utils/cn';
 import { formatThb } from '@/utils/format';
 import { AnchoredPopover } from '@/components/ui/AnchoredPopover';
-import {
-  useAdminIdentity,
-  ADMIN_ROLE_LABELS,
-  formatLastLogin,
-  type AdminIdentity,
-} from '@/components/layout/useAdminIdentity';
-import {
-  useCustomerProfile,
-  type CustomerProfile,
-} from '@/components/layout/CustomerProfileProvider';
+import { useCustomerProfile } from '@/components/layout/CustomerProfileProvider';
 
 /**
  * Profile popover — client ask: กดโปรไฟล์แล้วเห็นชื่อผู้ใช้, เครดิต/ยอดเงิน,
@@ -36,10 +24,6 @@ export function ProfileMenu(): React.JSX.Element {
   const { state: sessionState, profile } = useCustomerProfile();
   const [open, setOpen] = useState(false);
   const [wallet, setWallet] = useState<{ balanceThb: number } | null>(null);
-  // Admins get an entry into /management (client ask: admin account must be
-  // able to reach its profile/panel from the storefront). Shared hook also
-  // powers the mobile taskbar chooser.
-  const { isAdmin: admin, identity: adminIdentity } = useAdminIdentity();
   const rootRef = useRef<HTMLDivElement>(null);
 
   // Identity comes free from the shared profile context (no /me refetch);
@@ -52,14 +36,12 @@ export function ProfileMenu(): React.JSX.Element {
       .catch(() => setWallet({ balanceThb: 0 }));
   }, [sessionState]);
 
-  // Guests without an admin session keep the plain login link. Guests WITH an
-  // admin session fall through to the popover so they can reach /management.
-  if (sessionState !== 'authed' && !admin) {
+  if (sessionState !== 'authed') {
     return (
       <Link
         href="/account/login"
-        aria-label="เข้าสู่ระบบ"
-        title="เข้าสู่ระบบ"
+        aria-label="เข้าสู่ระบบลูกค้า"
+        title="เข้าสู่ระบบลูกค้า"
         className="clay-btn transition-smart hidden h-11 w-11 items-center justify-center rounded-full text-fg-muted duration-interactive ease-ease-out hover:-translate-y-0.5 hover:text-fg-brand active:translate-y-0 active:scale-95 active:shadow-clay-press md:flex"
       >
         <UserIcon />
@@ -74,7 +56,7 @@ export function ProfileMenu(): React.JSX.Element {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="menu"
-        aria-label="บัญชีของฉัน"
+        aria-label="บัญชีลูกค้าของฉัน"
         className={cn(
           'clay-btn transition-smart flex h-11 items-center gap-1 rounded-full px-2.5 text-fg-muted duration-interactive ease-ease-out hover:-translate-y-0.5 hover:text-fg-brand active:translate-y-0 active:scale-95 active:shadow-clay-press',
           open && 'text-fg-brand',
@@ -95,32 +77,9 @@ export function ProfileMenu(): React.JSX.Element {
         ariaLabel="เมนูบัญชี"
         className="clay-card suggest-drop w-64 rounded-2xl p-2"
       >
-          {/* Identity — customer when signed in; admin identity when admin */}
           <div className="border-b border-line-subtle px-3 pb-3 pt-2">
-            <p className="truncate text-sm font-bold text-fg">
-              {profile?.fullName ??
-                (sessionState === 'authed' ? 'สมาชิก' : (adminIdentity?.fullName ?? 'ผู้ดูแลระบบ'))}
-            </p>
-            <p className="truncate text-xs text-fg-secondary">
-              {profile?.email ??
-                (sessionState === 'authed'
-                  ? '—'
-                  : adminIdentity
-                    ? `${adminIdentity.email} · ${ADMIN_ROLE_LABELS[adminIdentity.role]}`
-                    : 'บัญชีแอดมิน')}
-            </p>
-            {/* Recent admin activity — real data from /me (client ask). */}
-            {!profile && adminIdentity?.lastLoginAt && (
-              <p className="mt-1 text-[11px] text-fg-secondary">
-                เข้าสู่ระบบล่าสุด: {formatLastLogin(adminIdentity.lastLoginAt)}
-              </p>
-            )}
-            {!profile && typeof adminIdentity?.activeSessions === 'number' && (
-              <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-fg-secondary">
-                <span className="inline-block h-1.5 w-1.5 rounded-full bg-jade-500" />
-                Sessions ที่ใช้งานอยู่: {adminIdentity.activeSessions}
-              </p>
-            )}
+            <p className="truncate text-sm font-bold text-fg">{profile?.fullName ?? 'ลูกค้า'}</p>
+            {profile?.email && <p className="truncate text-xs text-fg-secondary">{profile.email}</p>}
           </div>
 
           {/* Wallet — customer sessions only */}
@@ -157,36 +116,6 @@ export function ProfileMenu(): React.JSX.Element {
                   <Settings size={15} /> ตั้งค่าโปรไฟล์
                 </Link>
               </>
-            )}
-            {admin && (
-              <>
-                <Link
-                  href="/management/dashboard"
-                  role="menuitem"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-fg-brand-strong transition-colors hover:bg-surface-sunken"
-                >
-                  <ShieldCheck size={15} /> เข้าหน้าแอดมิน
-                </Link>
-                <Link
-                  href="/management/settings?tab=security"
-                  role="menuitem"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-fg-secondary transition-colors hover:bg-surface-sunken hover:text-fg"
-                >
-                  <UserCog size={15} /> โปรไฟล์ผู้ดูแล (รหัสผ่าน/2FA)
-                </Link>
-              </>
-            )}
-            {sessionState !== 'authed' && admin && (
-              <Link
-                href="/account/login"
-                role="menuitem"
-                onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-fg-secondary transition-colors hover:bg-surface-sunken hover:text-fg"
-              >
-                <LogIn size={15} /> เข้าสู่ระบบลูกค้า
-              </Link>
             )}
             {sessionState === 'authed' && (
               <button

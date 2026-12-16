@@ -125,7 +125,7 @@
 | CLAMP | สต็อกติดลบต้องไม่ลบของที่แอดมินเพิ่งเติม (6 พ.ย. 2569) — `fulfilOrder` ลดสต็อกแล้วปัดเป็น 0 ด้วย `update` เปล่า ๆ ซึ่งเป็นคนละ statement กัน: ถ้าแอดมินเติมสต็อก (เช่น 10) commit ระหว่างสองคำสั่ง ค่า 10 ถูกเขียนทับเป็น 0 และของที่เติมหายเงียบ ๆ (StockMove บันทึก `stockAfter: 0`) · ตอนนี้ปัดด้วย `updateMany ... where stock < 0` และมี suite ที่ fake DB เคารพ `where` เหมือน Postgres: C1 สต็อก 0 สั่ง 2 → จบที่ 0; C2 เติม 10 ระหว่างกลาง → ต้องเหลือ 10; C3 สต็อก 5 สั่ง 2 → เหลือ 3 และไม่แตะ clamp | `tests/fulfilment-stock-clamp.test.ts` | `npm test` (vitest) | Unit Tests |
 | RECENT | ชีตค้นหาบนมือถือ (6 พ.ย. 2569) — ปุ่ม ค้นหา ในแท็บล่างเปิดชีตเต็มจอ (ยกเลิก · คำแนะนำสด · ชิปหมวดหมู่จาก `/api/v1/categories` · ดูล่าสุด) แทนการพาไปหน้า /search · "ดูล่าสุด" เก็บใน localStorage (`nk-recent-products`) ผ่าน `withRecent`: ใหม่สุดอยู่หน้า, เปิดซ้ำย้ายไปหน้าโดยไม่ซ้ำ, เก็บไม่เกิน 8 · `readRecentProducts` กัน JSON เสีย/ไม่มี window และ `rememberProduct` กลืน private mode/quota — ของพังใน storage ต้องไม่ทำให้ชีตพัง | `tests/recently-viewed.test.ts` | `npm test` (vitest) | Unit Tests |
 | SITE-URL | ลิงก์ที่ส่งให้ลูกค้ามีเจ้าของเดียว (6 พ.ย. 2569) — ที่อยู่ออเดอร์ถูกประกอบสองที่ และพังคนละแบบ: `lib/fulfilment.ts` fail-closed (production โยนเมื่อไม่มี `NEXT_PUBLIC_SITE_URL`) แต่ `src/api/orderLookup.ts` ซึ่งเป็นเส้นทาง "ส่งเมลซ้ำ" ตกไปที่ `?? 'http://localhost:3000'` → production อาจส่งลิงก์ออเดอร์ที่ชี้เข้าเครื่องลูกค้าเอง · ตอนนี้ย้ายมา `src/lib/siteUrl.ts` ที่เดียว และทั้งสองเส้นทางต้องโยนก่อนแตะอีเมล/outbox ในโหมด production | `tests/site-url.test.ts` | `npm test` (vitest) | Unit Tests |
-| PHONE-MENU | เมนูบัญชีบนมือถือต้องเปิด/ปิดถูกต้อง (6 พ.ย. 2569) — ปุ่มบัญชีของแอดมินในแท็บล่างเปิด chooser (เข้าแดชบอร์ด / โปรไฟล์ผู้ดูแล) เมนูที่เปิดค้างไว้จะทับเนื้อหาหลังผู้ใช้กดไปหน้าอื่น และ `aria-expanded` ที่ไม่ตรงคือaccessibility ที่พังเงียบ ๆ · เทสต์ jsdom ยึดสี่ข้อ: ปิดตอน mount, เปิดด้วยการแตะครั้งเดียว, ปิดเมื่อ pathname เปลี่ยน, และไม่มีแท็บล่างใน /management | `tests/mobile-bottom-nav-menu.test.tsx` | `npm test` (vitest) | Unit Tests |
+| PHONE-MENU | แท็บบัญชีบนมือถือใช้เฉพาะเส้นทางลูกค้า เทสต์ลิงก์ของผู้เยี่ยมชมและลูกค้าที่เข้าสู่ระบบ ลิงก์กลับไปหน้าช่วยเหลือ การเลือกแท็บปัจจุบัน และการแยกเมนูผู้ดูแล | `tests/mobile-bottom-nav-menu.test.tsx` | `npm test` (vitest) | Unit Tests |
 | VS    | Inventory shelf panel (21 ต.ค. 2569) — `POST /stock/bulk` รับ `variantId` pin ได้ (unknown variant = 400 ห้าม fallback เงียบ ๆ) + round-robin เดิมไม่เปลี่ยน · `GET /admin/inventory` คืน `variants[]` ครบทุกตัว (additive — field เดิมครบ) · PIX-I01: เพิ่ม field availability และ endpoint ยังต้องมี `inventory:read` (401/403 ไม่คืน pending demand) | `tests/inventory-variants-shelf.test.ts` | `npm test` (vitest) | Unit Tests |
 | AV    | Stock availability read-model (PIX-I01) — แยก nominal / ready / base sellable, pending unpaid demand เป็น **ประมาณการ** (clamp ที่ 0, ไม่เขียนอะไรเลย), ยอดรวมคือผลบวกของ min ต่อแพ็กเกจ ไม่ใช่ min ของผลรวม, และข้อความไทยบอกว่าไม่ใช่การจอง | `tests/availability.test.ts` | `npm test` (vitest) | Unit Tests |
 | HD    | Pending unpaid-demand projection (PIX-I01) — query เดียวแบบ groupBy, เฉพาะ `pending_payment`, `createdAt > cutoff` แบบ strict จาก payment timeout ตัวเดียวกับ `createOrderInner` (parity กับ checkout), ข้ามบรรทัด detached, ไม่มี id = ไม่ query | `tests/holds.test.ts` | `npm test` (vitest) | Unit Tests |
@@ -1477,13 +1477,11 @@ W1–W3 ข้างบนพิสูจน์แค่ "route ถามคำ�
 - **S1** production + ไม่มีตัวแปร → ทั้งสองเส้นทางโยนก่อนแตะอีเมล/outbox (ยืนยันว่า mailer และ `enqueueEmail` ไม่ถูกเรียกเลย) · **S2** ค่าที่ตั้งไว้ชนะและเป็น host ของลิงก์ · **S3** นอก production ยังได้ localhost ตามเดิม
 - **พังได้จริง (6 พ.ย. 2569)** — ถอด guard ของ production ออกจาก `siteUrl()` แล้วรันชุดนี้: S2/S3 เขียว แต่ **S1 แดง `AssertionError: expected [Function] to throw an error`**
 
-## เมนูบัญชีบนมือถือ (6 พ.ย. 2569) — `tests/mobile-bottom-nav-menu.test.tsx`
+## เมนูบัญชีบนมือถือ — `tests/mobile-bottom-nav-menu.test.tsx`
 
-`MobileBottomNav` เปลี่ยนปุ่มบัญชีเป็น chooser เมื่อมี session แอดมิน (เข้าแดชบอร์ด / โปรไฟล์ผู้ดูแล — รหัสผ่าน/2FA) พฤติกรรมมีอยู่แล้ว แต่ไม่มีเกตเลย
-
-- **M1** ปิดตอน mount: `aria-expanded="false"`, `aria-haspopup="menu"`, ไม่มี `role="menu"` ใน tree · **M2** แตะครั้งเดียวเปิด พร้อมปลายทางทั้งสองและอีเมลของบัญชี · **M3** pathname เปลี่ยน (กดปลายทางหรือ back) → ปิดเอง · **M4** ไม่มีแท็บล่างใน `/management` เพราะหน้านั้นมี chrome ของตัวเอง
-- **ทำไมต้องกัน** — เมนูที่เปิดค้างหลังนำทางจะทับเนื้อหา และ `aria-expanded` ที่ค้าง `true` ทำให้ screen reader ประกาศผิด — ทั้งคู่ไม่มีอาการให้เห็นตอน build
-- **พังได้จริง (6 พ.ย. 2569)** — ลบ `useEffect(() => setAdminMenuOpen(false), [pathname])` แล้วรันชุดนี้: M1/M2/M4 เขียว แต่ **M3 แดง** (ยังเจอ `role="menu"` หลังเปลี่ยนเส้นทาง)
+- แท็บบัญชีพาไปหน้าเข้าสู่ระบบลูกค้าหรือโปรไฟล์ตามสถานะของลูกค้า
+- ลิงก์ช่วยเหลือรักษาปลายทางหลังเข้าสู่ระบบ และแท็บที่ตรงกับหน้าปัจจุบันมี aria-current
+- หน้าจัดการใช้เมนูของผู้ดูแลเอง
 
 ## ชื่อแพ็กเกจในรายการออเดอร์ (13 พ.ย. 2569) — `tests/order-line-label.test.tsx`
 

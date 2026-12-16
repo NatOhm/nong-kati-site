@@ -24,16 +24,8 @@ import {
   Send,
   ShieldAlert,
 } from 'lucide-react';
-import { safeRedirect } from '@/lib/safeRedirect';
+import { safeCustomerRedirect } from '@/lib/safeRedirect';
 import { safeJson } from '@/lib/json';
-
-/**
- * Only allow same-site relative paths in ?next= (no open redirect).
- * Shared sanitizer (audit [Low]: backslash/control-char hardening).
- */
-function safeNext(raw: string | null): string {
-  return safeRedirect(raw, '/account/dashboard');
-}
 
 type Phase = 'request' | 'sent';
 type ConsumeState = 'consuming' | 'success' | 'used' | 'expired' | 'invalid' | 'blocked';
@@ -42,7 +34,7 @@ export default function MagicLinkPage(): React.JSX.Element {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
-  const next = safeNext(searchParams.get('next'));
+  const next = safeCustomerRedirect(searchParams.get('next'));
 
   const [phase, setPhase] = useState<Phase>('request');
   const [email, setEmail] = useState('');

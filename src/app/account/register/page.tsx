@@ -99,8 +99,8 @@ export default function RegisterPage(): React.JSX.Element {
     <div className="flex min-h-[80vh] items-center justify-center px-4">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <h1 className="mb-2 text-2xl font-bold text-fg">สมัครสมาชิก</h1>
-          <p className="text-sm text-fg-placeholder">สร้างบัญชีเพื่อจัดการคำสั่งซื้อและโค้ด</p>
+          <h1 className="mb-2 text-2xl font-bold text-fg">สมัครบัญชีลูกค้า</h1>
+          <p className="text-sm text-fg-placeholder">สร้างบัญชีลูกค้าเพื่อจัดการคำสั่งซื้อและโค้ด</p>
         </div>
 
         <div className="rounded-lg border border-line-subtle bg-surface p-6">

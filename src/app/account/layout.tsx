@@ -57,7 +57,7 @@ function AccountLayoutInner({
 }): React.JSX.Element {
   const router = useRouter();
   const pathname = usePathname();
-  const { state, reload } = useCustomerProfile();
+  const { state } = useCustomerProfile();
 
   // Mobile: the sidebar is a 12-row list; leaving it open pushed every page's
   // own content below the fold, so a phone saw the account menu stacked on top
@@ -77,10 +77,8 @@ function AccountLayoutInner({
 
   const handleLogout = async (): Promise<void> => {
     await fetch('/api/v1/auth/logout', { method: 'POST' });
-    // Clear the shared profile so a same-tab re-login refetches fresh data.
-    await reload();
-    router.replace('/');
-    router.refresh();
+    // Reload the storefront with the cleared cookie in one navigation.
+    window.location.replace('/');
   };
 
   // Auth pages (login, register, magic-link) render without sidebar or

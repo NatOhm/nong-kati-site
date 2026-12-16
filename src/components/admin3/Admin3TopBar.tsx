@@ -19,8 +19,9 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Bell, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Store } from 'lucide-react';
 
+import { useToast } from '@/hooks/useToast';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
-import { clearAdminSession } from '@/lib/adminSession';
+import { logoutAdminSession } from '@/lib/adminSession';
 import { clearVerifiedIdentity } from '@/lib/admin3Identity';
 import { admin3Breadcrumbs } from '@/lib/adminWorkspaces';
 import { cn } from '@/utils/cn';
@@ -67,6 +68,7 @@ export function Admin3TopBar({
 }: Admin3TopBarProps): React.JSX.Element {
   const router = useRouter();
   const pathname = usePathname();
+  const { toast } = useToast();
   const [loggingOut, setLoggingOut] = useState(false);
 
   const trail = breadcrumbs && breadcrumbs.length > 0 ? breadcrumbs : admin3Breadcrumbs(pathname);
@@ -74,15 +76,15 @@ export function Admin3TopBar({
 
   const handleLogout = useCallback(async (): Promise<void> => {
     setLoggingOut(true);
-    // Await the server-side revocation before clearing local state, the same
-    // rule the classic shell follows: a dropped request must not look like a
-    // successful logout.
-    await clearAdminSession();
-    // A signed-out tab must not keep the role /me verified for it.
+    if (!(await logoutAdminSession())) {
+      toast.error('ออกจากระบบจัดการร้านไม่สำเร็จ กรุณาลองอีกครั้ง');
+      setLoggingOut(false);
+      return;
+    }
     clearVerifiedIdentity();
     localStorage.removeItem('nk_admin_email');
-    router.push('/management/login');
-  }, [router]);
+    router.replace('/management/login');
+  }, [router, toast]);
 
   return (
     <header

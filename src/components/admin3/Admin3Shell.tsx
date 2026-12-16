@@ -31,7 +31,8 @@ import { LogOut, RefreshCw, ShieldAlert } from 'lucide-react';
 import { Admin3Sidebar } from './Admin3Sidebar';
 import { Admin3TopBar } from './Admin3TopBar';
 import { BrandImage } from '@/components/brand/BrandImage';
-import { adminFetch, clearAdminSession } from '@/lib/adminSession';
+import { useToast } from '@/hooks/useToast';
+import { adminFetch, logoutAdminSession } from '@/lib/adminSession';
 import {
   cacheVerifiedIdentity,
   clearVerifiedIdentity,
@@ -78,6 +79,8 @@ export function Admin3Shell({
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [identityState, setIdentityState] = useState<IdentityState>({ status: 'pending' });
   const [attempt, setAttempt] = useState(0);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const { toast } = useToast();
 
   useEffect(() => {
     let stored: string | null = null;
@@ -180,10 +183,15 @@ export function Admin3Shell({
   const retryIdentity = useCallback(() => setAttempt((n) => n + 1), []);
 
   const handleLogout = useCallback(async (): Promise<void> => {
-    await clearAdminSession();
+    setLoggingOut(true);
+    if (!(await logoutAdminSession())) {
+      toast.error('ออกจากระบบจัดการร้านไม่สำเร็จ กรุณาลองอีกครั้ง');
+      setLoggingOut(false);
+      return;
+    }
     clearVerifiedIdentity();
-    router.push('/management/login');
-  }, [router]);
+    router.replace('/management/login');
+  }, [router, toast]);
 
   if (identityState.status === 'error') {
     return (
@@ -213,6 +221,7 @@ export function Admin3Shell({
             <button
               type="button"
               onClick={() => void handleLogout()}
+              disabled={loggingOut}
               className="inline-flex items-center gap-1.5 rounded-[8px] px-3 py-2 text-sm font-medium text-fg-muted hover:bg-surface"
             >
               <LogOut size={15} strokeWidth={1.5} aria-hidden="true" />
