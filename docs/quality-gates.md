@@ -51,6 +51,8 @@
 | F1    | E2E fixture images are real, complete, non-degenerate | `tests/test-fixture-images.test.ts` | `npm test` (vitest)  | Unit Tests             |
 | CF    | Client-feedback round 2 (out-of-stock, CSP blob:, Slip2Go) | `tests/client-feedback-fixes.test.ts` | `npm test` (vitest) | Unit Tests             |
 | Q1    | This inventory itself — every tests/ suite (`.test.ts` + `.test.tsx`) is documented, with no phantom entries | `tests/quality-gates-coverage.test.ts` | `npm test` (vitest) | Unit Tests             |
+| TOPUP-AUTO | Mandatory bank-transfer slip + automatic Slip2Go verification/credit — missing/invalid slips rejected, exact-once credit with global claim and status CAS, manual review on uncertainty, duplicate/concurrency/failure guards | `tests/wallet-topup-auto.test.ts` | `npm test` (vitest) | Unit Tests |
+| TOPUP-AUTO-READY | Automatic top-up settings cannot be enabled without a configured verifier and receiving account holder/number | `tests/manual-transfer-auto-topup-readiness.test.ts` | `npm test` (vitest) | Unit Tests |
 | RF    | Admin refund — authz, validation, atomic Refund+void+audit | `tests/admin-refund.test.ts`       | `npm test` (vitest)  | Unit Tests             |
 | RL    | Customer resend-email cap (3/order/hour, no quota burn on a failed email match) | `tests/customer-resend-rate-limit.test.ts` | `npm test` (vitest) | Unit Tests |
 | AR    | Admin resend-email — error contract (EMAIL_SEND_FAILED, not a transport string) | `tests/admin-resend-email.test.ts` | `npm test` (vitest) | Unit Tests |
@@ -2000,6 +2002,13 @@ A Bangkok Bank / GSB transfer is published to the provider 2–3 minutes after i
 - **แก้อย่างไรเมื่อแดง:** แก้ที่ตัวแยกหลักฐานหรือ capability map ไม่ใช่ผ่อน assertion หรือใส่ค่าพิเศษในเทสต์; การซ่อนปุ่มเป็นเพียงการแสดงผล — ด่านจริงคือ `checkPermission` ใน route
 - **negative control:** ให้ route maintenance ยอมรับ JWT ที่ไม่มี capability → M5 แดง; ให้ `classifyOrderPayment` นับ attempt ที่ `failed` → E2/P1 แดง; เปลี่ยนการอนุมัติ top-up ให้เขียน `slipVerifiedBy` เป็นค่า provider → E4/P4 แดง
 - **DB-backed proof (ต้องมี MariaDB loopback):** suite ใน `tests/db/` — financial-evidence-consistency ยืนยัน summary = ledger = dashboard บน engine จริง; รันคู่กับ financial-classification, payment-invariants, verified-slip-claim, slip-attempt-race ด้วย `DATABASE_URL` ชี้ฐานข้อมูลแยก และ financial-concurrency กับเซิร์ฟเวอร์ local (`NK_TEST_BASE_URL`) สำหรับ wallet idempotency / refund / fulfilment
+
+## Mandatory slip & automatic top-up credit — `tests/wallet-topup-auto.test.ts`, `tests/manual-transfer-auto-topup-readiness.test.ts` (16 ธ.ค. 2569)
+
+- **enforce อะไร:** ① คำขอเติมเงินผ่านบัญชีธนาคารต้องแนบสลิปทั้งฝั่ง client และ server (ขาดสลิป = `SLIP_REQUIRED`, ไม่สร้าง ledger row); ชนิด/ขนาด/เนื้อหาไฟล์ตรวจก่อนเรียกผู้ให้บริการ; ② สลิปที่ผ่านการตรวจของผู้ให้บริการและนโยบายผู้รับ/เวลา/จำนวนจะเพิ่มเครดิตอัตโนมัติครั้งเดียวใน transaction เดียว (CAS สถานะ + `VerifiedSlipClaim` + audit) แล้วจึงส่งอีเมล; ③ กรณีไม่แน่ใจ ผู้ให้บริการล่ม/หมดเวลา บัญชีผู้รับไม่ตรง สลิปซ้ำ หรือเขียนกระเป๋าไม่สำเร็จต้องไม่เพิ่มเครดิตและส่งเข้า queue ตรวจสอบโดยแอดมิน; ④ การเปิด `autoTopupEnabled` ต้องมี verifier และชื่อ/เลขบัญชีผู้รับพร้อมก่อน
+- **อยู่ไฟล์ไหน:** `src/app/api/v1/wallet/topups/route.ts`, `src/app/account/wallet/page.tsx`, `src/app/api/v1/admin/settings/[key]/route.ts`, `src/app/api/v1/admin/topups/route.ts`, `src/app/management/topups/page.tsx`, `tests/wallet-topup-auto.test.ts`, `tests/manual-transfer-auto-topup-readiness.test.ts`
+- **รันยังไง:** `npx vitest run tests/wallet-topup-auto.test.ts tests/manual-transfer-auto-topup-readiness.test.ts`
+- **แก้อย่างไรเมื่อแดง:** ห้ามข้ามการตรวจของผู้ให้บริการหรือนโยบายผู้รับ/จำนวน/เวลา และห้ามย้ายการเพิ่มเครดิตออกนอก transaction; การไม่แน่ใจต้อง park เพื่อให้แอดมินตรวจ ไม่ใช่ auto-credit
 
 ## Search and Feature Simplification S1 (15 ธ.ค. 2569) — `tests/search-simplification-s1.test.ts`
 
