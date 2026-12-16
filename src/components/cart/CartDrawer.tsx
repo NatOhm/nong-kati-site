@@ -56,7 +56,7 @@ export function CartDrawer({
   }, [closing, onClose]);
 
   // Hardware back / swipe-back dismisses the drawer instead of leaving the page.
-  useOverlayDismiss(isOpen, requestClose);
+  const skipHistoryPop = useOverlayDismiss(isOpen, requestClose);
   // Freeze the page behind it (position:fixed) — iOS ignores overflow:hidden.
   useScrollLock(isOpen);
 
@@ -157,7 +157,12 @@ export function CartDrawer({
             <div className="mt-4 space-y-2">
               <Link
                 href="/checkout"
-                onClick={requestClose}
+                onClick={() => {
+                  // The checkout route is about to load: do not pop the overlay's
+                  // history entry while that navigation is in flight.
+                  skipHistoryPop();
+                  requestClose();
+                }}
                 className={cn(
                   'flex w-full items-center justify-center rounded-md px-5 py-2.5 text-sm font-semibold transition-colors',
                   hasOutOfStock

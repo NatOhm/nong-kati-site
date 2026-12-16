@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 /**
  * Mobile overlay behaviour: hardware back / swipe-back dismissal and an
@@ -35,12 +35,17 @@ function overlayIdInHistory(): number | undefined {
  * route navigation; a navigation-driven unmount leaves it alone because Next
  * has already replaced the state.
  */
-export function useOverlayDismiss(open: boolean, onDismiss: () => void): void {
+export function useOverlayDismiss(open: boolean, onDismiss: () => void): () => void {
   const dismissRef = useRef(onDismiss);
   dismissRef.current = onDismiss;
+  // Set when the overlay closes because a link is navigating away: popping the
+  // pushed entry there would cancel the in-flight route change (the close
+  // timeout can fire before Next replaces the history state).
+  const skipHistoryPopRef = useRef(false);
 
   useEffect(() => {
     if (!open) return;
+    skipHistoryPopRef.current = false;
 
     const id = ++overlaySeq;
     const state = (window.history.state ?? {}) as Record<string, unknown>;
@@ -58,11 +63,15 @@ export function useOverlayDismiss(open: boolean, onDismiss: () => void): void {
       // UI dismissal: drop the entry we added. If the state is no longer ours
       // (a route change happened, or another overlay sits above), leave the
       // history alone — calling back() there would skip a real page.
-      if (overlayIdInHistory() === id) {
+      if (overlayIdInHistory() === id && !skipHistoryPopRef.current) {
         window.history.back();
       }
     };
   }, [open]);
+
+  return useCallback(() => {
+    skipHistoryPopRef.current = true;
+  }, []);
 }
 
 interface SavedBodyStyle {
