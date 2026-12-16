@@ -50,8 +50,8 @@ const EXACT_GROUPS: Record<string, CategoryArtGroup> = {
 const GROUP_RULES: Array<{ test: RegExp; group: CategoryArtGroup }> = [
   { test: /chinese|miniseries|mini-series|cdrama|asian|จีน/i, group: 'chinese' },
   { test: /music|spotify|song|เพลง/i, group: 'music' },
-  { test: /tool|workspace|productiv|design|vpn|office|micro|canva/i, group: 'productivity' },
-  { test: /stream|netflix|hbo|disney|video|anime|series/i, group: 'streaming' },
+  { test: /tool|workspace|productiv|design|vpn|office|micro|canva|ทำงาน/i, group: 'productivity' },
+  { test: /stream|netflix|hbo|disney|video|anime|series|สตรีม/i, group: 'streaming' },
 ];
 
 export function categoryArtGroup(slug: string | null | undefined): CategoryArtGroup | null {

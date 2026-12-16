@@ -235,8 +235,9 @@ describe('CR-01E — protected category text region', () => {
     expect(CATEGORY).toContain('nk-cat-copy');
     expect(CATEGORY).toContain('nk-cat-name');
     expect(CATEGORY).toContain('nk-cat-count');
-    expect(GLOBALS).toMatch(/\.nk-cat-copy \{[^}]*width: 74%/);
-    expect(GLOBALS).toMatch(/@media \(min-width: 768px\)[\s\S]*?\.nk-cat-copy \{[^}]*width: 60%/);
+    const contentCss = read('src/styles/storefront-content.css');
+    expect(contentCss).toMatch(/\.nk-category-banner-art \{\s*grid-area: art/);
+    expect(contentCss).toMatch(/\.nk-category-banner-copy \{\s*grid-area: copy/);
   });
 
   it('hides both badges until the approved width', () => {

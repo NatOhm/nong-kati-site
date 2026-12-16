@@ -261,9 +261,14 @@ export default function AdminStorefrontPage(): React.JSX.Element {
           title="จัดการหน้าร้าน"
           description="จัดการแบนเนอร์ ประกาศ และเนื้อหาที่ลูกค้าเห็นบนหน้าร้าน"
           actions={
-            <Admin3Button size="sm" onClick={() => void load()} loading={loading}>
-              <RefreshCw size={14} aria-hidden="true" /> รีเฟรช
-            </Admin3Button>
+            <div className="flex flex-wrap gap-2">
+              <Link className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-line px-3 text-sm font-semibold text-fg-brand" href="/management/storefront/artwork">
+                <ImageIcon size={15} aria-hidden="true" /> ภาพและป๊อปอัป
+              </Link>
+              <Admin3Button size="sm" onClick={() => void load()} loading={loading}>
+                <RefreshCw size={14} aria-hidden="true" /> รีเฟรช
+              </Admin3Button>
+            </div>
           }
         />
 

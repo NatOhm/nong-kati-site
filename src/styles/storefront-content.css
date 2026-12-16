@@ -1,0 +1,161 @@
+/* Category layout follows the size of the available card, with copy and
+   illustration in separate grid cells. The odd final tile spans the phone row. */
+.nk-category-banner {
+  --category-base: #ffe9ca;
+  --category-accent: #ffd1a0;
+  --category-ink: #4b2c20;
+  --category-badge: #fff5e7;
+  display: grid;
+  grid-template: "copy" auto / minmax(0, 1fr);
+  align-items: center;
+  min-height: 96px;
+  color: var(--category-ink);
+  background-color: var(--category-base);
+  background-image: radial-gradient(rgb(255 255 255 / 0.22) 1px, transparent 1.5px),
+    linear-gradient(115deg, var(--category-base) 20%, var(--category-accent));
+  background-size: 14px 14px, 100% 100%;
+  box-shadow: inset 0 0 0 1px rgb(124 75 50 / 0.14);
+}
+.nk-category-banner[data-category-art='streaming'] {
+  --category-base: #ffe1e6;
+  --category-accent: #f9b8c3;
+}
+.nk-category-banner[data-category-art='chinese'] {
+  --category-base: #ffe2d2;
+  --category-accent: #f3bac2;
+}
+[data-theme='dark'] .nk-category-banner {
+  --category-base: #4b3327;
+  --category-accent: #785032;
+  --category-ink: #fff2e0;
+  --category-badge: #674832;
+  background-image: radial-gradient(rgb(255 236 201 / 0.12) 1px, transparent 1.5px),
+    linear-gradient(115deg, var(--category-base) 20%, var(--category-accent));
+  box-shadow: inset 0 0 0 1px rgb(255 223 187 / 0.25);
+}
+[data-theme='dark'] .nk-category-banner[data-category-art='streaming'] {
+  --category-base: #4a2932;
+  --category-accent: #803e51;
+  --category-badge: #663645;
+}
+[data-theme='dark'] .nk-category-banner[data-category-art='chinese'] {
+  --category-base: #4d2b2d;
+  --category-accent: #893f43;
+  --category-badge: #6f3a39;
+}
+.nk-category-banner--illustrated {
+  grid-template: "copy art" minmax(112px, auto) / minmax(0, 1fr) minmax(0, 43%);
+  align-items: center;
+}
+.nk-category-banner--wide.nk-category-banner--illustrated {
+  grid-template: "copy art" minmax(112px, auto) / minmax(0, 1fr) minmax(0, 48%);
+  align-items: center;
+}
+.nk-category-banner .nk-category-banner-copy {
+  grid-area: copy;
+  width: auto;
+  min-width: 0;
+  padding: 10px 11px;
+}
+.nk-category-banner .nk-cat-head { gap: 4px; }
+.nk-category-banner .nk-cat-badge {
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  color: var(--category-ink);
+  background: var(--category-badge);
+  border-radius: 9px;
+}
+.nk-type .nk-category-banner .nk-cat-name,
+.nk-type .nk-category-banner .nk-cat-count {
+  color: var(--category-ink);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.nk-type .nk-category-banner .nk-cat-count { margin-top: 3px; }
+.nk-category-banner-art {
+  grid-area: art;
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  min-width: 0;
+  min-height: 78px;
+  justify-content: flex-end;
+  align-items: flex-end;
+  padding: 0 6px 6px 0;
+  pointer-events: none;
+}
+.nk-category-banner-art .nk-category-banner-mascot {
+  position: relative;
+  width: auto;
+  height: 81px;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: bottom right;
+  filter: drop-shadow(0 3px 4px rgb(85 37 24 / 0.19));
+}
+.nk-category-banner-art .nk-category-banner-prop {
+  width: clamp(23px, 7vw, 32px);
+  height: auto;
+  margin: 0 0 2px -12px;
+  z-index: 1;
+}
+.nk-category-banner--wide .nk-category-banner-mascot { height: 98px; }
+
+@media (min-width: 768px) {
+  .nk-category-banner--illustrated,
+  .nk-category-banner--wide.nk-category-banner--illustrated {
+    grid-template: "copy art" minmax(144px, auto) / minmax(0, 54%) minmax(0, 46%);
+    align-items: center;
+  }
+  .nk-category-banner .nk-category-banner-copy { padding: 14px 16px; }
+  .nk-category-banner .nk-cat-badge { width: 32px; height: 32px; }
+  .nk-category-banner-art { padding: 0 9px 7px; }
+  .nk-category-banner-art .nk-category-banner-mascot { height: 124px; }
+  .nk-category-banner-art .nk-category-banner-prop { width: 42px; margin-left: -16px; }
+}
+
+/* A picture stays in its own slot. Existing animation rigs and positioning
+   are selected normally once a motion mode is enabled. */
+.nk-hero:has(.nk-hero-static-art[data-ready='true']) .nk-v2-hero-scene { visibility: hidden; }
+.nk-hero-static-art[data-ready='false'] { opacity: 0; }
+.nk-hero-static-art {
+  inset: auto 4% 8% auto;
+  width: 43%;
+  height: 77%;
+  z-index: 1;
+}
+.nk-hero:has(.nk-hero-static-art[data-ready='true']) .nk-v2-admin-mascot img { visibility: hidden; }
+.nk-promo--custom {
+  border-radius: 1.5rem;
+  background: radial-gradient(rgb(255 255 255 / 0.22) 1px, transparent 1.5px), var(--promo-paint);
+  background-size: 14px 14px;
+  overflow: hidden;
+}
+.nk-promo--custom .nk-promo-custom-art {
+  inset: 6% auto 6% 3%;
+  width: 42%;
+  height: 88%;
+}
+.nk-promo--custom .nk-promo-copy { padding-right: 10px; }
+
+.nk-announcement-popup { width: min(calc(100% - 2rem), 32rem); }
+html:has(.nk-announcement-popup[open]) { overflow: hidden; }
+
+@media (max-width: 359px) {
+  .nk-type .nk-category-banner .nk-cat-name { font-size: 13px; line-height: 1.35; }
+}
+
+.nk-artwork-preview {
+  background-color: var(--artwork-preview-bg, #fff4e6);
+  color: var(--artwork-preview-ink, #492b24);
+}
+.nk-artwork-preview[data-theme='dark'] {
+  --artwork-preview-bg: #4e3028;
+  --artwork-preview-ink: #fff1e0;
+}
+.nk-artwork-preview p { color: inherit; }
+.nk-artwork-preview[data-preview-device='mobile'] .nk-category-banner {
+  grid-template-rows: minmax(112px, auto);
+  max-width: 296px;
+}
