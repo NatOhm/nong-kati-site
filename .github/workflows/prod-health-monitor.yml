@@ -39,8 +39,10 @@ on:
     # GitHub disables scheduled workflows on repos with 60 days of
     # inactivity — the watchdog is only as alive as the repo.
     - cron: '*/10 * * * *'
-    # Daily housekeeping tick: the 30-day slip-evidence retention sweep runs
-    # once a day (03:17 UTC ≈ 10:17 ICT) instead of on every health tick.
+    # Daily tick (03:17 UTC ≈ 10:17 ICT). It no longer differs from the entry
+    # above: the 30-day slip-evidence retention sweep and the media-orphan
+    # sweep moved to the Plesk scheduler on 2026-12-14 (afdb89a), so this stays
+    # as one extra daily health pass and calls no storage job.
     - cron: '17 3 * * *'
   # Manual trigger: run it before/after a deploy, or when the alert email
   # itself is the thing you are suspicious of.
@@ -134,11 +136,12 @@ jobs:
 
       # ─── Housekeeping crons ───────────────────────────────
       # The internal sweep endpoints (orders/promotions expiry, email-outbox
-      # drain, slip retention) are fail-closed and had NO caller anywhere —
+      # drain, slip recheck) are fail-closed and had NO caller anywhere —
       # audit finding 2 (2026-10-26). Shared hosting runs no daemon, so this
-      # always-on job is their scheduler. The dated tick runs the sweeps,
-      # the daily tick adds retention, workflow_dispatch runs everything; a
-      # red health step above skips this one (no point sweeping a dead site).
+      # always-on job is the scheduler for the expiry, drain and slip-recheck
+      # sweeps; workflow_dispatch runs everything. Slip retention and the media
+      # sweep are NOT called here — the host task owns them (see below). A red
+      # health step above skips this one (no point sweeping a dead site).
       #
       # CADENCE IS HOURS, NOT 10 MINUTES (measured 2026-11-05). What that
       # costs, checked one by one: holds no longer depend on it at all (v1.1.13
@@ -255,6 +258,29 @@ jobs:
             exit 1
           fi
           node scripts/check-sellable.mjs \
+            --url https://nongkatistore.com \
+            --webhook "$PRODUCTION_ALERT_WEBHOOK"
+
+      # ─── Automatic top-up financial health ────────────────
+      # Same read-only auth and webhook as the sellable check. FAILS when a
+      # top-up has been pending >15 min, a duplicate-reference row appeared in
+      # the last 24 h, or ops-health reports a confirmed ledger/claim
+      # inconsistency. The script recomputes the verdict from the numbers.
+      #
+      # LIMITATIONS (documented in docs/payment-topup-monitoring.md): this
+      # GitHub cron lands hours apart and runner IPs can be blocked by
+      # Imunify360 (HTTP 403); the request-time Discord alert in the top-up
+      # route is the timely channel. A failure here also makes the job red,
+      # so the healthchecks.io verdict step below reports it.
+      - name: Top-up financial health check (pending age, duplicates, claims)
+        env:
+          NK_CRON_SECRET: ${{ secrets.NK_CRON_SECRET }}
+        run: |
+          if [ -z "$NK_CRON_SECRET" ]; then
+            echo "::error title=NK_CRON_SECRET missing::the top-up financial health check needs the same value as the server .env, or it cannot read ops-health."
+            exit 1
+          fi
+          node scripts/check-topup-health.mjs \
             --url https://nongkatistore.com \
             --webhook "$PRODUCTION_ALERT_WEBHOOK"
 
