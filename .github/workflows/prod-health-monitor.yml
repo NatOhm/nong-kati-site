@@ -258,6 +258,29 @@ jobs:
             --url https://nongkatistore.com \
             --webhook "$PRODUCTION_ALERT_WEBHOOK"
 
+      # ─── Automatic top-up financial health ────────────────
+      # Same read-only auth and webhook as the sellable check. FAILS when a
+      # top-up has been pending >15 min, a duplicate-reference row appeared in
+      # the last 24 h, or ops-health reports a confirmed ledger/claim
+      # inconsistency. The script recomputes the verdict from the numbers.
+      #
+      # LIMITATIONS (documented in docs/payment-topup-monitoring.md): this
+      # GitHub cron lands hours apart and runner IPs can be blocked by
+      # Imunify360 (HTTP 403); the request-time Discord alert in the top-up
+      # route is the timely channel. A failure here also makes the job red,
+      # so the healthchecks.io verdict step below reports it.
+      - name: Top-up financial health check (pending age, duplicates, claims)
+        env:
+          NK_CRON_SECRET: ${{ secrets.NK_CRON_SECRET }}
+        run: |
+          if [ -z "$NK_CRON_SECRET" ]; then
+            echo "::error title=NK_CRON_SECRET missing::the top-up financial health check needs the same value as the server .env, or it cannot read ops-health."
+            exit 1
+          fi
+          node scripts/check-topup-health.mjs \
+            --url https://nongkatistore.com \
+            --webhook "$PRODUCTION_ALERT_WEBHOOK"
+
       # ─── The one step that reaches a person ───────────────
       # A red run notifies nobody who is not already staring at the run page:
       # GitHub's failure mail goes to whoever last edited the cron syntax, and
