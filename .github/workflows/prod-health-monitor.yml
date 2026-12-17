@@ -39,8 +39,10 @@ on:
     # GitHub disables scheduled workflows on repos with 60 days of
     # inactivity — the watchdog is only as alive as the repo.
     - cron: '*/10 * * * *'
-    # Daily housekeeping tick: the 30-day slip-evidence retention sweep runs
-    # once a day (03:17 UTC ≈ 10:17 ICT) instead of on every health tick.
+    # Daily tick (03:17 UTC ≈ 10:17 ICT). It no longer differs from the entry
+    # above: the 30-day slip-evidence retention sweep and the media-orphan
+    # sweep moved to the Plesk scheduler on 2026-12-14 (afdb89a), so this stays
+    # as one extra daily health pass and calls no storage job.
     - cron: '17 3 * * *'
   # Manual trigger: run it before/after a deploy, or when the alert email
   # itself is the thing you are suspicious of.
@@ -134,11 +136,12 @@ jobs:
 
       # ─── Housekeeping crons ───────────────────────────────
       # The internal sweep endpoints (orders/promotions expiry, email-outbox
-      # drain, slip retention) are fail-closed and had NO caller anywhere —
+      # drain, slip recheck) are fail-closed and had NO caller anywhere —
       # audit finding 2 (2026-10-26). Shared hosting runs no daemon, so this
-      # always-on job is their scheduler. The dated tick runs the sweeps,
-      # the daily tick adds retention, workflow_dispatch runs everything; a
-      # red health step above skips this one (no point sweeping a dead site).
+      # always-on job is the scheduler for the expiry, drain and slip-recheck
+      # sweeps; workflow_dispatch runs everything. Slip retention and the media
+      # sweep are NOT called here — the host task owns them (see below). A red
+      # health step above skips this one (no point sweeping a dead site).
       #
       # CADENCE IS HOURS, NOT 10 MINUTES (measured 2026-11-05). What that
       # costs, checked one by one: holds no longer depend on it at all (v1.1.13
