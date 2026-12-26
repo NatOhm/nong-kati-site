@@ -1,0 +1,12 @@
+# Nong Kati — Build 819 temporary maintenance barrier.
+# Replaced by the normal .htaccess BEFORE the application is started.
+#
+# Read-only methods only, on an explicit allowlist:
+#   · public read-only pages and static assets
+#   · admin API GET/HEAD/OPTIONS (read-only verification screens)
+#   · management pages GET/HEAD/OPTIONS (operator login/read-only screens)
+#   · admin login and admin token refresh (POST) — the only allowed auth writes
+# Everything else (every payment, wallet, order, settings, webhook, internal
+# scheduled endpoint, and every non-GET admin call) is denied at Apache.
+
+Require expr "(%{REQUEST_METHOD} -strmatch 'GET' || %{REQUEST_METHOD} -strmatch 'HEAD' || %{REQUEST_METHOD} -strmatch 'OPTIONS') && (%{REQUEST_URI} -strmatch '/' || %{REQUEST_URI} -strmatch '/api/v1/health' || %{REQUEST_URI} -strmatch '/api/v1/version' || %{REQUEST_URI} -strmatch '/api/v1/products' || %{REQUEST_URI} -strmatch '/api/v1/products/*' || %{REQUEST_URI} -strmatch '/api/v1/categories' || %{REQUEST_URI} -strmatch '/api/v1/categories/*' || %{REQUEST_URI} -strmatch '/_next/*' || %{REQUEST_URI} -strmatch '/favicon.ico' || %{REQUEST_URI} -strmatch '/robots.txt' || %{REQUEST_URI} -strmatch '/api/v1/admin/*' || %{REQUEST_URI} -strmatch '/management' || %{REQUEST_URI} -strmatch '/management/*' || %{REQUEST_URI} -strmatch '/api/v1/auth/admin/me' || %{REQUEST_URI} -strmatch '/auth/admin/me') || (%{REQUEST_METHOD} -strmatch 'POST' && (%{REQUEST_URI} -strmatch '/api/v1/auth/admin/login' || %{REQUEST_URI} -strmatch '/api/v1/auth/admin/refresh'))"
