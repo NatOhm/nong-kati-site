@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
-// Writes ONLY DATABASE_URL and DATABASE_DIRECT_URL into tmp/nk846/gate.env (0600, dir 0700).
+// Writes ONLY DATABASE_URL and DATABASE_DIRECT_URL into tmp/nk848/gate.env (0600, dir 0700).
 // Values never leave this script: only key names and lengths are printed.
 const root = '/var/www/vhosts/nongkatistore.com/httpdocs';
 const ENC = '/var/www/vhosts/nongkatistore.com/.nodejs-secrets/1036.enc';
@@ -110,7 +110,7 @@ if (!map) {
 
 if (!map || !okDb(map)) { console.error('MISSING_DB_URL'); process.exit(1); }
 if (source === 'infisical-cache') { console.error('REFUSE_STALE_CACHE'); process.exit(1); }
-const dir = path.join(root, 'tmp/nk846');
+const dir = path.join(root, 'tmp/nk848');
 fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
 fs.chmodSync(dir, 0o700);
 const target = path.join(dir, 'gate.env');

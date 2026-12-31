@@ -33,6 +33,7 @@ try {
     valueSha256: crypto.createHash('sha256').update(sc.value).digest('hex'),
     popup: {
       enabled: scj?.popup?.enabled ?? null,
+      displayMode: scj?.popup?.displayMode ?? null,
       background: scj?.popup?.background ?? null,
       image: scj?.popup?.image ?? null,
       titleLength: typeof scj?.popup?.title === 'string' ? scj.popup.title.length : null,
@@ -40,6 +41,24 @@ try {
       actionEnabled: scj?.popup?.actionEnabled ?? null,
     },
   } : null;
+
+  // homepage promo carousel slides — must be unchanged by deployment
+  const slides = await q('SELECT id, imageUrl, label, href, alt, `sortOrder`, isActive, updatedAt FROM `HeroSlide` ORDER BY `sortOrder`, id');
+  out.heroSlides = {
+    count: slides.length,
+    activeCount: slides.filter((s) => s.isActive === 1 || s.isActive === true).length,
+    rows: slides.map((s) => ({
+      id: s.id,
+      hasImage: Boolean(s.imageUrl),
+      labelLength: typeof s.label === 'string' ? s.label.length : null,
+      href: s.href,
+      alt: s.alt,
+      sortOrder: Number(s.sortOrder),
+      isActive: s.isActive === 1 || s.isActive === true,
+      updatedAt: s.updatedAt,
+    })),
+    hash: crypto.createHash('sha256').update(JSON.stringify(slides)).digest('hex'),
+  };
 
   // pending ฿20 top-up — must be preserved exactly
   const topup = await one('SELECT * FROM `TopUpLog` WHERE `id` = ?', PENDING_TOPUP);
